@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Database\Schema\CheckConstraints;
+use App\Database\Schema\InventoryColumns;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +18,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Laravel merges built-in database connections into application configuration.
+        $config = $this->app->make(Repository::class);
+        $config->set('database.connections', ['pgsql' => $config->get('database.connections.pgsql')]);
+
+        CheckConstraints::register();
+        InventoryColumns::register();
     }
 
     /**

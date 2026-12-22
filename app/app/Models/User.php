@@ -13,6 +13,9 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
+use Skrynya\Laravel\Organizations\Concerns\HasOrganizations;
+use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
 
 /**
  * @property int $id
@@ -32,7 +35,9 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasExtraData, HasFactory, HasOrganizations, HasShortflakeId, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    protected $attributes = ['extra' => '{}'];
 
     /**
      * Get the attributes that should be cast.

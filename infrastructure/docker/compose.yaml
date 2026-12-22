@@ -1,0 +1,91 @@
+name: skrynya-dev
+services:
+  php:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: development
+      args:
+        PHP_IMAGE: ${PHP_IMAGE:-ghcr.io/skrynya/laravel-php-image:8.6.1}
+        PUID: ${SKRYNYA_UID:-1000}
+        PGID: ${SKRYNYA_GID:-1000}
+    init: true
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_URL: http://localhost:${SKRYNYA_HTTP_PORT:-8087}
+      APP_KEY: ${SKRYNYA_DEV_APP_KEY:-}
+      APP_ENV: local
+      APP_DEBUG: "true"
+      DB_CONNECTION: pgsql
+      DB_HOST: database
+      DB_PORT: "5432"
+      DB_DATABASE: skrynya
+      DB_USERNAME: skrynya
+      DB_PASSWORD: ${SKRYNYA_DEV_DB_PASSWORD:-skrynya-local-only}
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: database
+      SHORTFLAKE_EPOCH: "${SHORTFLAKE_EPOCH:-2019-04-01T00:00:00Z}"
+      SHORTFLAKE_DATACENTER_ID: ${SHORTFLAKE_DATACENTER_ID:-0}
+      LARAVEL_SAIL: "1"
+      VITE_PORT: ${SKRYNYA_VITE_PORT:-5174}
+    ports:
+      - "127.0.0.1:${SKRYNYA_HTTP_PORT:-8087}:8000"
+      - "127.0.0.1:${SKRYNYA_VITE_PORT:-5174}:${SKRYNYA_VITE_PORT:-5174}"
+    volumes:
+      - ../../app:/app
+      - ./config/development.env:/app/.env:ro
+      - vendor:/app/vendor
+      - node_modules:/app/node_modules
+      - storage:/app/storage
+      - bootstrap_cache:/app/bootstrap/cache
+      - local_key:/var/lib/skrynya
+    healthcheck:
+      start_period: 10m
+    stop_grace_period: 75s
+  database:
+    image: postgres:18.6-alpine
+    environment:
+      POSTGRES_DB: skrynya
+      POSTGRES_USER: skrynya
+      POSTGRES_PASSWORD: ${SKRYNYA_DEV_DB_PASSWORD:-skrynya-local-only}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, skrynya, -d, skrynya]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  test-database:
+    image: postgres:18.6-alpine
+    profiles: [test]
+    environment:
+      POSTGRES_DB: skrynya_test
+      POSTGRES_USER: skrynya_test
+      POSTGRES_PASSWORD: skrynya-test-only
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, skrynya_test, -d, skrynya_test]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:8.10-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  database:
+  vendor:
+  node_modules:
+  storage:
+  bootstrap_cache:
+  local_key:

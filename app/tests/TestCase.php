@@ -2,11 +2,29 @@
 
 namespace Tests;
 
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Laravel\Fortify\Features;
+use LogicException;
 
 abstract class TestCase extends BaseTestCase
 {
+    public function createApplication(): Application
+    {
+        $app = parent::createApplication();
+        $database = $app->make('db');
+
+        // RefreshDatabase may drop every table. Refuse to run against the application database.
+        if (! $app->environment('testing')
+            || $database->getDefaultConnection() !== 'pgsql'
+            || $database->connection()->getDatabaseName() !== 'skrynya_test'
+            || $database->connection()->scalar('select current_database()') !== 'skrynya_test') {
+            throw new LogicException('Database tests require the dedicated PostgreSQL skrynya_test database.');
+        }
+
+        return $app;
+    }
+
     protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
     {
         if (! Features::enabled($feature)) {

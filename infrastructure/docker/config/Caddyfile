@@ -1,0 +1,31 @@
+{
+	admin off
+	auto_https off
+}
+
+http://:8000 {
+	route {
+		root * /app/public
+		encode zstd gzip
+
+		# Only Laravel's front controller can be executed.
+		@other_php {
+			path_regexp phpfile (?i)[.]php(/|$)
+			not path /index.php
+		}
+		respond @other_php 404
+		@asset {
+			not path /index.php */
+			file {path}
+		}
+		file_server @asset
+		rewrite * /index.php
+		php_fastcgi /index.php unix//run/skrynya-http/php-fpm.sock {
+			# TLS can terminate at a host proxy; do not infer it from client headers.
+			env HTTPS {$SKRYNYA_FASTCGI_HTTPS:off}
+			header_up -Forwarded
+			header_up -X-Forwarded-Port
+			header_up -X-Forwarded-Prefix
+		}
+	}
+}
