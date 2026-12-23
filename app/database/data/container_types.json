@@ -1,0 +1,40 @@
+[
+    {
+        "name": "Box",
+        "code": "box",
+        "description": "Rigid storage container, tote, or box for shelf and room placement.",
+        "icon": "box",
+        "color": "#0284c7",
+        "badge_class": "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20",
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Коробка",
+                "description": "Жорсткий контейнер, ящик або коробка для розміщення на полицях та в приміщеннях."
+            },
+            "en": {
+                "name": "Box",
+                "description": "Rigid storage container, tote, or box for shelf and room placement."
+            }
+        }
+    },
+    {
+        "name": "Package",
+        "code": "package",
+        "description": "Flexible package, bag, parcel, or bundle.",
+        "icon": "package",
+        "color": "#d97706",
+        "badge_class": "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20",
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Пакунок",
+                "description": "Гнучкий пакунок, мішок, посилка або обгорнутий тючок."
+            },
+            "en": {
+                "name": "Package",
+                "description": "Flexible package, bag, parcel, or bundle."
+            }
+        }
+    }
+]
