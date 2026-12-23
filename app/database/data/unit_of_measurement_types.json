@@ -1,0 +1,107 @@
+[
+    {
+        "name": "Weight",
+        "code": "weight",
+        "description": "Units for measuring mass and weight (e.g., kg, g, lb, oz).",
+        "icon": "scale",
+        "color": "#0284c7",
+        "translations": {
+            "uk": {
+                "name": "Вага",
+                "description": "Одиниці для вимірювання маси та ваги (наприклад, кг, г, фунти, унції)."
+            },
+            "en": {
+                "name": "Weight",
+                "description": "Units for measuring mass and weight (e.g., kg, g, lb, oz)."
+            }
+        },
+        "extra": {
+            "badge_class": "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/20",
+            "is_active": true
+        }
+    },
+    {
+        "name": "Dimension",
+        "code": "dimension",
+        "description": "Units for measuring length, area, volume, or physical dimensions (e.g., m, cm, mm, l).",
+        "icon": "ruler",
+        "color": "#8b5cf6",
+        "translations": {
+            "uk": {
+                "name": "Розмір та об'єм",
+                "description": "Одиниці для вимірювання довжини, площі, об'єму або фізичних розмірів (наприклад, м, см, мм, л)."
+            },
+            "en": {
+                "name": "Dimension",
+                "description": "Units for measuring length, area, volume, or physical dimensions (e.g., m, cm, mm, l)."
+            }
+        },
+        "extra": {
+            "badge_class": "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20",
+            "is_active": true
+        }
+    },
+    {
+        "name": "Quantity",
+        "code": "quantity",
+        "description": "Units for discrete count or countable quantities (e.g., pcs, boxes, packs, pairs).",
+        "icon": "hash",
+        "color": "#10b981",
+        "translations": {
+            "uk": {
+                "name": "Кількість",
+                "description": "Одиниці для дискретного підрахунку чи штучної кількості (наприклад, шт, коробки, упаковки)."
+            },
+            "en": {
+                "name": "Quantity",
+                "description": "Units for discrete count or countable quantities (e.g., pcs, boxes, packs, pairs)."
+            }
+        },
+        "extra": {
+            "badge_class": "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+            "is_active": true
+        }
+    },
+    {
+        "name": "Costs",
+        "code": "costs",
+        "description": "Units related to monetary cost, billing, or financial calculations.",
+        "icon": "circle-dollar-sign",
+        "color": "#f59e0b",
+        "translations": {
+            "uk": {
+                "name": "Вартість",
+                "description": "Одиниці для фінансового обліку, вартості або розрахунків."
+            },
+            "en": {
+                "name": "Costs",
+                "description": "Units related to monetary cost, billing, or financial calculations."
+            }
+        },
+        "extra": {
+            "badge_class": "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20",
+            "is_active": true
+        }
+    },
+    {
+        "name": "Other",
+        "code": "other",
+        "description": "Miscellaneous or specialized measurement units.",
+        "icon": "tag",
+        "color": "#64748b",
+        "translations": {
+            "uk": {
+                "name": "Інше",
+                "description": "Інші або спеціалізовані одиниці виміру."
+            },
+            "en": {
+                "name": "Other",
+                "description": "Miscellaneous or specialized measurement units."
+            }
+        },
+        "extra": {
+            "badge_class": "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/20",
+            "is_active": true
+        }
+    }
+]

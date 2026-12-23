@@ -1,0 +1,306 @@
+[
+    {
+        "name": "Piece (pcs)",
+        "short_name": "pcs",
+        "icon": "boxes",
+        "unit_type": "quantity",
+        "translations": {
+            "uk": {
+                "name": "Штука (шт)|Штуки (шт)|Штук (шт)",
+                "short_name": "шт"
+            },
+            "en": {
+                "name": "Piece (pcs)|Pieces (pcs)",
+                "short_name": "pcs"
+            }
+        }
+    },
+    {
+        "name": "Box (box)",
+        "short_name": "box",
+        "icon": "box",
+        "unit_type": "quantity",
+        "translations": {
+            "uk": {
+                "name": "Коробка (кор)|Коробки (кор)|Коробок (кор)",
+                "short_name": "кор"
+            },
+            "en": {
+                "name": "Box (box)|Boxes (box)",
+                "short_name": "box"
+            }
+        }
+    },
+    {
+        "name": "Pack (pk)",
+        "short_name": "pk",
+        "icon": "package",
+        "unit_type": "quantity",
+        "translations": {
+            "uk": {
+                "name": "Упаковка (уп)|Упаковки (уп)|Упаковок (уп)",
+                "short_name": "уп"
+            },
+            "en": {
+                "name": "Pack (pk)|Packs (pk)",
+                "short_name": "pk"
+            }
+        }
+    },
+    {
+        "name": "Pallet (plt)",
+        "short_name": "plt",
+        "icon": "layers",
+        "unit_type": "quantity",
+        "translations": {
+            "uk": {
+                "name": "Палета (пал)|Палети (пал)|Палет (пал)",
+                "short_name": "пал"
+            },
+            "en": {
+                "name": "Pallet (plt)|Pallets (plt)",
+                "short_name": "plt"
+            }
+        }
+    },
+    {
+        "name": "Set (set)",
+        "short_name": "set",
+        "icon": "boxes",
+        "unit_type": "quantity",
+        "translations": {
+            "uk": {
+                "name": "Комплект (компл)|Комплекти (компл)|Комплектів (компл)",
+                "short_name": "компл"
+            },
+            "en": {
+                "name": "Set (set)|Sets (set)",
+                "short_name": "set"
+            }
+        }
+    },
+    {
+        "name": "Carton (ctn)",
+        "short_name": "ctn",
+        "icon": "box",
+        "unit_type": "quantity",
+        "translations": {
+            "uk": {
+                "name": "Картонний ящик (ящ)|Картонні ящики (ящ)|Картонних ящиків (ящ)",
+                "short_name": "ящ"
+            },
+            "en": {
+                "name": "Carton (ctn)|Cartons (ctn)",
+                "short_name": "ctn"
+            }
+        }
+    },
+    {
+        "name": "Kilogram (kg)",
+        "short_name": "kg",
+        "icon": "scale",
+        "unit_type": "weight",
+        "translations": {
+            "uk": {
+                "name": "Кілограм (кг)|Кілограми (кг)|Кілограмів (кг)",
+                "short_name": "кг"
+            },
+            "en": {
+                "name": "Kilogram (kg)|Kilograms (kg)",
+                "short_name": "kg"
+            }
+        }
+    },
+    {
+        "name": "Gram (g)",
+        "short_name": "g",
+        "icon": "scale",
+        "unit_type": "weight",
+        "translations": {
+            "uk": {
+                "name": "Грам (г)|Грами (г)|Грамів (г)",
+                "short_name": "г"
+            },
+            "en": {
+                "name": "Gram (g)|Grams (g)",
+                "short_name": "g"
+            }
+        }
+    },
+    {
+        "name": "Tonne (t)",
+        "short_name": "t",
+        "icon": "weight",
+        "unit_type": "weight",
+        "translations": {
+            "uk": {
+                "name": "Тонна (т)|Тонни (т)|Тонн (т)",
+                "short_name": "т"
+            },
+            "en": {
+                "name": "Tonne (t)|Tonnes (t)",
+                "short_name": "t"
+            }
+        }
+    },
+    {
+        "name": "Pound (lb)",
+        "short_name": "lb",
+        "icon": "scale",
+        "unit_type": "weight",
+        "translations": {
+            "uk": {
+                "name": "Фунт (фунт)|Фунти (фунти)|Фунтів (фунтів)",
+                "short_name": "фунт"
+            },
+            "en": {
+                "name": "Pound (lb)|Pounds (lb)",
+                "short_name": "lb"
+            }
+        }
+    },
+    {
+        "name": "Meter (m)",
+        "short_name": "m",
+        "icon": "ruler",
+        "unit_type": "dimension",
+        "translations": {
+            "uk": {
+                "name": "Метр (м)|Метри (м)|Метрів (м)",
+                "short_name": "м"
+            },
+            "en": {
+                "name": "Meter (m)|Meters (m)",
+                "short_name": "m"
+            }
+        }
+    },
+    {
+        "name": "Centimeter (cm)",
+        "short_name": "cm",
+        "icon": "ruler",
+        "unit_type": "dimension",
+        "translations": {
+            "uk": {
+                "name": "Сантиметр (см)|Сантиметри (см)|Сантиметрів (см)",
+                "short_name": "см"
+            },
+            "en": {
+                "name": "Centimeter (cm)|Centimeters (cm)",
+                "short_name": "cm"
+            }
+        }
+    },
+    {
+        "name": "Millimeter (mm)",
+        "short_name": "mm",
+        "icon": "ruler",
+        "unit_type": "dimension",
+        "translations": {
+            "uk": {
+                "name": "Міліметр (мм)|Міліметри (мм)|Міліметрів (мм)",
+                "short_name": "мм"
+            },
+            "en": {
+                "name": "Millimeter (mm)|Millimeters (mm)",
+                "short_name": "mm"
+            }
+        }
+    },
+    {
+        "name": "Foot (ft)",
+        "short_name": "ft",
+        "icon": "ruler",
+        "unit_type": "dimension",
+        "translations": {
+            "uk": {
+                "name": "Фут (фут)|Фути (фути)|Футів (футів)",
+                "short_name": "фут"
+            },
+            "en": {
+                "name": "Foot (ft)|Feet (ft)",
+                "short_name": "ft"
+            }
+        }
+    },
+    {
+        "name": "Liter (l)",
+        "short_name": "l",
+        "icon": "droplet",
+        "unit_type": "other",
+        "translations": {
+            "uk": {
+                "name": "Літр (л)|Літри (л)|Літрів (л)",
+                "short_name": "л"
+            },
+            "en": {
+                "name": "Liter (l)|Liters (l)",
+                "short_name": "l"
+            }
+        }
+    },
+    {
+        "name": "Milliliter (ml)",
+        "short_name": "ml",
+        "icon": "droplet",
+        "unit_type": "other",
+        "translations": {
+            "uk": {
+                "name": "Мілілітр (мл)|Мілілітри (мл)|Мілілітрів (мл)",
+                "short_name": "мл"
+            },
+            "en": {
+                "name": "Milliliter (ml)|Milliliters (ml)",
+                "short_name": "ml"
+            }
+        }
+    },
+    {
+        "name": "Square Meter (m²)",
+        "short_name": "m²",
+        "icon": "maximize-2",
+        "unit_type": "other",
+        "translations": {
+            "uk": {
+                "name": "Квадратний метр (м²)|Квадратні метри (м²)|Квадратних метрів (м²)",
+                "short_name": "м²"
+            },
+            "en": {
+                "name": "Square Meter (m²)|Square Meters (m²)",
+                "short_name": "m²"
+            }
+        }
+    },
+    {
+        "name": "Unit (unit)",
+        "short_name": "unit",
+        "icon": "tag",
+        "unit_type": "costs",
+        "translations": {
+            "uk": {
+                "name": "Одиниця (од)|Одиниці (од)|Одиниць (од)",
+                "short_name": "од"
+            },
+            "en": {
+                "name": "Unit (unit)|Units (unit)",
+                "short_name": "unit"
+            }
+        }
+    },
+    {
+        "name": "Hour (hr)",
+        "short_name": "hr",
+        "icon": "clock",
+        "unit_type": "costs",
+        "translations": {
+            "uk": {
+                "name": "Година (год)|Години (год)|Годин (год)",
+                "short_name": "год"
+            },
+            "en": {
+                "name": "Hour (hr)|Hours (hr)",
+                "short_name": "hr"
+            }
+        }
+    }
+]
