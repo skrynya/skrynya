@@ -1,0 +1,290 @@
+[
+    {
+        "name": "warehouse"
+    },
+    {
+        "name": "house"
+    },
+    {
+        "name": "search"
+    },
+    {
+        "name": "user"
+    },
+    {
+        "name": "users"
+    },
+    {
+        "name": "settings"
+    },
+    {
+        "name": "boxes"
+    },
+    {
+        "name": "info"
+    },
+    {
+        "name": "calendar"
+    },
+    {
+        "name": "star"
+    },
+    {
+        "name": "brick-wall"
+    },
+    {
+        "name": "building"
+    },
+    {
+        "name": "building-complex"
+    },
+    {
+        "name": "factory"
+    },
+    {
+        "name": "houses"
+    },
+    {
+        "name": "landmark"
+    },
+    {
+        "name": "lighthouse"
+    },
+    {
+        "name": "store"
+    },
+    {
+        "name": "chart-pie"
+    },
+    {
+        "name": "activity"
+    },
+    {
+        "name": "badge"
+    },
+    {
+        "name": "bookmark"
+    },
+    {
+        "name": "key-round"
+    },
+    {
+        "name": "map-pin"
+    },
+    {
+        "name": "tag"
+    },
+    {
+        "name": "messages-circle"
+    },
+    {
+        "name": "bluetooth"
+    },
+    {
+        "name": "battery-full"
+    },
+    {
+        "name": "brush"
+    },
+    {
+        "name": "database"
+    },
+    {
+        "name": "box"
+    },
+    {
+        "name": "hard-drive"
+    },
+    {
+        "name": "plug"
+    },
+    {
+        "name": "server"
+    },
+    {
+        "name": "cpu"
+    },
+    {
+        "name": "disc"
+    },
+    {
+        "name": "drill"
+    },
+    {
+        "name": "drone"
+    },
+    {
+        "name": "drum"
+    },
+    {
+        "name": "gamepad-2"
+    },
+    {
+        "name": "hdmi-port"
+    },
+    {
+        "name": "headphones"
+    },
+    {
+        "name": "microchip"
+    },
+    {
+        "name": "nfc"
+    },
+    {
+        "name": "printer"
+    },
+    {
+        "name": "radio-tower"
+    },
+    {
+        "name": "speaker"
+    },
+    {
+        "name": "toilet"
+    },
+    {
+        "name": "usb-c-port"
+    },
+    {
+        "name": "washing-machine"
+    },
+    {
+        "name": "wifi"
+    },
+    {
+        "name": "heart"
+    },
+    {
+        "name": "salad"
+    },
+    {
+        "name": "package"
+    },
+    {
+        "name": "package-open"
+    },
+    {
+        "name": "banknote"
+    },
+    {
+        "name": "credit-card"
+    },
+    {
+        "name": "wallet"
+    },
+    {
+        "name": "apple"
+    },
+    {
+        "name": "barrel"
+    },
+    {
+        "name": "beef"
+    },
+    {
+        "name": "beer"
+    },
+    {
+        "name": "bottle-wine"
+    },
+    {
+        "name": "can-soda"
+    },
+    {
+        "name": "candy"
+    },
+    {
+        "name": "carrot"
+    },
+    {
+        "name": "cherry"
+    },
+    {
+        "name": "citrus"
+    },
+    {
+        "name": "coffee"
+    },
+    {
+        "name": "egg"
+    },
+    {
+        "name": "fish"
+    },
+    {
+        "name": "ham"
+    },
+    {
+        "name": "hamburger"
+    },
+    {
+        "name": "microwave"
+    },
+    {
+        "name": "milk"
+    },
+    {
+        "name": "pizza"
+    },
+    {
+        "name": "refrigerator"
+    },
+    {
+        "name": "utensils"
+    },
+    {
+        "name": "droplet"
+    },
+    {
+        "name": "flame"
+    },
+    {
+        "name": "flame-kindling"
+    },
+    {
+        "name": "sword"
+    },
+    {
+        "name": "armchair"
+    },
+    {
+        "name": "bed-double"
+    },
+    {
+        "name": "lamp"
+    },
+    {
+        "name": "shelving-unit"
+    },
+    {
+        "name": "pill"
+    },
+    {
+        "name": "tent"
+    },
+    {
+        "name": "fuel"
+    },
+    {
+        "name": "plane"
+    },
+    {
+        "name": "radiation"
+    },
+    {
+        "name": "virus"
+    },
+    {
+        "name": "anchor"
+    },
+    {
+        "name": "bike"
+    },
+    {
+        "name": "compass"
+    },
+    {
+        "name": "vector-square"
+    }
+]
