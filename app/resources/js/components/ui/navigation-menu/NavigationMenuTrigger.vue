@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { NavigationMenuTriggerProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronDown } from "@lucide/vue"
+
 import { reactiveOmit } from "@vueuse/core"
 import {
   NavigationMenuTrigger,
@@ -24,7 +25,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     :class="cn(navigationMenuTriggerStyle(), 'group', props.class)"
   >
     <slot />
-    <ChevronDown
+    <DynamicIcon name="chevron-down"
       class="relative top-[1px] ml-1 size-3 transition duration-300 group-data-[state=open]:rotate-180"
       aria-hidden="true"
     />

@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Form } from '@inertiajs/vue3';
-import { ShieldCheck } from '@lucide/vue';
+
 import { onUnmounted, ref } from 'vue';
 import Heading from '@/components/Heading.vue';
 import TwoFactorRecoveryCodes from '@/components/TwoFactorRecoveryCodes.vue';
@@ -47,7 +48,7 @@ onUnmounted(() => clearTwoFactorAuthData());
 
             <div>
                 <Button v-if="hasSetupData" @click="showSetupModal = true">
-                    <ShieldCheck />Continue setup
+                    <DynamicIcon name="shield-check" />Continue setup
                 </Button>
                 <Form
                     v-else

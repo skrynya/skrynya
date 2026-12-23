@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { SelectTriggerProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronDown } from "@lucide/vue"
+
 import { reactiveOmit } from "@vueuse/core"
 import { SelectIcon, SelectTrigger, useForwardProps } from "reka-ui"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ const forwardedProps = useForwardProps(delegatedProps)
   >
     <slot />
     <SelectIcon as-child>
-      <ChevronDown class="size-4 opacity-50" />
+      <DynamicIcon name="chevron-down" class="size-4 opacity-50" />
     </SelectIcon>
   </SelectTrigger>
 </template>

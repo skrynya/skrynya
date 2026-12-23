@@ -1,3 +1,4 @@
+import type { LocalizationProps } from './localization';
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
 
@@ -18,6 +19,7 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            localization: LocalizationProps;
             auth: Auth;
             sidebarOpen: boolean;
             [key: string]: unknown;

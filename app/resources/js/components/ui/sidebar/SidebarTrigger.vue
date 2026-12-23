@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { HTMLAttributes } from "vue"
-import { PanelLeftClose, PanelLeftOpen } from "@lucide/vue"
+
 import { cn } from "@/lib/utils"
 import { Button } from '@/components/ui/button'
 import { useSidebar } from "./utils"
@@ -21,8 +22,8 @@ const { isMobile, state, toggleSidebar } = useSidebar()
     :class="cn('h-7 w-7', props.class)"
     @click="toggleSidebar"
   >
-    <PanelLeftOpen v-if="isMobile || state === 'collapsed'" />
-    <PanelLeftClose v-else />
+    <DynamicIcon name="panel-left-open" v-if="isMobile || state === 'collapsed'" />
+    <DynamicIcon name="panel-left-close" v-else />
     <span class="sr-only">Toggle sidebar</span>
   </Button>
 </template>

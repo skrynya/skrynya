@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import { router } from '@inertiajs/vue3';
-import { KeyRound } from '@lucide/vue';
+
 import type { Passkey } from '@/types/auth';
 import Heading from '@/components/Heading.vue';
 import PasskeyItem from '@/components/PasskeyItem.vue';
@@ -51,7 +52,7 @@ const handleRegisterSuccess = () => {
                 <div
                     class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted"
                 >
-                    <KeyRound class="h-7 w-7 text-muted-foreground" />
+                    <DynamicIcon name="key-round" class="h-7 w-7 text-muted-foreground" />
                 </div>
                 <p class="font-medium">No passkeys yet</p>
                 <p class="mt-1 text-sm text-muted-foreground">

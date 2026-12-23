@@ -1,11 +1,9 @@
 <script setup lang="ts">
+import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { edit } from '@/routes/security';
 import type { Props as ManagePasskeysProps } from '@/components/ManagePasskeys.vue';
 import ManagePasskeys from '@/components/ManagePasskeys.vue';
@@ -19,6 +17,20 @@ type Props = {
     ManageTwoFactorProps;
 
 const props = defineProps<Props>();
+
+const passwordFields = [
+    {
+        name: 'current_password',
+        label: 'Current password',
+        autocomplete: 'current-password',
+    },
+    { name: 'password', label: 'New password', autocomplete: 'new-password' },
+    {
+        name: 'password_confirmation',
+        label: 'Confirm password',
+        autocomplete: 'new-password',
+    },
+] as const;
 
 defineOptions({
     layout: {
@@ -58,43 +70,21 @@ defineOptions({
             class="space-y-6"
             v-slot="{ errors, processing }"
         >
-            <div class="grid gap-2">
-                <Label for="current_password">Current password</Label>
-                <PasswordInput
-                    id="current_password"
-                    name="current_password"
-                    class="mt-1 block w-full"
-                    autocomplete="current-password"
-                    placeholder="Current password"
-                />
-                <InputError :message="errors.current_password" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password">New password</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    class="mt-1 block w-full"
-                    autocomplete="new-password"
-                    placeholder="New password"
-                    :passwordrules="props.passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    name="password_confirmation"
-                    class="mt-1 block w-full"
-                    autocomplete="new-password"
-                    placeholder="Confirm password"
-                    :passwordrules="props.passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+            <InputField
+                v-for="field in passwordFields"
+                :key="field.name"
+                v-bind="field"
+                :id="field.name"
+                :error="errors[field.name]"
+                :placeholder="field.label"
+                :passwordrules="
+                    field.name === 'current_password'
+                        ? undefined
+                        : props.passwordRules
+                "
+                type="password"
+                class="mt-1 block w-full"
+            />
 
             <div class="flex items-center gap-4">
                 <Button

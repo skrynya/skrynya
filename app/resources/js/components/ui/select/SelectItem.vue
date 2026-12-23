@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { SelectItemProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { Check } from "@lucide/vue"
+
 import { reactiveOmit } from "@vueuse/core"
 import {
   SelectItem,
@@ -32,7 +33,7 @@ const forwardedProps = useForwardProps(delegatedProps)
     <span class="absolute right-2 flex size-3.5 items-center justify-center">
       <SelectItemIndicator>
         <slot name="indicator-icon">
-          <Check class="size-4" />
+          <DynamicIcon name="check" class="size-4" />
         </slot>
       </SelectItemIndicator>
     </span>

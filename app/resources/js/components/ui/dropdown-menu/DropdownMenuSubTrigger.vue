@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { DropdownMenuSubTriggerProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
-import { ChevronRight } from "@lucide/vue"
+
 import { reactiveOmit } from "@vueuse/core"
 import {
   DropdownMenuSubTrigger,
@@ -26,6 +27,6 @@ const forwardedProps = useForwardProps(delegatedProps)
     )"
   >
     <slot />
-    <ChevronRight class="ml-auto size-4" />
+    <DynamicIcon name="chevron-right" class="ml-auto size-4" />
   </DropdownMenuSubTrigger>
 </template>

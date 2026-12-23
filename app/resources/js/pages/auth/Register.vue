@@ -1,11 +1,8 @@
 <script setup lang="ts">
+import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
@@ -13,6 +10,38 @@ import { store } from '@/routes/register';
 defineProps<{
     passwordRules: string;
 }>();
+
+const fields = [
+    {
+        name: 'name',
+        label: 'Name',
+        type: 'text',
+        autocomplete: 'name',
+        placeholder: 'Full name',
+        autofocus: true,
+    },
+    {
+        name: 'email',
+        label: 'Email address',
+        type: 'email',
+        autocomplete: 'email',
+        placeholder: 'email@example.com',
+    },
+    {
+        name: 'password',
+        label: 'Password',
+        type: 'password',
+        autocomplete: 'new-password',
+        placeholder: 'Password',
+    },
+    {
+        name: 'password_confirmation',
+        label: 'Confirm password',
+        type: 'password',
+        autocomplete: 'new-password',
+        placeholder: 'Confirm password',
+    },
+] as const;
 
 defineOptions({
     layout: {
@@ -32,62 +61,18 @@ defineOptions({
         class="flex flex-col gap-6"
     >
         <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
-                />
-                <InputError :message="errors.name" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    :tabindex="2"
-                    autocomplete="email"
-                    name="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
+            <InputField
+                v-for="(field, index) in fields"
+                :key="field.name"
+                v-bind="field"
+                :id="field.name"
+                :error="errors[field.name]"
+                :tabindex="index + 1"
+                :passwordrules="
+                    field.type === 'password' ? passwordRules : undefined
+                "
+                required
+            />
 
             <Button
                 type="submit"

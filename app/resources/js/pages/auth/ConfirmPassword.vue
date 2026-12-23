@@ -1,9 +1,7 @@
 <script setup lang="ts">
+import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/password/confirm';
 import {
@@ -40,19 +38,17 @@ defineOptions({
         v-slot="{ errors, processing }"
     >
         <div class="space-y-6">
-            <div class="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    name="password"
-                    class="mt-1 block w-full"
-                    required
-                    autocomplete="current-password"
-                    autofocus
-                />
-
-                <InputError :message="errors.password" />
-            </div>
+            <InputField
+                label="Password"
+                type="password"
+                :error="errors.password"
+                id="password"
+                name="password"
+                class="mt-1 block w-full"
+                required
+                autocomplete="current-password"
+                autofocus
+            />
 
             <div class="flex items-center">
                 <Button

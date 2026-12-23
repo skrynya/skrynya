@@ -1,6 +1,7 @@
 <script lang="ts" setup>
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { HTMLAttributes } from "vue"
-import { ChevronRight } from "@lucide/vue"
+
 import { cn } from "@/lib/utils"
 
 const props = defineProps<{
@@ -16,7 +17,7 @@ const props = defineProps<{
     :class="cn('[&>svg]:size-3.5', props.class)"
   >
     <slot>
-      <ChevronRight />
+      <DynamicIcon name="chevron-right" />
     </slot>
   </li>
 </template>

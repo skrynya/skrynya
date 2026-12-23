@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\LocaleService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,6 +39,10 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'localization' => [
+                'locale' => app(LocaleService::class)->resolve(app()->getLocale()),
+                'available' => app(LocaleService::class)->available(),
+            ],
             'auth' => [
                 'user' => $request->user(),
             ],

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { ToasterProps } from "vue-sonner"
-import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "@lucide/vue"
+
 import { Toaster as Sonner } from "vue-sonner"
 import { cn } from "@/lib/utils"
 
@@ -21,24 +22,24 @@ const props = defineProps<ToasterProps>()
     v-bind="props"
   >
     <template #success-icon>
-      <CircleCheckIcon class="size-4" />
+      <DynamicIcon name="circle-check" class="size-4" />
     </template>
     <template #info-icon>
-      <InfoIcon class="size-4" />
+      <DynamicIcon name="info" class="size-4" />
     </template>
     <template #warning-icon>
-      <TriangleAlertIcon class="size-4" />
+      <DynamicIcon name="triangle-alert" class="size-4" />
     </template>
     <template #error-icon>
-      <OctagonXIcon class="size-4" />
+      <DynamicIcon name="octagon-x" class="size-4" />
     </template>
     <template #loading-icon>
       <div>
-        <Loader2Icon class="size-4 animate-spin" />
+        <DynamicIcon name="loader-2" class="size-4 animate-spin" />
       </div>
     </template>
     <template #close-icon>
-      <XIcon class="size-4" />
+      <DynamicIcon name="x" class="size-4" />
     </template>
   </Sonner>
 </template>

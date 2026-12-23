@@ -3,8 +3,7 @@ import { Form } from '@inertiajs/vue3';
 import { useTemplateRef } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import Heading from '@/components/Heading.vue';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
+import InputField from '@/components/forms/InputField.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -16,7 +15,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 
 const passwordInput = useTemplateRef('passwordInput');
 </script>
@@ -68,18 +66,16 @@ const passwordInput = useTemplateRef('passwordInput');
                             </DialogDescription>
                         </DialogHeader>
 
-                        <div class="grid gap-2">
-                            <Label for="password" class="sr-only"
-                                >Password</Label
-                            >
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                ref="passwordInput"
-                                placeholder="Password"
-                            />
-                            <InputError :message="errors.password" />
-                        </div>
+                        <InputField
+                            ref="passwordInput"
+                            id="password"
+                            name="password"
+                            label="Password"
+                            type="password"
+                            label-class="sr-only"
+                            placeholder="Password"
+                            :error="errors.password"
+                        />
 
                         <DialogFooter class="gap-2">
                             <DialogClose as-child>

@@ -16,5 +16,6 @@ it('loads the published onboarding migration while first-run setup remains inact
         ->and($row->completed_at)->toBeNull()
         ->and(config('onboarding.enabled'))->toBeFalse()
         ->and(app(Onboarding::class)->status())->toBe(['status' => 'disabled'])
-        ->and(Route::has('onboarding.complete'))->toBeFalse();
+        ->and(Route::has('onboarding.complete'))->toBeTrue();
+    $this->getJson(route('onboarding.status'))->assertOk()->assertJson(['status' => 'disabled']);
 });

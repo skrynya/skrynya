@@ -1,0 +1,19 @@
+.theme-auth {
+    --background: #ffffff;
+    --foreground: #1f2937;
+    --muted: #f1f5f9;
+    --muted-foreground: #526074;
+    --input: #cbd5e1;
+    --border: #d5dce5;
+    --ring: #174da6;
+}
+
+.dark .theme-auth {
+    --background: #111827;
+    --foreground: #f3f4f6;
+    --muted: #1f2937;
+    --muted-foreground: #aab8cc;
+    --input: #3f4d62;
+    --border: #3f4d62;
+    --ring: #96bdfb;
+}

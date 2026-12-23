@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { AlertCircle } from '@lucide/vue';
+import DynamicIcon from '@/components/DynamicIcon.vue';
+
 import { computed } from 'vue';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
@@ -17,7 +18,7 @@ const uniqueErrors = computed(() => Array.from(new Set(props.errors)));
 
 <template>
     <Alert variant="destructive">
-        <AlertCircle class="size-4" />
+        <DynamicIcon name="alert-circle" class="size-4" />
         <AlertTitle>{{ title }}</AlertTitle>
         <AlertDescription>
             <ul class="list-inside list-disc text-sm">
