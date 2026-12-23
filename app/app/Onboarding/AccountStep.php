@@ -15,6 +15,8 @@ final class AccountStep implements OnboardingStep
 {
     use PasswordValidationRules, ProfileValidationRules;
 
+    public function __construct(private readonly InstallationAccount $installationAccount) {}
+
     public function key(): string
     {
         return 'account';
@@ -53,5 +55,6 @@ final class AccountStep implements OnboardingStep
         $user->roles()->attach($role->id);
         $role->permissions()->syncWithoutDetaching($db->table('permissions')->where('guard_name', 'web')->pluck('id')->all());
         $context->put('user_id', $user->id);
+        $this->installationAccount->userId = $user->id;
     }
 }

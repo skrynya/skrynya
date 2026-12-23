@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from 'vue';
+import { home } from '@/routes';
 import { provideOnboardingContext } from './context';
 import type { OnboardingState } from './context';
 import {
@@ -136,6 +137,8 @@ export function useOnboarding(
                 });
                 state.account.password = '';
                 state.account.password_confirmation = '';
+                window.location.assign(home.url());
+                return;
             }
             await move(current.value + 1);
         } catch (exception) {

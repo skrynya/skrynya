@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateAfterInstallation;
 use App\Models\General\Icon;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\General\UnitOfMeasurementType;
@@ -40,7 +41,7 @@ return [
     'page' => '/onboarding',
 
     // Additional middleware for explicitly registered HTTP endpoints.
-    'middleware' => [],
+    'middleware' => [AuthenticateAfterInstallation::class],
 
     'max_payload_bytes' => 262144,
     'load_migrations' => true,

@@ -21,6 +21,7 @@ use App\Models\Storage\EquipmentSection;
 use App\Models\Storage\EquipmentType;
 use App\Models\Storage\Shelf;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 use Intervention\Image\Drivers\Gd\Driver;
@@ -57,7 +58,8 @@ it('completes actual installation atomically with the owner and selected referen
     $this->withSession(['fixture' => 'initial-installation']);
     $status = $this->getJson('/onboarding/status')->assertOk();
     $sessionCookie = config('session.cookie');
-    $this->withCredentials()->withCookie($sessionCookie, $status->getCookie($sessionCookie)->getValue());
+    $originalSession = $status->getCookie($sessionCookie)->getValue();
+    $this->withCredentials()->withCookie($sessionCookie, $originalSession);
 
     $revision = $status->json('revision');
     $logo = ImageManager::usingDriver(Driver::class)
@@ -82,9 +84,24 @@ it('completes actual installation atomically with the owner and selected referen
     $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $payload])->assertOk()->assertDontSee('synthetic-test-password')->assertJsonPath('summary.organization.has_logo', true)->assertDontSee($logo)->assertJsonPath('summary.catalog.countries', 1)->assertJsonPath('summary.catalog.currencies', 2);
     expect(User::count())->toBe(0)->and(Organization::count())->toBe(0)->and(Country::count())->toBe(0)->and(Icon::count())->toBe(0);
     $request = ['revision' => $revision, 'steps' => $payload, 'proof' => $preview->json('proof')];
-    $this->postJson('/onboarding/complete', $request)->assertOk()->assertJsonPath('status', 'completed')->assertDontSee('synthetic-test-password');
+    $this->assertGuest();
+    $this->postJson('/onboarding/complete', [...$request, 'proof' => str_repeat('0', 64)])->assertConflict();
+    $this->assertGuest();
+    expect(User::count())->toBe(0);
+
+    $completed = $this->postJson('/onboarding/complete', $request)->assertOk()->assertJsonPath('status', 'completed')->assertDontSee('synthetic-test-password');
 
     $user = User::firstOrFail();
+    $this->assertAuthenticatedAs($user, 'web');
+    $authenticatedSession = $completed->getCookie($sessionCookie)->getValue();
+    expect($authenticatedSession)->not->toBe($originalSession);
+
+    // Simulate a new browser request carrying only the new session cookie.
+    Auth::forgetGuards();
+    session()->flush();
+    $this->withCookie($sessionCookie, $authenticatedSession);
+    $this->get('/dashboard')->assertOk();
+    $this->assertAuthenticatedAs($user, 'web');
     $organization = Organization::firstOrFail();
     expect($organization->getExtraKey('icon'))->toBe('warehouse')
         ->and($organization->getExtraKey('logo'))->toStartWith('data:image/png;base64,');
@@ -175,11 +192,40 @@ it('completes actual installation atomically with the owner and selected referen
     $this->assertDatabaseHas('model_has_roles', ['model_id' => $user->id, 'model_type' => $user->getMorphClass()]);
     $this->assertDatabaseHas('organization_role_user', ['organization_id' => $organization->id, 'user_id' => $user->id]);
     $this->getJson('/onboarding/status')->assertOk()->assertJsonPath('status', 'completed');
+    $this->get('/onboarding')->assertRedirect('/dashboard');
+    $this->get('/')->assertRedirect('/dashboard');
+
+    // The pre-installation cookie must not grant access, even with the original proof.
+    Auth::forgetGuards();
+    session()->flush();
+    $this->withCookie($sessionCookie, $originalSession);
+    $this->postJson('/onboarding/complete', $request)->assertConflict();
+    $this->assertGuest();
+    $this->get('/dashboard')->assertRedirect('/login');
     $this->get('/onboarding')->assertRedirect('/login');
     $this->get('/login')->assertOk();
-    $this->get('/')->assertRedirect('/login');
-    $this->postJson('/onboarding/complete', $request)->assertConflict();
     expect(User::count())->toBe(1)->and(Organization::count())->toBe(1);
+});
+
+it('does not authenticate when a later installation step rolls back', function (): void {
+    $status = $this->getJson('/onboarding/status')->assertOk();
+    $sessionCookie = config('session.cookie');
+    $this->withCredentials()->withCookie($sessionCookie, $status->getCookie($sessionCookie)->getValue());
+    $revision = $status->json('revision');
+    $steps = [
+        'account' => ['name' => 'Rollback admin', 'email' => 'rollback@example.test', 'password' => 'synthetic-test-password', 'password_confirmation' => 'synthetic-test-password'],
+        'catalog' => ['presets' => []],
+        'organization' => ['name' => 'Rollback organization', 'locale' => 'en'],
+        'storage_catalog' => ['presets' => []],
+        'item_catalog' => ['presets' => []],
+    ];
+    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $steps])->assertOk();
+    Organization::creating(fn () => throw new RuntimeException('Synthetic installation failure'));
+
+    $this->postJson('/onboarding/complete', ['revision' => $revision, 'steps' => $steps, 'proof' => $preview->json('proof')])->assertServiceUnavailable();
+    $this->assertGuest();
+    expect(User::count())->toBe(0)->and(Organization::count())->toBe(0);
+    $this->getJson('/onboarding/status')->assertOk()->assertJsonPath('status', 'pending');
 });
 
 it('does not allow first-run setup to claim an installation that already has an account', function (): void {
