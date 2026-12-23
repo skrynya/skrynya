@@ -1,5 +1,6 @@
 <?php
 
+use App\Onboarding\CatalogStep;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Skrynya\Laravel\LocalizationData\Models\Country;
@@ -39,7 +40,8 @@ it('uses package-owned global localization tables with Shortflake identifiers', 
     expect(Currency::whereCode('UAH')->exists())->toBeTrue();
 });
 
-it('registers the ready localization step without enabling installation onboarding globally', function (): void {
-    expect(config('onboarding.steps'))->toContain(LocalizationDataStep::class)
+it('uses localization inside the catalog step without registering an extra step or enabling installation globally', function (): void {
+    expect(config('onboarding.steps'))->toContain(CatalogStep::class)
+        ->and(config('onboarding.steps'))->not->toContain(LocalizationDataStep::class)
         ->and(app(Onboarding::class)->status())->toBe(['status' => 'disabled']);
 });

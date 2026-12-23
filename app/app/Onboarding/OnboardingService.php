@@ -15,6 +15,7 @@ final readonly class OnboardingService
         private Onboarding $onboarding,
         private StepRegistry $registry,
         private LocaleService $locales,
+        private CatalogPresetReader $catalogPresets,
     ) {}
 
     /**
@@ -61,6 +62,7 @@ final readonly class OnboardingService
             $catalog[$locale] = [
                 'countries' => $this->options($data['countries'], $locale),
                 'currencies' => $this->options($data['currencies'], $locale),
+                'groups' => $this->catalogPresets->groups($locale, $steps),
             ];
         }
 

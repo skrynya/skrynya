@@ -1,5 +1,21 @@
 <?php
 
+use App\Models\General\Icon;
+use App\Models\General\IconCategory;
+use App\Models\General\UnitOfMeasurement;
+use App\Models\General\UnitOfMeasurementType;
+use App\Models\Items\Brand;
+use App\Models\Items\Category;
+use App\Models\Items\CustomAttribute;
+use App\Models\Items\Item;
+use App\Models\Items\ItemType;
+use App\Models\Items\SerialNumber;
+use App\Models\Storage\Container;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\Equipment;
+use App\Models\Storage\EquipmentSection;
+use App\Models\Storage\EquipmentType;
+use App\Models\Storage\Shelf;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -26,7 +42,11 @@ it('redirects first access and blocks ordinary registration until setup succeeds
         ->has('setup.revision')
         ->has('setup.validateUrls.account')
         ->has('setup.validateUrls.organization')
-        ->has('setup.validateUrls.localization'));
+        ->missing('setup.validateUrls.localization')
+        ->has('setup.validateUrls.catalog')
+        ->has('setup.validateUrls.storage_catalog')
+        ->has('setup.validateUrls.item_catalog')
+        ->where('steps', ['account', 'catalog', 'organization', 'storage_catalog', 'item_catalog']));
 });
 
 it('completes actual installation atomically with the owner and selected reference data', function (): void {
@@ -44,11 +64,19 @@ it('completes actual installation atomically with the owner and selected referen
     $payload = [
         'account' => ['name' => 'Test Administrator', 'email' => 'admin@example.test', 'password' => 'synthetic-test-password', 'password_confirmation' => 'synthetic-test-password'],
         'organization' => ['name' => 'Test Organization', 'locale' => 'uk', 'icon' => 'warehouse', 'logo' => $logo],
-        'localization' => ['presets' => ['countries' => ['UA'], 'currencies' => ['EUR']]],
+        'catalog' => [
+            'reference' => ['countries' => ['UA'], 'currencies' => ['EUR']],
+            'presets' => ['unit_types' => ['weight', 'quantity'], 'units' => ['kg', 'pcs'], 'icons' => ['warehouse', 'microchip']],
+        ],
+        'storage_catalog' => ['presets' => ['container_types' => ['box'], 'equipment_types' => ['cabinet', 'rack']]],
+        'item_catalog' => ['presets' => ['brands' => ['Bosch'], 'categories' => ['Power Tools', 'Tools'], 'item_types' => ['common', 'serialized', 'digital'], 'custom_attributes' => ['voltage', 'battery_type', 'serial_number']]],
     ];
     $this->postJson('/onboarding/steps/account/validate', ['data' => $payload['account']])->assertOk();
-    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $payload])->assertOk()->assertDontSee('synthetic-test-password')->assertJsonPath('summary.organization.has_logo', true)->assertDontSee($logo);
-    expect(User::count())->toBe(0)->and(Organization::count())->toBe(0)->and(Country::count())->toBe(0);
+    foreach (['catalog', 'organization', 'storage_catalog', 'item_catalog'] as $step) {
+        $this->postJson('/onboarding/steps/'.$step.'/validate', ['data' => $payload[$step]])->assertOk();
+    }
+    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $payload])->assertOk()->assertDontSee('synthetic-test-password')->assertJsonPath('summary.organization.has_logo', true)->assertDontSee($logo)->assertJsonPath('summary.catalog.countries', 1)->assertJsonPath('summary.catalog.currencies', 2);
+    expect(User::count())->toBe(0)->and(Organization::count())->toBe(0)->and(Country::count())->toBe(0)->and(Icon::count())->toBe(0);
     $request = ['revision' => $revision, 'steps' => $payload, 'proof' => $preview->json('proof')];
     $this->postJson('/onboarding/complete', $request)->assertOk()->assertJsonPath('status', 'completed')->assertDontSee('synthetic-test-password');
 
@@ -66,6 +94,64 @@ it('completes actual installation atomically with the owner and selected referen
         ->and($user->organizations()->whereKey($organization->id)->exists())->toBeTrue()
         ->and(Country::whereCode('UA')->exists())->toBeTrue()
         ->and(Currency::orderBy('code')->pluck('code')->all())->toBe(['EUR', 'UAH']);
+    expect(UnitOfMeasurementType::count())->toBe(2)
+        ->and(UnitOfMeasurement::count())->toBe(2)
+        ->and(UnitOfMeasurement::where('short_name', 'kg')->firstOrFail()->unitType->code)->toBe('weight')
+        ->and(UnitOfMeasurement::where('short_name', 'pcs')->firstOrFail()->unitType->code)->toBe('quantity');
+    expect(Icon::orderBy('name')->pluck('name')->all())->toBe(['microchip', 'warehouse'])
+        ->and(Icon::firstOrFail()->id)->toBeGreaterThan(0)->toBeLessThanOrEqual(9007199254740991)
+        ->and(IconCategory::count())->toBe(0);
+    $brand = Brand::firstOrFail();
+    $category = Category::where('name', 'Power Tools')->firstOrFail();
+    expect(Brand::count())->toBe(1)->and(Category::count())->toBe(2)
+        ->and($brand->organization_id)->toBe($organization->id)
+        ->and($brand->color)->toBe('#e11d48')
+        ->and($category->organization_id)->toBe($organization->id)
+        ->and($category->parent->name)->toBe('Tools')
+        ->and($category->parent->organization_id)->toBe($organization->id)
+        ->and($category->getTranslation('name', 'uk'))->toBe('Електроінструмент')
+        ->and($category->image)->toBeNull();
+    app()->setLocale('uk');
+    $containerType = ContainerType::firstOrFail();
+    expect(ContainerType::count())->toBe(1)
+        ->and($containerType->organization_id)->toBe($organization->id)
+        ->and($containerType->code)->toBe('box')
+        ->and($containerType->toArray()['translated_name'])->toBe('Коробка')
+        ->and($containerType->toArray()['badge_class'])->toBeString()->not->toBeEmpty()
+        ->and($containerType->toArray()['is_active'])->toBeTrue()
+        ->and(Container::count())->toBe(0);
+    $equipmentType = EquipmentType::where('code', 'cabinet')->firstOrFail();
+    expect(EquipmentType::orderBy('code')->pluck('code')->all())->toBe(['cabinet', 'rack'])
+        ->and($equipmentType->organization_id)->toBe($organization->id)
+        ->and($equipmentType->toArray()['translated_name'])->toBe('Шафа')
+        ->and($equipmentType->badge_class)->toBeString()->not->toBeEmpty()
+        ->and($equipmentType->is_active)->toBeTrue()
+        ->and(Equipment::count())->toBe(0)
+        ->and(EquipmentSection::count())->toBe(0);
+    $serialized = ItemType::where('code', 'serialized')->firstOrFail();
+    $digital = ItemType::where('code', 'digital')->firstOrFail();
+    $voltage = CustomAttribute::where('code', 'voltage')->firstOrFail();
+    $battery = CustomAttribute::where('code', 'battery_type')->firstOrFail();
+    expect(ItemType::count())->toBe(3)->and(CustomAttribute::count())->toBe(3)
+        ->and($serialized->organization_id)->toBe($organization->id)
+        ->and($serialized->requires_serial_number)->toBeTrue()
+        ->and($digital->is_physical)->toBeFalse()
+        ->and($digital->can_attach_to_storage_locations)->toBeFalse()
+        ->and($serialized->customAttributes()->orderBy('code')->pluck('code')->all())->toBe(['battery_type', 'serial_number', 'voltage'])
+        ->and($voltage->applicableItemTypes()->orderBy('code')->pluck('code')->all())->toBe(['common', 'serialized'])
+        ->and($voltage->categories()->pluck('name')->all())->toBe(['Power Tools'])
+        ->and($battery->translated_options)->not->toBeEmpty()
+        ->and($battery->organization_id)->toBe($organization->id)
+        ->and(Item::count())->toBe(0)->and(SerialNumber::count())->toBe(0)->and(Shelf::count())->toBe(0);
+    $this->assertDatabaseHas('item_type_custom_attribute', ['organization_id' => $organization->id, 'item_type_id' => $serialized->id, 'custom_attribute_id' => $voltage->id]);
+    $weight = UnitOfMeasurementType::where('code', 'weight')->firstOrFail()->toArray();
+    $kilogram = UnitOfMeasurement::where('short_name', 'kg')->firstOrFail()->toArray();
+    expect($weight['translated_name'])->toBe('Вага')
+        ->and($weight['translated_description'])->toBeString()->not->toBeEmpty()
+        ->and($weight['badge_class'])->toBeString()->not->toBeEmpty()
+        ->and($weight['is_active'])->toBeTrue()
+        ->and($kilogram['translated_short_name'])->toBe('кг')
+        ->and($kilogram['translated_name'])->toBeString()->not->toBeEmpty();
     $this->assertDatabaseHas('model_has_roles', ['model_id' => $user->id, 'model_type' => $user->getMorphClass()]);
     $this->assertDatabaseHas('organization_role_user', ['organization_id' => $organization->id, 'user_id' => $user->id]);
     $this->getJson('/onboarding/status')->assertOk()->assertJsonPath('status', 'completed');
@@ -105,4 +191,60 @@ it('rejects a mismatched raster MIME type and overlarge dimensions', function ()
             'data' => ['name' => 'Invalid logo', 'locale' => 'en', 'logo' => $prefix.$encoded],
         ])->assertUnprocessable()->assertJsonPath('code', 'validation_failed');
     }
+});
+
+it('rejects a measurement unit without its required type or an unknown unit', function (): void {
+    foreach ([['unit_types' => [], 'units' => ['kg']], ['unit_types' => ['weight'], 'units' => ['not-shipped']]] as $selection) {
+        $this->postJson('/onboarding/steps/catalog/validate', ['data' => ['presets' => $selection]])
+            ->assertUnprocessable();
+    }
+    expect(UnitOfMeasurement::count())->toBe(0)->and(UnitOfMeasurementType::count())->toBe(0);
+});
+
+it('rejects invalid country and currency selections in the combined catalog step', function (): void {
+    foreach ([['countries' => ['ZZ']], ['currencies' => ['XXX-INVALID']], ['unexpected' => true]] as $reference) {
+        $this->postJson('/onboarding/steps/catalog/validate', ['data' => ['reference' => $reference, 'presets' => []]])
+            ->assertUnprocessable();
+    }
+    expect(Country::count())->toBe(0)->and(Currency::count())->toBe(0);
+});
+
+it('rejects icon names outside the shipped onboarding presets', function (): void {
+    $this->postJson('/onboarding/steps/catalog/validate', ['data' => ['presets' => ['icons' => ['not-in-catalog']]]])->assertUnprocessable();
+    expect(Icon::count())->toBe(0);
+});
+
+it('rejects an orphaned category or an unknown brand', function (): void {
+    foreach ([['categories' => ['Power Tools']], ['brands' => ['Not shipped']]] as $presets) {
+        $this->postJson('/onboarding/steps/item_catalog/validate', ['data' => ['presets' => $presets]])->assertUnprocessable();
+    }
+    expect(Brand::count())->toBe(0)->and(Category::count())->toBe(0);
+});
+
+it('rejects unknown container types and does not invent physical containers', function (): void {
+    foreach ([['container_types' => ['not-shipped']], ['containers' => ['invented']]] as $presets) {
+        $this->postJson('/onboarding/steps/storage_catalog/validate', ['data' => ['presets' => $presets]])->assertUnprocessable();
+    }
+    expect(ContainerType::count())->toBe(0)->and(Container::count())->toBe(0);
+});
+
+it('rejects unknown equipment types and does not create physical equipment or sections from user presets', function (): void {
+    foreach ([['equipment_types' => ['not-shipped']], ['equipments' => ['invented']], ['equipment_sections' => ['invented']]] as $presets) {
+        $this->postJson('/onboarding/steps/storage_catalog/validate', ['data' => ['presets' => $presets]])->assertUnprocessable();
+    }
+    expect(EquipmentType::count())->toBe(0)->and(Equipment::count())->toBe(0)->and(EquipmentSection::count())->toBe(0);
+});
+
+it('rejects unknown item types and attributes and physical inventory presets', function (): void {
+    foreach ([['item_types' => ['not-shipped']], ['custom_attributes' => ['not-shipped']], ['items' => ['invented']], ['serial_numbers' => ['invented']], ['shelfs' => ['invented']]] as $presets) {
+        $this->postJson('/onboarding/steps/item_catalog/validate', ['data' => ['presets' => $presets]])->assertUnprocessable();
+    }
+    expect(ItemType::count())->toBe(0)->and(CustomAttribute::count())->toBe(0)->and(Item::count())->toBe(0);
+});
+
+it('rejects reference groups submitted outside their registered step', function (): void {
+    foreach (['catalog' => ['equipment_types' => ['cabinet']], 'storage_catalog' => ['brands' => ['Bosch']], 'item_catalog' => ['units' => ['kg']]] as $step => $presets) {
+        $this->postJson('/onboarding/steps/'.$step.'/validate', ['data' => ['presets' => $presets]])->assertUnprocessable();
+    }
+    expect(User::count())->toBe(0)->and(Organization::count())->toBe(0);
 });

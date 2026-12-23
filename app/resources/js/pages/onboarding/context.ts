@@ -17,6 +17,7 @@ export type OnboardingState = {
     logoPending: boolean;
     selectedCountries: string[];
     selectedCurrencies: string[];
+    catalogSelections: Record<string, string[]>;
     mode: 'manual' | 'restore';
 };
 
@@ -34,6 +35,7 @@ type OnboardingContext = {
     state: OnboardingState;
     copy: ComputedRef<PreviewCopy>;
     catalog: ComputedRef<PreviewCatalog>;
+    currentStepKey: ComputedRef<string | undefined>;
     setup: ComputedRef<InstallationSetup | null>;
     busy: Ref<boolean>;
     reviewRows: ComputedRef<ReviewRow[]>;

@@ -5,13 +5,15 @@ export type InstallationSetup = {
     validateUrls: Record<string, string>;
 };
 
-export type InstallationSummary = {
-    localization?: {
-        countries: number;
-        currencies: number;
-        links: number;
-    };
-};
+export type InstallationSummary = Record<
+    string,
+    {
+        countries?: number;
+        currencies?: number;
+        links?: number;
+        presets?: { group: string; count: number; digest: string }[];
+    }
+>;
 
 export type InstallationPreview = {
     proof: string;

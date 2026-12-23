@@ -4,7 +4,21 @@ import type { InstallationSetup } from './installationApi';
 
 export type PreviewLocale = string;
 
-export type PresetOption = { value: string; label: string };
+export type PresetOption = {
+    value: string;
+    label: string;
+    icon?: string | null;
+    color?: string | null;
+    dependency?: { group: string; value: string };
+};
+
+export type PresetGroup = {
+    key: string;
+    step: string;
+    label: string;
+    icon: string | null;
+    options: PresetOption[];
+};
 
 export type ChoiceCopy = {
     choose: string;
@@ -13,6 +27,9 @@ export type ChoiceCopy = {
     select_all: string;
     clear: string;
     empty: string;
+    all_selected: string;
+    remove: string;
+    required: string;
 };
 
 export type PreviewCopy = {
@@ -24,6 +41,7 @@ export type PreviewCopy = {
         { label: string; title: string; description: string }
     >;
     configuration_error: string;
+    catalog_dependency_hint: string;
     installed_title: string;
     installed_description: string;
     validation_error: string;
@@ -76,6 +94,7 @@ export type PreviewCopy = {
 export type PreviewCatalog = {
     countries: PresetOption[];
     currencies: PresetOption[];
+    groups: PresetGroup[];
 };
 
 export type OnboardingProps = {

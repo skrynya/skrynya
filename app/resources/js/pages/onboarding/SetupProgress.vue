@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-    <ol class="mb-10 flex list-none p-0 sm:mb-12" :aria-label="label">
+    <ol class="mb-3 flex list-none p-0 sm:mb-12" :aria-label="label">
         <li
             v-for="(stage, index) in stages"
             :key="stage.key"
@@ -39,7 +39,13 @@ defineProps<{
                 />
                 <template v-else>{{ index + 1 }}</template>
             </span>
-            <span>{{ stage.label }}</span>
+            <span class="sr-only sm:not-sr-only">{{ stage.label }}</span>
         </li>
     </ol>
+    <p
+        class="mb-8 text-center text-xs text-muted-foreground sm:hidden"
+        aria-hidden="true"
+    >
+        {{ current + 1 }}/{{ stages.length }} · {{ stages[current]?.label }}
+    </p>
 </template>

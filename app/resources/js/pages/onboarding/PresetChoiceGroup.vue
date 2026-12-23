@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DynamicIcon from '@/components/DynamicIcon.vue';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import {
     PopoverRoot,
     PopoverTrigger,
@@ -10,7 +10,6 @@ import {
 import CountryFlag from '@/components/CountryFlag.vue';
 
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
     Collapsible,
     CollapsibleContent,
@@ -22,7 +21,9 @@ import type { ChoiceCopy, PresetOption } from './types';
 
 const props = defineProps<{
     title: string;
-    icon: 'flag' | 'coins';
+    icon: string;
+    flags?: boolean;
+    lockedValues?: readonly string[];
     options: PresetOption[];
     copy: ChoiceCopy;
 }>();
@@ -31,12 +32,25 @@ const selected = defineModel<string[]>({ required: true });
 const open = ref(false);
 const dropdownOpen = ref(false);
 const query = ref('');
+const searchContainer = ref<HTMLElement>();
+const trigger = ref<HTMLButtonElement>();
+const selectedSet = computed(() => new Set(selected.value));
+const lockedSet = computed(() => new Set(props.lockedValues ?? []));
+const available = computed(() =>
+    props.options.filter((option) => !selectedSet.value.has(option.value)),
+);
+const selectedOptions = computed(() =>
+    props.options.filter((option) => selectedSet.value.has(option.value)),
+);
+const canClear = computed(() =>
+    selected.value.some((value) => !lockedSet.value.has(value)),
+);
 watch(dropdownOpen, (value) => {
     if (!value) query.value = '';
 });
 const filtered = computed(() => {
     const term = query.value.trim().toLowerCase();
-    return [...props.options]
+    return [...available.value]
         .sort((a, b) => a.label.localeCompare(b.label))
         .filter(
             (option) =>
@@ -45,12 +59,30 @@ const filtered = computed(() => {
                 option.value.toLowerCase().includes(term),
         );
 });
-const toggle = (value: string, checked: boolean | 'indeterminate') => {
-    selected.value =
-        checked === true
-            ? [...new Set([...selected.value, value])]
-            : selected.value.filter((item) => item !== value);
-};
+async function choose(value: string) {
+    if (
+        selectedSet.value.has(value) ||
+        !available.value.some((option) => option.value === value)
+    )
+        return;
+    selected.value = [...selected.value, value];
+    query.value = '';
+    await nextTick();
+    searchContainer.value?.querySelector('input')?.focus();
+}
+
+async function remove(value: string) {
+    if (lockedSet.value.has(value)) return;
+    selected.value = selected.value.filter((item) => item !== value);
+    await nextTick();
+    trigger.value?.focus();
+}
+
+function clear() {
+    selected.value = selected.value.filter((value) =>
+        lockedSet.value.has(value),
+    );
+}
 </script>
 
 <template>
@@ -64,13 +96,7 @@ const toggle = (value: string, checked: boolean | 'indeterminate') => {
                 class="flex w-full items-center gap-2.5 px-3 py-3 text-left text-sm font-semibold"
             >
                 <DynamicIcon
-                    name="flag"
-                    v-if="icon === 'flag'"
-                    class="size-4 text-muted-foreground"
-                />
-                <DynamicIcon
-                    name="coins"
-                    v-else
+                    :name="icon"
                     class="size-4 text-muted-foreground"
                 />
                 <span class="flex-1">{{ title }}</span>
@@ -89,19 +115,14 @@ const toggle = (value: string, checked: boolean | 'indeterminate') => {
             <PopoverRoot v-model:open="dropdownOpen">
                 <PopoverTrigger as-child>
                     <button
+                        ref="trigger"
                         type="button"
                         :aria-label="title + ': ' + copy.choose"
                         class="flex h-11 w-full min-w-0 items-center gap-2.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-900 shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-sky-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
                     >
                         <span
                             class="flex size-6 shrink-0 items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
-                            ><DynamicIcon
-                                name="flag"
-                                v-if="icon === 'flag'"
-                                class="size-3.5" /><DynamicIcon
-                                name="coins"
-                                v-else
-                                class="size-3.5"
+                            ><DynamicIcon :name="icon" class="size-3.5"
                         /></span>
                         <span
                             class="min-w-0 flex-1 truncate text-left text-gray-600 dark:text-gray-300"
@@ -119,7 +140,7 @@ const toggle = (value: string, checked: boolean | 'indeterminate') => {
                         :side-offset="4"
                         class="z-50 w-[var(--reka-popover-trigger-width)] max-w-[calc(100vw-16px)] space-y-2 rounded-xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
                     >
-                        <div class="relative">
+                        <div ref="searchContainer" class="relative">
                             <DynamicIcon
                                 name="search"
                                 class="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground"
@@ -132,72 +153,91 @@ const toggle = (value: string, checked: boolean | 'indeterminate') => {
                             />
                         </div>
                         <div class="max-h-52 space-y-1 overflow-y-auto pr-1">
-                            <label
+                            <button
                                 v-for="option in filtered"
                                 :key="option.value"
-                                :class="
-                                    selected.includes(option.value)
-                                        ? 'bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:text-sky-200'
-                                        : 'hover:bg-gray-50 dark:hover:bg-gray-800/60'
-                                "
-                                class="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium"
+                                type="button"
+                                class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm font-medium hover:bg-gray-50 focus-visible:bg-sky-50 focus-visible:outline-none dark:hover:bg-gray-800/60 dark:focus-visible:bg-sky-950/60"
+                                @click="choose(option.value)"
                             >
-                                <Checkbox
-                                    :model-value="
-                                        selected.includes(option.value)
-                                    "
-                                    @update:model-value="
-                                        toggle(option.value, $event)
-                                    "
-                                />
                                 <CountryFlag
-                                    v-if="icon === 'flag'"
+                                    v-if="flags"
                                     :code="option.value"
                                 /><DynamicIcon
-                                    name="coins"
+                                    :name="option.icon || icon"
+                                    :fallback="icon"
+                                    :style="
+                                        option.color
+                                            ? { color: option.color }
+                                            : undefined
+                                    "
                                     v-else
                                     class="size-4 text-gray-400"
                                 /><span class="min-w-0 flex-1">{{
                                     option.label
                                 }}</span>
-                                <span class="text-xs text-muted-foreground">{{
-                                    option.value
-                                }}</span>
-                            </label>
+                                <span
+                                    v-if="option.label !== option.value"
+                                    class="text-xs text-muted-foreground"
+                                    >{{ option.value }}</span
+                                >
+                            </button>
                             <p
                                 v-if="!filtered.length"
                                 class="py-3 text-center text-sm text-muted-foreground"
                             >
-                                {{ copy.empty }}
+                                {{
+                                    available.length
+                                        ? copy.empty
+                                        : copy.all_selected
+                                }}
                             </p>
                         </div>
                     </PopoverContent>
                 </PopoverPortal>
             </PopoverRoot>
-            <div v-if="selected.length" class="flex flex-wrap gap-1.5">
-                <span
-                    v-for="option in options
-                        .filter((item) => selected.includes(item.value))
-                        .slice(0, 4)"
+            <ul
+                v-if="selectedOptions.length"
+                class="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto p-0.5"
+            >
+                <li
+                    v-for="option in selectedOptions"
                     :key="option.value"
                     class="inline-flex max-w-full items-center gap-1.5 rounded-md border border-sky-200 bg-sky-50 px-2 py-1 text-xs font-medium text-sky-800 dark:border-sky-800 dark:bg-sky-950/60 dark:text-sky-200"
                 >
-                    <CountryFlag
-                        v-if="icon === 'flag'"
-                        :code="option.value"
-                    />{{ option.label }}
-                </span>
-                <span
-                    v-if="selected.length > 4"
-                    class="rounded-md bg-gray-100 px-2 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300"
-                    >+{{ selected.length - 4 }}</span
-                >
-            </div>
+                    <CountryFlag v-if="flags" :code="option.value" />
+                    <DynamicIcon
+                        v-else
+                        :name="option.icon || icon"
+                        :fallback="icon"
+                        :style="
+                            option.color ? { color: option.color } : undefined
+                        "
+                        class="size-3.5 shrink-0"
+                    />
+                    <span class="min-w-0 break-words">{{ option.label }}</span>
+                    <button
+                        type="button"
+                        class="grid size-5 shrink-0 place-items-center rounded-sm hover:bg-sky-200 focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-sky-800"
+                        :disabled="lockedSet.has(option.value)"
+                        :aria-label="copy.remove.replace(':name', option.label)"
+                        :title="
+                            lockedSet.has(option.value)
+                                ? copy.required
+                                : copy.remove.replace(':name', option.label)
+                        "
+                        @click="remove(option.value)"
+                    >
+                        <DynamicIcon name="x" class="size-3.5" />
+                    </button>
+                </li>
+            </ul>
             <div class="flex flex-wrap gap-2">
                 <Button
                     type="button"
                     size="sm"
                     variant="outline"
+                    :disabled="!available.length"
                     @click="selected = options.map((option) => option.value)"
                     >{{ copy.select_all }}</Button
                 >
@@ -205,7 +245,8 @@ const toggle = (value: string, checked: boolean | 'indeterminate') => {
                     type="button"
                     size="sm"
                     variant="ghost"
-                    @click="selected = []"
+                    :disabled="!canClear"
+                    @click="clear"
                     >{{ copy.clear }}</Button
                 >
             </div>

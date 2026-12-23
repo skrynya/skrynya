@@ -3,12 +3,15 @@
 namespace App\Models\Storage;
 
 use App\Enums\StorageUnitOrderType;
+use App\Models\Items\Item;
+use App\Models\Pivots\InventoryPivot;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
@@ -44,6 +47,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property Carbon|null $updated_at
  * @property-read string $translated_name
  * @property-read string $translated_friendly_name
+ * @property-read Collection<int, Item> $items
  * @property-read Organization $organization
  * @property-read EquipmentType|null $equipmentType
  * @property-read Collection<int, EquipmentSection> $equipmentSections
@@ -77,5 +81,11 @@ class Equipment extends Model
     public function equipmentSections(): HasMany
     {
         return $this->hasMany(EquipmentSection::class, 'equipment_id')->orderBy('section');
+    }
+
+    /** @return BelongsToMany<Item, $this> */
+    public function items(): BelongsToMany
+    {
+        return $this->belongsToMany(Item::class, 'item_equipment')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
     }
 }

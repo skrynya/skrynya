@@ -30,6 +30,7 @@ export function useOnboarding(
         logoPending: false,
         selectedCountries: [],
         selectedCurrencies: [],
+        catalogSelections: {},
         mode: 'manual',
     });
     const copy = computed(() => props.copy[state.locale]);
@@ -65,6 +66,7 @@ export function useOnboarding(
             copy.value,
             preview.value,
             props.localization.available,
+            catalog.value,
         ),
     );
     const submitLabel = computed(() =>
@@ -90,6 +92,7 @@ export function useOnboarding(
         state,
         copy,
         catalog,
+        currentStepKey: computed(() => activeStep.value?.key),
         setup: computed(() => props.setup),
         busy,
         reviewRows,
@@ -113,7 +116,7 @@ export function useOnboarding(
         busy.value = true;
         error.value = null;
         try {
-            const steps = buildPayload(configuration, state);
+            const steps = buildPayload(configuration, state, catalog.value);
             if (step.key !== REVIEW_STEP) {
                 const validateUrl = props.setup.validateUrls[step.key];
                 if (!validateUrl) throw new InstallationRequestError('stale');

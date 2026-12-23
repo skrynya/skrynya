@@ -2,13 +2,15 @@
 
 namespace App\Models\Items;
 
-use App\Onboarding\CatalogStep;
+use App\Models\Pivots\InventoryPivot;
+use App\Onboarding\ItemCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
@@ -36,12 +38,13 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property Carbon|null $updated_at
  * @property-read string $translated_name
  * @property-read string $translated_name_plural
+ * @property-read Collection<int, CustomAttribute> $customAttributes
  * @property-read Organization $organization
  */
 #[Table('categories')]
 #[Fillable(['parent_id', 'name', 'icon', 'image', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_name_plural'])]
-#[OnboardingPreset(step: CatalogStep::POSITION, file: 'data/categories.json', key: 'name', group: 'categories', icon: 'folder')]
+#[OnboardingPreset(step: ItemCatalogStep::POSITION, file: 'data/categories.json', key: 'name', group: 'categories', icon: 'folder')]
 class Category extends Model
 {
     use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
@@ -58,5 +61,11 @@ class Category extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /** @return BelongsToMany<CustomAttribute, $this> */
+    public function customAttributes(): BelongsToMany
+    {
+        return $this->belongsToMany(CustomAttribute::class, 'category_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 }

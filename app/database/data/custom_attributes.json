@@ -1,0 +1,659 @@
+[
+    {
+        "name": "Voltage (V)",
+        "code": "voltage",
+        "type": "number",
+        "item_types": [
+            "common",
+            "serialized"
+        ],
+        "options": null,
+        "default_value": "220",
+        "icon": "zap",
+        "description": "Nominal electrical operating voltage in Volts.",
+        "translations": {
+            "uk": {
+                "name": "Напруга (В)",
+                "description": "Номінальна електрична напруга живлення у Вольтах."
+            },
+            "en": {
+                "name": "Voltage (V)",
+                "description": "Nominal electrical operating voltage in Volts."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 1,
+        "categories": [
+            "Електроінструмент",
+            "Мережеве обладнання"
+        ],
+        "tags": [
+            "electronics"
+        ]
+    },
+    {
+        "name": "Power (W)",
+        "code": "power_watts",
+        "type": "number",
+        "item_types": [
+            "common",
+            "serialized"
+        ],
+        "options": null,
+        "default_value": null,
+        "icon": "gauge",
+        "description": "Power consumption or output rating in Watts.",
+        "translations": {
+            "uk": {
+                "name": "Потужність (Вт)",
+                "description": "Номінальна споживана потужність у Ватах."
+            },
+            "en": {
+                "name": "Power (W)",
+                "description": "Power consumption or output rating in Watts."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 2,
+        "categories": [
+            "Електроінструмент"
+        ],
+        "tags": []
+    },
+    {
+        "name": "Battery Type",
+        "code": "battery_type",
+        "type": "select",
+        "item_types": [
+            "common",
+            "serialized"
+        ],
+        "options": [
+            "Li-Ion",
+            "LiFePO4",
+            "Ni-Cd",
+            "Ni-MH"
+        ],
+        "default_value": "Li-Ion",
+        "icon": "battery-charging",
+        "description": "Chemistry or battery cell standard.",
+        "translations": {
+            "uk": {
+                "name": "Тип акумулятора",
+                "description": "Тип акумуляторної батареї живлення.",
+                "options": {
+                    "Li-Ion": "Літій-іонний (Li-Ion)",
+                    "LiFePO4": "Літій-залізо-фосфатний (LiFePO4)",
+                    "Ni-Cd": "Нікель-кадмієвий (Ni-Cd)",
+                    "Ni-MH": "Нікель-метал-гідридний (Ni-MH)"
+                }
+            },
+            "en": {
+                "name": "Battery Type",
+                "description": "Chemistry or battery cell standard.",
+                "options": {
+                    "Li-Ion": "Lithium-ion (Li-Ion)",
+                    "LiFePO4": "Lithium Iron Phosphate (LiFePO4)",
+                    "Ni-Cd": "Nickel-cadmium (Ni-Cd)",
+                    "Ni-MH": "Nickel-metal hydride (Ni-MH)"
+                }
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 3,
+        "categories": [
+            "Електроінструмент"
+        ],
+        "tags": []
+    },
+    {
+        "name": "Warranty (Months)",
+        "code": "warranty_months",
+        "type": "number",
+        "item_types": null,
+        "options": null,
+        "default_value": "12",
+        "icon": "shield-check",
+        "description": "Manufacturer warranty duration in months.",
+        "translations": {
+            "uk": {
+                "name": "Гарантія (міс)",
+                "description": "Гарантійний термін у місяцях від виробника."
+            },
+            "en": {
+                "name": "Warranty (Months)",
+                "description": "Manufacturer warranty duration in months."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 4,
+        "categories": [
+            "Електроінструмент",
+            "Інструменти",
+            "Мережеве обладнання"
+        ],
+        "tags": [
+            "warranty"
+        ]
+    },
+    {
+        "name": "Waterproof",
+        "code": "is_waterproof",
+        "type": "boolean",
+        "item_types": null,
+        "options": null,
+        "default_value": null,
+        "icon": "droplet",
+        "description": "Certified water or moisture resistance (e.g. IP65+).",
+        "translations": {
+            "uk": {
+                "name": "Вологозахист",
+                "description": "Сертифікований захист від води або вологи (IP65+)."
+            },
+            "en": {
+                "name": "Waterproof",
+                "description": "Certified water or moisture resistance (e.g. IP65+)."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": false,
+        "is_active": true,
+        "sort_order": 5,
+        "categories": [
+            "Електроінструмент",
+            "Інструменти"
+        ],
+        "tags": [
+            "heavy-duty"
+        ]
+    },
+    {
+        "name": "Material",
+        "code": "material",
+        "type": "select",
+        "item_types": null,
+        "options": [
+            "Cotton",
+            "Steel",
+            "Carbon Steel",
+            "Zinc",
+            "Stainless Steel",
+            "Plastic",
+            "Nylon",
+            "Copper",
+            "Nitrile",
+            "Paper"
+        ],
+        "default_value": null,
+        "icon": "layers",
+        "description": "Primary manufacturing material.",
+        "translations": {
+            "uk": {
+                "name": "Матеріал",
+                "description": "Основний матеріал виготовлення.",
+                "options": {
+                    "Cotton": "Бавовна",
+                    "Steel": "Сталь",
+                    "Carbon Steel": "Вуглецева сталь",
+                    "Zinc": "Оцинкована сталь",
+                    "Stainless Steel": "Нержавіюча сталь",
+                    "Plastic": "Пластик",
+                    "Nylon": "Нейлон",
+                    "Copper": "Мідь",
+                    "Nitrile": "Нітрил",
+                    "Paper": "Папір"
+                }
+            },
+            "en": {
+                "name": "Material",
+                "description": "Primary manufacturing material.",
+                "options": {
+                    "Cotton": "Cotton",
+                    "Steel": "Steel",
+                    "Carbon Steel": "Carbon Steel",
+                    "Zinc": "Galvanized Zinc",
+                    "Stainless Steel": "Stainless Steel",
+                    "Plastic": "Plastic",
+                    "Nylon": "Nylon",
+                    "Copper": "Copper",
+                    "Nitrile": "Nitrile",
+                    "Paper": "Paper"
+                }
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 6,
+        "categories": [
+            "Кабелі",
+            "Кріплення",
+            "Витратні матеріали",
+            "Пакувальні матеріали",
+            "Будівельні матеріали"
+        ],
+        "tags": [
+            "fasteners",
+            "hardware"
+        ]
+    },
+    {
+        "name": "Color",
+        "code": "color",
+        "type": "select",
+        "item_types": null,
+        "options": [
+            "Black",
+            "White",
+            "Silver",
+            "Grey",
+            "Blue",
+            "Red",
+            "Yellow",
+            "Green",
+            "Transparent"
+        ],
+        "default_value": null,
+        "icon": "palette",
+        "description": "Primary visual color or finish.",
+        "translations": {
+            "uk": {
+                "name": "Колір",
+                "description": "Основний колір або покриття виробу.",
+                "options": {
+                    "Black": "Чорний",
+                    "White": "Білий",
+                    "Silver": "Сріблястий",
+                    "Grey": "Сірий",
+                    "Blue": "Синій",
+                    "Red": "Червоний",
+                    "Yellow": "Жовтий",
+                    "Green": "Зелений",
+                    "Transparent": "Прозорий"
+                }
+            },
+            "en": {
+                "name": "Color",
+                "description": "Primary visual color or finish.",
+                "options": {
+                    "Black": "Black",
+                    "White": "White",
+                    "Silver": "Silver",
+                    "Grey": "Grey",
+                    "Blue": "Blue",
+                    "Red": "Red",
+                    "Yellow": "Yellow",
+                    "Green": "Green",
+                    "Transparent": "Transparent"
+                }
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 7,
+        "categories": [],
+        "tags": []
+    },
+    {
+        "name": "Size",
+        "code": "size",
+        "type": "select",
+        "item_types": [
+            "common",
+            "variant",
+            "consumable"
+        ],
+        "options": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL",
+            "XXL"
+        ],
+        "default_value": null,
+        "icon": "ruler",
+        "description": "Standard garment or glove size specification.",
+        "translations": {
+            "uk": {
+                "name": "Розмір",
+                "description": "Стандартний розмір виробу або рукавичок.",
+                "options": {
+                    "XS": "Дуже малий (XS)",
+                    "S": "Малий (S)",
+                    "M": "Середній (M)",
+                    "L": "Великий (L)",
+                    "XL": "Дуже великий (XL)",
+                    "XXL": "Супер великий (XXL)"
+                }
+            },
+            "en": {
+                "name": "Size",
+                "description": "Standard garment or glove size specification.",
+                "options": {
+                    "XS": "Extra Small (XS)",
+                    "S": "Small (S)",
+                    "M": "Medium (M)",
+                    "L": "Large (L)",
+                    "XL": "Extra Large (XL)",
+                    "XXL": "Double Extra Large (XXL)"
+                }
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 8,
+        "categories": [
+            "Витратні матеріали"
+        ],
+        "tags": []
+    },
+    {
+        "name": "Weight (kg)",
+        "code": "weight_kg",
+        "type": "number",
+        "item_types": null,
+        "options": null,
+        "default_value": null,
+        "icon": "scale",
+        "description": "Net weight of the item in kilograms.",
+        "translations": {
+            "uk": {
+                "name": "Вага (кг)",
+                "description": "Вага нетто предмета в кілограмах."
+            },
+            "en": {
+                "name": "Weight (kg)",
+                "description": "Net weight of the item in kilograms."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 9,
+        "categories": [
+            "Будівельні матеріали"
+        ],
+        "tags": [
+            "heavy-duty",
+            "heavy"
+        ]
+    },
+    {
+        "name": "Port Count",
+        "code": "port_count",
+        "type": "number",
+        "item_types": [
+            "common",
+            "serialized"
+        ],
+        "options": null,
+        "default_value": null,
+        "icon": "network",
+        "description": "Number of network or connectivity ports.",
+        "translations": {
+            "uk": {
+                "name": "Кількість портів",
+                "description": "Кількість мережевих портів RJ-45 або SFP."
+            },
+            "en": {
+                "name": "Port Count",
+                "description": "Number of network or connectivity ports."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 10,
+        "categories": [
+            "Мережеве обладнання"
+        ],
+        "tags": [
+            "networking"
+        ]
+    },
+    {
+        "name": "Network Speed",
+        "code": "speed_gbps",
+        "type": "select",
+        "item_types": null,
+        "options": [
+            "100 Mbps",
+            "1 Gbps",
+            "2.5 Gbps",
+            "10 Gbps"
+        ],
+        "default_value": "1 Gbps",
+        "icon": "activity",
+        "description": "Maximum supported data transfer rate.",
+        "translations": {
+            "uk": {
+                "name": "Швидкість мережі",
+                "description": "Максимальна підтримувана швидкість передачі даних.",
+                "options": {
+                    "100 Mbps": "100 Мбіт/с",
+                    "1 Gbps": "1 Гбіт/с",
+                    "2.5 Gbps": "2.5 Гбіт/с",
+                    "10 Gbps": "10 Гбіт/с"
+                }
+            },
+            "en": {
+                "name": "Network Speed",
+                "description": "Maximum supported data transfer rate.",
+                "options": {
+                    "100 Mbps": "100 Mbps",
+                    "1 Gbps": "1 Gbps",
+                    "2.5 Gbps": "2.5 Gbps",
+                    "10 Gbps": "10 Gbps"
+                }
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 11,
+        "categories": [
+            "Мережеве обладнання",
+            "Кабелі"
+        ],
+        "tags": [
+            "networking"
+        ]
+    },
+    {
+        "name": "Diameter (mm)",
+        "code": "diameter_mm",
+        "type": "number",
+        "item_types": null,
+        "options": null,
+        "default_value": null,
+        "icon": "circle-dot",
+        "description": "Thread, drill bit, or fastener diameter in millimeters.",
+        "translations": {
+            "uk": {
+                "name": "Діаметр (мм)",
+                "description": "Діаметр різьби, свердла або дюбеля в міліметрах."
+            },
+            "en": {
+                "name": "Diameter (mm)",
+                "description": "Thread, drill bit, or fastener diameter in millimeters."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 12,
+        "categories": [
+            "Кріплення"
+        ],
+        "tags": [
+            "fasteners"
+        ]
+    },
+    {
+        "name": "Length (m)",
+        "code": "length_m",
+        "type": "number",
+        "item_types": null,
+        "options": null,
+        "default_value": null,
+        "icon": "ruler-horizontal",
+        "description": "Cable, wire, or tape length in meters.",
+        "translations": {
+            "uk": {
+                "name": "Довжина (м)",
+                "description": "Довжина кабелю або пакувальної стрічки в метрах."
+            },
+            "en": {
+                "name": "Length (m)",
+                "description": "Cable, wire, or tape length in meters."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 13,
+        "categories": [
+            "Кабелі",
+            "Пакувальні матеріали"
+        ],
+        "tags": []
+    },
+    {
+        "name": "Country of Origin",
+        "code": "country_of_origin",
+        "type": "country",
+        "item_types": null,
+        "options": null,
+        "default_value": null,
+        "icon": "globe",
+        "description": "Country where the item was manufactured.",
+        "translations": {
+            "uk": {
+                "name": "Країна виробництва",
+                "description": "Країна виготовлення або виробництва продукції."
+            },
+            "en": {
+                "name": "Country of Origin",
+                "description": "Country where the item was manufactured."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 14,
+        "categories": [],
+        "tags": []
+    },
+    {
+        "name": "Serial Number",
+        "code": "serial_number",
+        "type": "text",
+        "item_types": [
+            "serialized"
+        ],
+        "options": null,
+        "default_value": null,
+        "icon": "hash",
+        "description": "Unique manufacturer serial identifier.",
+        "translations": {
+            "uk": {
+                "name": "Серійний номер",
+                "description": "Унікальний серійний номер виробника."
+            },
+            "en": {
+                "name": "Serial Number",
+                "description": "Unique manufacturer serial identifier."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 15,
+        "categories": [],
+        "tags": []
+    },
+    {
+        "name": "Expiration Date",
+        "code": "expires_at",
+        "type": "date",
+        "item_types": [
+            "perishable"
+        ],
+        "options": null,
+        "default_value": null,
+        "icon": "calendar",
+        "description": "Product shelf life expiration date.",
+        "translations": {
+            "uk": {
+                "name": "Термін придатності",
+                "description": "Кінцевий термін придатності предмета."
+            },
+            "en": {
+                "name": "Expiration Date",
+                "description": "Product shelf life expiration date."
+            }
+        },
+        "is_required": true,
+        "is_filterable": true,
+        "is_searchable": false,
+        "is_active": true,
+        "sort_order": 16,
+        "categories": [],
+        "tags": []
+    },
+    {
+        "name": "Batch Number",
+        "code": "batch_number",
+        "type": "text",
+        "item_types": [
+            "perishable"
+        ],
+        "options": null,
+        "default_value": null,
+        "icon": "boxes",
+        "description": "Manufacturing lot or batch identifier.",
+        "translations": {
+            "uk": {
+                "name": "Номер партії",
+                "description": "Номер виробничої партії або лоту."
+            },
+            "en": {
+                "name": "Batch Number",
+                "description": "Manufacturing lot or batch identifier."
+            }
+        },
+        "is_required": false,
+        "is_filterable": true,
+        "is_searchable": true,
+        "is_active": true,
+        "sort_order": 17,
+        "categories": [],
+        "tags": []
+    }
+]

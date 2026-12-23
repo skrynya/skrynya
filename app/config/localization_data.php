@@ -11,10 +11,11 @@ return [
     'countries_file' => null,
     'currencies_file' => null,
     'onboarding' => [
-        'enabled' => true,
-        'step' => null, // One-based position; null appends after host steps.
+        // CatalogStep composes the package step; do not register a separate wizard step.
+        'enabled' => false,
+        'step' => null,
         'icons' => [
-            'countries' => 'flag',
+            'countries' => 'globe',
             'currencies' => 'coins',
         ],
     ],

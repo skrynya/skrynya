@@ -4,7 +4,16 @@ import LocalizationChoices from './LocalizationChoices.vue';
 import PresetChoiceGroup from '../PresetChoiceGroup.vue';
 import { useOnboardingContext } from '../context';
 
-const { state, copy, catalog } = useOnboardingContext();
+const { state, copy, catalog, currentStepKey } = useOnboardingContext();
+
+const groups = computed(() =>
+    catalog.value.groups.filter((group) => group.step === currentStepKey.value),
+);
+const hasDependencies = computed(() =>
+    groups.value.some((group) =>
+        group.options.some((option) => option.dependency),
+    ),
+);
 
 const requiredValues = computed(() => {
     const groups: Record<string, string[]> = {};
@@ -48,13 +57,13 @@ function select(group: string, values: string[]) {
 </script>
 
 <template>
-    <LocalizationChoices />
+    <LocalizationChoices v-if="currentStepKey === 'catalog'" />
     <template v-if="state.mode === 'manual'">
-        <p class="text-xs text-muted-foreground">
+        <p v-if="hasDependencies" class="text-xs text-muted-foreground">
             {{ copy.catalog_dependency_hint }}
         </p>
         <PresetChoiceGroup
-            v-for="group in catalog.groups"
+            v-for="group in groups"
             :key="group.key"
             :model-value="state.catalogSelections[group.key] ?? []"
             :title="group.label"
@@ -65,4 +74,10 @@ function select(group: string, values: string[]) {
             @update:model-value="select(group.key, $event)"
         />
     </template>
+    <p
+        v-else-if="currentStepKey !== 'catalog'"
+        class="text-sm text-muted-foreground"
+    >
+        {{ copy.backup_notice }}
+    </p>
 </template>

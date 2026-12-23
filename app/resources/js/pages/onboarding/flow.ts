@@ -3,7 +3,7 @@ import type { InstallationPreview } from './installationApi';
 import { stepRegistry } from './stepRegistry';
 import type { StepDefinition } from './stepRegistry';
 import type { LocaleOption } from '@/types/localization';
-import type { OnboardingProps, PreviewCopy } from './types';
+import type { OnboardingProps, PreviewCopy, PreviewCatalog } from './types';
 
 export const REVIEW_STEP = 'review';
 
@@ -67,9 +67,10 @@ export function localizedStages(flow: Flow | null, copy: PreviewCopy) {
 export function buildPayload(
     flow: Flow,
     state: OnboardingState,
+    catalog: PreviewCatalog,
 ): Record<string, object> {
     return Object.fromEntries(
-        flow.dataSteps.map((step) => [step.key, step.payload(state)]),
+        flow.dataSteps.map((step) => [step.key, step.payload(state, catalog)]),
     );
 }
 
@@ -79,10 +80,12 @@ export function buildReviewRows(
     copy: PreviewCopy,
     preview: InstallationPreview | null,
     locales: readonly LocaleOption[],
+    catalog: PreviewCatalog,
 ) {
     return (
         flow?.dataSteps.flatMap(
-            (step) => step.reviewRows?.(state, copy, preview, locales) ?? [],
+            (step) =>
+                step.reviewRows?.(state, copy, preview, locales, catalog) ?? [],
         ) ?? []
     );
 }

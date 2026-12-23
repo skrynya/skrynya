@@ -2,7 +2,7 @@
 
 namespace App\Models\Storage;
 
-use App\Onboarding\CatalogStep;
+use App\Onboarding\StorageCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -45,7 +45,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[Appends(['translated_name', 'translated_description'])]
 #[ExtraField('badge_class', cast: 'string')]
 #[ExtraField('is_active', cast: 'boolean', default: true)]
-#[OnboardingPreset(step: CatalogStep::POSITION, file: 'data/equipment_types.json', key: 'code', group: 'equipment_types', icon: 'archive')]
+#[OnboardingPreset(step: StorageCatalogStep::POSITION, file: 'data/equipment_types.json', key: 'code', group: 'equipment_types', icon: 'archive')]
 class EquipmentType extends Model
 {
     use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;

@@ -9,7 +9,7 @@ use Skrynya\Laravel\Onboarding\Services\ModelPresetRegistry;
 
 final readonly class CatalogPresetDependencies implements ValidationRule
 {
-    public function __construct(private ModelPresetRegistry $presets) {}
+    public function __construct(private ModelPresetRegistry $presets, private string $step) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
@@ -19,7 +19,7 @@ final readonly class CatalogPresetDependencies implements ValidationRule
             return;
         }
 
-        $selected = collect($this->presets->select('catalog', $value))->keyBy(fn ($selection) => $selection->preset->group);
+        $selected = collect($this->presets->select($this->step, $value))->keyBy(fn ($selection) => $selection->preset->group);
         $types = array_column($selected->get('unit_types')?->records ?? [], 'code');
         $units = $selected->get('units')?->records ?? [];
 

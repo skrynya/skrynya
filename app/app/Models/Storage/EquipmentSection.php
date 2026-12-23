@@ -5,8 +5,10 @@ namespace App\Models\Storage;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Measurements\Dimension;
@@ -35,6 +37,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read string $translated_friendly_name
  * @property-read Organization $organization
  * @property-read Equipment $equipment
+ * @property-read Collection<int, Shelf> $shelfs
  */
 #[Table('equipment_sections')]
 #[Fillable(['equipment_id', 'section', 'friendly_name', 'dimension', 'thickness', 'translations', 'extra'])]
@@ -79,5 +82,11 @@ class EquipmentSection extends Model
     public function equipment(): BelongsTo
     {
         return $this->belongsTo(Equipment::class, 'equipment_id');
+    }
+
+    /** @return HasMany<Shelf, $this> */
+    public function shelfs(): HasMany
+    {
+        return $this->hasMany(Shelf::class)->orderBy('order_position');
     }
 }

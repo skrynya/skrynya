@@ -1,0 +1,266 @@
+[
+    {
+        "name": "Standard",
+        "code": "common",
+        "description": "Regular physical inventory item with standard tracking.",
+        "icon": "package",
+        "color": "#64748b",
+        "badge_class": "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Звичайний",
+                "description": "Стандартний фізичний предмет зі звичайним обліком на складі."
+            },
+            "en": {
+                "name": "Standard",
+                "description": "Regular physical inventory item with standard tracking."
+            }
+        },
+        "custom_attributes": [
+            "voltage",
+            "power_watts",
+            "battery_type"
+        ]
+    },
+    {
+        "name": "Bundle",
+        "code": "bundle",
+        "description": "A kit or collection of items packaged together.",
+        "icon": "boxes",
+        "color": "#6366f1",
+        "badge_class": "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": true,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Комплект",
+                "description": "Набір або комплект предметів, що зберігаються та обліковуються разом."
+            },
+            "en": {
+                "name": "Bundle",
+                "description": "A kit or collection of items packaged together."
+            }
+        },
+        "custom_attributes": []
+    },
+    {
+        "name": "Container",
+        "code": "container",
+        "description": "Physical box or vessel that can hold other items or nested containers.",
+        "icon": "box",
+        "color": "#3b82f6",
+        "badge_class": "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": true,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Контейнерний",
+                "description": "Фізичний ящик або ємність, що може містити інші предмети або вкладені контейнери."
+            },
+            "en": {
+                "name": "Container",
+                "description": "Physical box or vessel that can hold other items or nested containers."
+            }
+        },
+        "custom_attributes": []
+    },
+    {
+        "name": "Digital",
+        "code": "digital",
+        "description": "Software licenses, downloadable assets, or digital services without physical storage.",
+        "icon": "binary",
+        "color": "#06b6d4",
+        "badge_class": "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
+        "is_physical": false,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": false,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Цифровий",
+                "description": "Ліцензії, цифрові ключі або послуги без фізичного розміщення на складі."
+            },
+            "en": {
+                "name": "Digital",
+                "description": "Software licenses, downloadable assets, or digital services without physical storage."
+            }
+        },
+        "custom_attributes": []
+    },
+    {
+        "name": "Variant",
+        "code": "variant",
+        "description": "Specific product variant (e.g. size, color) linked to a parent parent item.",
+        "icon": "split",
+        "color": "#a855f7",
+        "badge_class": "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": true,
+        "can_contain_items": false,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Варіант",
+                "description": "Модифікація предмета (колір, розмір тощо), привʼязана до батьківського предмета."
+            },
+            "en": {
+                "name": "Variant",
+                "description": "Specific product variant (e.g. size, color) linked to a parent parent item."
+            }
+        },
+        "custom_attributes": []
+    },
+    {
+        "name": "Combination",
+        "code": "combination",
+        "description": "Composite item built from multi-part configurable elements.",
+        "icon": "puzzle",
+        "color": "#8b5cf6",
+        "badge_class": "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": true,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Комбінація",
+                "description": "Складений предмет, зібраний із конфігурованих компонентів."
+            },
+            "en": {
+                "name": "Combination",
+                "description": "Composite item built from multi-part configurable elements."
+            }
+        },
+        "custom_attributes": []
+    },
+    {
+        "name": "Perishable",
+        "code": "perishable",
+        "description": "Goods with expiration dates that require shelf-life monitoring.",
+        "icon": "hourglass",
+        "color": "#f59e0b",
+        "badge_class": "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": false,
+        "requires_expiration_date": true,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Швидкопсувний",
+                "description": "Товари з обмеженим терміном придатності, що потребують контролю дати спливу."
+            },
+            "en": {
+                "name": "Perishable",
+                "description": "Goods with expiration dates that require shelf-life monitoring."
+            }
+        },
+        "custom_attributes": [
+            "expires_at",
+            "batch_number"
+        ]
+    },
+    {
+        "name": "Serialized",
+        "code": "serialized",
+        "description": "Individually serialized asset requiring unique serial number per unit.",
+        "icon": "hash",
+        "color": "#10b981",
+        "badge_class": "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": false,
+        "requires_serial_number": true,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Серійний",
+                "description": "Товар з індивідуальним серійним номером для кожної одиниці."
+            },
+            "en": {
+                "name": "Serialized",
+                "description": "Individually serialized asset requiring unique serial number per unit."
+            }
+        },
+        "custom_attributes": [
+            "serial_number",
+            "voltage",
+            "power_watts",
+            "battery_type"
+        ]
+    },
+    {
+        "name": "Consumable",
+        "code": "consumable",
+        "description": "Consumable or bulk material supporting fractional quantities.",
+        "icon": "sparkles",
+        "color": "#14b8a6",
+        "badge_class": "bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/20",
+        "is_physical": true,
+        "allows_fractional_quantity": true,
+        "requires_serial_number": false,
+        "requires_expiration_date": false,
+        "requires_parent": false,
+        "can_contain_items": false,
+        "supports_bundle_components": false,
+        "can_attach_to_storage_locations": true,
+        "is_active": true,
+        "translations": {
+            "uk": {
+                "name": "Витратний",
+                "description": "Витратний або ваговий/метражний матеріал з підтримкою дробової кількості."
+            },
+            "en": {
+                "name": "Consumable",
+                "description": "Consumable or bulk material supporting fractional quantities."
+            }
+        },
+        "custom_attributes": []
+    }
+]
