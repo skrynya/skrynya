@@ -1,4 +1,4 @@
-import type { OnboardingState } from './context';
+import type { OnboardingState, ReviewSection } from './context';
 import type { InstallationPreview } from './installationApi';
 import { stepRegistry } from './stepRegistry';
 import type { StepDefinition } from './stepRegistry';
@@ -74,18 +74,29 @@ export function buildPayload(
     );
 }
 
-export function buildReviewRows(
+export function buildReviewSections(
     flow: Flow | null,
     state: OnboardingState,
     copy: PreviewCopy,
     preview: InstallationPreview | null,
     locales: readonly LocaleOption[],
     catalog: PreviewCatalog,
-) {
+): ReviewSection[] {
     return (
-        flow?.dataSteps.flatMap(
-            (step) =>
-                step.reviewRows?.(state, copy, preview, locales, catalog) ?? [],
-        ) ?? []
+        flow?.dataSteps.flatMap((step) => {
+            const rows = (
+                step.reviewRows?.(state, copy, preview, locales, catalog) ?? []
+            ).filter((row) => row.value !== 0);
+            const stage = copy.stages[step.key];
+            if (!rows.length || !stage) return [];
+            return [
+                {
+                    key: step.key,
+                    label: stage.review_label ?? stage.label,
+                    icon: step.icon,
+                    rows,
+                },
+            ];
+        }) ?? []
     );
 }

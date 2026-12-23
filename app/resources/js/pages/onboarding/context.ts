@@ -31,6 +31,13 @@ export type ReviewRow = {
     image?: string;
 };
 
+export type ReviewSection = {
+    key: string;
+    label: string;
+    icon: string;
+    rows: ReviewRow[];
+};
+
 type OnboardingContext = {
     state: OnboardingState;
     copy: ComputedRef<PreviewCopy>;
@@ -38,7 +45,7 @@ type OnboardingContext = {
     currentStepKey: ComputedRef<string | undefined>;
     setup: ComputedRef<InstallationSetup | null>;
     busy: Ref<boolean>;
-    reviewRows: ComputedRef<ReviewRow[]>;
+    reviewSections: ComputedRef<ReviewSection[]>;
 };
 
 const key: InjectionKey<OnboardingContext> = Symbol('onboarding');

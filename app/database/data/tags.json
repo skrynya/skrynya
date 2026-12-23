@@ -1,0 +1,158 @@
+[
+    {
+        "name": "Heavy Duty",
+        "color": "#f97316",
+        "icon": "flame",
+        "translations": {
+            "uk": {
+                "name": "Посилений"
+            },
+            "en": {
+                "name": "Heavy Duty"
+            }
+        }
+    },
+    {
+        "name": "Warranty",
+        "color": "#10b981",
+        "icon": "badge",
+        "translations": {
+            "uk": {
+                "name": "Гарантія"
+            },
+            "en": {
+                "name": "Warranty"
+            }
+        }
+    },
+    {
+        "name": "Popular",
+        "color": "#ec4899",
+        "icon": "star",
+        "translations": {
+            "uk": {
+                "name": "Популярне"
+            },
+            "en": {
+                "name": "Popular"
+            }
+        }
+    },
+    {
+        "name": "Fasteners",
+        "color": "#6366f1",
+        "icon": "box",
+        "translations": {
+            "uk": {
+                "name": "Кріплення"
+            },
+            "en": {
+                "name": "Fasteners"
+            }
+        }
+    },
+    {
+        "name": "Networking",
+        "color": "#0ea5e9",
+        "icon": "wifi",
+        "translations": {
+            "uk": {
+                "name": "Мережеве обладнання"
+            },
+            "en": {
+                "name": "Networking"
+            }
+        }
+    },
+    {
+        "name": "Electronics",
+        "color": "#8b5cf6",
+        "icon": "cpu",
+        "translations": {
+            "uk": {
+                "name": "Електроніка"
+            },
+            "en": {
+                "name": "Electronics"
+            }
+        }
+    },
+    {
+        "name": "Hardware",
+        "color": "#64748b",
+        "icon": "hard-drive",
+        "translations": {
+            "uk": {
+                "name": "Обладнання"
+            },
+            "en": {
+                "name": "Hardware"
+            }
+        }
+    },
+    {
+        "name": "Heavy",
+        "color": "#ef4444",
+        "icon": "anchor",
+        "translations": {
+            "uk": {
+                "name": "Важкий вантаж"
+            },
+            "en": {
+                "name": "Heavy"
+            }
+        }
+    },
+    {
+        "name": "Consumable",
+        "color": "#eab308",
+        "icon": "droplet",
+        "translations": {
+            "uk": {
+                "name": "Витратні матеріали"
+            },
+            "en": {
+                "name": "Consumable"
+            }
+        }
+    },
+    {
+        "name": "Food",
+        "color": "#84cc16",
+        "icon": "apple",
+        "translations": {
+            "uk": {
+                "name": "Продукти харчування"
+            },
+            "en": {
+                "name": "Food"
+            }
+        }
+    },
+    {
+        "name": "Household",
+        "color": "#06b6d4",
+        "icon": "house",
+        "translations": {
+            "uk": {
+                "name": "Господарські товари"
+            },
+            "en": {
+                "name": "Household"
+            }
+        }
+    },
+    {
+        "name": "Shipping",
+        "color": "#64748b",
+        "icon": "package",
+        "translations": {
+            "uk": {
+                "name": "Доставка"
+            },
+            "en": {
+                "name": "Shipping"
+            }
+        }
+    }
+]

@@ -38,7 +38,12 @@ export type PreviewCopy = {
     steps_label: string;
     stages: Record<
         string,
-        { label: string; title: string; description: string }
+        {
+            label: string;
+            title: string;
+            description: string;
+            review_label?: string;
+        }
     >;
     configuration_error: string;
     catalog_dependency_hint: string;

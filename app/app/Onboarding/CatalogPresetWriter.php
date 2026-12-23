@@ -9,6 +9,8 @@ use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\ItemType;
+use App\Models\Items\Tag;
+use App\Models\Stickers\PrintTemplate;
 use App\Models\Storage\ContainerType;
 use App\Models\Storage\EquipmentType;
 use LogicException;
@@ -31,7 +33,8 @@ final readonly class CatalogPresetWriter
 
         foreach ($preset->records as $record) {
             match ($preset->preset->model) {
-                Brand::class => $this->applyBrand($record, $context),
+                PrintTemplate::class => $this->applyPrintTemplate($record, $context),
+                Brand::class, Tag::class => $this->applyNamed($preset->preset->model, $record, $context),
                 ContainerType::class, EquipmentType::class, ItemType::class => $this->applyType($preset->preset->model, $record, $context),
                 CustomAttribute::class => $this->customAttributes->apply($record, $connection, $this->organizationId($context)),
                 Icon::class => Icon::on($connection)->firstOrCreate(['name' => $record['name']]),
@@ -45,13 +48,23 @@ final readonly class CatalogPresetWriter
         }
     }
 
-    private function applyBrand(array $record, SetupContext $context): void
+    private function applyPrintTemplate(array $record, SetupContext $context): void
     {
         $organization = $this->organizationId($context);
-        $brand = Brand::on($context->connection->getName())
+        $template = PrintTemplate::on($context->connection->getName())->where('organization_id', $organization)->firstOrNew(['name' => $record['name']]);
+        if (! $template->exists) {
+            $template->fill($record)->forceFill(['organization_id' => $organization, 'is_system' => true])->save();
+        }
+    }
+
+    /** @param class-string<Brand|Tag> $model */
+    private function applyNamed(string $model, array $record, SetupContext $context): void
+    {
+        $organization = $this->organizationId($context);
+        $entity = $model::on($context->connection->getName())
             ->where('organization_id', $organization)->firstOrNew(['name' => $record['name']]);
-        if (! $brand->exists) {
-            $brand->fill($record)->forceFill(['organization_id' => $organization])->save();
+        if (! $entity->exists) {
+            $entity->fill($record)->forceFill(['organization_id' => $organization])->save();
         }
     }
 

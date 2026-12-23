@@ -7,9 +7,9 @@ return [
     'stages' => [
         'account' => ['label' => 'Account', 'title' => 'Create an administrator', 'description' => 'Start with the administrator account for your inventory.'],
         'organization' => ['label' => 'Organization', 'title' => 'Set up your organization', 'description' => 'Choose an organization name and interface language.'],
-        'catalog' => ['label' => 'Global', 'title' => 'Global reference data', 'description' => 'Choose countries, currencies, measurement types, units and icons for the application.'],
-        'storage_catalog' => ['label' => 'Storage', 'title' => 'Storage reference data', 'description' => 'Choose container and equipment types for the new organization.'],
-        'item_catalog' => ['label' => 'Items', 'title' => 'Item reference data', 'description' => 'Choose brands, categories, item types and custom attributes for the new organization.'],
+        'catalog' => ['review_label' => 'Global reference data', 'label' => 'Global', 'title' => 'Global reference data', 'description' => 'Choose countries, currencies, measurement types, units and icons for the application.'],
+        'storage_catalog' => ['review_label' => 'Storage', 'label' => 'Storage', 'title' => 'Storage reference data', 'description' => 'Choose container and equipment types and print templates for the new organization.'],
+        'item_catalog' => ['review_label' => 'Item reference data', 'label' => 'Items', 'title' => 'Item reference data', 'description' => 'Choose brands, categories, item types, tags and custom attributes for the new organization.'],
         'review' => ['label' => 'Review', 'title' => 'Review your settings', 'description' => 'Review your selection before completing setup.'],
     ],
     'installed_title' => 'Setup complete',

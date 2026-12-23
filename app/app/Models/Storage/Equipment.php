@@ -4,7 +4,9 @@ namespace App\Models\Storage;
 
 use App\Enums\StorageUnitOrderType;
 use App\Models\Items\Item;
+use App\Models\Items\SerialNumber;
 use App\Models\Pivots\InventoryPivot;
+use App\Models\Relations\InventoryMorphs;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Measurements\Dimension;
@@ -48,6 +52,9 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read string $translated_name
  * @property-read string $translated_friendly_name
  * @property-read Collection<int, Item> $items
+ * @property-read Model|null $parent
+ * @property-read Collection<int, Container> $containers
+ * @property-read Collection<int, SerialNumber> $serialNumbers
  * @property-read Organization $organization
  * @property-read EquipmentType|null $equipmentType
  * @property-read Collection<int, EquipmentSection> $equipmentSections
@@ -60,6 +67,17 @@ class Equipment extends Model
     use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}', 'order_type' => StorageUnitOrderType::TOP_TO_BOTTOM->value, 'icon' => 'archive'];
+
+    protected static function booted(): void
+    {
+        static::saving(fn (Equipment $model) => InventoryMorphs::validate($model, 'parent_type', 'parent_id', InventoryMorphs::EQUIPMENT_PARENTS, nullable: false));
+    }
+
+    /** @return MorphTo<Model, $this> */
+    public function parent(): MorphTo
+    {
+        return InventoryMorphs::to($this, 'parent', 'parent_type', 'parent_id', InventoryMorphs::EQUIPMENT_PARENTS);
+    }
 
     protected function casts(): array
     {
@@ -87,5 +105,17 @@ class Equipment extends Model
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_equipment')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return MorphMany<Container, $this> */
+    public function containers(): MorphMany
+    {
+        return InventoryMorphs::many($this, Container::class, 'parent');
+    }
+
+    /** @return MorphMany<SerialNumber, $this> */
+    public function serialNumbers(): MorphMany
+    {
+        return InventoryMorphs::many($this, SerialNumber::class, 'location');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models\Items;
 
 use App\Enums\SerialNumberStatus;
+use App\Models\Relations\InventoryMorphs;
 use App\Models\Values\ExtraDimension;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
@@ -37,6 +39,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read bool $is_attached
+ * @property-read Model|null $location
  * @property-read Organization $organization
  * @property-read Item $item
  */
@@ -50,6 +53,17 @@ class SerialNumber extends Model
     use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}', 'status' => SerialNumberStatus::AVAILABLE->value];
+
+    protected static function booted(): void
+    {
+        static::saving(fn (SerialNumber $model) => InventoryMorphs::validate($model, 'location_type', 'location_id', InventoryMorphs::SERIAL_LOCATIONS, nullable: true));
+    }
+
+    /** @return MorphTo<Model, $this> */
+    public function location(): MorphTo
+    {
+        return InventoryMorphs::to($this, 'location', 'location_type', 'location_id', InventoryMorphs::SERIAL_LOCATIONS);
+    }
 
     protected function casts(): array
     {

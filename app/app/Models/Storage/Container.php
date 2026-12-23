@@ -3,7 +3,9 @@
 namespace App\Models\Storage;
 
 use App\Models\Items\Item;
+use App\Models\Items\SerialNumber;
 use App\Models\Pivots\InventoryPivot;
+use App\Models\Relations\InventoryMorphs;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -12,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Measurements\Dimension;
@@ -47,6 +51,8 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read string $translated_friendly_name
  * @property-read string|null $translated_description
  * @property-read Collection<int, Item> $items
+ * @property-read Model|null $parent
+ * @property-read Collection<int, SerialNumber> $serialNumbers
  * @property-read Organization $organization
  * @property-read ContainerType|null $containerType
  * @property-read Container|null $parentContainer
@@ -60,6 +66,17 @@ class Container extends Model
     use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}', 'container_type' => 'box', 'order_number' => 0, 'is_active' => true];
+
+    protected static function booted(): void
+    {
+        static::saving(fn (Container $model) => InventoryMorphs::validate($model, 'parent_type', 'parent_id', InventoryMorphs::CONTAINER_PARENTS, nullable: true));
+    }
+
+    /** @return MorphTo<Model, $this> */
+    public function parent(): MorphTo
+    {
+        return InventoryMorphs::to($this, 'parent', 'parent_type', 'parent_id', InventoryMorphs::CONTAINER_PARENTS);
+    }
 
     protected function casts(): array
     {
@@ -93,5 +110,11 @@ class Container extends Model
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_container')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return MorphMany<SerialNumber, $this> */
+    public function serialNumbers(): MorphMany
+    {
+        return InventoryMorphs::many($this, SerialNumber::class, 'location');
     }
 }

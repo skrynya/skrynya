@@ -2,11 +2,14 @@
 
 namespace App\Models\Items;
 
+use App\Models\General\Person;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\Pivots\InventoryPivot;
+use App\Models\Room\Room;
 use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
 use App\Models\Storage\Shelf;
+use App\Models\Storage\Vehicle;
 use App\Models\Values\ExtraDimension;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -54,7 +57,12 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read string $translated_name
  * @property-read string $translated_name_plural
  * @property-read string|null $translated_description
+ * @property-read Collection<int, Room> $rooms
+ * @property-read Collection<int, Vehicle> $vehicles
+ * @property-read Collection<int, Person> $persons
  * @property-read Organization $organization
+ * @property-read Collection<int, Tag> $tags
+ * @property-read Collection<int, ItemCollection> $collections
  * @property-read Brand|null $brand
  * @property-read Country|null $country
  * @property-read UnitOfMeasurement|null $unitOfMeasurement
@@ -140,5 +148,35 @@ class Item extends Model
     public function storageShelfs(): BelongsToMany
     {
         return $this->belongsToMany(Shelf::class, 'item_shelf')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Room, $this> */
+    public function rooms(): BelongsToMany
+    {
+        return $this->belongsToMany(Room::class, 'item_room')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Vehicle, $this> */
+    public function vehicles(): BelongsToMany
+    {
+        return $this->belongsToMany(Vehicle::class, 'item_vehicle')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Person, $this> */
+    public function persons(): BelongsToMany
+    {
+        return $this->belongsToMany(Person::class, 'item_person')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'item_tag_pivot')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return BelongsToMany<ItemCollection, $this> */
+    public function collections(): BelongsToMany
+    {
+        return $this->belongsToMany(ItemCollection::class, 'item_collection_pivot')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'position', 'extra', 'translations'])->withTimestamps();
     }
 }

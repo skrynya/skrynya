@@ -1,0 +1,145 @@
+[
+    {
+        "name": "Комплект для контейнера (1 велика + 4 QR)",
+        "description": "Велика детальна наліпка з вмістом для фронтальної частини та 4 компактні QR-коди для бокових сторін ящика.",
+        "entity_types": [
+            "container"
+        ],
+        "is_default": true,
+        "is_system": true,
+        "extra": {
+            "printer_type": "standard",
+            "sheet_template": "standard_cut",
+            "color_schema": "type_colored",
+            "barcode_type": "qr",
+            "options": {
+                "show_ean": true,
+                "show_image": true,
+                "image_position": "left",
+                "image_print_target": "both"
+            },
+            "items_config": [
+                {
+                    "id": "c_main",
+                    "label": "Головна наліпка (Велика)",
+                    "variant": "middle",
+                    "size": "large",
+                    "copies": 1
+                },
+                {
+                    "id": "c_qr",
+                    "label": "QR-код для боковин (4 шт)",
+                    "variant": "qr_only",
+                    "size": "small",
+                    "qr_count": "12",
+                    "copies": 4
+                }
+            ]
+        },
+        "translations": {
+            "uk": {
+                "name": "Комплект для контейнера (1 велика + 4 QR)",
+                "description": "Велика детальна наліпка з вмістом для фронтальної частини та 4 компактні QR-коди для бокових сторін ящика."
+            },
+            "en": {
+                "name": "Container set (1 large + 4 QR)",
+                "description": "Large detailed front label with contents and four compact side QR labels."
+            }
+        }
+    },
+    {
+        "name": "Маркування стелажа / шафи (1 середня + 2 QR)",
+        "description": "Середня наліпка для полиці/шафи та 2 додаткові QR-мітки.",
+        "entity_types": [
+            "equipment",
+            "shelf"
+        ],
+        "is_default": false,
+        "is_system": true,
+        "extra": {
+            "printer_type": "standard",
+            "sheet_template": "standard_cut",
+            "color_schema": "type_colored",
+            "barcode_type": "both",
+            "options": {
+                "show_ean": true,
+                "show_image": false
+            },
+            "items_config": [
+                {
+                    "id": "eq_main",
+                    "label": "Основна наліпка",
+                    "variant": "middle",
+                    "size": "medium",
+                    "copies": 1
+                },
+                {
+                    "id": "eq_qr",
+                    "label": "Додаткові QR",
+                    "variant": "qr_only",
+                    "size": "small",
+                    "qr_count": "24",
+                    "copies": 2
+                }
+            ]
+        },
+        "translations": {
+            "uk": {
+                "name": "Маркування стелажа / шафи (1 середня + 2 QR)",
+                "description": "Середня наліпка для полиці/шафи та 2 додаткові QR-мітки."
+            },
+            "en": {
+                "name": "Rack / cabinet labeling (1 medium + 2 QR)",
+                "description": "Medium shelf or cabinet label and two additional QR tags."
+            }
+        }
+    },
+    {
+        "name": "Товар з серійним номером (1 стандартна + 1 QR)",
+        "description": "Стандартна наліпка предмета зі штрихкодом та один компактний QR-код.",
+        "entity_types": [
+            "item",
+            "serial_number"
+        ],
+        "is_default": false,
+        "is_system": true,
+        "extra": {
+            "printer_type": "standard",
+            "sheet_template": "standard_cut",
+            "color_schema": "type_colored",
+            "barcode_type": "both",
+            "options": {
+                "show_ean": true,
+                "show_image": true,
+                "image_position": "left"
+            },
+            "items_config": [
+                {
+                    "id": "it_main",
+                    "label": "Товарна наліпка",
+                    "variant": "basic",
+                    "size": "medium",
+                    "copies": 1
+                },
+                {
+                    "id": "it_qr",
+                    "label": "Гарантійний QR-код",
+                    "variant": "qr_only",
+                    "size": "small",
+                    "qr_count": "40",
+                    "copies": 1
+                }
+            ]
+        },
+        "translations": {
+            "uk": {
+                "name": "Товар з серійним номером (1 стандартна + 1 QR)",
+                "description": "Стандартна наліпка предмета зі штрихкодом та один компактний QR-код."
+            },
+            "en": {
+                "name": "Serialized item (1 standard + 1 QR)",
+                "description": "Standard item label with barcode and one compact QR code."
+            }
+        }
+    }
+]

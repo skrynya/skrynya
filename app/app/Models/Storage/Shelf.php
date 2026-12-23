@@ -3,13 +3,16 @@
 namespace App\Models\Storage;
 
 use App\Models\Items\Item;
+use App\Models\Items\SerialNumber;
 use App\Models\Pivots\InventoryPivot;
+use App\Models\Relations\InventoryMorphs;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Measurements\Dimension;
@@ -35,6 +38,8 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property Carbon|null $updated_at
  * @property-read string $translated_name
  * @property-read string $translated_section
+ * @property-read Collection<int, Container> $containers
+ * @property-read Collection<int, SerialNumber> $serialNumbers
  * @property-read Organization $organization
  * @property-read EquipmentSection $equipmentSection
  * @property-read Collection<int, Item> $items
@@ -72,5 +77,17 @@ class Shelf extends Model
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_shelf')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return MorphMany<Container, $this> */
+    public function containers(): MorphMany
+    {
+        return InventoryMorphs::many($this, Container::class, 'parent');
+    }
+
+    /** @return MorphMany<SerialNumber, $this> */
+    public function serialNumbers(): MorphMany
+    {
+        return InventoryMorphs::many($this, SerialNumber::class, 'location');
     }
 }

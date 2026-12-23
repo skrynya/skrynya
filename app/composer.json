@@ -25,6 +25,7 @@
         "skrynya/laravel-measurements": "^2026.12.1",
         "skrynya/laravel-onboarding": "^2026.12.2",
         "skrynya/laravel-organizations": "^2026.12.3",
+        "skrynya/laravel-permissions": "^2026.12.1",
         "skrynya/laravel-settings": "^2026.12.1",
         "skrynya/laravel-shortflake": "^2026.12.2",
         "skrynya/laravel-translations": "^2026.12.1",

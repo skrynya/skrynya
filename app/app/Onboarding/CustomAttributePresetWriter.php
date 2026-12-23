@@ -5,6 +5,8 @@ namespace App\Onboarding;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\ItemType;
+use App\Models\Items\Tag;
+use Illuminate\Support\Str;
 use Skrynya\Laravel\Onboarding\Services\ModelPresetRegistry;
 
 final readonly class CustomAttributePresetWriter
@@ -45,6 +47,14 @@ final readonly class CustomAttributePresetWriter
                 }
             }
         }
-        // Tag declarations remain in the shipped JSON until the tags catalog is migrated.
+        // Older presets refer to tag names using slugs; preserve only selected organization tags.
+        if (! empty($record['tags'])) {
+            $names = array_map(fn (string $name) => Str::slug($name), $record['tags']);
+            foreach (Tag::on($connection)->where('organization_id', $organizationId)->get() as $tag) {
+                if (in_array(Str::slug($tag->name), $names, true) || in_array(Str::slug((string) $tag->getTranslation('name', 'uk')), $names, true)) {
+                    $attribute->tags()->attach($tag->id, ['organization_id' => $organizationId]);
+                }
+            }
+        }
     }
 }

@@ -10,6 +10,10 @@ use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Models\Items\ItemType;
 use App\Models\Items\SerialNumber;
+use App\Models\Items\Tag;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\Stickers\PrintTemplate;
 use App\Models\Storage\Container;
 use App\Models\Storage\ContainerType;
 use App\Models\Storage\Equipment;
@@ -68,8 +72,8 @@ it('completes actual installation atomically with the owner and selected referen
             'reference' => ['countries' => ['UA'], 'currencies' => ['EUR']],
             'presets' => ['unit_types' => ['weight', 'quantity'], 'units' => ['kg', 'pcs'], 'icons' => ['warehouse', 'microchip']],
         ],
-        'storage_catalog' => ['presets' => ['container_types' => ['box'], 'equipment_types' => ['cabinet', 'rack']]],
-        'item_catalog' => ['presets' => ['brands' => ['Bosch'], 'categories' => ['Power Tools', 'Tools'], 'item_types' => ['common', 'serialized', 'digital'], 'custom_attributes' => ['voltage', 'battery_type', 'serial_number']]],
+        'storage_catalog' => ['presets' => ['container_types' => ['box'], 'equipment_types' => ['cabinet', 'rack'], 'print_templates' => ['Комплект для контейнера (1 велика + 4 QR)']]],
+        'item_catalog' => ['presets' => ['brands' => ['Bosch'], 'categories' => ['Power Tools', 'Tools'], 'item_types' => ['common', 'serialized', 'digital'], 'tags' => ['Electronics', 'Warranty'], 'custom_attributes' => ['voltage', 'battery_type', 'serial_number']]],
     ];
     $this->postJson('/onboarding/steps/account/validate', ['data' => $payload['account']])->assertOk();
     foreach (['catalog', 'organization', 'storage_catalog', 'item_catalog'] as $step) {
@@ -140,10 +144,21 @@ it('completes actual installation atomically with the owner and selected referen
         ->and($serialized->customAttributes()->orderBy('code')->pluck('code')->all())->toBe(['battery_type', 'serial_number', 'voltage'])
         ->and($voltage->applicableItemTypes()->orderBy('code')->pluck('code')->all())->toBe(['common', 'serialized'])
         ->and($voltage->categories()->pluck('name')->all())->toBe(['Power Tools'])
+        ->and($voltage->tags()->pluck('name')->all())->toBe(['Electronics'])
+        ->and(Tag::count())->toBe(2)
+        ->and(Tag::where('name', 'Electronics')->firstOrFail()->organization_id)->toBe($organization->id)
         ->and($battery->translated_options)->not->toBeEmpty()
         ->and($battery->organization_id)->toBe($organization->id)
         ->and(Item::count())->toBe(0)->and(SerialNumber::count())->toBe(0)->and(Shelf::count())->toBe(0);
     $this->assertDatabaseHas('item_type_custom_attribute', ['organization_id' => $organization->id, 'item_type_id' => $serialized->id, 'custom_attribute_id' => $voltage->id]);
+    $template = PrintTemplate::firstOrFail();
+    expect(PrintTemplate::count())->toBe(1)
+        ->and($template->organization_id)->toBe($organization->id)
+        ->and($template->is_default)->toBeTrue()
+        ->and($template->is_system)->toBeTrue()
+        ->and($template->appliesTo('container'))->toBeTrue()
+        ->and($template->items_config[1]['copies'])->toBe(4)
+        ->and($template->getTranslation('name', 'en'))->toBe('Container set (1 large + 4 QR)');
     $weight = UnitOfMeasurementType::where('code', 'weight')->firstOrFail()->toArray();
     $kilogram = UnitOfMeasurement::where('short_name', 'kg')->firstOrFail()->toArray();
     expect($weight['translated_name'])->toBe('Вага')
@@ -152,6 +167,11 @@ it('completes actual installation atomically with the owner and selected referen
         ->and($weight['is_active'])->toBeTrue()
         ->and($kilogram['translated_short_name'])->toBe('кг')
         ->and($kilogram['translated_name'])->toBeString()->not->toBeEmpty();
+    expect($user->hasGlobalPermission('users.view'))->toBeTrue()
+        ->and($user->hasOrganizationPermission($organization, 'items.view'))->toBeTrue()
+        ->and($user->hasGlobalPermission('items.view'))->toBeFalse()
+        ->and($user->hasOrganizationPermission($organization, 'users.view'))->toBeFalse()
+        ->and(Role::where('name', 'administrator')->sole()->permissions()->count())->toBe(Permission::where('guard_name', 'web')->count());
     $this->assertDatabaseHas('model_has_roles', ['model_id' => $user->id, 'model_type' => $user->getMorphClass()]);
     $this->assertDatabaseHas('organization_role_user', ['organization_id' => $organization->id, 'user_id' => $user->id]);
     $this->getJson('/onboarding/status')->assertOk()->assertJsonPath('status', 'completed');
@@ -247,4 +267,14 @@ it('rejects reference groups submitted outside their registered step', function 
         $this->postJson('/onboarding/steps/'.$step.'/validate', ['data' => ['presets' => $presets]])->assertUnprocessable();
     }
     expect(User::count())->toBe(0)->and(Organization::count())->toBe(0);
+});
+
+it('rejects an unknown print template without accepting arbitrary print configuration', function (): void {
+    $this->postJson('/onboarding/steps/storage_catalog/validate', ['data' => ['presets' => ['print_templates' => ['not-shipped']]]])->assertUnprocessable();
+    expect(PrintTemplate::count())->toBe(0);
+});
+
+it('rejects tag names outside the seeded catalog', function (): void {
+    $this->postJson('/onboarding/steps/item_catalog/validate', ['data' => ['presets' => ['tags' => ['not-shipped']]]])->assertUnprocessable();
+    expect(Tag::count())->toBe(0);
 });

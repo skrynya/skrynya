@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\General\Notification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -29,6 +34,9 @@ use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Collection<int, Role> $roles
+ * @property-read Collection<int, Permission> $globalPermissions
+ * @property-read Collection<int, Notification> $inventoryNotifications
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -51,5 +59,32 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /** @return MorphToMany<Role, $this> */
+    public function roles(): MorphToMany
+    {
+        return $this->morphToMany(Role::class, 'model', 'model_has_roles', 'model_id', 'role_id');
+    }
+
+    /** @return MorphToMany<Permission, $this> */
+    public function globalPermissions(): MorphToMany
+    {
+        return $this->morphToMany(Permission::class, 'model', 'model_has_permissions', 'model_id', 'permission_id');
+    }
+
+    public function hasGlobalPermission(string $permission, string $guard = 'web'): bool
+    {
+        if ($this->globalPermissions()->where('permissions.name', $permission)->where('permissions.guard_name', $guard)->exists()) {
+            return true;
+        }
+
+        return $this->roles()->where('roles.guard_name', $guard)->whereHas('permissions', fn (Builder $query) => $query->where('permissions.name', $permission)->where('permissions.guard_name', $guard))->exists();
+    }
+
+    /** @return HasMany<Notification, $this> */
+    public function inventoryNotifications(): HasMany
+    {
+        return $this->hasMany(Notification::class, 'user_id');
     }
 }

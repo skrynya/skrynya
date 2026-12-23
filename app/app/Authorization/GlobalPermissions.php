@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Authorization;
+
+use Skrynya\Laravel\Permissions\Attributes\Permission;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+
+/** Initial permission definitions for the migrated domain. Policies enforce them separately. */
+#[Permission('users.view', scope: PermissionScope::Global)]
+#[Permission('users.create', scope: PermissionScope::Global)]
+#[Permission('users.edit', scope: PermissionScope::Global)]
+#[Permission('users.delete', scope: PermissionScope::Global)]
+#[Permission('roles.view', scope: PermissionScope::Global)]
+#[Permission('roles.create', scope: PermissionScope::Global)]
+#[Permission('roles.edit', scope: PermissionScope::Global)]
+#[Permission('roles.delete', scope: PermissionScope::Global)]
+#[Permission('permissions.view', scope: PermissionScope::Global)]
+#[Permission('permissions.create', scope: PermissionScope::Global)]
+#[Permission('permissions.edit', scope: PermissionScope::Global)]
+#[Permission('permissions.delete', scope: PermissionScope::Global)]
+#[Permission('organizations.view', scope: PermissionScope::Global)]
+#[Permission('organizations.create', scope: PermissionScope::Global)]
+#[Permission('organizations.edit', scope: PermissionScope::Global)]
+#[Permission('organizations.delete', scope: PermissionScope::Global)]
+#[Permission('countries.view', scope: PermissionScope::Global)]
+#[Permission('countries.create', scope: PermissionScope::Global)]
+#[Permission('countries.edit', scope: PermissionScope::Global)]
+#[Permission('countries.delete', scope: PermissionScope::Global)]
+#[Permission('currencies.view', scope: PermissionScope::Global)]
+#[Permission('currencies.create', scope: PermissionScope::Global)]
+#[Permission('currencies.edit', scope: PermissionScope::Global)]
+#[Permission('currencies.delete', scope: PermissionScope::Global)]
+#[Permission('units_of_measurement.view', scope: PermissionScope::Global)]
+#[Permission('units_of_measurement.create', scope: PermissionScope::Global)]
+#[Permission('units_of_measurement.edit', scope: PermissionScope::Global)]
+#[Permission('units_of_measurement.delete', scope: PermissionScope::Global)]
+#[Permission('unit_of_measurement_types.view', scope: PermissionScope::Global)]
+#[Permission('unit_of_measurement_types.create', scope: PermissionScope::Global)]
+#[Permission('unit_of_measurement_types.edit', scope: PermissionScope::Global)]
+#[Permission('unit_of_measurement_types.delete', scope: PermissionScope::Global)]
+#[Permission('icons.view', scope: PermissionScope::Global)]
+#[Permission('icons.create', scope: PermissionScope::Global)]
+#[Permission('icons.edit', scope: PermissionScope::Global)]
+#[Permission('icons.delete', scope: PermissionScope::Global)]
+#[Permission('settings.view', scope: PermissionScope::Global)]
+#[Permission('settings.edit', scope: PermissionScope::Global)]
+#[Permission('backups.view', scope: PermissionScope::Global)]
+#[Permission('backups.create', scope: PermissionScope::Global)]
+#[Permission('backups.restore', scope: PermissionScope::Global)]
+#[Permission('backups.delete', scope: PermissionScope::Global)]
+#[Permission('system_info.view', scope: PermissionScope::Global)]
+final class GlobalPermissions {}

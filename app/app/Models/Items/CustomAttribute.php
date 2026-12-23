@@ -59,6 +59,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read UnitOfMeasurement|null $unitOfMeasurement
  * @property-read Collection<int, ItemType> $applicableItemTypes
  * @property-read Collection<int, Category> $categories
+ * @property-read Collection<int, Tag> $tags
  */
 #[Table('custom_attributes')]
 #[Fillable(['name', 'code', 'type', 'item_types', 'options', 'unit_of_measurement_id', 'default_value', 'icon', 'description', 'is_required', 'is_filterable', 'is_searchable', 'is_active', 'sort_order', 'translations', 'extra'])]
@@ -68,7 +69,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[ExtraField('step', cast: 'float')]
 #[ExtraField('option_icons', cast: 'array')]
 #[ExtraField('option_colors', cast: 'array')]
-#[OnboardingPreset(step: ItemCatalogStep::POSITION, file: 'data/custom_attributes.json', key: 'code', group: 'custom_attributes', after: [ItemType::class, Category::class], icon: 'sliders-horizontal')]
+#[OnboardingPreset(step: ItemCatalogStep::POSITION, file: 'data/custom_attributes.json', key: 'code', group: 'custom_attributes', after: [ItemType::class, Category::class, Tag::class], icon: 'sliders-horizontal')]
 class CustomAttribute extends Model
 {
     use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
@@ -96,5 +97,11 @@ class CustomAttribute extends Model
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
+    }
+
+    /** @return BelongsToMany<Tag, $this> */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class, 'tag_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 }

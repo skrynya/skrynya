@@ -7,6 +7,8 @@ use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\ItemType;
+use App\Models\Items\Tag;
+use App\Models\Stickers\PrintTemplate;
 use App\Models\Storage\ContainerType;
 use App\Models\Storage\EquipmentType;
 use App\Onboarding\AccountStep;
@@ -28,11 +30,11 @@ return [
     'steps' => [AccountStep::class, CatalogStep::class, OrganizationStep::class, StorageCatalogStep::class, ItemCatalogStep::class],
 
     // Explicit list of Eloquent models annotated with OnboardingPreset.
-    'preset_models' => [UnitOfMeasurementType::class, UnitOfMeasurement::class, Icon::class, Brand::class, Category::class, ContainerType::class, EquipmentType::class, ItemType::class, CustomAttribute::class],
+    'preset_models' => [UnitOfMeasurementType::class, UnitOfMeasurement::class, Icon::class, Brand::class, Category::class, ContainerType::class, EquipmentType::class, PrintTemplate::class, ItemType::class, Tag::class, CustomAttribute::class],
     'preset_directory' => database_path(),
 
     // Increment whenever step semantics or preset contents change.
-    'flow_version' => '11',
+    'flow_version' => '14',
 
     // Host-owned page, not a package-provided design.
     'page' => '/onboarding',

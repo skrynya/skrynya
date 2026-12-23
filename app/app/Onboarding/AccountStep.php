@@ -4,10 +4,12 @@ namespace App\Onboarding;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\Bus;
 use Skrynya\Laravel\Onboarding\Contracts\OnboardingStep;
 use Skrynya\Laravel\Onboarding\Support\SetupContext;
-use Skrynya\Laravel\Shortflake\Shortflake;
+use Skrynya\Laravel\Permissions\Jobs\SyncPermissionsJob;
 
 final class AccountStep implements OnboardingStep
 {
@@ -45,15 +47,11 @@ final class AccountStep implements OnboardingStep
         $user->forceFill(['email_verified_at' => now()])->save();
 
         $db = $context->connection;
-        $role = $db->table('roles')->where('name', 'administrator')->where('guard_name', 'web')->value('id');
-        if ($role === null) {
-            $role = app(Shortflake::class)->next();
-            $db->table('roles')->insert(['id' => $role, 'name' => 'administrator', 'guard_name' => 'web', 'created_at' => now(), 'updated_at' => now()]);
-        }
-        $db->table('model_has_roles')->insert(['role_id' => $role, 'model_id' => $user->id, 'model_type' => $user->getMorphClass()]);
-        foreach ($db->table('permissions')->where('guard_name', 'web')->pluck('id') as $permission) {
-            $db->table('role_has_permissions')->insertOrIgnore(['role_id' => $role, 'permission_id' => $permission]);
-        }
+        // Synchronize both catalogs inside the installation transaction before granting permissions.
+        Bus::dispatchNow(new SyncPermissionsJob($db->getName()));
+        $role = Role::on($db->getName())->firstOrCreate(['name' => 'administrator', 'guard_name' => 'web']);
+        $user->roles()->attach($role->id);
+        $role->permissions()->syncWithoutDetaching($db->table('permissions')->where('guard_name', 'web')->pluck('id')->all());
         $context->put('user_id', $user->id);
     }
 }

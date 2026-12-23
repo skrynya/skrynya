@@ -3,7 +3,7 @@ import { provideOnboardingContext } from './context';
 import type { OnboardingState } from './context';
 import {
     buildPayload,
-    buildReviewRows,
+    buildReviewSections,
     localizedStages,
     resolveFlow,
     REVIEW_STEP,
@@ -59,8 +59,8 @@ export function useOnboarding(
                   description: copy.value.completed_description,
               };
     });
-    const reviewRows = computed(() =>
-        buildReviewRows(
+    const reviewSections = computed(() =>
+        buildReviewSections(
             flow.value,
             state,
             copy.value,
@@ -95,7 +95,7 @@ export function useOnboarding(
         currentStepKey: computed(() => activeStep.value?.key),
         setup: computed(() => props.setup),
         busy,
-        reviewRows,
+        reviewSections,
     });
 
     async function move(step: number) {
