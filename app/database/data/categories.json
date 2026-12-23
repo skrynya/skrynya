@@ -1,0 +1,171 @@
+[
+    {
+        "name": "Tools",
+        "parent_name": null,
+        "icon": "drill",
+        "translations": {
+            "uk": {
+                "name": "Інструменти"
+            },
+            "en": {
+                "name": "Tools"
+            }
+        }
+    },
+    {
+        "name": "Power Tools",
+        "parent_name": "Tools",
+        "icon": "plug",
+        "translations": {
+            "uk": {
+                "name": "Електроінструмент"
+            },
+            "en": {
+                "name": "Power Tools"
+            }
+        }
+    },
+    {
+        "name": "Consumables",
+        "parent_name": null,
+        "icon": "boxes",
+        "translations": {
+            "uk": {
+                "name": "Витратні матеріали"
+            },
+            "en": {
+                "name": "Consumables"
+            }
+        }
+    },
+    {
+        "name": "Fasteners",
+        "parent_name": "Consumables",
+        "icon": "box",
+        "translations": {
+            "uk": {
+                "name": "Кріплення"
+            },
+            "en": {
+                "name": "Fasteners"
+            }
+        }
+    },
+    {
+        "name": "Network Equipment",
+        "parent_name": null,
+        "icon": "server",
+        "translations": {
+            "uk": {
+                "name": "Мережеве обладнання"
+            },
+            "en": {
+                "name": "Network Equipment"
+            }
+        }
+    },
+    {
+        "name": "Cables",
+        "parent_name": "Network Equipment",
+        "icon": "plug",
+        "translations": {
+            "uk": {
+                "name": "Кабелі"
+            },
+            "en": {
+                "name": "Cables"
+            }
+        }
+    },
+    {
+        "name": "Building Materials",
+        "parent_name": null,
+        "icon": "brick-wall",
+        "translations": {
+            "uk": {
+                "name": "Будівельні матеріали"
+            },
+            "en": {
+                "name": "Building Materials"
+            }
+        }
+    },
+    {
+        "name": "Food Products",
+        "parent_name": null,
+        "icon": "apple",
+        "translations": {
+            "uk": {
+                "name": "Продукти харчування"
+            },
+            "en": {
+                "name": "Food Products"
+            }
+        }
+    },
+    {
+        "name": "Groceries",
+        "parent_name": "Food Products",
+        "icon": "bottle-wine",
+        "translations": {
+            "uk": {
+                "name": "Бакалія"
+            },
+            "en": {
+                "name": "Groceries"
+            }
+        }
+    },
+    {
+        "name": "Household Chemicals",
+        "parent_name": null,
+        "icon": "washing-machine",
+        "translations": {
+            "uk": {
+                "name": "Побутова хімія"
+            },
+            "en": {
+                "name": "Household Chemicals"
+            }
+        }
+    },
+    {
+        "name": "Packaging Materials",
+        "parent_name": null,
+        "icon": "package",
+        "translations": {
+            "uk": {
+                "name": "Пакувальні матеріали"
+            },
+            "en": {
+                "name": "Packaging Materials"
+            }
+        }
+    },
+    {
+        "name": "Game Consoles",
+        "parent_name": null,
+        "icon": "gamepad-2",
+        "translations": {
+            "uk": {
+                "name": "Ігрові консолі"
+            },
+            "en": {
+                "name": "Game Consoles"
+            }
+        }
+    },
+    {
+        "name": "Video Games",
+        "parent_name": "Game Consoles",
+        "icon": "disc",
+        "translations": {
+            "uk": {
+                "name": "Відеоігри"
+            },
+            "en": {
+                "name": "Video Games"
+            }
+        }
+    }
+]
