@@ -2,7 +2,7 @@
 
 namespace App\Models\Storage;
 
-use App\Enums\StorageUnitOrderType;
+use App\Enums\Storage\StorageUnitOrderType;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
 use App\Models\Pivots\InventoryPivot;

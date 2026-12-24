@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { usePasskeyRegister } from '@laravel/passkeys/vue';
 import { ref } from 'vue';
@@ -60,11 +61,11 @@ const handleCancel = () => {
 
 <template>
     <div v-if="!isSupported" class="text-sm text-muted-foreground">
-        Passkeys are not supported in this browser.
+        {{ __('security.passkeys_not_supported') }}
     </div>
 
     <Button v-else-if="!showForm" variant="outline" @click="showForm = true">
-        Add passkey
+        {{ __('security.add_passkey') }}
     </Button>
 
     <form
@@ -73,17 +74,17 @@ const handleCancel = () => {
         class="space-y-4 rounded-lg border border-border bg-muted/50 p-4"
     >
         <InputField
-            label="Passkey name"
+            :label="__('security.passkey_name')"
             id="passkey-name"
             type="text"
             v-model="name"
-            placeholder="e.g., MacBook Pro, iPhone"
+            :placeholder="__('security.passkey_name_placeholder')"
             class="mt-1 block w-full border-foreground/20"
             autofocus
         >
             <template #description>
                 <p class="text-xs text-muted-foreground">
-                    A name helps you identify this passkey later.
+                    {{ __('security.passkey_name_help') }}
                 </p>
             </template>
         </InputField>
@@ -92,10 +93,14 @@ const handleCancel = () => {
 
         <div class="flex gap-2">
             <Button type="submit" :disabled="isLoading || !name.trim()">
-                {{ isLoading ? 'Registering...' : 'Register passkey' }}
+                {{
+                    isLoading
+                        ? __('security.registering')
+                        : __('security.register_passkey')
+                }}
             </Button>
             <Button type="button" variant="ghost" @click="handleCancel">
-                Cancel
+                {{ __('security.cancel') }}
             </Button>
         </div>
     </form>

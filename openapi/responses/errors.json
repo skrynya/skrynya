@@ -1,0 +1,79 @@
+{
+  "401": {
+    "description": "Unauthenticated or invalid credentials",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "403": {
+    "description": "Forbidden or email not verified",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "404": {
+    "description": "Not found",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "409": {
+    "description": "Conflict or onboarding required",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "422": {
+    "description": "Validation failed",
+    "content": {
+      "application/json": {
+        "schema": {
+          "anyOf": [
+            {
+              "$ref": "../schemas/common.json#/ValidationError"
+            },
+            {
+              "$ref": "../schemas/common.json#/Error"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "429": {
+    "description": "Rate limited",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "503": {
+    "description": "Unavailable",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  }
+}

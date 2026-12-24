@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 
 import { computed } from 'vue';
@@ -9,9 +10,7 @@ type Props = {
     title?: string;
 };
 
-const props = withDefaults(defineProps<Props>(), {
-    title: 'Something went wrong.',
-});
+const props = defineProps<Props>();
 
 const uniqueErrors = computed(() => Array.from(new Set(props.errors)));
 </script>
@@ -19,7 +18,7 @@ const uniqueErrors = computed(() => Array.from(new Set(props.errors)));
 <template>
     <Alert variant="destructive">
         <DynamicIcon name="alert-circle" class="size-4" />
-        <AlertTitle>{{ title }}</AlertTitle>
+        <AlertTitle>{{ title ?? __('common_ui.error') }}</AlertTitle>
         <AlertDescription>
             <ul class="list-inside list-disc text-sm">
                 <li v-for="(error, index) in uniqueErrors" :key="index">

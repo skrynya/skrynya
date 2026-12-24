@@ -1,3 +1,4 @@
+import { __ } from '@/composables/useTranslation';
 import { useHttp } from '@inertiajs/vue3';
 import type { ComputedRef, Ref } from 'vue';
 import { computed, ref } from 'vue';
@@ -39,7 +40,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             qrCodeSvg.value = svg;
         } catch {
-            errors.value.push('Failed to fetch QR code');
+            errors.value.push(__('security.fetch_qr_failed'));
             qrCodeSvg.value = null;
         }
     };
@@ -52,7 +53,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
             manualSetupKey.value = key;
         } catch {
-            errors.value.push('Failed to fetch a setup key');
+            errors.value.push(__('security.fetch_key_failed'));
             manualSetupKey.value = null;
         }
     };
@@ -80,7 +81,7 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
                 recoveryCodes(),
             )) as string[];
         } catch {
-            errors.value.push('Failed to fetch recovery codes');
+            errors.value.push(__('security.fetch_recovery_failed'));
             recoveryCodesList.value = [];
         }
     };

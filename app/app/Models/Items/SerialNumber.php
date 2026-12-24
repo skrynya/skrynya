@@ -2,7 +2,7 @@
 
 namespace App\Models\Items;
 
-use App\Enums\SerialNumberStatus;
+use App\Enums\Items\SerialNumberStatus;
 use App\Models\Relations\InventoryMorphs;
 use App\Models\Values\ExtraDimension;
 use Illuminate\Database\Eloquent\Attributes\Appends;

@@ -2,7 +2,7 @@
 
 namespace App\Models\Items;
 
-use App\Enums\CustomAttributeType;
+use App\Enums\Items\CustomAttributeType;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\Pivots\InventoryPivot;
 use App\Onboarding\ItemCatalogStep;

@@ -2,7 +2,7 @@
 
 namespace App\Models\Location;
 
-use App\Enums\LocationType;
+use App\Enums\Location\LocationType;
 use App\Models\Floor\Floor;
 use App\Models\Relations\InventoryMorphs;
 use App\Models\Room\Room;

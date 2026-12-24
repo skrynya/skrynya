@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Forms\Attributes\DeleteConfirmation;
 use App\Models\General\Notification;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Organizations\Concerns\HasOrganizations;
 use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
@@ -38,12 +40,24 @@ use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
  * @property-read Collection<int, Permission> $globalPermissions
  * @property-read Collection<int, Notification> $inventoryNotifications
  */
+#[DeleteConfirmation(
+    titleKey: 'profile.delete_confirm_title',
+    descriptionKey: 'profile.delete_confirm_description',
+    confirmLabelKey: 'profile.delete_confirm_button',
+    cancelLabelKey: 'profile.cancel',
+    passwordLabelKey: 'profile.password',
+)]
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
+    /** @use HasApiTokens<PersonalAccessToken> */
+    use HasApiTokens;
+
+    use HasExtraData, HasOrganizations, HasShortflakeId, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
     /** @use HasFactory<UserFactory> */
-    use HasExtraData, HasFactory, HasOrganizations, HasShortflakeId, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory;
 
     protected $attributes = ['extra' => '{}'];
 

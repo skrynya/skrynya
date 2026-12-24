@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
@@ -12,24 +13,23 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Confirm password',
-        description:
-            'This is a secure area of the application. Please confirm your password before continuing.',
+        title: 'auth_ui.confirm_password',
+        description: 'auth_ui.confirm_description',
     },
 });
 </script>
 
 <template>
-    <Head title="Confirm password" />
+    <Head :title="__('auth_ui.confirm_password')" />
 
     <PasskeyVerify
         :routes="{
             options: confirmOptions(),
             submit: confirmStore(),
         }"
-        label="Confirm with passkey"
-        loading-label="Confirming..."
-        separator="Or confirm with password"
+        :label="__('auth_ui.confirm_passkey')"
+        loading-:label="__('auth_ui.confirming')"
+        :separator="__('auth_ui.or_password')"
     />
 
     <Form
@@ -39,7 +39,7 @@ defineOptions({
     >
         <div class="space-y-6">
             <InputField
-                label="Password"
+                :label="__('profile.password')"
                 type="password"
                 :error="errors.password"
                 id="password"
@@ -56,9 +56,10 @@ defineOptions({
                     :disabled="processing"
                     data-test="confirm-password-button"
                 >
-                    <Spinner v-if="processing" />
-                    Confirm password
-                </Button>
+                    <Spinner v-if="processing" />{{
+                        __('auth_ui.confirm_password')
+                    }}</Button
+                >
             </div>
         </div>
     </Form>

@@ -1,3 +1,4 @@
+import type { WorkspaceData } from './workspace';
 import type { LocalizationProps } from './localization';
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
@@ -20,8 +21,10 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             localization: LocalizationProps;
+            translations: Record<string, string>;
             auth: Auth;
-            sidebarOpen: boolean;
+            workspace: WorkspaceData | null;
+            iconChoices: string[];
             [key: string]: unknown;
         };
     }

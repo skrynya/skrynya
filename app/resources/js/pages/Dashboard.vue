@@ -1,47 +1,57 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import PlaceholderPattern from '@/components/PlaceholderPattern.vue';
+import { computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { show } from '@/routes/organizations';
 import { dashboard } from '@/routes';
+import OrganizationAvatar from '@/components/workspace/OrganizationAvatar.vue';
 
 defineOptions({
-    layout: {
-        breadcrumbs: [
-            {
-                title: 'Dashboard',
-                href: dashboard(),
-            },
-        ],
-    },
+    layout: { breadcrumbs: [{ title: 'Dashboard', href: dashboard() }] },
 });
+const page = usePage();
+const workspace = computed(() => page.props.workspace);
+const organization = computed(() =>
+    workspace.value?.organizations.find(
+        ({ id }) => id === workspace.value?.activeOrganizationId,
+    ),
+);
 </script>
 
 <template>
-    <Head title="Dashboard" />
-
-    <div
-        class="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4"
-    >
-        <div class="grid auto-rows-min gap-4 md:grid-cols-3">
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
+    <template v-if="workspace">
+        <Head :title="workspace.copy.dashboard_title" />
+        <div class="max-w-9xl mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
+            <h1
+                class="text-2xl font-bold tracking-tight text-gray-800 md:text-3xl dark:text-gray-100"
             >
-                <PlaceholderPattern />
-            </div>
+                {{ workspace.copy.dashboard_title }}
+            </h1>
             <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
+                class="mt-6 flex items-center gap-4 rounded-xl border border-border bg-card p-5 shadow-xs"
             >
-                <PlaceholderPattern />
-            </div>
-            <div
-                class="relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border"
-            >
-                <PlaceholderPattern />
+                <OrganizationAvatar :organization="organization" />
+                <div class="min-w-0">
+                    <h2
+                        class="truncate text-lg font-semibold text-card-foreground"
+                    >
+                        <Link
+                            v-if="
+                                organization &&
+                                workspace.canViewActiveOrganization
+                            "
+                            :href="show(organization.id)"
+                            class="hover:text-brand hover:underline"
+                            >{{ organization.name }}</Link
+                        >
+                        <template v-else>{{
+                            organization?.name ?? workspace.copy.no_organization
+                        }}</template>
+                    </h2>
+                    <p class="text-sm text-muted-foreground">
+                        {{ workspace.copy.dashboard_description }}
+                    </p>
+                </div>
             </div>
         </div>
-        <div
-            class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border"
-        >
-            <PlaceholderPattern />
-        </div>
-    </div>
+    </template>
 </template>

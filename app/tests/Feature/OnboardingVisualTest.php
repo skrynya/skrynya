@@ -11,6 +11,7 @@ use Skrynya\Laravel\LocalizationData\Models\Country;
 use Skrynya\Laravel\LocalizationData\Models\Currency;
 
 it('renders only a read-only local onboarding visual preview', function (): void {
+    $brands = json_decode(file_get_contents(database_path('data/brands.json')), true, flags: JSON_THROW_ON_ERROR);
     $this->get(route('onboarding.show'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('onboarding/Index')
         ->where('steps', ['account', 'catalog', 'organization', 'storage_catalog', 'item_catalog'])
@@ -28,9 +29,9 @@ it('renders only a read-only local onboarding visual preview', function (): void
         ->has('catalog.uk.groups.2.options', 96)
         ->where('catalog.uk.groups.2.options.0.icon', 'warehouse')
         ->where('catalog.uk.groups.6.label', 'Бренди')
-        ->has('catalog.uk.groups.6.options', 8)
-        ->where('catalog.uk.groups.6.options.0.icon', 'award')
-        ->where('catalog.uk.groups.6.options.0.color', '#e11d48')
+        ->has('catalog.uk.groups.6.options', count($brands))
+        ->where('catalog.uk.groups.6.options.0.icon', $brands[0]['icon'])
+        ->where('catalog.uk.groups.6.options.0.color', $brands[0]['color'])
         ->where('catalog.uk.groups.7.label', 'Категорії')
         ->has('catalog.uk.groups.7.options', 13)
         ->where('catalog.uk.groups.7.options.1.label', 'Електроінструмент')

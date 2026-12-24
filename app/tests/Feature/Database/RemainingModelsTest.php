@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\NotificationType;
+use App\Enums\Notifications\NotificationType;
 use App\Models\General\Notification;
 use App\Models\Items\Item;
 use App\Models\Items\ItemCollection;

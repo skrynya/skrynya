@@ -17,6 +17,8 @@ services:
         condition: service_healthy
     environment:
       APP_URL: http://localhost:${SKRYNYA_HTTP_PORT:-8087}
+      API_DOMAIN: ${API_DOMAIN:-api.localhost}
+      API_CORS_ALLOWED_ORIGINS: http://localhost:${SKRYNYA_SWAGGER_PORT:-8089}
       APP_KEY: ${SKRYNYA_DEV_APP_KEY:-}
       APP_ENV: local
       APP_DEBUG: "true"
@@ -39,6 +41,7 @@ services:
       - "127.0.0.1:${SKRYNYA_VITE_PORT:-5174}:${SKRYNYA_VITE_PORT:-5174}"
     volumes:
       - ../../app:/app
+      - ../../openapi:/openapi:ro
       - ./config/development.env:/app/.env:ro
       - vendor:/app/vendor
       - node_modules:/app/node_modules
@@ -48,6 +51,16 @@ services:
     healthcheck:
       start_period: 10m
     stop_grace_period: 75s
+  swagger:
+    image: swaggerapi/swagger-ui:v5.36.0
+    environment:
+      SWAGGER_JSON_URL: /openapi/openapi.json
+      VALIDATOR_URL: none
+      PERSIST_AUTHORIZATION: "false"
+    ports:
+      - "127.0.0.1:${SKRYNYA_SWAGGER_PORT:-8089}:8080"
+    volumes:
+      - ../../openapi:/usr/share/nginx/html/openapi:ro
   database:
     image: postgres:18.6-alpine
     environment:

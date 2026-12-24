@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Authorization;
+
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Skrynya\Laravel\BackgroundTasks\Contracts\TaskAuthorizer;
+use Skrynya\Laravel\BackgroundTasks\Data\TaskDefinition;
+use Skrynya\Laravel\BackgroundTasks\Data\TaskScope;
+use Skrynya\Laravel\BackgroundTasks\Enums\TaskAction;
+use Skrynya\Laravel\BackgroundTasks\Enums\TaskScopeType;
+
+final class BackgroundTaskAuthorizer implements TaskAuthorizer
+{
+    public function allows(Authenticatable $user, TaskAction $action, TaskScope $scope, TaskDefinition $task): bool
+    {
+        if (! $user instanceof User || $task->metadata->scope !== $scope->type) {
+            return false;
+        }
+
+        $permission = $task->permissionFor($action);
+
+        if ($scope->type === TaskScopeType::Global) {
+            return $user->hasGlobalPermission($permission);
+        }
+
+        $id = filter_var($scope->id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false || (string) $id !== $scope->id) {
+            return false;
+        }
+
+        $organization = $user->organizations()->whereKey($id)->first();
+
+        return $organization !== null && $user->hasOrganizationPermission($organization, $permission);
+    }
+}

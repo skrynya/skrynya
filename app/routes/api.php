@@ -1,0 +1,29 @@
+<?php
+
+use App\Http\Middleware\EnsureOnboardingCompleted;
+use App\Http\Middleware\ResolveLocale;
+use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\CheckAbilities;
+
+$domain = config('api.domain');
+if (! is_string($domain) || $domain === '') {
+    return;
+}
+if (filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false || ! str_contains($domain, '.') || strcasecmp($domain, (string) parse_url(config('app.url'), PHP_URL_HOST)) === 0) {
+    throw new LogicException('API_DOMAIN must be a hostname distinct from APP_URL, without scheme or port.');
+}
+
+Route::domain($domain)->name('api.v1.')->middleware([EnsureOnboardingCompleted::class, 'throttle:120,1'])->group(function (): void {
+    require __DIR__.'/api/v1/auth.php';
+    Route::middleware(['auth:sanctum', CheckAbilities::class.':mobile', ResolveLocale::class])->group(function (): void {
+        require __DIR__.'/api/v1/profile.php';
+        Route::middleware('verified')->group(function (): void {
+            require __DIR__.'/api/v1/organizations.php';
+            require __DIR__.'/api/v1/access.php';
+            require __DIR__.'/api/v1/system-settings.php';
+            Route::prefix('background-tasks')->name('background-tasks.')->group(function (): void {
+                require __DIR__.'/background-task-endpoints.php';
+            });
+        });
+    });
+});

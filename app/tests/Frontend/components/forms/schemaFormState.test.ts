@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vite-plus/test';
+import type { FormSchema, SchemaField } from '@/types/form-schema';
+import {
+    validFormSchema,
+    schemaValues,
+    writableSchemaValues,
+    schemaFormPayload,
+    schemaTranslations,
+    schemaFieldErrorKey,
+    unhandledSchemaErrors,
+} from '@/components/forms/schemaFormState';
+
+function field(
+    key: string,
+    component = 'input',
+    extra: Partial<SchemaField> = {},
+): SchemaField {
+    return {
+        key,
+        component,
+        label: key,
+        order: 0,
+        required: false,
+        readOnly: false,
+        disabled: false,
+        translatable: false,
+        group: 'general',
+        placeholder: null,
+        description: null,
+        props: {},
+        options: [],
+        ...extra,
+    };
+}
+function schema(...fields: SchemaField[]): FormSchema {
+    return { version: 1, mode: 'edit', fields };
+}
+const full = { icons: true, logos: true };
+
+describe('schema form state', () => {
+    it('supports organization component types only with the necessary picker context', () => {
+        const definition = schema(
+            field('name'),
+            field('description', 'textarea'),
+            field('icon', 'icon-picker'),
+            field('accent_color', 'accent-color'),
+            field('logo', 'logo-picker'),
+        );
+        expect(validFormSchema(definition, 'edit', full)).toBe(true);
+        expect(validFormSchema(definition, 'create', full)).toBe(false);
+        expect(
+            validFormSchema(definition, 'edit', { icons: false, logos: true }),
+        ).toBe(false);
+        expect(
+            validFormSchema(definition, 'edit', { icons: true, logos: false }),
+        ).toBe(false);
+        expect(
+            validFormSchema(schema(field('x', 'unknown')), 'edit', full),
+        ).toBe(false);
+        expect(
+            validFormSchema(schema(field('x'), field('x')), 'edit', full),
+        ).toBe(false);
+        expect(validFormSchema(null, 'edit', full)).toBe(false);
+    });
+
+    it('hydrates only declared values and submits only writable fields', () => {
+        const definition = schema(
+            field('name'),
+            field('accent_color', 'accent-color'),
+            field('logo', 'logo-picker'),
+            field('locked', 'input', { readOnly: true }),
+            field('disabled', 'input', { disabled: true }),
+        );
+        const input = {
+            name: '',
+            accent_color: null,
+            logo: '',
+            locked: 'keep',
+            disabled: 'keep',
+            private: 'no',
+        };
+        expect(schemaValues(definition, input)).toEqual({
+            name: '',
+            accent_color: null,
+            logo: '',
+            locked: 'keep',
+            disabled: 'keep',
+        });
+        expect(writableSchemaValues(definition, input)).toEqual({
+            name: '',
+            accent_color: null,
+            logo: '',
+        });
+        expect(schemaValues(schema(field('absent')), input)).toEqual({
+            absent: null,
+        });
+    });
+});
+
+describe('schema form payload modes', () => {
+    const fields = [
+        { locale: 'uk', key: 'name', label: 'Name', max: 255 },
+        { locale: 'en', key: 'name', label: 'Name', max: 255 },
+    ];
+    const definition = schema(
+        field('name'),
+        field('locked', 'input', { readOnly: true }),
+    );
+    const translations = {
+        uk: { name: null, extra: 'excluded' },
+        fr: { name: 'excluded' },
+    };
+
+    it('preserves flat organization payloads and nested reference payloads without undeclared values', () => {
+        const values = {
+            name: 'Example',
+            locked: 'original',
+            ignored: 'excluded',
+        };
+        expect(schemaFormPayload(definition, values, 'flat', [], {})).toEqual({
+            name: 'Example',
+        });
+        expect(
+            schemaFormPayload(
+                definition,
+                values,
+                'nested',
+                fields,
+                translations,
+            ),
+        ).toEqual({
+            values: { name: 'Example' },
+            translations: { uk: { name: null } },
+        });
+        expect(
+            schemaFormPayload(definition, values, 'nested', [], translations),
+        ).toEqual({
+            values: { name: 'Example' },
+        });
+        expect(schemaTranslations(fields, translations)).toEqual({
+            uk: { name: null },
+        });
+    });
+
+    it('maps field validation errors for both payloads and retains root errors', () => {
+        expect(schemaFieldErrorKey('name', 'flat')).toBe('name');
+        expect(schemaFieldErrorKey('name', 'nested')).toBe('values.name');
+        expect(
+            unhandledSchemaErrors(
+                {
+                    'values.name': 'invalid',
+                    'translations.uk.name': 'invalid',
+                    'translations.uk': 'invalid locale',
+                    values: 'invalid values',
+                },
+                definition,
+                'nested',
+                fields,
+            ),
+        ).toEqual({
+            'translations.uk': 'invalid locale',
+            values: 'invalid values',
+        });
+    });
+});

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
@@ -13,8 +14,8 @@ import PasskeyVerify from '@/components/PasskeyVerify.vue';
 
 defineOptions({
     layout: {
-        title: 'Log in to your account',
-        description: 'Enter your email and password below to log in',
+        title: 'auth_ui.login_title',
+        description: 'auth_ui.login_description',
     },
 });
 
@@ -25,7 +26,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Log in" />
+    <Head :title="__('auth_ui.login')" />
 
     <div
         v-if="status"
@@ -44,7 +45,7 @@ defineProps<{
     >
         <div class="grid gap-6">
             <InputField
-                label="Email address"
+                :label="__('profile.email')"
                 :error="errors.email"
                 id="email"
                 type="email"
@@ -57,7 +58,7 @@ defineProps<{
             />
 
             <InputField
-                label="Password"
+                :label="__('profile.password')"
                 type="password"
                 :error="errors.password"
                 id="password"
@@ -65,7 +66,7 @@ defineProps<{
                 required
                 :tabindex="2"
                 autocomplete="current-password"
-                placeholder="Password"
+                :placeholder="__('profile.password')"
             >
                 <template #label-action>
                     <TextLink
@@ -73,16 +74,15 @@ defineProps<{
                         :href="request()"
                         class="text-sm"
                         :tabindex="5"
+                        >{{ __('auth_ui.forgot_question') }}</TextLink
                     >
-                        Forgot your password?
-                    </TextLink>
                 </template>
             </InputField>
 
             <div class="flex items-center justify-between">
                 <Label for="remember" class="flex items-center space-x-3">
                     <Checkbox id="remember" name="remember" :tabindex="3" />
-                    <span>Remember me</span>
+                    <span>{{ __('auth_ui.remember') }}</span>
                 </Label>
             </div>
 
@@ -93,14 +93,15 @@ defineProps<{
                 :disabled="processing"
                 data-test="login-button"
             >
-                <Spinner v-if="processing" />
-                Log in
-            </Button>
+                <Spinner v-if="processing" />{{ __('auth_ui.login') }}</Button
+            >
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            {{ __('auth_ui.no_account')
+            }}<TextLink :href="register()" :tabindex="5">{{
+                __('auth_ui.sign_up')
+            }}</TextLink>
         </div>
     </Form>
 </template>

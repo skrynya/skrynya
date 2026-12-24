@@ -1,9 +1,14 @@
 export type Appearance = 'light' | 'dark' | 'system';
 export type ResolvedAppearance = 'light' | 'dark';
 
-export type AppVariant = 'header' | 'sidebar';
-
 export type FlashToast = {
     type: 'success' | 'info' | 'warning' | 'error';
     message: string;
+};
+
+export type DirectoryPage = {
+    current_page: number;
+    last_page: number;
+    prev_page_url: string | null;
+    next_page_url: string | null;
 };

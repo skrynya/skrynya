@@ -4,6 +4,7 @@
 
 @import './themes/default.css';
 @import './themes/auth.css';
+@import './themes/workspace.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -47,6 +48,8 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+    --color-brand: var(--workspace-brand, #0369a1);
+    --color-brand-tint: var(--workspace-brand-tint, #0ea5e9);
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);

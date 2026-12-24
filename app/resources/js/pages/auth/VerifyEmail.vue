@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import { Form, Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -8,9 +9,8 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Email verification',
-        description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+        title: 'auth_ui.verify_email',
+        description: 'auth_ui.verify_description',
     },
 });
 
@@ -20,14 +20,13 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head :title="__('auth_ui.verify_email')" />
 
     <div
         v-if="status === 'verification-link-sent'"
         class="mb-4 text-center text-sm font-medium text-green-600"
     >
-        A new verification link has been sent to the email address you provided
-        during registration.
+        {{ __('auth_ui.verify_sent') }}
     </div>
 
     <Form
@@ -36,12 +35,11 @@ defineProps<{
         v-slot="{ processing }"
     >
         <Button :disabled="processing" variant="secondary">
-            <Spinner v-if="processing" />
-            Resend verification email
-        </Button>
+            <Spinner v-if="processing" />{{ __('auth_ui.resend') }}</Button
+        >
 
-        <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
-        </TextLink>
+        <TextLink :href="logout()" as="button" class="mx-auto block text-sm">{{
+            __('profile.log_out')
+        }}</TextLink>
     </Form>
 </template>

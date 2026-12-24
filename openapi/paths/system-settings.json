@@ -1,0 +1,360 @@
+{
+  "system_settings": {
+    "get": {
+      "operationId": "get_system_settings",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "List permitted global settings sections",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/system-settings.json#/SectionList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      }
+    }
+  },
+  "system_settings_accent": {
+    "patch": {
+      "operationId": "patch_system_settings_accent",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "Set global accent color",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/system-settings.json#/Accent"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/system-settings.json#/Accent"
+            }
+          }
+        }
+      }
+    }
+  },
+  "system_settings_section": {
+    "get": {
+      "operationId": "get_system_settings_section",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "List reference records and authorized form schemas",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/system-settings.json#/ReferenceDirectory"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "parameters": [
+        {
+          "name": "section",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "enum": [
+              "countries",
+              "currencies",
+              "units",
+              "unit-types",
+              "icons"
+            ]
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "schema": {
+            "enum": [
+              "name-asc",
+              "name-desc",
+              "newest",
+              "oldest"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "system_settings_icons": {
+    "post": {
+      "operationId": "post_system_settings_icons",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "Create icon",
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/system-settings.json#/IconCreate"
+            }
+          }
+        }
+      }
+    }
+  },
+  "system_settings_section_record": {
+    "patch": {
+      "operationId": "patch_system_settings_section_record",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "Update reference record",
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "description": "Allowed values and translations depend on the section and permissions. Use editSchema from the list endpoint for presentation; server validation remains authoritative.",
+      "parameters": [
+        {
+          "name": "section",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "enum": [
+              "countries",
+              "currencies",
+              "units",
+              "unit-types",
+              "icons"
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/system-settings.json#/EditValues"
+            }
+          }
+        }
+      }
+    },
+    "delete": {
+      "operationId": "delete_system_settings_section_record",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "Delete unused reference record",
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "parameters": [
+        {
+          "name": "section",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "enum": [
+              "countries",
+              "currencies",
+              "units",
+              "unit-types",
+              "icons"
+            ]
+          }
+        },
+        {
+          "name": "record",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    }
+  }
+}

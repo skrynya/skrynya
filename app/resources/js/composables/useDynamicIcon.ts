@@ -1,8 +1,43 @@
 import { defineAsyncComponent, defineComponent, h, markRaw } from 'vue';
 import type { Component } from 'vue';
-import { icons } from '@/lib/icons/catalog';
+import { CircleHelp } from '@lucide/vue';
+import BiskitShieldKey from '@/components/icons/BiskitShieldKey.vue';
+
+// Vite discovers the installed Lucide components automatically; each icon loads on demand.
+const lucide = import.meta.glob<Component>(
+    [
+        '../../../node_modules/@lucide/vue/dist/esm/icons/*.mjs',
+        '!../../../node_modules/@lucide/vue/dist/esm/icons/index.mjs',
+    ],
+    { import: 'default' },
+);
+const localIcons: Readonly<Record<string, Component>> = {
+    'biskit:shield-key': BiskitShieldKey,
+};
+// These identifiers were saved by older versions of the app or Lucide.
+const lucideAliases: Readonly<Record<string, string>> = {
+    'ruler-horizontal': 'ruler',
+    'alert-circle': 'circle-exclamation-point',
+    bike: 'person-cycling',
+    'building-2': 'building-complex',
+    'circle-help': 'circle-question-mark',
+    'loader-2': 'loader-circle',
+    'more-horizontal': 'ellipsis',
+    'trash-2': 'trash',
+    'triangle-alert': 'triangle-exclamation-point',
+};
+function lucideLoader(name: string) {
+    const canonical = Object.hasOwn(lucideAliases, name)
+        ? lucideAliases[name]
+        : name;
+    if (canonical === 'index') return undefined;
+    return lucide[
+        '../../../node_modules/@lucide/vue/dist/esm/icons/' + canonical + '.mjs'
+    ];
+}
 
 const cache = new Map<string, Component>();
+const lucideCache = new Map<string, Component>();
 const aliases: Record<string, string> = {
     mocrochip: 'microchip',
     refridgerator: 'refrigerator',
@@ -37,24 +72,36 @@ export function parseIconName(name: string): {
 
 export function isSelectableIcon(name: string): boolean {
     return (
-        Object.hasOwn(icons, normalizeIconName(name)) || hasIconNamespace(name)
+        Boolean(lucideLoader(normalizeIconName(name))) || hasIconNamespace(name)
     );
 }
 
 export function useDynamicIcon() {
     function getIcon(
         name?: string,
-        fallback: Component = icons.warehouse!,
+        fallback: Component = CircleHelp,
     ): Component {
         const trimmed = name?.trim();
         if (!trimmed) return fallback;
+        // Bundled namespaced icons (e.g. navigation) must not depend on the remote API.
+        if (Object.hasOwn(localIcons, trimmed)) return localIcons[trimmed]!;
         const parsed = parseIconName(trimmed);
         const local = normalizeIconName(parsed.name);
-        if (
-            (!parsed.namespace || parsed.namespace === 'lucide') &&
-            Object.hasOwn(icons, local)
-        ) {
-            return icons[local]!;
+        if (!parsed.namespace || parsed.namespace === 'lucide') {
+            const loader = lucideLoader(local);
+            if (loader) {
+                const cached = lucideCache.get(local);
+                if (cached) return cached;
+                const component = markRaw(
+                    defineAsyncComponent({
+                        loader,
+                        delay: 0,
+                        errorComponent: CircleHelp,
+                    }),
+                );
+                lucideCache.set(local, component);
+                return component;
+            }
         }
         if (!hasIconNamespace(trimmed)) return fallback;
         const existing = cache.get(trimmed);

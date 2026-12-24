@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\StorageUnitOrderType;
+use App\Enums\Storage\StorageUnitOrderType;
 use App\Models\Storage\Equipment;
 use App\Models\Storage\EquipmentSection;
 use App\Models\Storage\EquipmentType;

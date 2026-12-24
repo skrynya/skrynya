@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\SerialNumberStatus;
+use App\Enums\Items\SerialNumberStatus;
 use App\Models\Items\Item;
 use App\Models\Items\ItemType;
 use App\Models\Items\SerialNumber;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 
 import { ref, useTemplateRef } from 'vue';
@@ -43,8 +44,8 @@ defineExpose({
             "
             :aria-label="
                 showPassword
-                    ? (props.hideLabel ?? 'Hide password')
-                    : (props.showLabel ?? 'Show password')
+                    ? (props.hideLabel ?? __('common_ui.hide_password'))
+                    : (props.showLabel ?? __('common_ui.show_password'))
             "
             :tabindex="-1"
         >

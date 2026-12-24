@@ -1,35 +1,15 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
-
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
+import DeleteConfirmationDialog from '@/components/forms/DeleteConfirmationDialog.vue';
+import { destroy } from '@/actions/Laravel/Passkeys/Http/Controllers/PasskeyRegistrationController';
 import type { Passkey } from '@/types/auth';
+import type { DeleteConfirmation } from '@/types/delete-confirmation';
 
-const props = defineProps<{
-    passkey: Passkey;
-}>();
-
-const emit = defineEmits<{
-    remove: [id: number, onError: () => void];
-}>();
-
-const isDeleting = ref(false);
-
-const handleDelete = () => {
-    isDeleting.value = true;
-    emit('remove', props.passkey.id, () => {
-        isDeleting.value = false;
-    });
-};
+defineProps<{ passkey: Passkey; deleteDialog: DeleteConfirmation | null }>();
+const open = ref(false);
 </script>
 
 <template>
@@ -38,7 +18,10 @@ const handleDelete = () => {
             <div
                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted"
             >
-                <DynamicIcon name="key-round" class="h-5 w-5 text-muted-foreground" />
+                <DynamicIcon
+                    name="key-round"
+                    class="h-5 w-5 text-muted-foreground"
+                />
             </div>
             <div class="space-y-1">
                 <div class="flex items-center gap-2.5">
@@ -51,46 +34,38 @@ const handleDelete = () => {
                     </span>
                 </div>
                 <p class="text-sm text-muted-foreground">
-                    Added {{ passkey.created_at_diff }}
+                    {{
+                        __('security.added', { time: passkey.created_at_diff })
+                    }}
                     <template v-if="passkey.last_used_at_diff">
                         <span class="mx-1 text-muted-foreground/50">/</span>
-                        Last used {{ passkey.last_used_at_diff }}
+                        {{
+                            __('security.last_used', {
+                                time: passkey.last_used_at_diff,
+                            })
+                        }}
                     </template>
                 </p>
             </div>
         </div>
 
-        <Dialog>
-            <DialogTrigger as-child>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    class="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                >
-                    <DynamicIcon name="trash-2" class="h-4 w-4" />
-                    <span class="sr-only">Remove</span>
-                </Button>
-            </DialogTrigger>
-
-            <DialogContent>
-                <DialogTitle>Remove passkey</DialogTitle>
-                <DialogDescription>
-                    Are you sure you want to remove the "{{ passkey.name }}"
-                    passkey? You will no longer be able to use it to sign in.
-                </DialogDescription>
-                <DialogFooter class="gap-2">
-                    <DialogClose as-child>
-                        <Button variant="secondary">Cancel</Button>
-                    </DialogClose>
-                    <Button
-                        variant="destructive"
-                        :disabled="isDeleting"
-                        @click="handleDelete"
-                    >
-                        {{ isDeleting ? 'Removing...' : 'Remove passkey' }}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+        <template v-if="deleteDialog">
+            <Button
+                type="button"
+                variant="ghost-destructive"
+                size="sm"
+                :aria-label="__('security.remove') + ': ' + passkey.name"
+                @click="open = true"
+            >
+                <DynamicIcon name="trash-2" class="size-4" />
+            </Button>
+            <DeleteConfirmationDialog
+                v-model:open="open"
+                :definition="deleteDialog"
+                :name="passkey.name"
+                :url="destroy.url(passkey.id)"
+                :wide="false"
+            />
+        </template>
     </div>
 </template>

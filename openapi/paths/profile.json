@@ -1,0 +1,329 @@
+{
+  "me": {
+    "get": {
+      "operationId": "get_me",
+      "tags": [
+        "Profile"
+      ],
+      "summary": "Current account",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/profile.json#/Profile"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "patch_me",
+      "tags": [
+        "Profile"
+      ],
+      "summary": "Update account",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/profile.json#/Profile"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "description": "Changing email clears verification; verified-only routes remain unavailable until verification.",
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/profile.json#/UpdateProfile"
+            }
+          }
+        }
+      }
+    }
+  },
+  "me_locale": {
+    "put": {
+      "operationId": "put_me_locale",
+      "tags": [
+        "Profile"
+      ],
+      "summary": "Change locale",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/profile.json#/Profile"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/profile.json#/LocaleChange"
+            }
+          }
+        }
+      }
+    }
+  },
+  "me_password": {
+    "put": {
+      "operationId": "put_me_password",
+      "tags": [
+        "Profile"
+      ],
+      "summary": "Change password and revoke all tokens",
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/profile.json#/PasswordChange"
+            }
+          }
+        }
+      }
+    }
+  },
+  "me_tokens": {
+    "get": {
+      "operationId": "get_me_tokens",
+      "tags": [
+        "Authentication"
+      ],
+      "summary": "List own devices",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "../schemas/auth.json#/TokenDevice"
+                    }
+                  }
+                },
+                "additionalProperties": false,
+                "required": [
+                  "data"
+                ]
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      }
+    }
+  },
+  "me_tokens_current": {
+    "delete": {
+      "operationId": "delete_me_tokens_current",
+      "tags": [
+        "Authentication"
+      ],
+      "summary": "Sign out current device",
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      }
+    }
+  },
+  "me_tokens_token": {
+    "delete": {
+      "operationId": "delete_me_tokens_token",
+      "tags": [
+        "Authentication"
+      ],
+      "summary": "Revoke own device token",
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        }
+      },
+      "parameters": [
+        {
+          "name": "token",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Settings\AppearanceSettings;
 use Skrynya\Laravel\Settings\Scopes\GlobalScopeResolver;
 use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
 
@@ -9,7 +10,7 @@ return [
     'load_migrations' => true,
     'id_generator' => ShortflakeIdGenerator::class,
     'scope_resolver' => GlobalScopeResolver::class,
-    'definitions' => [],
+    'definitions' => [AppearanceSettings::class],
     'allow_undefined' => false,
     'cache' => true,
 ];

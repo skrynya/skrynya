@@ -1,6 +1,8 @@
 <?php
 
 return [
+    // Explicitly expose only language groups intended for the frontend.
+    'frontend_groups' => ['profile', 'security', 'appearance', 'common_ui', 'auth_ui', 'access', 'system_settings', 'background_tasks'],
     // Native language labels and optional flag codes used throughout the UI.
     // The default and fallback locales remain in config/app.php.
     'available' => [

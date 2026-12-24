@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
@@ -14,45 +15,45 @@ defineProps<{
 const fields = [
     {
         name: 'name',
-        label: 'Name',
+        label: 'profile.name',
         type: 'text',
         autocomplete: 'name',
-        placeholder: 'Full name',
+        placeholder: 'profile.name_placeholder',
         autofocus: true,
     },
     {
         name: 'email',
-        label: 'Email address',
+        label: 'profile.email',
         type: 'email',
         autocomplete: 'email',
         placeholder: 'email@example.com',
     },
     {
         name: 'password',
-        label: 'Password',
+        label: 'profile.password',
         type: 'password',
         autocomplete: 'new-password',
-        placeholder: 'Password',
+        placeholder: 'profile.password',
     },
     {
         name: 'password_confirmation',
-        label: 'Confirm password',
+        label: 'security.confirm_password',
         type: 'password',
         autocomplete: 'new-password',
-        placeholder: 'Confirm password',
+        placeholder: 'security.confirm_password',
     },
 ] as const;
 
 defineOptions({
     layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
+        title: 'auth_ui.register_title',
+        description: 'auth_ui.register_description',
     },
 });
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head :title="__('auth_ui.register')" />
 
     <Form
         v-bind="store.form()"
@@ -65,6 +66,8 @@ defineOptions({
                 v-for="(field, index) in fields"
                 :key="field.name"
                 v-bind="field"
+                :label="__(field.label)"
+                :placeholder="__(field.placeholder)"
                 :id="field.name"
                 :error="errors[field.name]"
                 :tabindex="index + 1"
@@ -81,18 +84,19 @@ defineOptions({
                 :disabled="processing"
                 data-test="register-user-button"
             >
-                <Spinner v-if="processing" />
-                Create account
-            </Button>
+                <Spinner v-if="processing" />{{
+                    __('auth_ui.create_account')
+                }}</Button
+            >
         </div>
 
         <div class="text-center text-sm text-muted-foreground">
-            Already have an account?
-            <TextLink
+            {{ __('auth_ui.already_account')
+            }}<TextLink
                 :href="login()"
                 class="underline underline-offset-4"
                 :tabindex="6"
-                >Log in</TextLink
+                >{{ __('auth_ui.login') }}</TextLink
             >
         </div>
     </Form>

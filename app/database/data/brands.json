@@ -2,7 +2,7 @@
     {
         "name": "Bosch",
         "color": "#e11d48",
-        "icon": "award",
+        "icon": "simple-icons:bosch",
         "translations": {
             "uk": {
                 "name": "Bosch"
@@ -13,93 +13,15 @@
         }
     },
     {
-        "name": "Makita",
-        "color": "#0284c7",
-        "icon": "badge",
+        "name": "Apple",
+        "color": "#e11d48",
+        "icon": "bi:apple",
         "translations": {
             "uk": {
-                "name": "Makita"
+                "name": "Apple"
             },
             "en": {
-                "name": "Makita"
-            }
-        }
-    },
-    {
-        "name": "DeWalt",
-        "color": "#eab308",
-        "icon": "shield",
-        "translations": {
-            "uk": {
-                "name": "DeWalt"
-            },
-            "en": {
-                "name": "DeWalt"
-            }
-        }
-    },
-    {
-        "name": "Milwaukee",
-        "color": "#dc2626",
-        "icon": "flame",
-        "translations": {
-            "uk": {
-                "name": "Milwaukee"
-            },
-            "en": {
-                "name": "Milwaukee"
-            }
-        }
-    },
-    {
-        "name": "Stanley",
-        "color": "#f59e0b",
-        "icon": "wrench",
-        "translations": {
-            "uk": {
-                "name": "Stanley"
-            },
-            "en": {
-                "name": "Stanley"
-            }
-        }
-    },
-    {
-        "name": "Hilti",
-        "color": "#b91c1c",
-        "icon": "hammer",
-        "translations": {
-            "uk": {
-                "name": "Hilti"
-            },
-            "en": {
-                "name": "Hilti"
-            }
-        }
-    },
-    {
-        "name": "Festool",
-        "color": "#16a34a",
-        "icon": "box",
-        "translations": {
-            "uk": {
-                "name": "Festool"
-            },
-            "en": {
-                "name": "Festool"
-            }
-        }
-    },
-    {
-        "name": "3M",
-        "color": "#ef4444",
-        "icon": "star",
-        "translations": {
-            "uk": {
-                "name": "3M"
-            },
-            "en": {
-                "name": "3M"
+                "name": "Apple"
             }
         }
     }

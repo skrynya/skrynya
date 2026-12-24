@@ -2,8 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\General\Icon;
+use App\Services\FrontendTranslations;
 use App\Services\LocaleService;
+use App\Services\Workspace\WorkspaceData;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -43,10 +47,21 @@ class HandleInertiaRequests extends Middleware
                 'locale' => app(LocaleService::class)->resolve(app()->getLocale()),
                 'available' => app(LocaleService::class)->available(),
             ],
+            'translations' => app(FrontendTranslations::class)->forLocale(app(LocaleService::class)->resolve(app()->getLocale())),
             'auth' => [
                 'user' => $request->user(),
             ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'workspace' => fn () => app(WorkspaceData::class)->forRequest($request),
+            'iconChoices' => function () use ($request): array {
+                if (! $request->user() && ! $request->routeIs('onboarding.show')) {
+                    return [];
+                }
+                if ($request->routeIs('onboarding.show') && ! Schema::hasTable('icons')) {
+                    return [];
+                }
+
+                return Icon::query()->orderBy('name')->pluck('name')->all();
+            },
         ];
     }
 }

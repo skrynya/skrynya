@@ -13,16 +13,25 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { __ } from '@/composables/useTranslation';
 
-defineProps<{
+const props = defineProps<{
     label: string;
     id?: string;
     compact?: boolean;
     disabled?: boolean;
+    allowedLocales?: string[];
+    invalidLocales?: string[];
 }>();
 const locale = defineModel<string>({ required: true });
 const page = usePage();
-const languages = computed(() => page.props.localization.available);
+const languages = computed(() =>
+    page.props.localization.available.filter(
+        (language) =>
+            !props.allowedLocales ||
+            props.allowedLocales.includes(language.code),
+    ),
+);
 const selected = computed(() =>
     languages.value.find((language) => language.code === locale.value),
 );
@@ -62,6 +71,14 @@ function select(value: unknown) {
                     />
                     <CountryFlag v-else :code="selected.flag" />
                     <span>{{ selected?.label ?? label }}</span>
+                    <span
+                        v-if="
+                            selected && invalidLocales?.includes(selected.code)
+                        "
+                        class="size-2 shrink-0 rounded-full bg-destructive"
+                        :title="__('common_ui.error')"
+                        aria-hidden="true"
+                    />
                 </span>
                 <DynamicIcon name="chevron-down" class="size-4 text-gray-400" />
             </button>
@@ -101,6 +118,17 @@ function select(value: unknown) {
                             class="size-4 text-muted-foreground"
                         />
                         <span class="truncate">{{ language.label }}</span>
+                        <span
+                            v-if="invalidLocales?.includes(language.code)"
+                            class="size-2 shrink-0 rounded-full bg-destructive"
+                            :title="__('common_ui.error')"
+                            aria-hidden="true"
+                        />
+                        <span
+                            v-if="invalidLocales?.includes(language.code)"
+                            class="sr-only"
+                            >{{ __('common_ui.error') }}</span
+                        >
                     </span>
                 </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>

@@ -2,7 +2,7 @@
 
 namespace App\Models\General;
 
-use App\Enums\NotificationType;
+use App\Enums\Notifications\NotificationType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;

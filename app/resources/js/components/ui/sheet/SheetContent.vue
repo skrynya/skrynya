@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { DialogContentEmits, DialogContentProps } from "reka-ui"
 import type { HTMLAttributes } from "vue"
@@ -56,7 +57,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
       >
         <DynamicIcon name="x" class="size-4" />
-        <span class="sr-only">Close</span>
+        <span class="sr-only">{{ __('common_ui.close') }}</span>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

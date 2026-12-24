@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import {
     PopoverRoot,
     PopoverTrigger,
@@ -7,9 +8,9 @@ import {
     PopoverContent,
 } from 'reka-ui';
 import DynamicIcon from '@/components/DynamicIcon.vue';
+import IconPickerHint from '@/components/IconPickerHint.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { selectableIcons } from '@/lib/icons/catalog';
 import {
     isSelectableIcon,
     normalizeIconName,
@@ -21,20 +22,22 @@ export type IconPickerCopy = {
     empty: string;
     clear: string;
     custom: string;
+    sources: string;
+    default_library: string;
+    hint: string;
 };
 
 const props = withDefaults(
     defineProps<{
         triggerId?: string;
         fallback?: string;
-        availableIcons?: readonly string[];
         disabled?: boolean;
         compact?: boolean;
         allowClear?: boolean;
         labels: IconPickerCopy;
     }>(),
     {
-        fallback: 'warehouse',
+        fallback: 'image',
         disabled: false,
         compact: false,
         allowClear: false,
@@ -44,7 +47,8 @@ const props = withDefaults(
 const selected = defineModel<string>({ default: '' });
 const open = ref(false);
 const query = ref('');
-const choices = computed(() => props.availableIcons ?? selectableIcons);
+const page = usePage();
+const choices = computed(() => page.props.iconChoices ?? []);
 const filtered = computed(() =>
     choices.value.filter((name) =>
         name.toLowerCase().includes(query.value.trim().toLowerCase()),
@@ -98,18 +102,23 @@ function submitSearch() {
                 />
             </Button>
         </PopoverTrigger>
+        <IconPickerHint v-if="!compact" :labels="labels" />
         <PopoverPortal>
             <PopoverContent
                 side="bottom"
                 align="start"
                 :side-offset="6"
-                class="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg outline-none"
+                :collision-padding="12"
+                class="theme-workspace z-50 flex max-h-[min(28rem,var(--reka-popover-content-available-height))] max-w-[var(--reka-popover-content-available-width)] flex-col overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg outline-none"
+                :class="
+                    compact ? 'w-80' : 'w-[var(--reka-popover-trigger-width)]'
+                "
             >
                 <Button
                     v-if="allowClear"
                     type="button"
                     variant="ghost"
-                    class="mb-2 w-full justify-start"
+                    class="mb-2 w-full shrink-0 justify-start"
                     @click="select('')"
                 >
                     <DynamicIcon name="ban" class="size-4" />{{ labels.clear }}
@@ -119,7 +128,7 @@ function submitSearch() {
                         class="ml-auto size-4"
                     />
                 </Button>
-                <div class="relative mb-3">
+                <div class="relative mb-3 shrink-0">
                     <DynamicIcon
                         name="search"
                         class="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
@@ -132,8 +141,9 @@ function submitSearch() {
                         @keydown.enter.prevent="submitSearch"
                     />
                 </div>
+                <IconPickerHint v-if="compact" :labels="labels" class="mb-2" />
                 <div
-                    class="grid max-h-52 grid-cols-5 gap-1 overflow-y-auto p-1"
+                    class="grid max-h-64 min-h-0 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] justify-items-center gap-1 overflow-y-auto p-1"
                 >
                     <Button
                         v-for="name in filtered"
@@ -150,7 +160,7 @@ function submitSearch() {
                     </Button>
                     <p
                         v-if="!filtered.length && !custom"
-                        class="col-span-5 py-3 text-center text-xs text-muted-foreground"
+                        class="col-span-full py-3 text-center text-xs text-muted-foreground"
                     >
                         {{ labels.empty }}
                     </p>
@@ -159,7 +169,7 @@ function submitSearch() {
                     v-if="custom"
                     type="button"
                     variant="ghost"
-                    class="mt-2 w-full justify-start"
+                    class="mt-2 w-full shrink-0 justify-start"
                     @click="select(custom)"
                 >
                     <DynamicIcon :name="custom" class="size-4" />

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import type { UrlMethodPair } from '@inertiajs/core';
 import { router } from '@inertiajs/vue3';
@@ -50,8 +51,8 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
                 <DynamicIcon name="key-round" v-else class="h-4 w-4" />
                 {{
                     isLoading
-                        ? (props.loadingLabel ?? 'Authenticating...')
-                        : (props.label ?? 'Sign in with a passkey')
+                        ? (props.loadingLabel ?? __('auth_ui.authenticating'))
+                        : (props.label ?? __('auth_ui.passkey_sign_in'))
                 }}
             </Button>
 
@@ -66,7 +67,7 @@ const { verify, isLoading, error, isSupported } = usePasskeyVerify({
             </div>
             <div class="relative flex justify-center text-xs uppercase">
                 <span class="bg-background px-2 text-muted-foreground">
-                    {{ props.separator ?? 'Or continue with email' }}
+                    {{ props.separator ?? __('auth_ui.or_email') }}
                 </span>
             </div>
         </div>

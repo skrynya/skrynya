@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
@@ -21,13 +22,17 @@ const props = defineProps<Props>();
 const passwordFields = [
     {
         name: 'current_password',
-        label: 'Current password',
+        label: 'security.current_password',
         autocomplete: 'current-password',
     },
-    { name: 'password', label: 'New password', autocomplete: 'new-password' },
+    {
+        name: 'password',
+        label: 'security.new_password',
+        autocomplete: 'new-password',
+    },
     {
         name: 'password_confirmation',
-        label: 'Confirm password',
+        label: 'security.confirm_password',
         autocomplete: 'new-password',
     },
 ] as const;
@@ -45,66 +50,72 @@ defineOptions({
 </script>
 
 <template>
-    <Head title="Security settings" />
+    <Head :title="__('security.title')" />
 
-    <h1 class="sr-only">Security settings</h1>
+    <h1 class="sr-only">{{ __('security.title') }}</h1>
 
-    <div class="space-y-6">
-        <Heading
-            variant="small"
-            title="Update password"
-            description="Ensure your account is using a long, random password to stay secure"
-        />
-
-        <Form
-            v-bind="SecurityController.update.form()"
-            :options="{
-                preserveScroll: true,
-            }"
-            reset-on-success
-            :reset-on-error="[
-                'password',
-                'password_confirmation',
-                'current_password',
-            ]"
-            class="space-y-6"
-            v-slot="{ errors, processing }"
-        >
-            <InputField
-                v-for="field in passwordFields"
-                :key="field.name"
-                v-bind="field"
-                :id="field.name"
-                :error="errors[field.name]"
-                :placeholder="field.label"
-                :passwordrules="
-                    field.name === 'current_password'
-                        ? undefined
-                        : props.passwordRules
-                "
-                type="password"
-                class="mt-1 block w-full"
+    <div class="flex flex-col gap-10">
+        <section class="space-y-6">
+            <Heading
+                variant="small"
+                :title="__('security.update_password')"
+                :description="__('security.update_password_description')"
             />
 
-            <div class="flex items-center gap-4">
-                <Button
-                    :disabled="processing"
-                    data-test="update-password-button"
-                >
-                    Save
-                </Button>
-            </div>
-        </Form>
+            <Form
+                v-bind="SecurityController.update.form()"
+                :options="{
+                    preserveScroll: true,
+                }"
+                reset-on-success
+                :reset-on-error="[
+                    'password',
+                    'password_confirmation',
+                    'current_password',
+                ]"
+                class="space-y-6"
+                v-slot="{ errors, processing }"
+            >
+                <InputField
+                    v-for="field in passwordFields"
+                    :key="field.name"
+                    v-bind="field"
+                    :label="__(field.label)"
+                    :id="field.name"
+                    :error="errors[field.name]"
+                    :placeholder="__(field.label)"
+                    :passwordrules="
+                        field.name === 'current_password'
+                            ? undefined
+                            : props.passwordRules
+                    "
+                    type="password"
+                    class="mt-1 block w-full"
+                />
+
+                <div class="flex items-center gap-4">
+                    <Button
+                        :disabled="processing"
+                        data-test="update-password-button"
+                    >
+                        {{ __('security.save_password') }}
+                    </Button>
+                </div>
+            </Form>
+        </section>
+
+        <ManageTwoFactor
+            class="border-t border-border pt-8"
+            :canManageTwoFactor="canManageTwoFactor"
+            :requiresConfirmation="requiresConfirmation"
+            :twoFactorEnabled="twoFactorEnabled"
+        />
+
+        <ManagePasskeys
+            class="border-t border-border pt-8"
+            :canManagePasskeys="canManagePasskeys"
+            :passkeys="passkeys"
+            :passkey-delete-dialog="passkeyDeleteDialog"
+        />
     </div>
-
-    <ManageTwoFactor
-        :canManageTwoFactor="canManageTwoFactor"
-        :requiresConfirmation="requiresConfirmation"
-        :twoFactorEnabled="twoFactorEnabled"
-    />
-
-    <ManagePasskeys
-        :canManagePasskeys="canManagePasskeys"
-        :passkeys="passkeys"
-    />
 </template>

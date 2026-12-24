@@ -1,0 +1,49 @@
+/* Authenticated application palette from the previous Skrynya layout. */
+.theme-workspace {
+    --background: #f3f4f6;
+    --foreground: #1f2937;
+    --card: #ffffff;
+    --card-foreground: #1f2937;
+    --popover: #ffffff;
+    --popover-foreground: #1f2937;
+    --primary: var(--workspace-custom-accent, #174da6);
+    --primary-foreground: var(--workspace-custom-foreground, #ffffff);
+    --secondary: #f3f4f6;
+    --secondary-foreground: #1f2937;
+    --muted: #f3f4f6;
+    --muted-foreground: #6b7280;
+    --accent: #e5e7eb;
+    --accent-foreground: #1f2937;
+    --border: #e5e7eb;
+    --input: #d1d5db;
+    --ring: var(--workspace-custom-light-text, #3193da);
+}
+.dark .theme-workspace {
+    --background: #111827;
+    --foreground: #f3f4f6;
+    --card: #1f2937;
+    --card-foreground: #f3f4f6;
+    --popover: #1f2937;
+    --popover-foreground: #f3f4f6;
+    --primary: var(--workspace-custom-accent, #3193da);
+    --primary-foreground: var(--workspace-custom-foreground, #fff);
+    --secondary: #374151;
+    --secondary-foreground: #f3f4f6;
+    --muted: #374151;
+    --muted-foreground: #9ca3af;
+    --accent: #374151;
+    --accent-foreground: #f3f4f6;
+    --border: #374151;
+    --input: #4b5563;
+    --ring: var(--workspace-custom-dark-text, #67bfff);
+}
+
+/* Also inherited by dropdowns and dialogs teleported outside the workspace. */
+:root {
+    --workspace-brand: var(--workspace-custom-light-text, #0369a1);
+    --workspace-brand-tint: var(--workspace-custom-accent, #0ea5e9);
+}
+
+:root.dark {
+    --workspace-brand: var(--workspace-custom-dark-text, #7dd3fc);
+}

@@ -1,0 +1,109 @@
+{
+  "Profile": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "maxLength": 255
+      },
+      "email_verified": {
+        "type": "boolean"
+      },
+      "locale": {
+        "type": "string"
+      },
+      "available_locales": {
+        "type": "array",
+        "items": {
+          "$ref": "../schemas/common.json#/Locale"
+        }
+      },
+      "two_factor_enabled": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "name",
+      "email",
+      "email_verified",
+      "locale",
+      "available_locales",
+      "two_factor_enabled"
+    ]
+  },
+  "UpdateProfile": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "maxLength": 255
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "email"
+    ]
+  },
+  "LocaleChange": {
+    "type": "object",
+    "properties": {
+      "locale": {
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "locale"
+    ]
+  },
+  "PasswordChange": {
+    "type": "object",
+    "properties": {
+      "current_password": {
+        "type": "string",
+        "format": "password",
+        "writeOnly": true,
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "format": "password",
+        "writeOnly": true,
+        "minLength": 1
+      },
+      "password_confirmation": {
+        "type": "string",
+        "format": "password",
+        "writeOnly": true,
+        "minLength": 1
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "current_password",
+      "password",
+      "password_confirmation"
+    ]
+  }
+}

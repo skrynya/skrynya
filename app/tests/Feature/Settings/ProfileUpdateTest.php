@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -9,7 +10,11 @@ test('profile page is displayed', function () {
         ->actingAs($user)
         ->get(route('profile.edit'));
 
-    $response->assertOk();
+    $response->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('settings/Profile')
+        ->where('deleteDialog.titleKey', 'profile.delete_confirm_title')
+        ->where('deleteDialog.descriptionKey', 'profile.delete_confirm_description')
+        ->where('deleteDialog.passwordLabelKey', 'profile.password'));
 });
 
 test('profile information can be updated', function () {
@@ -123,4 +128,16 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('account deletion cannot be confirmed without the current password', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->from(route('profile.edit'))
+        ->delete(route('profile.destroy'))
+        ->assertSessionHasErrors('password')
+        ->assertRedirect(route('profile.edit'));
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertModelExists($user);
 });

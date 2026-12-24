@@ -31,8 +31,14 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    test: {
+        include: ['tests/Frontend/**/*.{test,spec}.{ts,tsx,js,jsx}'],
+    },
     server: {
         watch: {
+            // Docker bind mounts can miss file-add events, leaving Inertia page globs stale.
+            usePolling: process.env.LARAVEL_SAIL === '1',
+            interval: 500,
             ignored: [
                 '**/.agents/**',
                 '**/.claude/**',

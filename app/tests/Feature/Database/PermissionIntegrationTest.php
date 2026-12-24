@@ -32,7 +32,8 @@ it('synchronizes separate permission catalogs with Shortflake IDs without granti
     expect($permission->id)->toBeGreaterThan(0)->toBeLessThanOrEqual(9007199254740991)
         ->and(app(PermissionSynchronizer::class)->sync($connection))->toBe(0)
         ->and(Permission::where('name', 'users.view')->sole()->id)->toBe($permission->id);
-    expect(collect(app(Schedule::class)->events())->first(fn ($event) => $event->description === 'permissions:sync')->expression)->toBe('*/15 * * * *');
+    expect(collect(app(Schedule::class)->events())->first(fn ($event) => $event->description === 'background-tasks:permissions.sync')->expression)->toBe('*/15 * * * *');
+    expect(collect(app(Schedule::class)->events())->contains(fn ($event) => $event->description === 'permissions:sync'))->toBeFalse();
 });
 
 it('does not leak permissions between guards or globally and verifies direct grants', function (): void {

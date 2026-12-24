@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import AppLogo from '@/components/AppLogo.vue';
 import { home } from '@/routes';
 
 withDefaults(
@@ -24,20 +25,7 @@ withDefaults(
                     v-bind="setup ? {} : { href: home() }"
                     class="block w-40 max-w-full shrink-0"
                 >
-                    <img
-                        src="/skrynya-logo.svg"
-                        width="610"
-                        height="139"
-                        alt="skryny4"
-                        class="block h-auto w-full dark:hidden"
-                    />
-                    <img
-                        src="/skrynya-logo-dark.svg"
-                        width="610"
-                        height="139"
-                        alt="skryny4"
-                        class="hidden h-auto w-full dark:block"
-                    />
+                    <AppLogo />
                 </component>
                 <slot name="header" />
             </header>

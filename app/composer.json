@@ -15,10 +15,13 @@
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
+        "laravel/sanctum": "^4.5",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
+        "skrynya/laravel-background-tasks": "^2026.12.1",
         "skrynya/laravel-backup-restore": "^2026.12",
         "skrynya/laravel-changelog": "^2026.12.1",
+        "skrynya/laravel-form-schema": "^2026.12.1",
         "skrynya/laravel-gtin": "^2026.12.1",
         "skrynya/laravel-json-extra": "^2026.12.1",
         "skrynya/laravel-localization-data": "^2026.12.1",
@@ -81,6 +84,7 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run check",
             "npm run types:check",
+            "npm run test",
             "@test"
         ],
         "types:check": [

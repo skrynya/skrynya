@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\LocationType;
+use App\Enums\Location\LocationType;
 use App\Models\Floor\Floor;
 use App\Models\General\Person;
 use App\Models\Items\Item;

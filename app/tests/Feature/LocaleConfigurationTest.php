@@ -52,3 +52,16 @@ it('falls back safely when a saved language is no longer enabled', function (): 
     $this->actingAs($user)->get(route('dashboard'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('localization.locale', 'en'));
 });
+
+it('shares frontend translation keys for the saved locale and falls back to configured language', function (): void {
+    config(['locales.available' => ['en' => ['label' => 'English'], 'uk' => ['label' => 'Українська'], 'fr' => ['label' => 'Français']], 'app.fallback_locale' => 'en']);
+    $user = User::factory()->create();
+    $user->setExtraKey('locale', 'uk')->save();
+    $this->actingAs($user)->get(route('profile.edit'))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('localization.locale', 'uk')
+        ->where('translations', fn ($lines) => $lines->get('profile.title') === 'Профіль' && $lines->get('profile.save') === 'Зберегти' && $lines->get('security.title') === 'Налаштування безпеки' && $lines->get('appearance.dark') === 'Темна'));
+
+    $user->setExtraKey('locale', 'fr')->save();
+    $this->get(route('profile.edit'))->assertInertia(fn (Assert $page) => $page
+        ->where('translations', fn ($lines) => $lines->get('profile.title') === 'Profile'));
+});

@@ -21,6 +21,7 @@
         </include>
     </source>
     <php>
+        <env name="API_DOMAIN" value="api.skrynya.test" force="true"/>
         <env name="APP_ENV" value="testing" force="true"/>
         <env name="ONBOARDING_ENABLED" value="false" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>

@@ -4,14 +4,22 @@ namespace App\Providers;
 
 use App\Database\Schema\CheckConstraints;
 use App\Database\Schema\InventoryColumns;
+use App\Models\PersonalAccessToken;
 use App\Models\Relations\InventoryMorphs;
+use App\Policies\OrganizationPolicy;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\Sanctum;
+use Skrynya\Laravel\Organizations\Models\Organization;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +42,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
+        RateLimiter::for('api-login', fn (Request $request) => [
+            Limit::perMinute(20)->by('api-ip:'.$request->ip()),
+            Limit::perMinute(5)->by('api-email:'.hash('sha256', is_string($request->input('email')) ? strtolower($request->input('email')) : 'invalid')),
+        ]);
+        Gate::policy(Organization::class, OrganizationPolicy::class);
     }
 
     /**

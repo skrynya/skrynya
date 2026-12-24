@@ -1,0 +1,163 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Skrynya Mobile API",
+    "version": "1.0.0",
+    "description": "Stateless, versioned JSON API. Configure API_DOMAIN to a hostname distinct from APP_URL and route it to Skrynya over HTTPS. Blank API_DOMAIN disables API routes. Use a Sanctum Bearer token issued by POST /auth/token. The token expires after 30 days; web cookie sessions are not accepted. Organization-specific operations use the organization in the URL, never a browser session. Installation, passkey enrollment, email verification, web sign-up and account deletion remain web workflows. API errors use JSON."
+  },
+  "servers": [
+    {
+      "url": "https://{host}/api/v1",
+      "variables": {
+        "host": {
+          "default": "api.example.com",
+          "description": "Your configured API_DOMAIN"
+        }
+      }
+    },
+    {
+      "url": "http://{host}/api/v1",
+      "description": "Local development only",
+      "variables": {
+        "host": {
+          "default": "api.localhost:8087"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Profile"
+    },
+    {
+      "name": "Organizations"
+    },
+    {
+      "name": "Access"
+    },
+    {
+      "name": "Organization access"
+    },
+    {
+      "name": "System settings"
+    },
+    {
+      "name": "Background tasks"
+    }
+  ],
+  "paths": {
+    "/auth/token": {
+      "$ref": "paths/auth.json#/auth_token"
+    },
+    "/me": {
+      "$ref": "paths/profile.json#/me"
+    },
+    "/me/locale": {
+      "$ref": "paths/profile.json#/me_locale"
+    },
+    "/me/password": {
+      "$ref": "paths/profile.json#/me_password"
+    },
+    "/me/tokens": {
+      "$ref": "paths/profile.json#/me_tokens"
+    },
+    "/me/tokens/current": {
+      "$ref": "paths/profile.json#/me_tokens_current"
+    },
+    "/me/tokens/{token}": {
+      "$ref": "paths/profile.json#/me_tokens_token"
+    },
+    "/organizations": {
+      "$ref": "paths/organizations.json#/organizations"
+    },
+    "/organizations/memberships": {
+      "$ref": "paths/organizations.json#/organizations_memberships"
+    },
+    "/organizations/{organization}": {
+      "$ref": "paths/organizations.json#/organizations_organization"
+    },
+    "/access/users": {
+      "$ref": "paths/access.json#/access_users"
+    },
+    "/access/roles": {
+      "$ref": "paths/access.json#/access_roles"
+    },
+    "/access/permissions": {
+      "$ref": "paths/access.json#/access_permissions"
+    },
+    "/access/roles/{role}": {
+      "$ref": "paths/access.json#/access_roles_role"
+    },
+    "/access/users/{user}/grants": {
+      "$ref": "paths/access.json#/access_users_user_grants"
+    },
+    "/organizations/{organization}/members": {
+      "$ref": "paths/access.json#/organizations_organization_members"
+    },
+    "/organizations/{organization}/roles": {
+      "$ref": "paths/access.json#/organizations_organization_roles"
+    },
+    "/organizations/{organization}/permissions": {
+      "$ref": "paths/access.json#/organizations_organization_permissions"
+    },
+    "/organizations/{organization}/roles/{role}": {
+      "$ref": "paths/access.json#/organizations_organization_roles_role"
+    },
+    "/organizations/{organization}/members/{user}/grants": {
+      "$ref": "paths/access.json#/organizations_organization_members_user_grants"
+    },
+    "/system-settings": {
+      "$ref": "paths/system-settings.json#/system_settings"
+    },
+    "/system-settings/accent": {
+      "$ref": "paths/system-settings.json#/system_settings_accent"
+    },
+    "/system-settings/{section}": {
+      "$ref": "paths/system-settings.json#/system_settings_section"
+    },
+    "/system-settings/icons": {
+      "$ref": "paths/system-settings.json#/system_settings_icons"
+    },
+    "/system-settings/{section}/{record}": {
+      "$ref": "paths/system-settings.json#/system_settings_section_record"
+    },
+    "/workspace": {
+      "$ref": "paths/organizations.json#/workspace"
+    },
+    "/background-tasks/tasks": {
+      "$ref": "paths/background-tasks.json#/tasks"
+    },
+    "/background-tasks/runs": {
+      "$ref": "paths/background-tasks.json#/runs"
+    },
+    "/background-tasks/runs/{run}": {
+      "$ref": "paths/background-tasks.json#/runs_run"
+    },
+    "/background-tasks/tasks/{key}/runs": {
+      "$ref": "paths/background-tasks.json#/tasks_key_runs"
+    },
+    "/background-tasks/runs/{run}/retry": {
+      "$ref": "paths/background-tasks.json#/runs_run_retry"
+    },
+    "/background-tasks/runs/{run}/cancel": {
+      "$ref": "paths/background-tasks.json#/runs_run_cancel"
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Sanctum mobile token"
+      }
+    }
+  }
+}

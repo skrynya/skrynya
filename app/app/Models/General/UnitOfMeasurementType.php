@@ -2,6 +2,7 @@
 
 namespace App\Models\General;
 
+use App\Forms\Attributes\DeleteConfirmation;
 use App\Onboarding\CatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Onboarding\Attributes\OnboardingPreset;
@@ -31,6 +34,11 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read string|null $translated_description
  * @property-read Collection<int, UnitOfMeasurement> $units
  */
+#[DeleteConfirmation(
+    titleKey: 'system_settings.dialogs.unit-types.delete',
+    descriptionKey: 'system_settings.delete_confirm',
+    noticeKeys: ['system_settings.delete_notice'],
+)]
 #[Table('unit_of_measurement_types')]
 #[Fillable(['name', 'code', 'description', 'icon', 'color', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_description'])]
@@ -43,6 +51,12 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
     group: 'unit_types',
     icon: 'scale',
 )]
+#[FormField('name', new Components\Input, labelKey: 'system_settings.fields.name', order: 10, required: true, translatable: true, props: ['maxlength' => 255])]
+#[FormField('code', new Components\Input, labelKey: 'system_settings.fields.code', order: 20, required: true, props: ['maxlength' => 255])]
+#[FormField('description', new Components\Input, labelKey: 'system_settings.fields.description', order: 30, translatable: true, props: ['maxlength' => 2000])]
+#[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 40, required: true, props: ['fallback' => 'scale'])]
+#[FormField('color', new Components\Color, labelKey: 'system_settings.fields.color', order: 50, required: true)]
+#[FormField('is_active', new Components\SwitchInput, labelKey: 'system_settings.fields.is_active', order: 60, required: true)]
 class UnitOfMeasurementType extends Model
 {
     use HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;

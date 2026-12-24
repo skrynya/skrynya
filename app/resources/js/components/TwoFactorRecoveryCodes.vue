@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Form } from '@inertiajs/vue3';
 
@@ -43,11 +44,12 @@ onMounted(async () => {
     <Card class="w-full">
         <CardHeader>
             <CardTitle class="flex gap-3">
-                <DynamicIcon name="lock-keyhole" class="size-4" />2FA recovery codes
+                <DynamicIcon name="lock-keyhole" class="size-4" />{{
+                    __('security.recovery_codes_title')
+                }}
             </CardTitle>
             <CardDescription>
-                Recovery codes let you regain access if you lose your 2FA
-                device. Store them in a secure password manager.
+                {{ __('security.recovery_codes_description') }}
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -59,8 +61,11 @@ onMounted(async () => {
                         :name="isRecoveryCodesVisible ? 'eye-off' : 'eye'"
                         class="size-4"
                     />
-                    {{ isRecoveryCodesVisible ? 'Hide' : 'View' }} recovery
-                    codes
+                    {{
+                        isRecoveryCodesVisible
+                            ? __('security.hide_recovery_codes')
+                            : __('security.view_recovery_codes')
+                    }}
                 </Button>
 
                 <Form
@@ -76,7 +81,8 @@ onMounted(async () => {
                         type="submit"
                         :disabled="processing"
                     >
-                        <DynamicIcon name="refresh-cw" /> Regenerate codes
+                        <DynamicIcon name="refresh-cw" />
+                        {{ __('security.regenerate_codes') }}
                     </Button>
                 </Form>
             </div>
@@ -112,10 +118,7 @@ onMounted(async () => {
                         </div>
                     </div>
                     <p class="text-xs text-muted-foreground select-none">
-                        Each recovery code can be used once to access your
-                        account and will be removed after use. If you need more,
-                        click
-                        <span class="font-bold">Regenerate codes</span> above.
+                        {{ __('security.recovery_codes_notice') }}
                     </p>
                 </div>
             </div>

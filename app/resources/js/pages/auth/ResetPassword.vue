@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
@@ -8,8 +9,8 @@ import { update } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Reset password',
-        description: 'Please enter your new password below',
+        title: 'auth_ui.reset',
+        description: 'auth_ui.reset_description',
     },
 });
 
@@ -21,13 +22,13 @@ const props = defineProps<{
 
 const inputEmail = ref(props.email);
 const passwordFields = [
-    { name: 'password', label: 'Password', autofocus: true },
-    { name: 'password_confirmation', label: 'Confirm password' },
+    { name: 'password', label: 'profile.password', autofocus: true },
+    { name: 'password_confirmation', label: 'security.confirm_password' },
 ] as const;
 </script>
 
 <template>
-    <Head title="Reset password" />
+    <Head :title="__('auth_ui.reset')" />
 
     <Form
         v-bind="update.form()"
@@ -37,7 +38,7 @@ const passwordFields = [
     >
         <div class="grid gap-6">
             <InputField
-                label="Email"
+                :label="__('profile.email')"
                 :error="errors.email"
                 error-class="mt-2"
                 id="email"
@@ -53,9 +54,10 @@ const passwordFields = [
                 v-for="field in passwordFields"
                 :key="field.name"
                 v-bind="field"
+                :label="__(field.label)"
                 :id="field.name"
                 :error="errors[field.name]"
-                :placeholder="field.label"
+                :placeholder="__(field.label)"
                 :passwordrules="passwordRules"
                 type="password"
                 autocomplete="new-password"
@@ -68,9 +70,8 @@ const passwordFields = [
                 :disabled="processing"
                 data-test="reset-password-button"
             >
-                <Spinner v-if="processing" />
-                Reset password
-            </Button>
+                <Spinner v-if="processing" />{{ __('auth_ui.reset') }}</Button
+            >
         </div>
     </Form>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import InputField from '@/components/forms/InputField.vue';
 import { Form, Head } from '@inertiajs/vue3';
 import TextLink from '@/components/TextLink.vue';
@@ -9,8 +10,8 @@ import { email } from '@/routes/password';
 
 defineOptions({
     layout: {
-        title: 'Forgot password',
-        description: 'Enter your email to receive a password reset link',
+        title: 'auth_ui.forgot',
+        description: 'auth_ui.forgot_description',
     },
 });
 
@@ -20,7 +21,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Forgot password" />
+    <Head :title="__('auth_ui.forgot')" />
 
     <div
         v-if="status"
@@ -32,7 +33,7 @@ defineProps<{
     <div class="space-y-6">
         <Form v-bind="email.form()" v-slot="{ errors, processing }">
             <InputField
-                label="Email address"
+                :label="__('profile.email')"
                 :error="errors.email"
                 id="email"
                 type="email"
@@ -48,15 +49,16 @@ defineProps<{
                     :disabled="processing"
                     data-test="email-password-reset-link-button"
                 >
-                    <Spinner v-if="processing" />
-                    Email password reset link
-                </Button>
+                    <Spinner v-if="processing" />{{
+                        __('auth_ui.email_reset_link')
+                    }}</Button
+                >
             </div>
         </Form>
 
         <div class="space-x-1 text-center text-sm text-muted-foreground">
-            <span>Or, return to</span>
-            <TextLink :href="login()">log in</TextLink>
+            <span>{{ __('auth_ui.return_to') }}</span>
+            <TextLink :href="login()">{{ __('auth_ui.login') }}</TextLink>
         </div>
     </div>
 </template>

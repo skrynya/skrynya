@@ -10,6 +10,7 @@ return [
             'App\\Authorization' => app_path('Authorization'),
             'App\\Http\\Controllers' => app_path('Http/Controllers'),
             'App\\Policies' => app_path('Policies'),
+            'App\\Tasks' => app_path('Tasks'),
         ],
     ],
     'store' => DatabasePermissionStore::class,
@@ -27,7 +28,7 @@ return [
         ],
     ],
     'schedule' => [
-        'enabled' => true,
+        'enabled' => false, // Scheduled through Background Tasks; onboarding still synchronizes directly.
         'cron' => '*/15 * * * *',
         'lock_minutes' => 30,
     ],

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Form } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
@@ -7,13 +8,8 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import AlertError from '@/components/AlertError.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import DialogHeading from '@/components/ui/dialog/DialogHeading.vue';
 import {
     InputOTP,
     InputOTPGroup,
@@ -47,26 +43,24 @@ const pinInputContainerRef = useTemplateRef('pinInputContainerRef');
 const modalConfig = computed<TwoFactorConfigContent>(() => {
     if (props.twoFactorEnabled) {
         return {
-            title: 'Two-factor authentication enabled',
-            description:
-                'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: 'Close',
+            title: __('security.two_factor_enabled_title'),
+            description: __('security.two_factor_enabled_modal_desc'),
+            buttonText: __('security.close'),
         };
     }
 
     if (showVerificationStep.value) {
         return {
-            title: 'Verify authentication code',
-            description: 'Enter the 6-digit code from your authenticator app',
-            buttonText: 'Continue',
+            title: __('security.verify_code_title'),
+            description: __('security.verify_code_description'),
+            buttonText: __('security.continue'),
         };
     }
 
     return {
-        title: 'Enable two-factor authentication',
-        description:
-            'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-        buttonText: 'Continue',
+        title: __('security.enable_two_factor_title'),
+        description: __('security.enable_two_factor_modal_desc'),
+        buttonText: __('security.continue'),
     };
 });
 
@@ -113,41 +107,12 @@ watch(
 <template>
     <Dialog :open="isOpen" @update:open="isOpen = $event">
         <DialogContent class="sm:max-w-md">
-            <DialogHeader class="flex items-center justify-center">
-                <div
-                    class="mb-3 w-auto rounded-full border border-border bg-card p-0.5 shadow-sm"
-                >
-                    <div
-                        class="relative overflow-hidden rounded-full border border-border bg-muted p-2.5"
-                    >
-                        <div
-                            class="absolute inset-0 grid grid-cols-5 opacity-50"
-                        >
-                            <div
-                                v-for="i in 5"
-                                :key="`col-${i}`"
-                                class="border-r border-border last:border-r-0"
-                            />
-                        </div>
-                        <div
-                            class="absolute inset-0 grid grid-rows-5 opacity-50"
-                        >
-                            <div
-                                v-for="i in 5"
-                                :key="`row-${i}`"
-                                class="border-b border-border last:border-b-0"
-                            />
-                        </div>
-                        <DynamicIcon name="scan-line"
-                            class="relative z-20 size-6 text-foreground"
-                        />
-                    </div>
-                </div>
-                <DialogTitle>{{ modalConfig.title }}</DialogTitle>
-                <DialogDescription class="text-center">
-                    {{ modalConfig.description }}
-                </DialogDescription>
-            </DialogHeader>
+            <DialogHeading
+                icon="scan-line"
+                :title="modalConfig.title"
+                :description="modalConfig.description"
+                class="border-b border-border pb-4"
+            />
 
             <div
                 class="relative flex w-auto flex-col items-center justify-center space-y-5"
@@ -197,9 +162,9 @@ watch(
                             <div
                                 class="absolute inset-0 top-1/2 h-px w-full bg-border"
                             />
-                            <span class="relative bg-card px-2 py-1"
-                                >or, enter the code manually</span
-                            >
+                            <span class="relative bg-card px-2 py-1">{{
+                                __('security.enter_code_manually')
+                            }}</span>
                         </div>
 
                         <div
@@ -223,13 +188,21 @@ watch(
                                     />
                                     <button
                                         @click="copy(manualSetupKey || '')"
+                                        :aria-label="
+                                            __('security.copy_setup_key')
+                                        "
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
-                                        <DynamicIcon name="check"
+                                        <DynamicIcon
+                                            name="check"
                                             v-if="copied"
                                             class="w-4 text-green-500"
                                         />
-                                        <DynamicIcon name="copy" v-else class="w-4" />
+                                        <DynamicIcon
+                                            name="copy"
+                                            v-else
+                                            class="w-4"
+                                        />
                                     </button>
                                 </template>
                             </div>
@@ -280,14 +253,14 @@ watch(
                                     @click="showVerificationStep = false"
                                     :disabled="processing"
                                 >
-                                    Back
+                                    {{ __('security.back') }}
                                 </Button>
                                 <Button
                                     type="submit"
                                     class="w-auto flex-1"
                                     :disabled="processing || code.length < 6"
                                 >
-                                    Confirm
+                                    {{ __('security.confirm') }}
                                 </Button>
                             </div>
                         </div>

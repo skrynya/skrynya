@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Forms\Attributes\DeleteConfirmation;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -28,6 +29,7 @@ use Skrynya\Laravel\Translations\Concerns\HasTranslations;
  * @property-read Collection<int, Permission> $permissions
  * @property-read Collection<int, User> $users
  */
+#[DeleteConfirmation(titleKey: 'access.delete_role', descriptionKey: 'access.delete_confirm')]
 #[Table('roles')]
 #[Fillable(['name', 'guard_name', 'translations', 'extra'])]
 #[Appends(['translated_name'])]
