@@ -23,7 +23,7 @@ const icon = computed(() => {
 
 <template>
     <article
-        class="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-xs dark:border-gray-700/60 dark:bg-gray-800"
+        class="min-w-0 rounded-xl border border-gray-200 bg-card p-4 shadow-xs dark:border-gray-700/60"
     >
         <div class="flex flex-wrap items-start gap-3">
             <div
@@ -34,7 +34,7 @@ const icon = computed(() => {
 
             <div class="min-w-0 flex-1">
                 <h2
-                    class="font-semibold break-words text-gray-800 dark:text-gray-100"
+                    class="font-semibold break-words text-foreground"
                 >
                     {{ row.name }}
                 </h2>

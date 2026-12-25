@@ -41,8 +41,16 @@ final class OrganizationWriter
         if (array_key_exists('icon', $data)) {
             $organization->setExtraKey('icon', $data['icon']);
         }
-        if (array_key_exists('accent_color', $data)) {
-            $organization->setExtraKey('accent_color', AppearanceSettings::accent($data['accent_color']));
+        if (array_key_exists('theme', $data)) {
+            $theme = AppearanceSettings::organizationTheme($organization)->patch($data['theme']);
+            $organization->setExtraKey('theme', $theme->toExtra());
+            $organization->setExtraKey('accent_color', null);
+        } elseif (array_key_exists('accent_color', $data)) {
+            $accent = AppearanceSettings::accent($data['accent_color']);
+            if ($organization->getExtraKey('theme') !== null) {
+                $organization->setExtraKey('theme', AppearanceSettings::organizationTheme($organization)->withAccent($accent)->toExtra());
+            }
+            $organization->setExtraKey('accent_color', $accent);
         }
         foreach (['logo', 'qr_logo'] as $key) {
             if (! array_key_exists($key, $data)) {

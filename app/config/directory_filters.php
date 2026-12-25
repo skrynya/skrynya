@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Room\Room;
+use App\Services\Catalog\CatalogKind;
 use App\Services\CustomAttributes\AttributeScopes;
 
 return [
@@ -72,6 +73,44 @@ return [
             ],
         ],
     ],
+    ...array_combine(['brands', 'categories', 'tags'], array_map(function ($directory): array {
+        $kind = CatalogKind::from($directory);
+        $groups = [
+            'usage' => ['label' => 'catalog.usage', 'icon' => 'box', 'kind' => 'choice', 'capability' => 'usage', 'options' => [
+                ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
+                ['value' => 'used', 'label' => 'catalog.used', 'icon' => 'check'],
+                ['value' => 'unused', 'label' => 'catalog.unused', 'icon' => 'circle-dashed'],
+            ]],
+        ];
+        if ($kind->hasColor()) {
+            $groups['color_family'] = ['label' => 'catalog.fields.color', 'icon' => 'palette', 'kind' => 'choice', 'capability' => 'color_family', 'optionSource' => 'color_family', 'options' => [
+                ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
+            ]];
+        }
+        if ($kind === CatalogKind::Categories) {
+            $groups['children'] = ['label' => 'catalog.children', 'icon' => 'folder-tree', 'kind' => 'choice', 'options' => [
+                ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
+                ['value' => 'yes', 'label' => 'catalog.has_related', 'icon' => 'check'],
+                ['value' => 'no', 'label' => 'catalog.no_related', 'icon' => 'ban'],
+            ]];
+            $groups['parent'] = ['label' => 'catalog.fields.parent_id', 'icon' => 'folder-tree', 'kind' => 'choice', 'capability' => 'parent', 'optionSource' => 'parent', 'options' => [
+                ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
+            ]];
+        }
+        foreach ($kind->associations() as $field => [, , $permission]) {
+            $key = str_replace('_ids', '_id', $field);
+            $groups[str_replace('_ids', '_presence', $field)] = ['label' => 'catalog.'.str_replace('_ids', '_presence', $field), 'icon' => 'link', 'kind' => 'choice', 'capability' => str_replace('_ids', '_presence', $field), 'options' => [
+                ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
+                ['value' => 'yes', 'label' => 'catalog.has_related', 'icon' => 'check'],
+                ['value' => 'no', 'label' => 'catalog.no_related', 'icon' => 'ban'],
+            ]];
+            $groups[$key] = ['label' => 'catalog.fields.'.$field, 'icon' => match ($field) {
+                'category_ids' => 'folder', 'brand_ids' => 'award', default => 'sliders-horizontal'
+            }, 'kind' => 'choice', 'capability' => $key, 'optionSource' => $key, 'options' => [['value' => null, 'label' => 'location.all', 'icon' => 'layers']]];
+        }
+
+        return $groups;
+    }, ['brands', 'categories', 'tags'])),
     'custom_attributes' => [
         'type' => ['label' => 'custom_attribute.fields.type', 'icon' => 'sliders-horizontal', 'kind' => 'choice', 'optionSource' => 'types', 'options' => [['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total']]],
         'status' => ['label' => 'location.status', 'icon' => 'activity', 'kind' => 'choice', 'options' => [

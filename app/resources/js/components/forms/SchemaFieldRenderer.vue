@@ -13,6 +13,8 @@ import DimensionField from './DimensionField.vue';
 import SchemaMultiSelectField from './SchemaMultiSelectField.vue';
 import ChoiceOptionsField from './ChoiceOptionsField.vue';
 import AttributeDefaultField from './AttributeDefaultField.vue';
+import ThemeEditor from './ThemeEditor.vue';
+import { themeValue, type ThemeValue } from '@/types/theme';
 import type {
     SchemaField,
     SchemaValues,
@@ -33,6 +35,7 @@ const props = defineProps<{
     iconCopy?: IconPickerCopy | null;
     logoCopy?: LogoPickerLabels | null;
     accentFallback?: string | null;
+    themeFallback?: ThemeValue;
     mediaPreview?: string | null;
 }>();
 const value = defineModel<SchemaValue>({ required: true });
@@ -78,7 +81,10 @@ const fallback = computed(() =>
             :id="id"
             :label="field.label"
             :model-value="
-                typeof value === 'object' && !Array.isArray(value)
+                value !== null &&
+                typeof value === 'object' &&
+                !Array.isArray(value) &&
+                'unit' in value
                     ? value
                     : null
             "
@@ -191,10 +197,20 @@ const fallback = computed(() =>
                 :placeholder="field.placeholder ?? undefined"
                 :aria-invalid="!!error"
                 :aria-describedby="error ? id + '-error' : undefined"
-                class="w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                class="w-full rounded-md border border-input bg-[var(--field-surface)] px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 @input="value = ($event.target as HTMLTextAreaElement).value"
             />
         </FormField>
+        <ThemeEditor
+            v-else-if="field.component === 'theme'"
+            :id="id"
+            :model-value="themeValue(value)"
+            :fallback="themeFallback ?? themeValue()"
+            :inherit="configuration.inherit === true"
+            :errors="nestedErrors"
+            :disabled="locked"
+            @update:model-value="value = $event"
+        />
         <AccentColorField
             v-else-if="field.component === 'accent-color'"
             :id="id"
@@ -294,7 +310,7 @@ const fallback = computed(() =>
                         : String($event)
             "
         />
-        <p v-else role="alert" class="text-sm text-destructive">
+        <p v-else role="alert" class="text-sm text-error-text">
             {{ __('system_settings.unsupported_component') }}: {{ field.label }}
         </p>
         <p

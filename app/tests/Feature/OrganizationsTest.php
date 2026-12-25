@@ -165,12 +165,12 @@ it('provides localized, allowlisted organization form schemas only for authorize
     $this->get('/organizations')->assertInertia(fn (Assert $page) => $page
         ->where('formSchemas.create.mode', 'create')->where('formSchemas.edit.mode', 'edit')
         ->has('formSchemas.create.fields', 6)
-        ->where('formSchemas.create.fields', fn ($fields) => collect($fields)->pluck('key')->all() === ['name', 'description', 'icon', 'accent_color', 'logo', 'qr_logo'])
+        ->where('formSchemas.create.fields', fn ($fields) => collect($fields)->pluck('key')->all() === ['name', 'description', 'icon', 'theme', 'logo', 'qr_logo'])
         ->where('formSchemas.edit.fields.0.required', true)
         ->where('formSchemas.edit.fields.0.props.maxlength', 255)
         ->where('formSchemas.edit.fields.1.component', 'textarea')
         ->where('formSchemas.edit.fields.2.component', 'icon-picker')
-        ->where('formSchemas.edit.fields.3.component', 'accent-color')
+        ->where('formSchemas.edit.fields.3.component', 'theme')
         ->where('formSchemas.edit.fields.3.props.inherit', true)
         ->where('formSchemas.edit.fields.4.component', 'logo-picker')
         ->where('formSchemas.edit.fields.5.component', 'logo-picker'));

@@ -22,7 +22,7 @@
         "skrynya/laravel-background-tasks": "^2026.12.1",
         "skrynya/laravel-backup-restore": "^2026.12",
         "skrynya/laravel-changelog": "^2026.12.1",
-        "skrynya/laravel-database-search": "^2026.12.1",
+        "skrynya/laravel-database-search": "^2026.12.2",
         "skrynya/laravel-form-schema": "^2026.12.1",
         "skrynya/laravel-gtin": "^2026.12.1",
         "skrynya/laravel-json-extra": "^2026.12.1",
@@ -32,8 +32,8 @@
         "skrynya/laravel-organizations": "^2026.12.3",
         "skrynya/laravel-permissions": "^2026.12.1",
         "skrynya/laravel-settings": "^2026.12.1",
-        "skrynya/laravel-shortflake": "^2026.12.2",
-        "skrynya/laravel-translations": "^2026.12.2",
+        "skrynya/laravel-shortflake": "^2026.12.3",
+        "skrynya/laravel-translations": "^2026.12.3",
         "skrynya/laravel-userstamps": "^2026.12.1",
         "skrynya/laravel-versioning": "^2026.12.1",
         "tpetry/laravel-postgresql-enhanced": "^3.11"
@@ -135,5 +135,8 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "conflict": {
+        "spomky-labs/pki-framework": ">=1.6.2 <1.6.5"
+    }
 }

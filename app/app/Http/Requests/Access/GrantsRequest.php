@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Access;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final class GrantsRequest extends FormRequest
 {
@@ -11,9 +12,9 @@ final class GrantsRequest extends FormRequest
     {
         return [
             'role_ids' => ['present', 'array', 'list', 'max:1000'],
-            'role_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'role_ids.*' => ['required', new ShortflakeId, 'distinct'],
             'permission_ids' => ['present', 'array', 'list', 'max:1000'],
-            'permission_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'permission_ids.*' => ['required', new ShortflakeId, 'distinct'],
             'email' => [$this->routeIs('organization-members.store', 'api.v1.organization-access.members.store') ? 'required' : 'nullable', 'email', 'max:255'],
         ];
     }

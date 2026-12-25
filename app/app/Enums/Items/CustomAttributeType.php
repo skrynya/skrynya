@@ -12,6 +12,8 @@ enum CustomAttributeType: string
     case DATE = 'date';
     case TEXTAREA = 'textarea';
     case COUNTRY = 'country';
+    case CURRENCY = 'currency';
+    case COLOR = 'color';
     case DIMENSION = 'dimension';
 
     public function hasOptions(): bool
@@ -33,6 +35,8 @@ enum CustomAttributeType: string
             self::DATE => 'calendar',
             self::TEXTAREA => 'file-text',
             self::COUNTRY => 'globe',
+            self::CURRENCY => 'banknote',
+            self::COLOR => 'palette',
             self::DIMENSION => 'ruler',
         };
     }

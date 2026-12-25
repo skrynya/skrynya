@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import {
+    hasActiveFilter,
+    useDirectoryFilterDisclosure,
+} from './useDirectoryFilterDisclosure';
+import {
+    filterOptionKey,
+    isFilterOptionPressed,
+} from './directoryFilterOptions';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,33 +26,30 @@ const props = defineProps<{
     values: Record<string, FilterValue>;
 }>();
 const emit = defineEmits<{ change: [key: string, value: FilterValue] }>();
-
-function optionKey(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
-    return group.kind === 'choice' ? group.key : option.key!;
-}
+const { opened, toggle } = useDirectoryFilterDisclosure(
+    () => props.groups,
+    () => props.values,
+);
 
 function pressed(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
-    const value = props.values[optionKey(group, option)];
-    return group.kind === 'choice'
-        ? (value ?? null) === option.value
-        : value === true;
+    return isFilterOptionPressed(group, option, props.values);
 }
 
 function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
     emit(
         'change',
-        optionKey(group, option),
+        filterOptionKey(group, option),
         group.kind === 'choice' ? option.value : !pressed(group, option),
     );
 }
 </script>
 <template>
-    <div class="divide-y divide-border">
+    <div class="divide-y divide-border/60">
         <Collapsible
             v-for="group in groups"
             :key="group.key"
-            default-open
-            class="py-3"
+            :open="opened[group.key] ?? false"
+            @update:open="toggle(group.key, $event)"
             v-slot="{ open }"
         >
             <CollapsibleTrigger as-child>
@@ -52,24 +57,29 @@ function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
                     type="button"
                     variant="ghost"
                     size="auto"
-                    class="w-full min-w-0 justify-start gap-2 px-1 py-2 text-xs font-semibold uppercase"
+                    class="group min-h-14 w-full min-w-0 justify-start gap-2.5 rounded-none px-0 py-3 text-sm font-semibold text-card-foreground hover:bg-transparent hover:text-brand"
                 >
                     <DynamicIcon
                         :name="group.icon"
-                        class="size-4 shrink-0 text-muted-foreground"
+                        class="size-4 shrink-0 text-brand-tint dark:text-brand"
                     />
                     <span
-                        class="min-w-0 flex-1 text-left leading-tight break-words whitespace-normal"
+                        class="min-w-0 flex-1 text-left leading-snug break-words whitespace-normal"
                         >{{ group.label }}</span
                     >
+                    <span
+                        v-if="hasActiveFilter(group, values)"
+                        class="size-2 shrink-0 rounded-full bg-brand-tint"
+                        aria-hidden="true"
+                    />
                     <DynamicIcon
                         name="chevron-down"
-                        class="size-3 shrink-0 transition-transform"
+                        class="size-4 shrink-0 text-muted-foreground/70 transition-transform group-hover:text-brand"
                         :class="open && 'rotate-180'"
                     />
                 </Button>
             </CollapsibleTrigger>
-            <CollapsibleContent class="space-y-1">
+            <CollapsibleContent class="space-y-1 pb-3">
                 <Button
                     v-for="option in group.options"
                     :key="
@@ -87,7 +97,16 @@ function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
                     <span
                         class="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-tint/10 text-brand"
                     >
-                        <DynamicIcon :name="option.icon" class="size-4" />
+                        <span
+                            v-if="option.color"
+                            class="size-4 rounded-full border border-border"
+                            :style="{ backgroundColor: option.color }"
+                        />
+                        <DynamicIcon
+                            v-else
+                            :name="option.icon"
+                            class="size-4"
+                        />
                     </span>
                     <span
                         class="min-w-0 flex-1 text-left break-words whitespace-normal"

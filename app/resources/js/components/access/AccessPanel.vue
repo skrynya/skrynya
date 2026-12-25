@@ -35,7 +35,7 @@ const {
             v-if="!embedded"
             class="mb-5 flex flex-wrap items-center justify-between gap-3"
         >
-            <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100">
+            <h2 class="text-xl font-bold text-foreground">
                 {{ title }}
             </h2>
             <Button
@@ -65,7 +65,7 @@ const {
 
         <p
             v-if="isPermissions"
-            class="mb-5 rounded-lg border border-brand-tint/20 bg-brand-tint/5 p-4 text-sm text-muted-foreground"
+            class="mb-5 rounded-lg border border-info/25 bg-info/5 p-4 text-sm text-info-text"
         >
             {{ __('access.permission_notice') }}
         </p>

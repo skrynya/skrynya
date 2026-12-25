@@ -96,6 +96,9 @@
           "null"
         ],
         "description": "Authenticated server-relative image URL."
+      },
+      "theme": {
+        "$ref": "theme.json#/Theme"
       }
     },
     "required": [
@@ -107,7 +110,8 @@
       "accent_color",
       "description",
       "translated_description",
-      "qr_logo"
+      "qr_logo",
+      "theme"
     ],
     "additionalProperties": false
   },
@@ -154,6 +158,9 @@
           "null"
         ],
         "maxLength": 174800
+      },
+      "theme": {
+        "$ref": "theme.json#/ThemePatch"
       }
     },
     "additionalProperties": false,
@@ -204,6 +211,9 @@
           "null"
         ],
         "maxLength": 174800
+      },
+      "theme": {
+        "$ref": "theme.json#/ThemePatch"
       }
     },
     "required": [],
@@ -340,12 +350,16 @@
               "string",
               "null"
             ]
+          },
+          "theme": {
+            "$ref": "theme.json#/ResolvedTheme"
           }
         },
         "required": [
           "active_organization_id",
           "accent",
-          "version"
+          "version",
+          "theme"
         ],
         "additionalProperties": false
       }

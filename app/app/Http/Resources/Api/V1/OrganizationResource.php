@@ -19,8 +19,8 @@ final class OrganizationResource extends EntityResource
             'id' => $organization->id, 'name' => $organization->name, 'translated_name' => $organization->translated_name,
             'icon' => $organization->getExtraKey('icon'),
             'logo' => $this->url($organization, 'logo'),
-            'accent_color' => AppearanceSettings::accent($organization->getExtraKey('accent_color')),
-            ...($this->detail ? ['description' => $organization->description, 'translated_description' => $organization->translated_description, 'qr_logo' => $this->url($organization, 'qr_logo')] : []),
+            'accent_color' => AppearanceSettings::organizationTheme($organization)->light->accent,
+            ...($this->detail ? ['description' => $organization->description, 'translated_description' => $organization->translated_description, 'qr_logo' => $this->url($organization, 'qr_logo'), 'theme' => AppearanceSettings::organizationTheme($organization)->toExtra()] : []),
         ];
     }
 

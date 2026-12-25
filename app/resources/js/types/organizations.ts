@@ -1,8 +1,10 @@
+import type { ThemeValue } from './theme';
 import type { WorkspaceOrganization } from './workspace';
 import type { FormSchemas } from './form-schema';
 import type { IconPickerCopy } from '@/components/IconPicker.vue';
 
 export type OrganizationRow = WorkspaceOrganization & {
+    theme: ThemeValue;
     displayName: string;
     qrLogo: string | null;
     description: string | null;

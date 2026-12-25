@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'theme' => 'Theme',
     'scope' => 'Applicability',
     'configuration' => 'Configuration',
     'active' => 'Active',
@@ -17,6 +18,7 @@ return [
     'general' => 'General',
     'appearance' => 'Appearance',
     'translations' => 'Translations',
+    'filter_description' => 'Choose filters to narrow the results.',
     'entity_sections' => 'Sections',
     'entity_sections_description' => 'Choose which related records to display.',
     'entity_sections_empty' => 'No accessible sections.',

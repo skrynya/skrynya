@@ -24,7 +24,7 @@ defineEmits<{ select: [value: unknown]; navigate: [] }>();
     <DropdownMenuContent
         :side="expanded ? 'top' : 'right'"
         align="start"
-        class="max-h-[var(--reka-dropdown-menu-content-available-height)] max-w-[min(20rem,90vw)] min-w-56 overflow-y-auto rounded-lg border-gray-200 bg-white shadow-lg dark:border-gray-700/60 dark:bg-gray-800"
+        class="max-h-[var(--reka-dropdown-menu-content-available-height)] max-w-[min(20rem,90vw)] min-w-56 overflow-y-auto rounded-lg border-gray-200 bg-card shadow-lg dark:border-gray-700/60"
     >
         <DropdownMenuLabel
             class="text-xs font-semibold text-gray-400 uppercase"

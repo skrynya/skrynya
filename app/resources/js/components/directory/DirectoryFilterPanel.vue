@@ -20,16 +20,15 @@ defineEmits<{ change: [key: string, value: FilterValue]; reset: [] }>();
 <template>
     <aside
         v-if="!triggerOnly"
-        class="hidden min-w-0 rounded-xl border border-border bg-card p-4 shadow-xs lg:block"
+        class="hidden min-w-0 rounded-xl border border-border/60 bg-card px-5 pt-4 pb-1 shadow-xs lg:block"
     >
         <header
-            class="flex min-h-10 min-w-0 items-center justify-between gap-2 border-b border-border pb-2"
+            class="flex min-h-9 min-w-0 items-center justify-between gap-2 border-b border-border/60 pb-2"
         >
-            <h2 class="flex min-w-0 items-center gap-2 text-sm font-semibold">
-                <DynamicIcon
-                    name="sliders-horizontal"
-                    class="size-4 shrink-0 text-brand"
-                />{{ title }}
+            <h2
+                class="min-w-0 text-xs font-semibold tracking-wider text-muted-foreground uppercase"
+            >
+                {{ title }}
             </h2>
             <Button
                 v-if="activeCount"
@@ -69,30 +68,46 @@ defineEmits<{ change: [key: string, value: FilterValue]; reset: [] }>();
         </SheetTrigger>
         <SheetContent
             side="left"
-            class="theme-workspace w-full max-w-sm overflow-y-auto p-4"
+            close-icon="arrow-left"
+            close-class="top-2 right-3 flex size-9 items-center justify-center rounded-lg text-muted-foreground data-[state=open]:bg-transparent hover:bg-muted"
+            class="theme-workspace w-full max-w-sm gap-0 overflow-hidden bg-card"
         >
             <SheetHeader
-                ><SheetTitle>{{ title }}</SheetTitle
-                ><SheetDescription>{{
+                class="flex-row items-center justify-between gap-2 border-b border-border/60 py-3 pr-14 pl-4"
+            >
+                <SheetTitle
+                    class="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-wider uppercase"
+                >
+                    <span class="truncate">{{ title }}</span>
+                    <Badge
+                        v-if="activeCount"
+                        variant="secondary"
+                        class="text-xs tabular-nums"
+                        >{{ activeCount }}</Badge
+                    >
+                </SheetTitle>
+                <SheetDescription class="sr-only">{{
                     description
-                }}</SheetDescription></SheetHeader
-            >
-            <Button
-                v-if="activeCount"
-                type="button"
-                variant="outline"
-                size="sm"
-                class="w-full whitespace-normal"
-                @click="$emit('reset')"
-            >
-                <DynamicIcon name="rotate-ccw" class="size-4" />
-                {{ resetLabel }}
-            </Button>
-            <DirectoryFilterGroups
-                :groups="groups"
-                :values="values"
-                @change="(key, value) => $emit('change', key, value)"
-            />
+                }}</SheetDescription>
+                <Button
+                    v-if="activeCount"
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    :aria-label="resetLabel"
+                    :title="resetLabel"
+                    @click="$emit('reset')"
+                >
+                    <DynamicIcon name="rotate-ccw" class="size-4" />
+                </Button>
+            </SheetHeader>
+            <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+                <DirectoryFilterGroups
+                    :groups="groups"
+                    :values="values"
+                    @change="(key, value) => $emit('change', key, value)"
+                />
+            </div>
         </SheetContent>
     </Sheet>
 </template>

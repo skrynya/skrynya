@@ -1,0 +1,302 @@
+{
+  "ThemePalette": {
+    "type": "object",
+    "properties": {
+      "accent": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "success": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "destructive": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "warning": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "info": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "surface": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Background of cards, menus and other interface surfaces."
+      },
+      "on_fill": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Text and icon color on solid accent and semantic fills. Null uses inherited or automatic contrast."
+      }
+    },
+    "required": [
+      "accent",
+      "text",
+      "success",
+      "error",
+      "destructive",
+      "warning",
+      "info",
+      "surface",
+      "on_fill"
+    ],
+    "additionalProperties": false
+  },
+  "ResolvedPalette": {
+    "type": "object",
+    "properties": {
+      "accent": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "text": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "success": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "error": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "destructive": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "warning": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "info": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "surface": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Background of cards, menus and other interface surfaces."
+      },
+      "on_fill": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Text and icon color on solid accent and semantic fills. Null uses inherited or automatic contrast."
+      }
+    },
+    "required": [
+      "accent",
+      "text",
+      "success",
+      "error",
+      "destructive",
+      "warning",
+      "info",
+      "surface",
+      "on_fill"
+    ],
+    "additionalProperties": false
+  },
+  "ThemePalettePatch": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "accent": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "success": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "destructive": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "warning": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "info": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "surface": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Background of cards, menus and other interface surfaces."
+      },
+      "on_fill": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Text and icon color on solid accent and semantic fills. Null uses inherited or automatic contrast."
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "Theme": {
+    "type": "object",
+    "properties": {
+      "light": {
+        "$ref": "theme.json#/ThemePalette"
+      },
+      "dark": {
+        "$ref": "theme.json#/ThemePalette"
+      }
+    },
+    "required": [
+      "light",
+      "dark"
+    ],
+    "additionalProperties": false
+  },
+  "ResolvedTheme": {
+    "type": "object",
+    "properties": {
+      "light": {
+        "$ref": "theme.json#/ResolvedPalette"
+      },
+      "dark": {
+        "$ref": "theme.json#/ResolvedPalette"
+      }
+    },
+    "required": [
+      "light",
+      "dark"
+    ],
+    "additionalProperties": false
+  },
+  "ThemePatch": {
+    "type": [
+      "object",
+      "null"
+    ],
+    "properties": {
+      "light": {
+        "$ref": "theme.json#/ThemePalettePatch"
+      },
+      "dark": {
+        "$ref": "theme.json#/ThemePalettePatch"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "ThemeWrite": {
+    "type": "object",
+    "properties": {
+      "theme": {
+        "$ref": "theme.json#/ThemePatch"
+      }
+    },
+    "required": [
+      "theme"
+    ],
+    "additionalProperties": false
+  },
+  "ThemeResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "$ref": "theme.json#/Theme"
+          },
+          "effective": {
+            "$ref": "theme.json#/ResolvedTheme"
+          }
+        },
+        "required": [
+          "theme",
+          "effective"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  }
+}

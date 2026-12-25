@@ -1,3 +1,5 @@
+import type { WorkspaceTheme } from './theme';
+
 export type WorkspaceOrganization = {
     id: number;
     name: string;
@@ -65,6 +67,7 @@ export type WorkspaceCopy = {
 };
 
 export type WorkspaceData = {
+    theme: WorkspaceTheme;
     accent: {
         global: string | null;
         effective: string | null;

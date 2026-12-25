@@ -20,7 +20,7 @@ const props = defineProps<{
     label: string;
     preserveScroll?: boolean;
     disabled?: boolean;
-    countVariant?: 'secondary' | 'destructive';
+    countVariant?: 'secondary' | 'error';
 }>();
 const emit = defineEmits<{ navigate: []; select: [key: string] }>();
 function select(entry: Entry) {
@@ -60,7 +60,7 @@ const current = computed(() =>
                     :variant="countVariant ?? 'secondary'"
                     class="shrink-0 tabular-nums"
                     :class="
-                        countVariant !== 'destructive'
+                        countVariant !== 'error'
                             ? 'bg-brand-tint/20 text-brand'
                             : ''
                     "

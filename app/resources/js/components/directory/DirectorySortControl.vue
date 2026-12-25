@@ -9,6 +9,7 @@ import {
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { directorySortIcon } from './directorySortIcons';
 import type { DirectorySortOption } from '@/types/ui';
 
 const props = defineProps<{
@@ -43,7 +44,10 @@ function change(value: unknown) {
                 :aria-label="title"
                 :title="title"
             >
-                <DynamicIcon name="arrow-down-up" class="size-4 shrink-0" />
+                <DynamicIcon
+                    :name="directorySortIcon(current)"
+                    class="size-4 shrink-0"
+                />
                 <span class="hidden lg:inline">{{
                     current?.label ?? label
                 }}</span>
@@ -67,17 +71,19 @@ function change(value: unknown) {
                     :value="option.value"
                     :text-value="option.label"
                     :aria-label="option.label"
-                    class="min-h-10 cursor-pointer gap-3 pr-8 pl-3 data-[state=checked]:bg-brand-tint/10 data-[state=checked]:text-brand [&>span:first-child]:right-2 [&>span:first-child]:left-auto"
+                    class="group min-h-10 cursor-pointer gap-3 pr-8 pl-3 data-[state=checked]:bg-brand-tint/10 data-[state=checked]:text-brand [&>span:first-child]:right-2 [&>span:first-child]:left-auto"
                 >
                     <template #indicator-icon
                         ><DynamicIcon name="check" class="size-4 text-brand"
                     /></template>
-                    <span>{{ option.displayLabel ?? option.label }}</span>
                     <DynamicIcon
-                        v-if="option.icon"
-                        :name="option.icon"
-                        class="size-4 shrink-0"
+                        :name="directorySortIcon(option)"
+                        class="size-4 shrink-0 text-muted-foreground group-data-[state=checked]:text-brand"
                     />
+                    <span
+                        class="min-w-0 flex-1 break-words whitespace-normal"
+                        >{{ option.displayLabel ?? option.label }}</span
+                    >
                 </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
         </DropdownMenuContent>

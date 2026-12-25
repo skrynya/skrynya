@@ -7,7 +7,7 @@ export function validAccentColor(value: unknown): value is string {
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 }
 
-function relativeLuminance(color: string): number {
+export function relativeLuminance(color: string): number {
     const channels = [1, 3, 5].map((offset) => {
         const c = Number.parseInt(color.slice(offset, offset + 2), 16) / 255;
         return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
@@ -15,6 +15,12 @@ function relativeLuminance(color: string): number {
     return (
         0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!
     );
+}
+
+export function contrastRatio(first: string, second: string): number {
+    const light = Math.max(relativeLuminance(first), relativeLuminance(second));
+    const dark = Math.min(relativeLuminance(first), relativeLuminance(second));
+    return (light + 0.05) / (dark + 0.05);
 }
 
 // Choose black or white button text using WCAG relative luminance.

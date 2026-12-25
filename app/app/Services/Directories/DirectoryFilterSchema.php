@@ -30,6 +30,7 @@ final class DirectoryFilterSchema
                     'value' => $option['value'],
                     'label' => $option['labelText'] ?? __($option['label']),
                     'icon' => $option['icon'],
+                    ...(isset($option['color']) ? ['color' => $option['color']] : []),
                     'count' => isset($option['count']) ? ($counts[$option['count']] ?? null) : null,
                 ];
             }

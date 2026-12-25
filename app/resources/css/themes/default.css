@@ -1,5 +1,6 @@
 :root {
     --background: oklch(1 0 0);
+    --field-surface: transparent;
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
@@ -13,8 +14,21 @@
     --muted-foreground: oklch(0.556 0 0);
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
+    --success: #047857;
+    --success-foreground: #ffffff;
+    --success-text: #065f46;
+    --error: #b91c1c;
+    --error-foreground: #ffffff;
+    --error-text: #991b1b;
+    --warning: #d97706;
+    --warning-foreground: #000000;
+    --warning-text: #92400e;
+    --info: #0369a1;
+    --info-foreground: #ffffff;
+    --info-text: #075985;
+    --destructive: #dc2626;
+    --destructive-foreground: #ffffff;
+    --destructive-text: #b91c1c;
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.87 0 0);
@@ -36,6 +50,7 @@
 
 .dark {
     --background: oklch(0.145 0 0);
+    --field-surface: color-mix(in srgb, var(--input) 30%, transparent);
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.145 0 0);
     --card-foreground: oklch(0.985 0 0);
@@ -49,8 +64,21 @@
     --muted-foreground: oklch(0.708 0 0);
     --accent: oklch(0.269 0 0);
     --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
+    --success: #34d399;
+    --success-foreground: #000000;
+    --success-text: #6ee7b7;
+    --error: #f87171;
+    --error-foreground: #000000;
+    --error-text: #fca5a5;
+    --warning: #fbbf24;
+    --warning-foreground: #000000;
+    --warning-text: #fde68a;
+    --info: #38bdf8;
+    --info-foreground: #000000;
+    --info-text: #7dd3fc;
+    --destructive: #fb7185;
+    --destructive-foreground: #000000;
+    --destructive-text: #fda4af;
     --border: oklch(0.269 0 0);
     --input: oklch(0.269 0 0);
     --ring: oklch(0.439 0 0);

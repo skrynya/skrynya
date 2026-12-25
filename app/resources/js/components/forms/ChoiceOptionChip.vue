@@ -37,7 +37,7 @@ function chipStyle(color: string | null) {
         class="inline-flex max-w-full min-w-0 items-center gap-1 rounded-lg border border-border bg-card p-1 text-sm shadow-xs"
         :class="{
             'ring-2 ring-ring': selected,
-            'ring-1 ring-destructive': invalid,
+            'ring-1 ring-error': invalid,
         }"
         :style="chipStyle(row.color)"
     >

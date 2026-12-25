@@ -153,9 +153,9 @@ function formatDate(value: string | null): string {
                         </h1>
                         <Badge
                             variant="outline"
-                            class="gap-1.5 border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                            class="gap-1.5 border-success/30 bg-success/10 text-success-text"
                             ><span
-                                class="size-1.5 animate-pulse rounded-full bg-emerald-500"
+                                class="size-1.5 animate-pulse rounded-full bg-success"
                             />{{ __('background_tasks.live') }}</Badge
                         >
                     </div>
@@ -246,10 +246,10 @@ function formatDate(value: string | null): string {
                 v-model="parameters[field.key]"
                 :disabled="busy"
             />
-            <p v-if="!supported" role="alert" class="text-sm text-destructive">
+            <p v-if="!supported" role="alert" class="text-sm text-error-text">
                 {{ __('background_tasks.unsupported') }}
             </p>
-            <p v-if="error" role="alert" class="text-sm text-destructive">
+            <p v-if="error" role="alert" class="text-sm text-error-text">
                 {{ __('background_tasks.errors.' + error) }}
             </p>
             <p

@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Authorization\EffectivePermissions;
 use App\Models\User;
+use App\Models\Values\Theme;
 use App\Settings\AppearanceSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Skrynya\Laravel\Settings\Facades\Settings;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final class WorkspaceController
 {
@@ -16,14 +17,17 @@ final class WorkspaceController
     {
         $user = $request->user();
         abort_unless($user instanceof User, 401);
-        $data = $request->validate(['organization_id' => ['nullable', 'integer', 'min:1', 'max:9007199254740991']]);
+        $data = $request->validate(['organization_id' => ['nullable', new ShortflakeId]]);
         $membership = $user->organizations()->orderBy('organizations.id');
         $selected = isset($data['organization_id']) ? $membership->whereKey($data['organization_id'])->firstOrFail() : $membership->first();
-        $accent = AppearanceSettings::accent(Settings::get(AppearanceSettings::ACCENT));
+        $global = AppearanceSettings::globalTheme();
+        $organization = AppearanceSettings::organizationTheme($selected);
+        $effective = Theme::defaults()->overlay($global)->overlay($organization);
 
         return response()->json(['data' => [
             'active_organization_id' => $selected?->id,
-            'accent' => ['global' => $accent, 'effective' => AppearanceSettings::accent($selected?->getExtraKey('accent_color')) ?? $accent],
+            'accent' => ['global' => $global->light->accent, 'effective' => $organization->light->accent ?? $global->light->accent],
+            'theme' => $effective->toExtra(),
             'version' => config('changelog.current_version'),
         ]]);
     }
@@ -34,7 +38,7 @@ final class WorkspaceController
         abort_unless($user instanceof User, 401);
         $data = $request->validate([
             'scope' => ['nullable', Rule::in(['global', 'organization'])],
-            'organization_id' => ['nullable', 'integer', 'min:1', 'max:9007199254740991', 'prohibited_if:scope,global'],
+            'organization_id' => ['nullable', new ShortflakeId, 'prohibited_if:scope,global'],
         ]);
         $scope = $data['scope'] ?? null;
         $result = [];

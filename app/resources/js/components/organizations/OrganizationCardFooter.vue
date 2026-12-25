@@ -32,7 +32,7 @@ defineEmits<{ select: [] }>();
             class="flex h-8 items-center justify-center gap-1.5 text-xs font-medium"
             :class="
                 active
-                    ? 'text-emerald-600 dark:text-emerald-400'
+                    ? 'text-success-text'
                     : 'text-gray-500 dark:text-gray-400'
             "
         >

@@ -10,11 +10,12 @@ use App\Http\Responses\ApiPagination;
 use App\Models\Items\CustomAttribute;
 use App\Services\Directories\DirectoryFilterCounts;
 use App\Services\Directories\DirectoryFilterSchema;
+use App\Services\Directories\DirectoryRelationFacets;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Skrynya\Laravel\DatabaseSearch\SearchSelectors;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class AttributeDirectory
 {
@@ -72,7 +73,7 @@ final readonly class AttributeDirectory
             $rules[$flag] = ['nullable', 'boolean'];
         }
         foreach (AttributeScopes::RELATIONS as $field => $definition) {
-            $rules[str_replace('_ids', '_id', $field)] = ['nullable', 'integer', 'min:1', 'max:9007199254740991'];
+            $rules[str_replace('_ids', '_id', $field)] = ['nullable', new ShortflakeId];
         }
         $values = $request->validate($rules);
         $filters = ['search' => trim($values['search'] ?? ''), 'type' => $values['type'] ?? null, 'status' => $values['status'] ?? null, 'scope' => $values['scope'] ?? null, 'sort' => $values['sort'] ?? 'order'];
@@ -89,15 +90,7 @@ final readonly class AttributeDirectory
             $filters[$key] = $id;
         }
         $query = $this->base($org, $permissions, ! $api && $caps['canEdit']);
-        // Keep literal, indexed translation search inside the organization scope.
-        if ($filters['search'] !== '') {
-            $pattern = '%'.addcslashes($filters['search'], '\\%_').'%';
-            $query->where(function (Builder $sub) use ($pattern): void {
-                foreach (SearchSelectors::forModel(CustomAttribute::class, config('database_search.locales')) as $selector) {
-                    $sub->orWhere($selector, 'ilike', $pattern);
-                }
-            });
-        }
+        $query->whereSearchLiteral($filters['search']);
         $query->when($filters['type'], fn ($q, $value) => $q->where('type', $value))
             ->when($filters['status'], fn ($q, $value) => $q->where('is_active', $value === 'active'));
         if ($filters['scope'] !== null) {
@@ -106,6 +99,7 @@ final readonly class AttributeDirectory
         foreach (self::FLAGS as $flag) {
             $query->when($filters[$flag], fn ($q) => $q->where($flag, true));
         }
+        $relationFacetBase = clone $query;
         foreach (AttributeScopes::RELATIONS as $field => [, $relation]) {
             $key = str_replace('_ids', '_id', $field);
             if ($filters[$key] !== null) {
@@ -113,7 +107,7 @@ final readonly class AttributeDirectory
             }
         }
         match ($filters['sort']) {
-            'name-asc', 'name-desc' => $query->orderByRaw("COALESCE(NULLIF(translations->CAST(? AS text)->>'name', ''), NULLIF(translations->'name'->>CAST(? AS text), ''), name) ".($filters['sort'] === 'name-desc' ? 'DESC' : 'ASC'), [app()->getLocale(), app()->getLocale()]),
+            'name-asc', 'name-desc' => $query->orderByTranslation('name', $filters['sort'] === 'name-desc' ? 'desc' : 'asc'),
             'newest' => $query->latest(),
             'oldest' => $query->oldest(),
             default => $query->orderBy('sort_order')->orderBy('name'),
@@ -138,12 +132,23 @@ final readonly class AttributeDirectory
         $counts = $this->counts->read($facetQuery, $conditions);
         $scopeOptions = AttributeScopes::options($org, $permissions);
         $dynamic = [];
-        foreach ($scopeOptions as $key => $options) {
-            $dynamic[str_replace('_ids', '_id', $key)] = array_map(fn ($option) => ['value' => $option['value'], 'labelText' => $option['label'], 'icon' => $option['icon'] ?: match ($key) {
+        $filterCaps = [];
+        foreach ($scopeOptions as $field => $options) {
+            $key = str_replace('_ids', '_id', $field);
+            $matching = clone $relationFacetBase;
+            foreach (AttributeScopes::RELATIONS as $otherField => [, $otherRelation]) {
+                $otherKey = str_replace('_ids', '_id', $otherField);
+                if ($otherKey !== $key && $filters[$otherKey] !== null) {
+                    $matching->whereHas($otherRelation, fn ($q) => $q->whereKey($filters[$otherKey]));
+                }
+            }
+            $relatedCounts = DirectoryRelationFacets::count($matching, AttributeScopes::RELATIONS[$field][1], $org);
+            $counts += DirectoryRelationFacets::prefixedCounts($relatedCounts, $key, $filters[$key]);
+            $dynamic[$key] = DirectoryRelationFacets::options(array_map(fn ($option) => [...$option, 'icon' => $option['icon'] ?: match ($field) {
                 'category_ids' => 'folder', 'item_type_ids' => 'layers', default => 'tag'
-            }], $options);
+            }], $options), $relatedCounts, $filters[$key], $key);
+            $filterCaps[$field] = $dynamic[$key] !== [];
         }
-        $filterCaps = array_fill_keys(array_keys($scopeOptions), true);
         $types = array_map(fn ($type) => ['value' => $type->value, 'label' => 'custom_attribute.types.'.$type->value, 'icon' => $type->icon(), 'count' => 'type_'.$type->value], CustomAttributeType::cases());
         $dynamic['types'] = $types;
 

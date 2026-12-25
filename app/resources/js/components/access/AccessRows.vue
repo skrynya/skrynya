@@ -24,7 +24,7 @@ defineEmits<{ edit: [row: AccessRow]; remove: [row: AccessRow] }>();
     </div>
     <div
         v-else
-        class="rounded-xl border border-dashed border-gray-300 bg-white p-12 text-center text-sm text-muted-foreground dark:border-gray-700 dark:bg-gray-800"
+        class="rounded-xl border border-dashed border-gray-300 bg-card p-12 text-center text-sm text-muted-foreground dark:border-gray-700"
     >
         {{ __('access.empty') }}
     </div>

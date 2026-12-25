@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Organizations\OrganizationWriter;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use Skrynya\Laravel\LocalizationData\Models\Currency;
 use Skrynya\Laravel\Organizations\Models\OrganizationPermission;
 use Tests\Support\ApiContractShape;
 
@@ -61,7 +62,7 @@ it('creates and edits translated custom attribute choices and scoped association
         ->where('filterGroups.4.options.1.icon', 'wrench')
         ->where('filterGroups.4.key', 'category_id')
         ->where('filterGroups.4.options.1.value', $category->id)
-        ->where('workspace.groups', fn ($groups) => collect($groups)->firstWhere('key', 'customisation')['items'][0]['key'] === 'custom_attributes' && collect($groups)->firstWhere('key', 'customisation')['items'][0]['children'] === []));
+        ->where('workspace.groups', fn ($groups) => collect(collect($groups)->firstWhere('key', 'customisation')['items'])->firstWhere('key', 'custom_attributes')['children'] === []));
     $origin = url($base.'?type=select');
     $this->from($origin)->patch($base.'/'.$row->id, ['category_ids' => [], 'tag_ids' => [], 'item_type_ids' => [], 'options' => [['value' => 'Red', 'translations' => ['uk' => 'Червона']]], 'default_value' => 'Red'])
         ->assertSessionHasNoErrors()->assertRedirect($origin);
@@ -149,4 +150,34 @@ it('persists the definition and legacy item type codes in a single model write',
         ->and($attribute->min)->toBe(0.0)
         ->and($attribute->hasExtraKey('max'))->toBeFalse()
         ->and($attribute->getExtraKey('unrelated'))->toBe(['keep' => true]);
+});
+
+it('supports color and currency attributes with validated, normalized typed defaults in web and mobile API', function () {
+    [$user, $org] = attributeOwner();
+    Currency::firstOrCreate(['code' => 'UAH'], ['name' => 'Hryvnia', 'sign' => '₴']);
+    $this->actingAs($user);
+    $base = '/custom-attributes/'.$org->id;
+    $this->post($base, ['name' => 'Finish color', 'type' => 'color', 'default_value' => '#FFCC00'])->assertSessionHasNoErrors();
+    $color = CustomAttribute::where('type', 'color')->sole();
+    expect($color->default_value)->toBe('#ffcc00')->and($color->options)->toBeNull();
+    $this->patchJson($base.'/'.$color->id, ['default_value' => 'blue'])->assertUnprocessable()->assertJsonValidationErrors('default_value');
+    expect($color->fresh()->default_value)->toBe('#ffcc00');
+    $this->patch($base.'/'.$color->id, ['default_value' => null])->assertSessionHasNoErrors();
+    expect($color->fresh()->default_value)->toBeNull();
+    $this->post($base, ['name' => 'Currency', 'type' => 'currency', 'default_value' => 'uah'])->assertSessionHasNoErrors();
+    $currency = CustomAttribute::where('type', 'currency')->sole();
+    expect($currency->default_value)->toBe('UAH');
+    $this->patchJson($base.'/'.$currency->id, ['default_value' => 'ZZZ'])->assertUnprocessable()->assertJsonValidationErrors('default_value');
+    $this->get($base.'?type=currency')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('attributes.total', 1)
+        ->where('attributes.data.0.typeIcon', 'banknote')
+        ->where('formSchemas.create.fields', fn ($fields) => collect(collect($fields)->firstWhere('key', 'type')['options'])->pluck('value')->contains('color')
+            && collect(collect($fields)->firstWhere('key', 'default_value')['props']['currencyOptions'])->pluck('value')->contains('UAH')));
+    $this->withToken($user->createToken('color-currency', ['mobile'], now()->addHour())->plainTextToken);
+    $api = 'http://api.skrynya.test/api/v1/organizations/'.$org->id.'/custom-attributes';
+    foreach (['color' => '#aabbcc', 'currency' => 'UAH'] as $type => $value) {
+        $response = $this->postJson($api, ['name' => 'API '.$type, 'type' => $type, 'default_value' => $value])->assertCreated()->assertJsonPath('data.default_value', $value);
+        ApiContractShape::assert($response, '/organizations/{organization}/custom-attributes', 'post');
+        ApiContractShape::assert($this->getJson($api.'?type='.$type)->assertOk(), '/organizations/{organization}/custom-attributes');
+    }
 });

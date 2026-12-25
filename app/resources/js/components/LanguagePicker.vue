@@ -56,10 +56,10 @@ function select(value: unknown) {
                 :title="label"
                 :class="
                     cn(
-                        'flex items-center gap-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-50',
+                        'flex items-center gap-2 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-brand-tint disabled:opacity-50',
                         compact
                             ? 'rounded-full px-2.5 py-2 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700/50'
-                            : 'h-11 w-full justify-between rounded-lg border border-gray-200 bg-white px-3 text-gray-900 shadow-xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100',
+                            : 'h-11 w-full justify-between rounded-lg border border-gray-200 bg-white px-3 text-foreground shadow-xs dark:border-gray-700 dark:bg-gray-900',
                     )
                 "
             >
@@ -75,7 +75,7 @@ function select(value: unknown) {
                         v-if="
                             selected && invalidLocales?.includes(selected.code)
                         "
-                        class="size-2 shrink-0 rounded-full bg-destructive"
+                        class="size-2 shrink-0 rounded-full bg-error"
                         :title="__('common_ui.error')"
                         aria-hidden="true"
                     />
@@ -85,7 +85,7 @@ function select(value: unknown) {
         </DropdownMenuTrigger>
         <DropdownMenuContent
             :align="compact ? 'end' : 'start'"
-            class="min-w-44 rounded-lg border-gray-200 bg-white p-1 py-1.5 shadow-lg dark:border-gray-700/60 dark:bg-gray-800"
+            class="min-w-44 rounded-lg border-gray-200 bg-popover p-1 py-1.5 shadow-lg dark:border-gray-700/60"
             :class="
                 compact ? '' : 'w-[var(--reka-dropdown-menu-trigger-width)]'
             "
@@ -102,10 +102,10 @@ function select(value: unknown) {
                     v-for="language in languages"
                     :key="language.code"
                     :value="language.code"
-                    class="relative cursor-pointer rounded-md py-2 pr-8 pl-3 font-medium text-gray-600 focus:bg-gray-100 focus:text-gray-900 data-[state=checked]:bg-sky-50 data-[state=checked]:text-sky-700 dark:text-gray-300 dark:focus:bg-gray-700/50 dark:focus:text-gray-100 dark:data-[state=checked]:bg-sky-500/10 dark:data-[state=checked]:text-sky-300 [&>span:first-child]:right-2 [&>span:first-child]:left-auto"
+                    class="relative cursor-pointer rounded-md py-2 pr-8 pl-3 font-medium text-gray-600 focus:bg-gray-100 focus:text-foreground data-[state=checked]:bg-brand-tint/10 data-[state=checked]:text-brand dark:text-gray-300 dark:focus:bg-gray-700/50 [&>span:first-child]:right-2 [&>span:first-child]:left-auto"
                 >
                     <template #indicator-icon
-                        ><DynamicIcon name="check" class="size-4 text-sky-500"
+                        ><DynamicIcon name="check" class="size-4 text-brand"
                     /></template>
                     <span class="flex min-w-0 items-center gap-2">
                         <CountryFlag
@@ -120,7 +120,7 @@ function select(value: unknown) {
                         <span class="truncate">{{ language.label }}</span>
                         <span
                             v-if="invalidLocales?.includes(language.code)"
-                            class="size-2 shrink-0 rounded-full bg-destructive"
+                            class="size-2 shrink-0 rounded-full bg-error"
                             :title="__('common_ui.error')"
                             aria-hidden="true"
                         />

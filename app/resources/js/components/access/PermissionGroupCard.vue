@@ -12,7 +12,7 @@ defineEmits<{ 'update:open': [value: boolean] }>();
     <Collapsible
         as="section"
         :open="open"
-        class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-700/60 dark:bg-gray-800"
+        class="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-card shadow-xs dark:border-gray-700/60"
         @update:open="$emit('update:open', $event)"
     >
         <PermissionGroupHeader

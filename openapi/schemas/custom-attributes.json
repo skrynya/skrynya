@@ -29,7 +29,9 @@
           "date",
           "textarea",
           "country",
-          "dimension"
+          "dimension",
+          "currency",
+          "color"
         ]
       },
       "icon": {
@@ -60,7 +62,8 @@
         "type": [
           "string",
           "null"
-        ]
+        ],
+        "description": "Optional typed default; color uses #RRGGBB, currency uses a code from the currencies reference directory, country uses a country code."
       },
       "unit_of_measurement_id": {
         "type": [
@@ -218,7 +221,9 @@
           "date",
           "textarea",
           "country",
-          "dimension"
+          "dimension",
+          "currency",
+          "color"
         ]
       },
       "icon": {
@@ -291,7 +296,9 @@
           "date",
           "textarea",
           "country",
-          "dimension"
+          "dimension",
+          "currency",
+          "color"
         ]
       },
       "icon": {
@@ -334,7 +341,8 @@
         "type": [
           "string",
           "null"
-        ]
+        ],
+        "description": "Optional typed default; color uses #RRGGBB, currency uses a code from the currencies reference directory, country uses a country code."
       },
       "unit_of_measurement_id": {
         "type": [

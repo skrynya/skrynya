@@ -15,7 +15,9 @@ use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\FormSchema\FormSchemaBuilder;
 use Skrynya\Laravel\LocalizationData\Models\Country;
+use Skrynya\Laravel\LocalizationData\Models\Currency;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class AttributeFields
 {
@@ -30,6 +32,8 @@ final readonly class AttributeFields
             ->map(fn ($unit) => ['value' => $unit->id, 'label' => $unit->translated_name.($unit->translated_short_name ? ' ('.$unit->translated_short_name.')' : ''), 'disabled' => false])->all();
         $choices['default_value'] = Country::query()->orderBy('name')->get(['code', 'name', 'translations'])
             ->map(fn ($country) => ['value' => $country->code, 'label' => $country->translated_name, 'disabled' => false])->all();
+        $currencyOptions = Currency::query()->orderBy('name')->get(['code', 'name', 'sign', 'translations'])
+            ->map(fn ($currency) => ['value' => $currency->code, 'label' => $currency->translated_name.' ('.$currency->code.($currency->sign ? ' · '.$currency->sign : '').')', 'disabled' => false])->all();
         $schemas = [];
         foreach (FormMode::cases() as $mode) {
             if (! $permissions->allows('custom_attributes.'.($mode === FormMode::Create ? 'create' : 'edit'))) {
@@ -42,6 +46,9 @@ final readonly class AttributeFields
             foreach ($schema['fields'] as &$field) {
                 if ($field['key'] === 'type') {
                     $field['props'] = ['optionAvatarFallback' => 'sliders-horizontal', 'optionAvatars' => array_map(fn ($type) => ['value' => $type->value, 'icon' => $type->icon()], CustomAttributeType::cases())];
+                }
+                if ($field['key'] === 'default_value') {
+                    $field['props']['currencyOptions'] = $currencyOptions;
                 }
                 if (isset($choices[$field['key']])) {
                     $options = $choices[$field['key']];
@@ -107,7 +114,7 @@ final readonly class AttributeFields
             'description' => ['nullable', 'string', 'max:2000'],
             'icon' => ['required', 'string', 'max:128', self::ICON],
             'default_value' => ['nullable', 'string', 'max:255'],
-            'unit_of_measurement_id' => ['nullable', 'integer', 'exists:unit_of_measurements,id'],
+            'unit_of_measurement_id' => ['nullable', new ShortflakeId, 'exists:unit_of_measurements,id'],
             'min' => ['nullable', 'numeric', 'between:-1000000000000,1000000000000'],
             'max' => ['nullable', 'numeric', 'between:-1000000000000,1000000000000'],
             'step' => ['nullable', 'numeric', 'gt:0', 'max:1000000000000'],
@@ -125,7 +132,7 @@ final readonly class AttributeFields
         }
         foreach (AttributeScopes::RELATIONS as $field => $relation) {
             $rules[$field] = ['sometimes', 'array', 'list', 'max:1000'];
-            $rules[$field.'.*'] = ['integer', 'min:1', 'max:9007199254740991', 'distinct'];
+            $rules[$field.'.*'] = [new ShortflakeId, 'distinct'];
         }
         foreach ($this->locales->codes() as $locale) {
             $rules['options.*.translations.'.$locale] = ['nullable', 'string', 'max:255'];
@@ -148,6 +155,11 @@ final readonly class AttributeFields
             $errors['max'] = __('custom_attribute.invalid_range');
         }
         $default = $data['default_value'] ?? null;
+        if ($default !== null && $type === CustomAttributeType::COLOR) {
+            $default = $data['default_value'] = Str::lower($default);
+        } elseif ($default !== null && $type === CustomAttributeType::CURRENCY) {
+            $default = $data['default_value'] = Str::upper($default);
+        }
         if ($default !== null) {
             $valid = match ($type) {
                 CustomAttributeType::SELECT, CustomAttributeType::MULTI_SELECT => in_array($default, $values, true),
@@ -155,13 +167,15 @@ final readonly class AttributeFields
                     && (! isset($data['min']) || (float) $default >= (float) $data['min'])
                     && (! isset($data['max']) || (float) $default <= (float) $data['max']),
                 CustomAttributeType::COUNTRY => Country::query()->where('code', $default)->exists(),
+                CustomAttributeType::CURRENCY => Currency::query()->where('code', $default)->exists(),
+                CustomAttributeType::COLOR => preg_match('/^#[0-9a-f]{6}$/D', $default) === 1,
                 CustomAttributeType::BOOLEAN => in_array($default, ['0', '1', 'true', 'false'], true),
                 CustomAttributeType::DATE => ! Validator::make(['value' => $default], ['value' => ['date_format:Y-m-d']])->fails(),
                 CustomAttributeType::DIMENSION => false,
                 default => true,
             };
             if (! $valid) {
-                $errors['default_value'] = __('custom_attribute.invalid_default');
+                $errors['default_value'] = __($type === CustomAttributeType::COLOR ? 'custom_attribute.invalid_option_color' : 'custom_attribute.invalid_default');
             }
         }
         if ($errors !== []) {

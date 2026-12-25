@@ -329,3 +329,17 @@ it('returns complete country currency and measurement catalogs without suppressi
         $this->getJson(mobileApi($resource.'?search=Catalog%2030'))->assertOk()->assertJsonCount(1, 'data');
     }
 });
+
+it('sorts translated reference models without assuming a friendly name base column', function (): void {
+    $user = User::factory()->create();
+    $user->globalPermissions()->attach(Permission::firstOrCreate(['name' => 'countries.view', 'guard_name' => 'web']));
+    config(['translations.locale' => 'uk', 'translations.fallback_locale' => 'en']);
+    $first = Country::create(['name' => 'Zulu', 'code' => 'AA', 'translations' => ['en' => ['friendly_name' => 'Alpha']]]);
+    $second = Country::create(['name' => 'Zulu', 'code' => 'AB', 'translations' => ['uk' => ['name' => 'Beta']]]);
+    $third = Country::create(['name' => 'Gamma', 'code' => 'AC']);
+    $this->withToken($user->createToken('mobile', ['mobile'], now()->addHour())->plainTextToken)
+        ->getJson(mobileApi('countries?sort=name-asc'))->assertOk()
+        ->assertJsonPath('data.0.id', $first->id)->assertJsonPath('data.0.name', 'Zulu')
+        ->assertJsonPath('data.1.id', $second->id)->assertJsonPath('data.2.id', $third->id);
+    $this->getJson(mobileApi('countries?sort=name-desc'))->assertOk()->assertJsonPath('data.0.id', $third->id);
+});

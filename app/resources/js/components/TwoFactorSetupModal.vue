@@ -196,7 +196,7 @@ watch(
                                         <DynamicIcon
                                             name="check"
                                             v-if="copied"
-                                            class="w-4 text-green-500"
+                                            class="w-4 text-success-text"
                                         />
                                         <DynamicIcon
                                             name="copy"

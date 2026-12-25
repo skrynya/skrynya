@@ -29,7 +29,7 @@ defineProps<{
                     {{ label }}
                 </div>
                 <div
-                    class="truncate text-sm font-semibold text-gray-800 dark:text-gray-100"
+                    class="truncate text-sm font-semibold text-foreground"
                 >
                     {{ title }}
                 </div>

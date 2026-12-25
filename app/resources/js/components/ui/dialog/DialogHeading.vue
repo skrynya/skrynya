@@ -18,7 +18,7 @@ defineProps<{
             <span
                 class="flex size-10 shrink-0 items-center justify-center rounded-xl border"
                 :class="destructive
-                    ? 'border-red-500/20 bg-red-500/10 text-red-600 dark:text-red-400'
+                    ? 'border-destructive/20 bg-destructive/10 text-destructive-text'
                     : 'border-brand-tint/20 bg-brand-tint/10 text-brand'"
             >
                 <DynamicIcon :name="icon" class="size-5" />

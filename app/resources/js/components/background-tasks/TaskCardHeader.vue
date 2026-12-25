@@ -34,7 +34,7 @@ const next = computed(() =>
             <Badge
                 v-if="next"
                 variant="outline"
-                class="border-emerald-400/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                class="border-success/30 bg-success/10 text-success-text"
                 :title="formatDate(task.next_run_at)"
             >
                 <DynamicIcon name="clock" class="size-3" />

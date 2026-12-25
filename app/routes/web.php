@@ -25,3 +25,5 @@ require __DIR__.'/locations.php';
 require __DIR__.'/floors.php';
 require __DIR__.'/rooms.php';
 require __DIR__.'/custom-attributes.php';
+
+require __DIR__.'/catalog.php';

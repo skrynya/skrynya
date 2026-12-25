@@ -1,6 +1,11 @@
 import type { InertiaLinkProps } from '@inertiajs/vue3';
 import type { BreadcrumbItem } from './navigation';
-import type { DirectoryPage, DirectorySortOption, NavigationEntry } from './ui';
+import type {
+    AvatarColorMode,
+    DirectoryPage,
+    DirectorySortOption,
+    NavigationEntry,
+} from './ui';
 import type { DirectoryFilterGroup, FilterValue } from './directory-filters';
 import type { EntitySections } from './entity-sections';
 
@@ -51,6 +56,8 @@ export type EntityHeroConfig = {
     cover?: string | null;
     image?: string | null;
     icon?: string | null;
+    color?: string | null;
+    colorMode?: AvatarColorMode;
     fallback: string;
     avatarCover?: boolean;
     breadcrumbs?: BreadcrumbItem[];

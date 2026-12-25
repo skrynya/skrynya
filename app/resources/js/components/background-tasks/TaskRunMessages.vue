@@ -14,7 +14,7 @@ withDefaults(defineProps<{ run: TaskRun; variant?: 'compact' | 'details' }>(), {
         </p>
         <p
             v-if="run.error_message"
-            class="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive"
+            class="rounded-lg border border-error/20 bg-error/5 p-3 text-sm text-error-text"
         >
             {{ run.error_message }}
         </p>
@@ -31,14 +31,14 @@ withDefaults(defineProps<{ run: TaskRun; variant?: 'compact' | 'details' }>(), {
             v-if="run.message || run.error_message"
             class="truncate text-xs"
             :class="
-                run.error_message ? 'text-destructive' : 'text-muted-foreground'
+                run.error_message ? 'text-error-text' : 'text-muted-foreground'
             "
         >
             {{ run.error_message || run.message }}
         </p>
         <p
             v-if="run.stale || run.cancel_requested"
-            class="text-xs text-amber-600 dark:text-amber-300"
+            class="text-xs text-warning-text"
         >
             {{
                 __(

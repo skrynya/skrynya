@@ -104,7 +104,7 @@ function submit() {
         <p
             v-for="(error, key) in otherErrors"
             :key="key"
-            class="text-sm text-destructive"
+            class="text-sm text-error-text"
             role="alert"
         >
             {{ error }}

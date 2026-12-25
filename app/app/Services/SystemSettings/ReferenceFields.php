@@ -14,6 +14,7 @@ use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\FormSchema\FormSchemaBuilder;
 use Skrynya\Laravel\LocalizationData\Models\Country;
 use Skrynya\Laravel\LocalizationData\Models\Currency;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class ReferenceFields
 {
@@ -146,7 +147,7 @@ final readonly class ReferenceFields
             }
         }
         if ($canSelect) {
-            $rules['values.unit_of_measurement_type_id'] = ['sometimes', 'nullable', 'integer', Rule::exists('unit_of_measurement_types', 'id')];
+            $rules['values.unit_of_measurement_type_id'] = ['sometimes', 'nullable', new ShortflakeId, Rule::exists('unit_of_measurement_types', 'id')];
         }
 
         $fields = $this->translations($section);

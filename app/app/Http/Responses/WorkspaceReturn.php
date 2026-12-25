@@ -17,6 +17,9 @@ final readonly class WorkspaceReturn
         'locations' => ['locations.view'],
         'floors' => ['locations.view', 'floors.view'],
         'custom-attributes' => ['custom_attributes.view'],
+        'brands' => ['brands.view'],
+        'categories' => ['categories.view'],
+        'tags' => ['tags.view'],
         'rooms' => ['locations.view', 'floors.view', 'rooms.view'],
     ];
 

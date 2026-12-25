@@ -2,15 +2,23 @@
 
 namespace App\Models\Items;
 
+use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\CatalogResource;
 use App\Models\Pivots\InventoryPivot;
 use App\Onboarding\ItemCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Onboarding\Attributes\OnboardingPreset;
 use Skrynya\Laravel\Organizations\Concerns\BelongsToOrganization;
@@ -37,15 +45,28 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Collection<int, CustomAttribute> $customAttributes
  * @property-read Organization $organization
  */
+#[DeleteConfirmation(titleKey: 'catalog.tag.delete_title', descriptionKey: 'catalog.tag.delete_confirm', noticeKeys: ['catalog.tag.delete_notice'])]
+#[UseResource(CatalogResource::class)]
+#[SearchableColumns(['name'])]
+#[SearchableTranslations(['name'])]
+#[FormField('name', new Components\Input, labelKey: 'catalog.fields.name', order: 10, group: 'general', required: true, translatable: true, props: ['maxlength' => 255])]
+#[FormField('custom_attribute_ids', new Components\MultiSelect, labelKey: 'catalog.fields.custom_attribute_ids', order: 20, group: 'general', props: ['optionAvatarFallback' => 'sliders-horizontal'])]
+#[FormField('color', new Components\Color, labelKey: 'catalog.fields.color', order: 30, group: 'appearance', required: true)]
+#[FormField('icon', new Components\IconPicker, labelKey: 'catalog.fields.icon', order: 40, group: 'appearance', required: true, props: ['fallback' => 'tag'])]
 #[Table('tags')]
 #[Fillable(['name', 'color', 'icon', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_name_plural'])]
 #[OnboardingPreset(step: ItemCatalogStep::POSITION, file: 'data/tags.json', key: 'name', group: 'tags', icon: 'tag')]
 class Tag extends Model
 {
-    use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
-    protected $attributes = ['extra' => '{}'];
+    protected $attributes = ['extra' => '{}', 'color' => '#666666', 'icon' => 'tag'];
+
+    public function isInUse(): bool
+    {
+        return $this->items()->exists();
+    }
 
     /** @return BelongsToMany<Item, $this> */
     public function items(): BelongsToMany

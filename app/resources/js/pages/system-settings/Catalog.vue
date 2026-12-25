@@ -7,16 +7,10 @@ import ReferenceRows from '@/components/system-settings/ReferenceRows.vue';
 import ReferenceModal from '@/components/system-settings/ReferenceModal.vue';
 import type { DeleteConfirmation } from '@/types/delete-confirmation';
 import type { IconPickerCopy } from '@/components/IconPicker.vue';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
 import type { DirectoryTab } from '@/components/directory/DirectoryNavigationLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import DirectorySortControl from '@/components/directory/DirectorySortControl.vue';
 import DirectorySearchBar from '@/components/directory/DirectorySearchBar.vue';
 import DirectoryPagination from '@/components/directory/DirectoryPagination.vue';
 import { __ } from '@/composables/useTranslation';
@@ -155,28 +149,17 @@ function search() {
                 @search="search"
             >
                 <template #filters>
-                    <Select
+                    <DirectorySortControl
                         :model-value="sortValue"
-                        @update:model-value="changeSort(String($event))"
-                    >
-                        <SelectTrigger
-                            :aria-label="__('system_settings.sort.label')"
-                            class="min-w-32"
-                        >
-                            <DynamicIcon name="arrow-down-up" class="size-4" />
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem
-                                v-for="value in sorts"
-                                :key="value"
-                                :value="value"
-                                >{{
-                                    __('system_settings.sort.' + value)
-                                }}</SelectItem
-                            >
-                        </SelectContent>
-                    </Select>
+                        :label="__('system_settings.sort.label')"
+                        :options="
+                            sorts.map((value) => ({
+                                value,
+                                label: __('system_settings.sort.' + value),
+                            }))
+                        "
+                        @update:model-value="changeSort"
+                    />
                 </template>
                 <template #actions>
                     <Button v-if="canCreate" type="button" @click="create">

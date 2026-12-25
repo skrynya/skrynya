@@ -61,7 +61,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
                     tabindex="-1"
                     :disabled="closeDisabled"
                     :aria-label="__('common_ui.close')"
-                    class="hidden cursor-pointer items-center rounded border border-gray-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-medium text-gray-400 shadow-xs transition-colors select-none hover:border-gray-300 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+                    class="hidden cursor-pointer items-center rounded border border-gray-200 bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-gray-400 shadow-xs transition-colors select-none hover:border-gray-300 hover:text-gray-600 disabled:cursor-not-allowed disabled:opacity-50 sm:inline-flex dark:border-gray-700 dark:text-gray-400"
                 >ESC</DialogClose>
                 <DialogClose
                     v-if="showCloseButton"

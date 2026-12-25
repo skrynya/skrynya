@@ -4,6 +4,8 @@ namespace App\Models\Floor;
 
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\FloorResource;
+use App\Models\Concerns\HasInventoryMedia;
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\SerialNumber;
 use App\Models\Location\Location;
 use App\Models\Relations\InventoryMorphs;
@@ -21,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\Organizations\Concerns\BelongsToOrganization;
@@ -56,13 +61,15 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('image_header', new Components\LogoPicker, labelKey: 'location.fields.image_header', order: 40, descriptionKey: 'location.header_hint', group: 'appearance', props: ['maxDimension' => 1600, 'maxBytes' => 393216, 'wide' => true, 'cropAspectRatio' => 2560 / 440])]
 #[FormField('floor_number', new Components\Number, labelKey: 'location.floor_number', order: 10, required: true, props: ['min' => -100, 'max' => 1000, 'step' => 1])]
 #[FormField('display_label', new Components\Input, labelKey: 'location.floor_label', order: 20, translatable: true, props: ['maxlength' => 100])]
+#[SearchableColumns(['display_label'])]
+#[SearchableTranslations(['display_label'])]
 #[Table('floors')]
 #[Fillable(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations'])]
 #[Appends(['name'])]
 #[UseResource(FloorResource::class)]
-class Floor extends Model
+class Floor extends Model implements InventoryMediaOwner
 {
-    use BelongsToOrganization, HasShortflakeId, HasTranslations, HasUserStamps;
+    use BelongsToOrganization, DatabaseSearchable, HasInventoryMedia, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected function casts(): array
     {

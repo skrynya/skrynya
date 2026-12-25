@@ -9,7 +9,7 @@ defineProps<{ title: string; description?: string }>();
         >
             <div class="min-w-0 flex-1">
                 <h1
-                    class="text-2xl font-bold tracking-tight text-gray-800 md:text-3xl dark:text-gray-100"
+                    class="text-2xl font-bold tracking-tight text-foreground md:text-3xl"
                 >
                     {{ title }}
                 </h1>

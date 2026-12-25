@@ -79,7 +79,8 @@ describe('responsive form section navigation', () => {
         expect(html).toContain(
             'aria-label="common_ui.form_sections: appearance"',
         );
-        expect(html).toContain('variant="destructive"');
+        expect(html).toContain('variant="error"');
+        expect(html).toContain('text-error-text');
         expect(html).toMatch(
             /<button[^>]*disabled[^>]*aria-label="common_ui.form_sections: appearance"|<button[^>]*aria-label="common_ui.form_sections: appearance"[^>]*disabled/,
         );

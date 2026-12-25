@@ -38,7 +38,7 @@ defineProps<{
         <slot name="content">
             <slot v-if="empty" name="empty">
                 <p
-                    class="rounded-xl border border-gray-200 bg-white p-5 text-sm text-gray-500 dark:border-gray-700/60 dark:bg-gray-800 dark:text-gray-400"
+                    class="rounded-xl border border-gray-200 bg-card p-5 text-sm text-gray-500 dark:border-gray-700/60 dark:text-gray-400"
                 >
                     {{ emptyLabel }}
                 </p>

@@ -10,14 +10,15 @@ use App\Services\Workspace\OrganizationContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final class LocationController extends Controller
 {
     public function __invoke(Request $request, OrganizationContext $organizations, LocationContext $locations, WorkspaceReturn $return): RedirectResponse
     {
         $data = $request->validate([
-            'organization_id' => ['required', 'integer', 'min:1', 'max:9007199254740991'],
-            'location_id' => ['present', 'nullable', 'integer', 'min:1', 'max:9007199254740991'],
+            'organization_id' => ['required', new ShortflakeId],
+            'location_id' => ['present', 'nullable', new ShortflakeId],
         ]);
         $user = $request->user();
         abort_unless($user instanceof User, 403);

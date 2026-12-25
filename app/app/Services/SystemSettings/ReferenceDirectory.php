@@ -7,7 +7,6 @@ use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Models\General\Icon;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\General\UnitOfMeasurementType;
-use App\Services\LocaleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -17,7 +16,7 @@ use Skrynya\Laravel\LocalizationData\Models\Currency;
 
 final readonly class ReferenceDirectory
 {
-    public function __construct(private LocaleService $locales, private ReferenceFields $fields) {}
+    public function __construct(private ReferenceFields $fields) {}
 
     /** @return LengthAwarePaginator<int, array<string, mixed>> */
     public function read(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $canEdit, bool $canSelectUnitType, ?int $perPage = null, ?\Closure $present = null): LengthAwarePaginator
@@ -55,18 +54,7 @@ final readonly class ReferenceDirectory
             if ($section === SystemSettingsSection::Icons) {
                 $query->orderBy('name', $direction);
             } else {
-                $locale = $this->locales->resolve(app()->getLocale());
-                $fallback = $this->locales->resolve(config('app.fallback_locale'));
-                $expressions = [];
-                $bindings = [];
-                foreach (array_unique([$locale, $fallback]) as $language) {
-                    foreach (['friendly_name', 'name'] as $field) {
-                        $expressions[] = "NULLIF(translations->CAST(? AS text)->>CAST(? AS text), '')";
-                        $expressions[] = "NULLIF(translations->CAST(? AS text)->>CAST(? AS text), '')";
-                        array_push($bindings, $language, $field, $field, $language);
-                    }
-                }
-                $query->orderByRaw('COALESCE('.implode(', ', $expressions).', name) '.$direction, $bindings);
+                $query->orderByTranslation(['friendly_name', 'name'], $direction, baseColumn: 'name');
             }
         }
 

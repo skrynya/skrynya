@@ -19,6 +19,7 @@ interface SheetContentProps extends DialogContentProps {
   side?: "top" | "right" | "bottom" | "left"
   closeIcon?: string
   closeLabel?: string
+  closeClass?: HTMLAttributes["class"]
 }
 
 defineOptions({
@@ -31,7 +32,7 @@ const props = withDefaults(defineProps<SheetContentProps>(), {
 })
 const emits = defineEmits<DialogContentEmits>()
 
-const delegatedProps = reactiveOmit(props, "class", "side", "closeIcon", "closeLabel")
+const delegatedProps = reactiveOmit(props, "class", "side", "closeIcon", "closeLabel", "closeClass")
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
@@ -57,7 +58,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       <slot />
 
       <DialogClose
-        class="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none"
+        :class="cn('ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none', props.closeClass)"
       >
         <DynamicIcon :name="closeIcon" class="size-4" />
         <span class="sr-only">{{ closeLabel ?? __('common_ui.close') }}</span>

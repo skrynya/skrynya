@@ -22,7 +22,7 @@ const organization = computed(() =>
         <Head :title="workspace.copy.dashboard_title" />
         <div class="max-w-9xl mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
             <h1
-                class="text-2xl font-bold tracking-tight text-gray-800 md:text-3xl dark:text-gray-100"
+                class="text-2xl font-bold tracking-tight text-foreground md:text-3xl"
             >
                 {{ workspace.copy.dashboard_title }}
             </h1>

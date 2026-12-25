@@ -38,7 +38,7 @@ defineEmits<{
         <TaskSectionHeader
             :title="__('background_tasks.history')"
             icon="activity"
-            icon-class="text-amber-500"
+            icon-class="text-brand"
             :visible="history.data.length"
             :total="history.total"
         >

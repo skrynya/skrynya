@@ -32,7 +32,7 @@ defineProps<{ user: User; label: string }>();
                 }}</AvatarFallback>
             </Avatar>
             <span
-                class="hidden max-w-36 truncate text-sm font-medium text-gray-600 md:block dark:text-gray-100"
+                class="hidden max-w-36 truncate text-sm font-medium text-foreground md:block"
             >
                 {{ user.name }}
             </span>

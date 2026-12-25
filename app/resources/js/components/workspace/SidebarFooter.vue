@@ -60,7 +60,7 @@ const version = computed(() =>
             >
                 <span
                     v-if="expanded"
-                    class="size-1.5 shrink-0 rounded-full bg-emerald-500"
+                    class="size-1.5 shrink-0 rounded-full bg-success"
                     aria-hidden="true"
                 />
                 <span v-if="expanded" class="truncate font-semibold uppercase"

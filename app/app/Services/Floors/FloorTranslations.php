@@ -4,8 +4,6 @@ namespace App\Services\Floors;
 
 use App\Models\Floor\Floor;
 use App\Services\LocaleService;
-use Illuminate\Database\Eloquent\Builder;
-use Skrynya\Laravel\DatabaseSearch\SearchSelectors;
 
 final readonly class FloorTranslations
 {
@@ -38,12 +36,5 @@ final readonly class FloorTranslations
         }
 
         return $translations;
-    }
-
-    public function search(Builder $query, string $pattern): void
-    {
-        foreach (SearchSelectors::translations(['display_label'], $this->locales->codes()) as $selector) {
-            $query->orWhere($selector, 'ilike', $pattern);
-        }
     }
 }

@@ -13,7 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <h3 class="font-semibold text-gray-800 dark:text-gray-100">
+    <h3 class="font-semibold text-foreground">
         <CollapsibleTrigger as-child>
             <button
                 type="button"

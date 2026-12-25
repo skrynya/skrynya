@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { useMediaQuery } from '@vueuse/core';
 import { dashboard } from '@/routes';
-import { useWorkspaceAccent } from '@/composables/useWorkspaceAccent';
+import { useWorkspaceTheme } from '@/composables/useWorkspaceTheme';
 import AppHeader from '@/components/AppHeader.vue';
 import SidebarContent from '@/components/workspace/SidebarContent.vue';
 import {
@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{ breadcrumbs?: BreadcrumbItem[] }>(), {
 });
 const page = usePage();
 const workspace = computed(() => page.props.workspace);
-useWorkspaceAccent(computed(() => workspace.value?.accent.effective));
+useWorkspaceTheme(computed(() => workspace.value?.theme?.effective));
 const mobileOpen = ref(false);
 const expanded = ref(true);
 const wide = useMediaQuery('(min-width: 1536px)');
@@ -64,16 +64,16 @@ watch(desktop, (value) => {
 <template>
     <div
         v-if="workspace"
-        class="theme-workspace flex h-dvh overflow-hidden bg-gray-100 font-sans text-gray-600 dark:bg-gray-900 dark:text-gray-400"
+        class="theme-workspace flex h-dvh overflow-hidden bg-background font-sans text-foreground"
     >
         <a
             href="#main-content"
-            class="sr-only z-50 rounded bg-white p-3 text-gray-900 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+            class="sr-only z-50 rounded bg-card p-3 text-card-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
             >{{ workspace.copy.skip }}</a
         >
         <Sheet v-model:open="mobileOpen">
             <aside
-                class="hidden h-dvh shrink-0 border-r border-gray-200 bg-white p-4 transition-[width] duration-200 lg:block dark:border-gray-700/60 dark:bg-gray-800"
+                class="hidden h-dvh shrink-0 border-r border-gray-200 bg-card p-4 transition-[width] duration-200 lg:block dark:border-gray-700/60"
                 :class="desktopExpanded ? 'w-64' : 'w-20'"
             >
                 <SidebarContent
@@ -89,7 +89,7 @@ watch(desktop, (value) => {
                 side="left"
                 close-icon="arrow-left"
                 :close-label="workspace.copy.close_sidebar"
-                class="theme-workspace w-64 max-w-[85vw] gap-0 bg-white px-4 pt-4 pb-4 lg:hidden dark:bg-gray-800"
+                class="theme-workspace w-64 max-w-[85vw] gap-0 bg-card px-4 pt-4 pb-4 lg:hidden"
             >
                 <SheetTitle class="sr-only">{{
                     workspace.copy.navigation

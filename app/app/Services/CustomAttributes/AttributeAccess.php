@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Workspace\OrganizationContext;
 use Illuminate\Http\Request;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class AttributeAccess
 {
@@ -24,7 +25,7 @@ final readonly class AttributeAccess
         $permissions = $user->organizationPermissionSet($org);
         abort_unless($permissions->allows('custom_attributes.view', 'custom_attributes.'.$action), 403);
         if ($action !== 'view' && $request->has('organization_id')) {
-            $data = $request->validate(['organization_id' => ['required', 'integer', 'min:1', 'max:9007199254740991']]);
+            $data = $request->validate(['organization_id' => ['required', new ShortflakeId]]);
             abort_unless((int) $data['organization_id'] === $org->id, 409);
         }
 

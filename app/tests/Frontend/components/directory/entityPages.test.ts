@@ -124,6 +124,88 @@ describe('configurable entity pages', () => {
         expect(html).not.toContain('No entities');
     });
 
+    it('omits empty options and groups, but keeps selected zero-count options and their reset', async () => {
+        const filter = {
+            ...listConfig.filter!,
+            groups: [
+                {
+                    key: 'type',
+                    label: 'Data type',
+                    icon: 'box',
+                    kind: 'choice' as const,
+                    options: [
+                        {
+                            value: null,
+                            label: 'Every type',
+                            icon: 'layers',
+                            count: 0,
+                        },
+                        {
+                            value: 'selected',
+                            label: 'Selected zero',
+                            icon: 'box',
+                            count: 0,
+                        },
+                        {
+                            value: 'empty',
+                            label: 'Hidden zero',
+                            icon: 'box',
+                            count: 0,
+                        },
+                        {
+                            value: 'positive',
+                            label: 'Available type',
+                            icon: 'box',
+                            count: 2,
+                        },
+                        {
+                            value: 'unknown',
+                            label: 'Unknown count',
+                            icon: 'box',
+                            count: null,
+                        },
+                    ],
+                },
+                {
+                    key: 'structure',
+                    label: 'Empty group',
+                    icon: 'layers',
+                    kind: 'flags' as const,
+                    options: [
+                        {
+                            key: 'has_rooms',
+                            value: true,
+                            label: 'Empty flag',
+                            icon: 'box',
+                            count: 0,
+                        },
+                    ],
+                },
+            ],
+            values: { type: 'selected' },
+            activeCount: 1,
+        };
+        const html = await renderList({ ...listConfig, filter });
+        expect(html).toContain('Every type');
+        expect(html).toContain('Selected zero');
+        expect(html).toContain('Available type');
+        expect(html).toContain('Unknown count');
+        expect(html).not.toContain('Hidden zero');
+        expect(html).not.toContain('Empty flag');
+        expect(html).not.toContain('Empty group');
+        const empty = await renderList({
+            ...listConfig,
+            filter: {
+                ...filter,
+                groups: [filter.groups[1]!],
+                values: {},
+                activeCount: 0,
+            },
+        });
+        expect(empty).not.toContain('aria-label="Filters');
+        expect(empty).not.toContain('lg:grid-cols-[15rem_minmax(0,1fr)]');
+    });
+
     it('uses configured empty state without exposing create or unavailable filter/sort actions', async () => {
         const html = await renderList(
             {

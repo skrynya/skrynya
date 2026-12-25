@@ -28,9 +28,10 @@ export function attributeDirectoryConfig(
             description: __('custom_attribute.empty_description'),
             icon: 'sliders-horizontal',
         },
+        grid: 'cards',
         filter: {
             title: __('location.filters'),
-            description: __('location.filter_description'),
+            description: __('common_ui.filter_description'),
             resetLabel: __('location.clear_filters'),
             groups: props.filterGroups,
             values: filters,

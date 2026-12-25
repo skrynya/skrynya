@@ -3,7 +3,7 @@
 return [
     'title' => 'System settings',
     'description' => 'Application-wide settings for all users and organizations.',
-    'scope_notice' => 'These settings apply to the entire installation. An organization’s own accent takes precedence.',
+    'scope_notice' => 'These settings apply to the entire installation. Individual organization theme colors take precedence.',
     'appearance' => 'Appearance',
     'read_only' => 'You have read-only access to system settings.',
     'saved' => 'Global settings saved.',

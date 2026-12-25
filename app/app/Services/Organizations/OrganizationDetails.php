@@ -5,6 +5,7 @@ namespace App\Services\Organizations;
 use App\Models\Location\Location;
 use App\Models\User;
 use App\Services\Inventory\InventoryMedia;
+use App\Settings\AppearanceSettings;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class OrganizationDetails
@@ -39,6 +40,7 @@ final class OrganizationDetails
         return [
             'organization' => [
                 ...OrganizationPresentation::summary($organization),
+                'theme' => AppearanceSettings::organizationTheme($organization)->toExtra(),
                 'qrLogo' => OrganizationPresentation::qrLogo($organization),
                 'name' => $organization->name,
                 'displayName' => $organization->translated_name,

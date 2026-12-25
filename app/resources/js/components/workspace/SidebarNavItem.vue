@@ -45,7 +45,7 @@ function toggle() {
             :aria-expanded="expanded && open"
             :title="item.label"
             :aria-label="item.label"
-            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-gray-800 transition-colors hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-700/40"
+            class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-gray-100 dark:hover:bg-gray-700/40"
             :class="{ 'justify-center': !expanded }"
             @click="toggle"
         >
@@ -80,7 +80,7 @@ function toggle() {
                 active
                     ? 'bg-linear-to-r from-brand-tint/15 to-brand-tint/5 text-brand dark:from-brand-tint/25'
                     : item.href
-                      ? 'text-gray-800 hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-700/40'
+                      ? 'text-foreground hover:bg-gray-100 dark:hover:bg-gray-700/40'
                       : 'cursor-default text-gray-500 dark:text-gray-400',
             ]"
             @click="item.href && emit('navigate')"

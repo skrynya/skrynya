@@ -138,7 +138,7 @@ const config = computed<EntityDetailsConfig>(() => ({
         <template #header>
             <span
                 v-if="isActive"
-                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                class="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success-text"
                 ><DynamicIcon name="check" class="size-3.5" />{{
                     copy.active
                 }}</span

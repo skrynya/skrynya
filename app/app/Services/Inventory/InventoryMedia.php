@@ -2,9 +2,8 @@
 
 namespace App\Services\Inventory;
 
-use App\Models\Floor\Floor;
-use App\Models\Location\Location;
-use App\Models\Room\Room;
+use App\Models\Contracts\InventoryMediaOwner;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Image\ImageException;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
@@ -83,13 +82,13 @@ final class InventoryMedia
         return $rules;
     }
 
-    public function store(Location|Floor|Room $location, string $field, string $data): string
+    public function store(Model&InventoryMediaOwner $entity, string $field, string $data): string
     {
         $bytes = self::normalize($field, $data);
         if ($bytes === null) {
             throw ValidationException::withMessages(['values.'.$field => __('location.invalid_image')]);
         }
-        $path = $this->prefix($location).Str::uuid().'.webp';
+        $path = $this->prefix($entity).Str::uuid().'.webp';
         if (! Storage::disk('local')->put($path, $bytes)) {
             throw new RuntimeException('Could not store location image.');
         }
@@ -97,48 +96,48 @@ final class InventoryMedia
         return $path;
     }
 
-    public function validPath(Location|Floor|Room $location, ?string $path): bool
+    public function validPath(Model&InventoryMediaOwner $entity, ?string $path): bool
     {
-        return $path !== null && preg_match('/\A'.preg_quote($this->prefix($location), '/').'[a-f0-9-]{36}\.webp\z/D', $path) === 1;
+        return $path !== null && preg_match('/\A'.preg_quote($this->prefix($entity), '/').'[a-f0-9-]{36}\.webp\z/D', $path) === 1;
     }
 
-    public function url(Location|Floor|Room $location, string $field, bool $api = false): ?string
+    public function url(Model&InventoryMediaOwner $entity, string $field, bool $api = false): ?string
     {
-        if (! in_array($field, self::FIELDS, true)) {
+        if (! in_array($field, $entity->inventoryMediaFields(), true)) {
             return null;
         }
-        $path = $location->getAttribute($field);
-        if (! is_string($path) || ! $this->validPath($location, $path)) {
+        $path = $entity->getAttribute($field);
+        if (! is_string($path) || ! $this->validPath($entity, $path)) {
             return null;
         }
 
-        return route(($api ? 'api.v1.' : '').($this->entityKey($location).'s.image'), [
-            'organization' => $location->organization_id,
-            $this->entityKey($location) => $location->id,
+        return route(($api ? 'api.v1.' : '').($entity->getTable().'.image'), [
+            'organization' => $entity->organization_id,
+            $entity->inventoryMediaRouteParameter() => $entity->id,
             'field' => $field,
             'v' => substr(hash('sha256', $path), 0, 12),
         ], absolute: false);
     }
 
-    public function remove(Location|Floor|Room $location, ?string $path): void
+    public function remove(Model&InventoryMediaOwner $entity, ?string $path): void
     {
-        if ($this->validPath($location, $path)) {
+        if ($this->validPath($entity, $path)) {
             Storage::disk('local')->delete($path);
         }
     }
 
-    public function removeAll(Location|Floor|Room $entity): void
+    public function removeAll(Model&InventoryMediaOwner $entity): void
     {
-        foreach (self::FIELDS as $field) {
+        foreach ($entity->inventoryMediaFields() as $field) {
             $this->remove($entity, $entity->getAttribute($field));
         }
     }
 
-    public function response(Location|Floor|Room $location, string $field): StreamedResponse
+    public function response(Model&InventoryMediaOwner $entity, string $field): StreamedResponse
     {
-        abort_unless(in_array($field, self::FIELDS, true), 404);
-        $path = $location->getAttribute($field);
-        abort_unless(is_string($path) && $this->validPath($location, $path) && Storage::disk('local')->exists($path), 404);
+        abort_unless(in_array($field, $entity->inventoryMediaFields(), true), 404);
+        $path = $entity->getAttribute($field);
+        abort_unless(is_string($path) && $this->validPath($entity, $path) && Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path, 'image.webp', [
             'Content-Type' => 'image/webp',
@@ -147,17 +146,8 @@ final class InventoryMedia
         ]);
     }
 
-    private function entityKey(Location|Floor|Room $entity): string
+    private function prefix(Model&InventoryMediaOwner $entity): string
     {
-        return match (true) {
-            $entity instanceof Room => 'room',
-            $entity instanceof Floor => 'floor',
-            default => 'location',
-        };
-    }
-
-    private function prefix(Location|Floor|Room $location): string
-    {
-        return 'inventory/'.($this->entityKey($location).'s').'/'.$location->organization_id.'/'.$location->id.'/';
+        return 'inventory/'.$entity->getTable().'/'.$entity->organization_id.'/'.$entity->id.'/';
     }
 }

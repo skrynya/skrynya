@@ -25,6 +25,8 @@ defineProps<{ row: EntitySectionRow; fallback: string }>();
                 class="entity-state-media"
                 :image="row.image"
                 :icon="row.icon"
+                :color="row.color"
+                :color-mode="row.colorMode"
                 :fallback="fallback"
                 size="card"
                 cover

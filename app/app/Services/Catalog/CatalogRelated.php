@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Services\Catalog;
+
+use App\Authorization\PermissionSet;
+use App\Services\Inventory\InventoryMedia;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Skrynya\Laravel\Organizations\Models\Organization;
+
+final readonly class CatalogRelated
+{
+    public function __construct(private InventoryMedia $media) {}
+
+    public function definitions(CatalogKind $kind, PermissionSet $permissions): array
+    {
+        $items = ['label' => 'catalog.items', 'icon' => 'box', 'kind' => null, 'permission' => 'items.view'];
+        $attributes = ['label' => 'catalog.custom_attributes', 'icon' => 'sliders-horizontal', 'kind' => null, 'permission' => 'custom_attributes.view'];
+        $related = match ($kind) {
+            CatalogKind::Brands => ['categories' => ['label' => 'catalog.category.title', 'icon' => 'folder', 'kind' => CatalogKind::Categories, 'permission' => 'categories.view']],
+            CatalogKind::Categories => [
+                'children' => ['label' => 'catalog.children', 'icon' => 'folder-tree', 'kind' => CatalogKind::Categories, 'permission' => 'categories.view'],
+                'brands' => ['label' => 'catalog.brand.title', 'icon' => 'award', 'kind' => CatalogKind::Brands, 'permission' => 'brands.view'],
+                'customAttributes' => $attributes,
+            ],
+            CatalogKind::Tags => ['customAttributes' => $attributes],
+        };
+
+        return array_filter([...$related, 'items' => $items], fn ($section) => $permissions->allows($section['permission']));
+    }
+
+    public function sections(Request $request, CatalogKind $kind, Model $row, PermissionSet $permissions, Organization $org): array
+    {
+        $definitions = $this->definitions($kind, $permissions);
+        $active = $request->query('section', array_key_first($definitions));
+        abort_unless($active === null || is_string($active) && isset($definitions[$active]), 404);
+        $entries = [];
+        foreach ($definitions as $key => $definition) {
+            $entries[] = ['key' => $key, 'label' => __($definition['label']), 'icon' => $definition['icon'], 'count' => (int) $row->getAttribute(Str::snake($key).'_count'),
+                'href' => route($kind->value.'.show', ['organization' => $org->id, 'record' => $row->id, 'section' => $key], absolute: false),
+                'emptyLabel' => __('catalog.no_related'), 'action' => null];
+        }
+        $sections = [];
+        if ($active !== null) {
+            $definition = $definitions[$active];
+            $relation = $row->{$active}();
+            $model = $relation->getRelated();
+            $page = $relation->where($model->qualifyColumn('organization_id'), $org->id)->orderBy($model->qualifyColumn('name'))->orderBy($model->qualifyColumn('id'))->paginate(12, [$model->qualifyColumn('*')], 'related_page')->withQueryString();
+            $sections[$active] = $page->through(function ($record) use ($definition, $org): array {
+                $kind = $definition['kind'];
+
+                return ['id' => $record->id, 'name' => $record->translated_name, 'icon' => $record->icon,
+                    'color' => $kind?->hasColor() ? $record->color : null,
+                    'colorMode' => $kind?->avatarColorMode() ?? 'fill',
+                    'image' => $kind?->hasImage() ? $this->media->url($record, 'image') : null,
+                    'href' => $kind ? route($kind->value.'.show', ['organization' => $org->id, 'record' => $record->id], absolute: false) : null];
+            });
+        }
+
+        return ['sectionNavigation' => $entries, 'activeSection' => $active, 'sections' => (object) $sections];
+    }
+}

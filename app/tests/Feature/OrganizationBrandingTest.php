@@ -2,6 +2,7 @@
 
 use App\Models\Permission;
 use App\Models\User;
+use App\Models\Values\Theme;
 use App\Services\Organizations\OrganizationWriter;
 use App\Settings\AppearanceSettings;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -10,6 +11,7 @@ use Intervention\Image\Encoders\PngEncoder;
 use Intervention\Image\ImageManager;
 use Skrynya\Laravel\Organizations\Models\Organization;
 use Skrynya\Laravel\Settings\Facades\Settings;
+use Tests\Support\ApiContractShape;
 
 function brandingAdmin(): User
 {
@@ -103,4 +105,71 @@ it('places global settings in the system directory and separates view and edit p
     $this->get(route('appearance.edit'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('settings/Appearance'));
     $this->patchJson('/settings/appearance/accent', ['accent_color' => '#123456'])->assertNotFound();
     expect(Settings::get(AppearanceSettings::ACCENT))->toBeNull();
+});
+
+it('stores typed light and dark theme palettes and inherits each missing color independently', function (): void {
+    $admin = brandingAdmin();
+    $first = app(OrganizationWriter::class)->create($admin, ['name' => 'First', 'accent_color' => '#bb2244']);
+    $second = app(OrganizationWriter::class)->create($admin, ['name' => 'Second']);
+    $this->actingAs($admin)->patch(route('system-settings.theme.update'), ['theme' => [
+        'light' => ['accent' => '#123ABC', 'text' => '#222222', 'success' => '#136622', 'surface' => '#F8FAFC', 'on_fill' => '#FFFFFF'],
+        'dark' => ['accent' => '#9ABCDE', 'error' => '#fe8899', 'destructive' => '#f000cc', 'warning' => '#cffee1', 'info' => '#abcdef'],
+    ]])->assertRedirect(route('system-settings.index'));
+    expect(Settings::get(AppearanceSettings::THEME)['light']['accent'])->toBe('#123abc')
+        ->and(AppearanceSettings::globalTheme()->dark->accent)->toBe('#9abcde');
+    $this->patch(route('organizations.update', $first), ['name' => 'First', 'theme' => ['light' => ['accent' => null, 'success' => '#992211'], 'dark' => ['incremental' => '#123456']]])->assertSessionHasErrors('theme.dark');
+    $this->patch(route('organizations.update', $first), ['name' => 'First', 'theme' => [
+        'light' => ['accent' => null, 'success' => '#992211'],
+        'dark' => ['accent' => '#fedcba', 'surface' => '#172033', 'on_fill' => '#eeeeee'],
+    ]])->assertSessionHasNoErrors();
+    expect($first->fresh()->getExtraKey('theme')['light']['success'])->toBe('#992211')
+        ->and($first->fresh()->getExtraKey('accent_color'))->toBeNull();
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+        ->where('workspace.theme.effective.light.accent', '#123abc')
+        ->where('workspace.theme.effective.light.text', '#222222')
+        ->where('workspace.theme.effective.light.surface', '#f8fafc')
+        ->where('workspace.theme.effective.light.on_fill', '#ffffff')
+        ->where('workspace.theme.effective.dark.surface', '#172033')
+        ->where('workspace.theme.effective.dark.on_fill', '#eeeeee')
+        ->where('workspace.theme.effective.light.success', '#992211')
+        ->where('workspace.theme.effective.dark.accent', '#fedcba')
+        ->where('workspace.theme.effective.dark.error', '#fe8899')
+        ->where('workspace.theme.effective.dark.destructive', '#f000cc')
+        ->where('workspace.theme.effective.dark.warning', '#cffee1')
+        ->where('workspace.theme.effective.dark.info', '#abcdef'));
+    $this->post(route('organization.select'), ['organization_id' => $second->id])->assertRedirect('/dashboard');
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+        ->where('workspace.theme.effective.light.success', '#136622')
+        ->where('workspace.theme.effective.dark.accent', '#9abcde')
+        ->where('workspace.theme.effective.dark.surface', '#1f2937')
+        ->where('workspace.theme.effective.dark.on_fill', null));
+    $this->patch(route('system-settings.theme.update'), ['theme' => ['dark' => ['error' => null]]])->assertSessionHasNoErrors();
+    expect(AppearanceSettings::globalTheme()->dark->error)->toBeNull()
+        ->and(AppearanceSettings::globalTheme()->dark->accent)->toBe('#9abcde');
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.theme.effective.dark.error', Theme::defaults()->dark->error));
+});
+
+it('validates nested theme colors and respects global and organization edit permissions', function (): void {
+    $admin = brandingAdmin();
+    $org = app(OrganizationWriter::class)->create($admin, ['name' => 'Protected theme']);
+    $this->actingAs($admin)->patchJson(route('system-settings.theme.update'), ['theme' => ['dark' => ['error' => 'red;display:none', 'surface' => 'transparent', 'on_fill' => 'blue']]])->assertUnprocessable()->assertJsonValidationErrors(['theme.dark.error', 'theme.dark.surface', 'theme.dark.on_fill']);
+    $this->patchJson(route('organizations.update', $org), ['name' => $org->name, 'theme' => ['light' => ['background' => '#000000']]])->assertUnprocessable()->assertJsonValidationErrors('theme.light');
+    $user = User::factory()->create();
+    $org->users()->attach($user);
+    $this->actingAs($user)->patchJson(route('system-settings.theme.update'), ['theme' => ['light' => ['accent' => '#abcdef']]])->assertForbidden();
+    $this->patchJson(route('organizations.update', $org), ['name' => $org->name, 'theme' => ['light' => ['accent' => '#abcdef']]])->assertForbidden();
+});
+
+it('exposes the JSON settings and effective palette through the mobile API without expanding organization lists', function (): void {
+    $admin = brandingAdmin();
+    $org = app(OrganizationWriter::class)->create($admin, ['name' => 'API organization']);
+    $this->withToken($admin->createToken('theme-phone', ['mobile'], now()->addHour())->plainTextToken);
+    $base = 'http://api.skrynya.test/api/v1';
+    $response = $this->patchJson($base.'/system-settings/theme', ['theme' => ['light' => ['accent' => '#123456'], 'dark' => ['warning' => '#ffeecc', 'surface' => '#172033', 'on_fill' => '#222222']]])->assertOk();
+    ApiContractShape::assert($response, '/system-settings/theme', 'patch');
+    ApiContractShape::assert($this->getJson($base.'/system-settings/theme')->assertOk()->assertJsonPath('data.theme.light.accent', '#123456'), '/system-settings/theme');
+    $this->patchJson($base.'/organizations/'.$org->id, ['theme' => ['light' => ['info' => '#224466']]])->assertOk()->assertJsonPath('data.theme.light.info', '#224466');
+    ApiContractShape::assert($this->getJson($base.'/organizations/'.$org->id)->assertOk(), '/organizations/{organization}');
+    $this->getJson($base.'/organizations')->assertOk()->assertJsonMissingPath('data.0.theme');
+    ApiContractShape::assert($this->getJson($base.'/workspace?organization_id='.$org->id)->assertOk()->assertJsonPath('data.theme.light.info', '#224466')->assertJsonPath('data.theme.dark.warning', '#ffeecc')->assertJsonPath('data.theme.dark.surface', '#172033')->assertJsonPath('data.theme.dark.on_fill', '#222222'), '/workspace');
 });

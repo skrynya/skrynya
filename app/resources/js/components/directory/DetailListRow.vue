@@ -5,16 +5,16 @@ defineProps<{ title: string; icon: string; subtitle?: string }>();
 
 <template>
     <li
-        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3.5 shadow-xs sm:px-5 dark:border-gray-700/60 dark:bg-gray-800"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-100 bg-card px-4 py-3.5 shadow-xs sm:px-5 dark:border-gray-700/60"
     >
         <div class="flex min-w-0 flex-1 items-center gap-3">
             <span
-                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-300"
+                class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint/10 text-brand"
                 ><DynamicIcon :name="icon" fallback="folder" class="size-4"
             /></span>
             <div class="min-w-0">
                 <div
-                    class="font-semibold break-words text-gray-800 dark:text-gray-100"
+                    class="font-semibold break-words text-foreground"
                 >
                     {{ title }}
                 </div>

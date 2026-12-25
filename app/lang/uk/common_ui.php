@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'theme' => 'Тема',
     'scope' => 'Область застосування',
     'configuration' => 'Налаштування',
     'active' => 'Активно',
@@ -17,6 +18,7 @@ return [
     'general' => 'Основне',
     'appearance' => 'Оформлення',
     'translations' => 'Переклади',
+    'filter_description' => 'Оберіть фільтри, щоб звузити результати пошуку.',
     'entity_sections' => 'Розділи',
     'entity_sections_description' => 'Оберіть, які пов’язані записи показати.',
     'entity_sections_empty' => 'Немає доступних розділів.',

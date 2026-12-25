@@ -20,6 +20,7 @@ import {
     unhandledSchemaErrors,
     type SchemaPayloadMode,
 } from './schemaFormState';
+import type { ThemeValue } from '@/types/theme';
 import type { IconPickerCopy } from '@/components/IconPicker.vue';
 import type {
     FormSchema,
@@ -53,6 +54,7 @@ const props = withDefaults(
         iconCopy?: IconPickerCopy | null;
         logoCopy?: LogoPickerLabels | null;
         accentFallback?: string | null;
+        themeFallback?: ThemeValue;
         mediaPreviews?: Record<string, string | null>;
     }>(),
     {
@@ -239,6 +241,7 @@ function submit() {
                     :icon-copy="iconCopy"
                     :logo-copy="logoCopy"
                     :accent-fallback="accentFallback"
+                    :theme-fallback="themeFallback"
                     :media-preview="mediaPreviews?.[field.key]"
                     :disabled="form.processing"
                     @update:model-value="updateField(field.key, $event)"
@@ -259,13 +262,13 @@ function submit() {
                 />
             </template>
         </TranslatedFormTabs>
-        <p v-if="!valid" class="text-sm text-destructive" role="alert">
+        <p v-if="!valid" class="text-sm text-error-text" role="alert">
             {{ __('system_settings.unsupported_component') }}
         </p>
         <p
             v-for="(error, key) in otherErrors"
             :key="key"
-            class="text-sm text-destructive"
+            class="text-sm text-error-text"
             role="alert"
         >
             {{ error }}

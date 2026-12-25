@@ -16,7 +16,7 @@ const uniqueErrors = computed(() => Array.from(new Set(props.errors)));
 </script>
 
 <template>
-    <Alert variant="destructive">
+    <Alert variant="error">
         <DynamicIcon name="alert-circle" class="size-4" />
         <AlertTitle>{{ title ?? __('common_ui.error') }}</AlertTitle>
         <AlertDescription>

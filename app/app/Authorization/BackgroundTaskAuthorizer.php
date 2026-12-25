@@ -9,6 +9,7 @@ use Skrynya\Laravel\BackgroundTasks\Data\TaskDefinition;
 use Skrynya\Laravel\BackgroundTasks\Data\TaskScope;
 use Skrynya\Laravel\BackgroundTasks\Enums\TaskAction;
 use Skrynya\Laravel\BackgroundTasks\Enums\TaskScopeType;
+use Skrynya\Laravel\Shortflake\Shortflake;
 
 final readonly class BackgroundTaskAuthorizer implements TaskAuthorizer
 {
@@ -26,7 +27,7 @@ final readonly class BackgroundTaskAuthorizer implements TaskAuthorizer
             return $user->globalPermissionSet()->allows($permission);
         }
 
-        $id = filter_var($scope->id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $id = filter_var($scope->id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => Shortflake::MAX]]);
         if ($id === false || (string) $id !== $scope->id) {
             return false;
         }

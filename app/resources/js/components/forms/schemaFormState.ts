@@ -145,7 +145,11 @@ export function schemaDimensionValidation(
             continue;
         const value = values[field.key] ?? null;
         const root = schemaFieldErrorKey(field.key, mode);
-        if (typeof value !== 'object' || Array.isArray(value)) {
+        if (
+            typeof value !== 'object' ||
+            Array.isArray(value) ||
+            (value !== null && !('unit' in value))
+        ) {
             errors[root] = translate('measurements.invalid_number');
             continue;
         }
@@ -252,7 +256,7 @@ export function unhandledSchemaErrors(
                 !handled.has(key) &&
                 !(schema?.fields ?? []).some(
                     (field) =>
-                        ['attribute-options', 'multi-select'].includes(
+                        ['attribute-options', 'multi-select', 'theme'].includes(
                             field.component,
                         ) &&
                         key.startsWith(

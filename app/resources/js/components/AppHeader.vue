@@ -23,7 +23,7 @@ const planned = computed(() => [
 
 <template>
     <header
-        class="sticky top-0 z-30 shrink-0 border-b border-gray-200 bg-white/95 backdrop-blur-md dark:border-gray-700/60 dark:bg-gray-800/95"
+        class="sticky top-0 z-30 shrink-0 border-b border-gray-200 bg-card/95 backdrop-blur-md dark:border-gray-700/60 "
     >
         <div
             class="flex h-16 min-w-0 items-center justify-between gap-2 px-4 sm:px-6 lg:px-8"

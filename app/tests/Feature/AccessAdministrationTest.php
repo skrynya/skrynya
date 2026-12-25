@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Skrynya\Laravel\Organizations\Models\OrganizationPermission;
 use Skrynya\Laravel\Organizations\Models\OrganizationRole;
+use Skrynya\Laravel\Shortflake\Shortflake;
 
 function accessGrant(User $user, array $names): array
 {
@@ -251,4 +252,16 @@ it('uses attribute-defined permission presentation for global permissions and pr
         ->where('rows.data.0.presentation.tone', 'neutral'));
     $this->get('/access/roles')->assertInertia(fn (Assert $page) => $page
         ->where('permissions', fn ($options) => collect($options)->firstWhere('name', 'backups.restore')['presentation']['icon'] === 'refresh-cw'));
+});
+
+it('validates role and permission IDs within the shortflake range before assigning grants', function (): void {
+    $actor = User::factory()->create();
+    $target = User::factory()->create();
+    accessGrant($actor, ['roles.create', 'users.edit']);
+    $invalid = Shortflake::MAX + 1;
+    $this->actingAs($actor)->postJson('/access/roles', ['name' => 'Invalid role', 'permission_ids' => [$invalid]])
+        ->assertUnprocessable()->assertJsonValidationErrors('permission_ids.0');
+    $this->patchJson('/access/users/'.$target->id.'/grants', ['role_ids' => [$invalid], 'permission_ids' => [true]])
+        ->assertUnprocessable()->assertJsonValidationErrors(['role_ids.0', 'permission_ids.0']);
+    expect($target->roles()->count())->toBe(0)->and($target->globalPermissions()->count())->toBe(0);
 });

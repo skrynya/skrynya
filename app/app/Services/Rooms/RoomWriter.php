@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 use Throwable;
 
 final readonly class RoomWriter
@@ -33,7 +34,7 @@ final readonly class RoomWriter
                     ];
                 }
                 $input['icon'] ??= Room::DEFAULT_ICON;
-                $floorId = (int) Validator::make($input, ['floor_id' => ['required', 'integer', 'min:1', 'max:9007199254740991']])->validate()['floor_id'];
+                $floorId = (int) Validator::make($input, ['floor_id' => ['required', new ShortflakeId]])->validate()['floor_id'];
                 $previousFloor = $room->exists ? $room->floor_id : null;
                 $parents = Floor::query()->forOrganization($organization)->whereKey(array_values(array_unique(array_filter([$floorId, $previousFloor]))))->orderBy('id')->lockForUpdate()->get()->keyBy('id');
                 $floor = $parents->get($floorId);

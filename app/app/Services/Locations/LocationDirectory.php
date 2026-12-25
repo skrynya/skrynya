@@ -15,7 +15,6 @@ use App\Services\Directories\EntitySectionDirectory;
 use App\Services\Floors\FloorTranslations;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
-use App\Services\LocaleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -27,7 +26,7 @@ final readonly class LocationDirectory
 {
     public const SORTS = ['newest', 'oldest', 'name-asc', 'name-desc', 'code-asc', 'code-desc', 'floors-count', 'rooms-count'];
 
-    public function __construct(private LocationFields $fields, private LocaleService $locales, private InventoryMedia $media, private FormSchemaBuilder $builder, private DirectoryFilterSchema $filterSchema, private FloorTranslations $floorTranslations, private EntitySectionDirectory $sectionDirectory, private InventoryRelatedSections $relatedSections, private DirectoryFilterCounts $filterCounts) {}
+    public function __construct(private LocationFields $fields, private InventoryMedia $media, private FormSchemaBuilder $builder, private DirectoryFilterSchema $filterSchema, private FloorTranslations $floorTranslations, private EntitySectionDirectory $sectionDirectory, private InventoryRelatedSections $relatedSections, private DirectoryFilterCounts $filterCounts) {}
 
     public function capabilities(User $user, Organization $organization): array
     {
@@ -151,7 +150,7 @@ final readonly class LocationDirectory
     {
         match ($sort) {
             'oldest' => $query->orderBy('created_at'),
-            'name-asc', 'name-desc' => $this->sortName($query, $sort === 'name-desc' ? 'desc' : 'asc'),
+            'name-asc', 'name-desc' => $query->orderByTranslation('name', $sort === 'name-desc' ? 'desc' : 'asc'),
             'code-asc' => $query->orderBy('code'),
             'code-desc' => $query->orderByDesc('code'),
             'floors-count' => $query->orderByDesc('floors_count'),
@@ -159,18 +158,6 @@ final readonly class LocationDirectory
             default => $query->orderByDesc('created_at'),
         };
         $query->orderBy('id');
-    }
-
-    private function sortName(Builder $query, string $direction): void
-    {
-        $expressions = [];
-        $bindings = [];
-        foreach (array_unique([$this->locales->resolve(app()->getLocale()), $this->locales->resolve(config('app.fallback_locale'))]) as $locale) {
-            $expressions[] = "NULLIF(translations->CAST(? AS text)->>'name', '')";
-            $expressions[] = "NULLIF(translations->'name'->>CAST(? AS text), '')";
-            array_push($bindings, $locale, $locale);
-        }
-        $query->orderByRaw('COALESCE('.implode(', ', $expressions).', name) '.$direction, $bindings);
     }
 
     private function common(Organization $organization, array $caps): array

@@ -46,7 +46,9 @@
               "date",
               "textarea",
               "country",
-              "dimension"
+              "dimension",
+              "currency",
+              "color"
             ]
           }
         },

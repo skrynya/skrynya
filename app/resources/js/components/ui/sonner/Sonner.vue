@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 import 'vue-sonner/style.css';
 
-const props = defineProps<ToasterProps>()
+const props = withDefaults(defineProps<ToasterProps>(), { richColors: true })
 </script>
 
 <template>
@@ -17,6 +17,18 @@ const props = defineProps<ToasterProps>()
       '--normal-bg': 'var(--popover)',
       '--normal-text': 'var(--popover-foreground)',
       '--normal-border': 'var(--border)',
+      '--success-bg': 'color-mix(in srgb, var(--success) 8%, var(--popover))',
+      '--success-border': 'color-mix(in srgb, var(--success) 25%, var(--border))',
+      '--success-text': 'inherit',
+      '--error-bg': 'color-mix(in srgb, var(--error) 8%, var(--popover))',
+      '--error-border': 'color-mix(in srgb, var(--error) 25%, var(--border))',
+      '--error-text': 'inherit',
+      '--warning-bg': 'color-mix(in srgb, var(--warning) 8%, var(--popover))',
+      '--warning-border': 'color-mix(in srgb, var(--warning) 25%, var(--border))',
+      '--warning-text': 'inherit',
+      '--info-bg': 'color-mix(in srgb, var(--info) 8%, var(--popover))',
+      '--info-border': 'color-mix(in srgb, var(--info) 25%, var(--border))',
+      '--info-text': 'inherit',
       '--border-radius': 'var(--radius)',
     }"
     v-bind="props"

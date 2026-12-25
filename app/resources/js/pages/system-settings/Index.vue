@@ -3,7 +3,7 @@ import { Head, usePage } from '@inertiajs/vue3';
 import { __ } from '@/composables/useTranslation';
 import SystemSettingsLayout from '@/components/system-settings/SystemSettingsLayout.vue';
 import type { DirectoryTab } from '@/components/directory/DirectoryNavigationLayout.vue';
-import GlobalAccentSettings from '@/components/system-settings/GlobalAccentSettings.vue';
+import GlobalThemeSettings from '@/components/system-settings/GlobalThemeSettings.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { index } from '@/routes/system-settings';
 
@@ -35,12 +35,12 @@ defineOptions({
                 {{ __('system_settings.scope_notice') }}
             </p>
             <p
-                v-if="!page.props.workspace?.accent.canEditGlobal"
+                v-if="!page.props.workspace?.theme?.canEditGlobal"
                 class="text-sm text-muted-foreground"
             >
                 {{ __('system_settings.read_only') }}
             </p>
-            <GlobalAccentSettings />
+            <GlobalThemeSettings />
         </section>
     </SystemSettingsLayout>
 </template>

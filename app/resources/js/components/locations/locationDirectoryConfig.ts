@@ -62,7 +62,7 @@ export function locationDirectoryConfig(
         },
         filter: {
             title: translate('location.filters'),
-            description: translate('location.filter_description'),
+            description: translate('common_ui.filter_description'),
             resetLabel: translate('location.clear_filters'),
             groups: props.filterGroups,
             values: filters,

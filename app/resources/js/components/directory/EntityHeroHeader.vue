@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import type { InertiaLinkProps } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import type { AvatarColorMode } from '@/types/ui';
 import type { BreadcrumbItem } from '@/types/navigation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import WorkspaceAvatar from '@/components/workspace/WorkspaceAvatar.vue';
@@ -16,6 +17,8 @@ const props = withDefaults(
         cover?: string | null;
         image?: string | null;
         icon?: string | null;
+        color?: string | null;
+        colorMode?: AvatarColorMode;
         fallback: string;
         avatarCover?: boolean;
         active?: boolean;
@@ -83,12 +86,19 @@ watch(
             :class="hasCover ? 'pb-5 sm:items-end' : 'py-5 sm:items-center'"
         >
             <div
-                class="entity-state-media shrink-0 rounded-2xl bg-card p-1 shadow-sm"
-                :class="hasCover ? '-mt-12 sm:-mt-14 sm:self-start' : ''"
+                class="entity-state-media shrink-0 rounded-2xl p-1"
+                :class="[
+                    colorMode === 'icon' && !image && !hasCover
+                        ? ''
+                        : 'bg-card shadow-sm',
+                    hasCover ? '-mt-12 sm:-mt-14 sm:self-start' : '',
+                ]"
             >
                 <WorkspaceAvatar
                     :image="image"
                     :icon="icon"
+                    :color="color"
+                    :color-mode="colorMode"
                     :fallback="fallback"
                     :size="hasCover ? 'hero' : 'large'"
                     :cover="avatarCover !== false"

@@ -6,6 +6,7 @@ use App\Authorization\EffectivePermissions;
 use App\Authorization\PermissionSet;
 use App\Models\Location\Location;
 use App\Models\User;
+use App\Models\Values\Theme;
 use App\Services\BackgroundTasks\BackgroundTaskPage;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Organizations\OrganizationPresentation;
@@ -13,7 +14,6 @@ use App\Settings\AppearanceSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Skrynya\Laravel\Organizations\Models\Organization;
-use Skrynya\Laravel\Settings\Facades\Settings;
 
 final readonly class WorkspaceData
 {
@@ -56,14 +56,23 @@ final readonly class WorkspaceData
 
         $canViewOrganizations = in_array('organizations.view', $permissions['global'], true);
 
-        $globalAccent = AppearanceSettings::accent(Settings::get(AppearanceSettings::ACCENT));
-        $organizationAccent = AppearanceSettings::accent($current?->getExtraKey('accent_color'));
+        $globalTheme = AppearanceSettings::globalTheme();
+        $organizationTheme = AppearanceSettings::organizationTheme($current);
+        $globalEffective = Theme::defaults()->overlay($globalTheme);
+        $canEditGlobal = in_array('settings.view', $permissions['global'], true) && in_array('settings.edit', $permissions['global'], true);
 
         return [
             'accent' => [
-                'global' => $globalAccent,
-                'effective' => $organizationAccent ?? $globalAccent,
-                'canEditGlobal' => in_array('settings.view', $permissions['global'], true) && in_array('settings.edit', $permissions['global'], true),
+                'global' => $globalTheme->light->accent,
+                'effective' => $organizationTheme->light->accent ?? $globalTheme->light->accent,
+                'canEditGlobal' => $canEditGlobal,
+            ],
+            'theme' => [
+                'global' => $globalTheme->toExtra(),
+                'defaults' => Theme::defaults()->toExtra(),
+                'globalEffective' => $globalEffective->toExtra(),
+                'effective' => $globalEffective->overlay($organizationTheme)->toExtra(),
+                'canEditGlobal' => $canEditGlobal,
             ],
             'copy' => __('navigation.ui'),
             'groups' => $groups,

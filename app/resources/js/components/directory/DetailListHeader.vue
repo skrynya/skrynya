@@ -15,7 +15,7 @@ defineProps<{
         :class="{ 'min-h-9': aligned }"
     >
         <h2
-            class="flex min-w-0 items-center gap-2 text-xl font-bold text-gray-800 dark:text-gray-100"
+            class="flex min-w-0 items-center gap-2 text-xl font-bold text-foreground"
         >
             <DynamicIcon :name="icon" class="size-5 shrink-0 text-gray-400" />
             {{ title }}

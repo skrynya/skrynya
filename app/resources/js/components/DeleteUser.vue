@@ -19,9 +19,9 @@ const open = ref(false);
             :description="__('profile.delete_account_description')"
         />
         <div
-            class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10"
+            class="space-y-4 rounded-lg border border-destructive/20 bg-destructive/5 p-4"
         >
-            <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
+            <div class="relative space-y-0.5 text-destructive-text">
                 <p class="font-medium">
                     {{ __('profile.delete_warning_title') }}
                 </p>

@@ -52,7 +52,7 @@ function groupLabel(key: string) {
 }
 
 function groupIcon(key: string) {
-    if (key === 'appearance') return 'palette';
+    if (key === 'appearance' || key === 'theme') return 'palette';
     if (key === 'dimensions') return 'ruler';
     if (key === 'configuration') return 'settings';
     if (key === 'scope') return 'target';
@@ -87,7 +87,7 @@ const sections = computed<SectionNavigationOption[]>(() => [
             :active="active"
             :label="__('common_ui.form_sections')"
             :disabled="disabled"
-            count-variant="destructive"
+            count-variant="error"
             @select="active = $event"
         />
         <fieldset
@@ -122,7 +122,7 @@ const sections = computed<SectionNavigationOption[]>(() => [
             </FormField>
             <p
                 v-if="otherInvalidLanguages.length"
-                class="text-xs text-destructive"
+                class="text-xs text-error-text"
                 role="status"
             >
                 {{

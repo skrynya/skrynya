@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 use Throwable;
 
 final readonly class FloorWriter
@@ -33,7 +34,7 @@ final readonly class FloorWriter
                 if ($partial && $floor->exists) {
                     $input = ['location_id' => $floor->location_id, 'floor_number' => $floor->floor_number, ...$input];
                 }
-                $parentId = Validator::make($input, ['location_id' => ['required', 'integer', 'min:1', 'max:9007199254740991']])->validate()['location_id'];
+                $parentId = Validator::make($input, ['location_id' => ['required', new ShortflakeId]])->validate()['location_id'];
                 $parent = Location::query()->forOrganization($organization)->lockForUpdate()->findOrFail($parentId);
                 if ($floor->exists && $floor->location_id !== $parent->id && $floor->isInUse()) {
                     throw ValidationException::withMessages(['location_id' => __('floor.move_in_use')]);

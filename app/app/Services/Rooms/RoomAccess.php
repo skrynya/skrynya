@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\Locations\LocationAccess;
 use Illuminate\Http\Request;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class RoomAccess
 {
@@ -17,7 +18,7 @@ final readonly class RoomAccess
     {
         $target = $this->locations->resolveOrganization($request, $organization);
         if ($action !== 'view' && $request->has('organization_id')) {
-            $data = $request->validate(['organization_id' => ['required', 'integer', 'min:1', 'max:9007199254740991']]);
+            $data = $request->validate(['organization_id' => ['required', new ShortflakeId]]);
             abort_unless((int) $data['organization_id'] === $target->id, 409);
         }
         $this->authorize($request->user(), $target, $action);

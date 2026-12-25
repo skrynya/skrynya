@@ -69,5 +69,78 @@
         }
       }
     }
+  },
+  "system_settings_theme": {
+    "patch": {
+      "operationId": "patch_system_settings_theme",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "Update global theme overrides",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/theme.json#/ThemeResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/theme.json#/ThemeWrite"
+            }
+          }
+        }
+      },
+      "description": "Separate light and dark palettes. Null clears an override; omitted fields are retained. Requires global settings.view and settings.edit for updates."
+    },
+    "get": {
+      "operationId": "get_system_settings_theme",
+      "tags": [
+        "System settings"
+      ],
+      "summary": "Get global theme palette",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/theme.json#/ThemeResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "description": "Separate light and dark palettes. Null clears an override; omitted fields are retained. Requires global settings.view and settings.edit for updates."
+    }
   }
 }

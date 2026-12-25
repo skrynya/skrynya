@@ -18,9 +18,11 @@ use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Skrynya\Laravel\DatabaseSearch\SearchPattern;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\FormSchema\FormSchemaBuilder;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class FloorDirectory
 {
@@ -61,7 +63,7 @@ final readonly class FloorDirectory
     public function index(Request $request, Organization $organization, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $organization);
-        $rules = ['search' => ['nullable', 'string', 'max:100'], 'location_id' => ['nullable', 'integer', 'min:1', 'max:9007199254740991'], 'sort' => ['nullable', Rule::in(['number-asc', 'number-desc', 'newest', 'oldest'])]];
+        $rules = ['search' => ['nullable', 'string', 'max:100'], 'location_id' => ['nullable', new ShortflakeId], 'sort' => ['nullable', Rule::in(['number-asc', 'number-desc', 'newest', 'oldest'])]];
         foreach (self::SECTIONS as $relation => $capability) {
             $rules['has_'.$relation] = ['nullable', 'boolean'];
         }
@@ -96,13 +98,11 @@ final readonly class FloorDirectory
             }
         }
         if ($filters['search'] !== '') {
-            $pattern = '%'.addcslashes($filters['search'], '\\%_').'%';
-            $query->where(function (Builder $q) use ($pattern): void {
-                $q->where('display_label', 'ilike', $pattern)
-                    ->orWhereRaw('CAST(floor_number AS text) ILIKE ?', [$pattern])
-                    ->orWhereHas('location', fn ($location) => $location->where('name', 'ilike', $pattern));
-                $this->translations->search($q, $pattern);
-            });
+            $search = $filters['search'];
+            $pattern = SearchPattern::containsLiteral($search);
+            $query->where(fn (Builder $q) => $q->whereSearchLiteral($search)
+                ->orWhereRaw('CAST(floor_number AS text) ILIKE ?', [$pattern])
+                ->orWhereHas('location', fn ($location) => $location->where('name', 'ilike', $pattern)));
         }
         match ($filters['sort']) {
             'number-desc' => $query->orderByDesc('floor_number'),

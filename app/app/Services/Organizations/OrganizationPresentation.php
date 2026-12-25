@@ -19,7 +19,7 @@ final class OrganizationPresentation
 
         return [
             'id' => $organization->id,
-            'accentColor' => AppearanceSettings::accent($organization->getExtraKey('accent_color')),
+            'accentColor' => AppearanceSettings::organizationTheme($organization)->light->accent,
             'name' => $organization->translated_name,
             'icon' => is_string($icon) ? $icon : null,
             'logo' => self::image($organization, 'logo'),

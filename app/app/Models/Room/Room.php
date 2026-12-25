@@ -6,6 +6,8 @@ use App\Forms\Attributes\DeleteConfirmation;
 use App\Forms\Components\DimensionInput;
 use App\Forms\Options\DimensionUnitOptions;
 use App\Http\Resources\Api\V1\RoomResource;
+use App\Models\Concerns\HasInventoryMedia;
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Floor\Floor;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
@@ -90,9 +92,9 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[SearchableTranslations(['friendly_name', 'name', 'description'])]
 #[Fillable(['floor_id', 'room_number', 'url', 'icon', 'image', 'image_header', 'friendly_name', 'dimension', 'description', 'is_active', 'is_default', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_friendly_name', 'translated_description'])]
-class Room extends Model
+class Room extends Model implements InventoryMediaOwner
 {
-    use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasInventoryMedia, HasShortflakeId, HasTranslations, HasUserStamps;
 
     public const DEFAULT_ICON = 'fluent:conference-room-28-filled';
 

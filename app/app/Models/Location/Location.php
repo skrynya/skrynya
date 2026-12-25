@@ -5,6 +5,8 @@ namespace App\Models\Location;
 use App\Enums\Location\LocationType;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\LocationResource;
+use App\Models\Concerns\HasInventoryMedia;
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Floor\Floor;
 use App\Models\Items\SerialNumber;
 use App\Models\Relations\InventoryMorphs;
@@ -78,9 +80,9 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[UseResource(LocationResource::class)]
 #[SearchableColumns(['name', 'code', 'location', 'description'])]
 #[SearchableTranslations(['name', 'description'])]
-class Location extends Model
+class Location extends Model implements InventoryMediaOwner
 {
-    use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasInventoryMedia, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}', 'is_active' => true];
 

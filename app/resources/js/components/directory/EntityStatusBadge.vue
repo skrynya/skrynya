@@ -12,7 +12,7 @@ defineProps<{ active: boolean; label?: string }>();
         :variant="active ? 'secondary' : 'outline'"
         :class="
             active
-                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                ? 'bg-success/10 text-success-text'
                 : 'border-input bg-muted text-muted-foreground'
         "
         class="gap-1.5"

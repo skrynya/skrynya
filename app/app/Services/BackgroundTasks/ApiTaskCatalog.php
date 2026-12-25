@@ -16,6 +16,7 @@ use Skrynya\Laravel\BackgroundTasks\Services\TaskAccess;
 use Skrynya\Laravel\BackgroundTasks\Services\TaskDirectory;
 use Skrynya\Laravel\BackgroundTasks\Services\TaskInput;
 use Skrynya\Laravel\BackgroundTasks\Services\TaskRegistry;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class ApiTaskCatalog
 {
@@ -56,7 +57,7 @@ final readonly class ApiTaskCatalog
 
     private function scope(Request $request): TaskScope
     {
-        $data = $request->validate(['scope' => ['nullable', Rule::enum(TaskScopeType::class)], 'scope_id' => ['nullable', 'string', 'max:100']]);
+        $data = $request->validate(['scope' => ['nullable', Rule::enum(TaskScopeType::class)], 'scope_id' => ['nullable', 'string', new ShortflakeId]]);
         try {
             return new TaskScope(TaskScopeType::from($data['scope'] ?? 'global'), $data['scope_id'] ?? null);
         } catch (InvalidArgumentException) {

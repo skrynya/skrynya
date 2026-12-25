@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import InputField from './InputField.vue';
+import ColorField from './ColorField.vue';
 import SchemaSelectField from './SchemaSelectField.vue';
 import { __ } from '@/composables/useTranslation';
 import type {
@@ -22,7 +23,20 @@ const type = computed(() => props.values.type);
 const selectField = computed<SchemaField | null>(() => {
     let options: SchemaField['options'];
     if (type.value === 'country') options = props.field.options;
-    else if (type.value === 'boolean')
+    else if (type.value === 'currency') {
+        const entries = Array.isArray(props.field.props)
+            ? null
+            : props.field.props.currencyOptions;
+        options = Array.isArray(entries)
+            ? entries.filter(
+                  (option): option is SchemaField['options'][number] =>
+                      !!option &&
+                      typeof option.value === 'string' &&
+                      typeof option.label === 'string' &&
+                      typeof option.disabled === 'boolean',
+              )
+            : [];
+    } else if (type.value === 'boolean')
         options = [
             { value: '1', label: __('custom_attribute.yes'), disabled: false },
             { value: '0', label: __('custom_attribute.no'), disabled: false },
@@ -56,6 +70,16 @@ const selectField = computed<SchemaField | null>(() => {
     >
         {{ __('custom_attribute.dimension_default_note') }}
     </p>
+    <ColorField
+        v-else-if="type === 'color'"
+        :id="id"
+        :label="field.label"
+        :model-value="typeof value === 'string' ? value : ''"
+        :error="error"
+        :disabled="disabled"
+        allow-clear
+        @update:model-value="value = $event || null"
+    />
     <SchemaSelectField
         v-else-if="selectField"
         v-model="value"

@@ -2,6 +2,7 @@
 
 namespace App\Services\Organizations;
 
+use App\Settings\AppearanceSettings;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
@@ -17,6 +18,7 @@ final class OrganizationDirectory
             ->paginate(24)->withQueryString()
             ->through(fn (Organization $organization) => [
                 ...OrganizationPresentation::summary($organization),
+                'theme' => AppearanceSettings::organizationTheme($organization)->toExtra(),
                 'qrLogo' => OrganizationPresentation::qrLogo($organization),
                 'name' => $organization->name,
                 'displayName' => $organization->translated_name,

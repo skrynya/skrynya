@@ -20,9 +20,10 @@ use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Skrynya\Laravel\DatabaseSearch\SearchSelectors;
+use Skrynya\Laravel\DatabaseSearch\SearchPattern;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class RoomDirectory
 {
@@ -68,7 +69,7 @@ final readonly class RoomDirectory
     public function index(Request $request, Organization $org, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $org);
-        $idRules = ['nullable', 'integer', 'min:1', 'max:9007199254740991'];
+        $idRules = ['nullable', new ShortflakeId];
         $rules = [
             'location_id' => $idRules, 'floor_id' => $idRules,
             'search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::in(self::SORTS)],
@@ -114,19 +115,16 @@ final readonly class RoomDirectory
         $query->when($filters['status'], fn ($q) => $q->where('is_active', $filters['status'] === 'active'))
             ->when($filters['is_default'], fn ($q) => $q->where('is_default', true));
         if ($filters['search'] !== '') {
-            // Include numeric identifiers and the parent location, with literal wildcard escaping.
-            $pattern = '%'.addcslashes($filters['search'], '\\%_').'%';
-            $query->where(function (Builder $q) use ($pattern): void {
-                $q->whereRaw('CAST(room_number AS text) ILIKE ?', [$pattern])
-                    ->orWhereHas('floor.location', fn ($parent) => $parent->where('name', 'ilike', $pattern));
-                foreach (SearchSelectors::forModel(Room::class, config('database_search.locales')) as $selector) {
-                    $q->orWhere($selector, 'ilike', $pattern);
-                }
-            });
+            // Keep the specialized numeric and parent-location search within the organization scope.
+            $search = $filters['search'];
+            $pattern = SearchPattern::containsLiteral($search);
+            $query->where(fn (Builder $q) => $q->whereSearchLiteral($search)
+                ->orWhereRaw('CAST(room_number AS text) ILIKE ?', [$pattern])
+                ->orWhereHas('floor.location', fn ($parent) => $parent->where('name', 'ilike', $pattern)));
         }
         match ($filters['sort']) {
             'number-desc' => $query->orderByRaw('room_number DESC NULLS LAST'),
-            'name-asc', 'name-desc' => $this->sortName($query, $filters['sort'] === 'name-desc' ? 'desc' : 'asc'),
+            'name-asc', 'name-desc' => $query->orderByTranslation(['friendly_name', 'name'], $filters['sort'] === 'name-desc' ? 'desc' : 'asc'),
             'newest' => $query->orderByDesc('created_at'),
             'oldest' => $query->orderBy('created_at'),
             'equipments-count' => $query->orderByDesc('equipments_count'),
@@ -170,20 +168,6 @@ final readonly class RoomDirectory
 
         return [...$common, 'rooms' => $query->paginate(12)->withQueryString()->through(fn (Room $room) => $this->present($room, $caps)),
             'filters' => $filters, 'filterGroups' => $this->filters->build('rooms', [...$caps, 'canFilterLocations' => $selected === null], $counts, $dynamic)];
-    }
-
-    private function sortName(Builder $query, string $direction): void
-    {
-        $expressions = [];
-        $bindings = [];
-        foreach (array_unique([app()->getLocale(), config('app.fallback_locale')]) as $locale) {
-            foreach (['friendly_name', 'name'] as $field) {
-                $expressions[] = "NULLIF(translations->CAST(? AS text)->>CAST(? AS text), '')";
-                $expressions[] = "NULLIF(translations->CAST(? AS text)->>CAST(? AS text), '')";
-                array_push($bindings, $locale, $field, $field, $locale);
-            }
-        }
-        $query->orderByRaw('COALESCE('.implode(', ', $expressions).', friendly_name) '.$direction, $bindings);
     }
 
     public function show(Request $request, Organization $org, int $id, bool $api = false): array

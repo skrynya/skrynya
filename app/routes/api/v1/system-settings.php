@@ -5,6 +5,9 @@ use App\Http\Controllers\Api\V1\ReferenceController;
 use App\Http\Controllers\Api\V1\SystemSettingsController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('system-settings/theme', [SystemSettingsController::class, 'theme'])->name('system-settings.theme.show');
+Route::patch('system-settings/theme', [SystemSettingsController::class, 'updateTheme'])->name('system-settings.theme.update');
+
 Route::get('system-settings/accent', [SystemSettingsController::class, 'accent'])->name('system-settings.accent.show');
 Route::patch('system-settings/accent', [SystemSettingsController::class, 'updateAccent'])->name('system-settings.accent.update');
 

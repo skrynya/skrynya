@@ -20,7 +20,7 @@ const presentation = computed(() =>
         />
         <div class="flex min-w-0 flex-1 flex-col gap-1">
             <p
-                class="text-sm leading-snug font-semibold text-gray-800 dark:text-gray-100"
+                class="text-sm leading-snug font-semibold text-foreground"
             >
                 {{ presentation.label }}
             </p>

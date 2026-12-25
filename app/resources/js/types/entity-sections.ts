@@ -1,4 +1,4 @@
-import type { DirectoryPage } from '@/types/ui';
+import type { AvatarColorMode, DirectoryPage } from '@/types/ui';
 
 export type EntitySectionAction = { key: string; label: string; icon: string };
 export type EntitySectionEntry = {
@@ -14,6 +14,8 @@ export type EntitySectionRow = {
     id: number;
     name: string;
     icon?: string | null;
+    color?: string | null;
+    colorMode?: AvatarColorMode;
     isActive?: boolean;
     subtitle?: string | null;
     image?: string | null;

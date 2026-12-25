@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import DirectoryLayout from './DirectoryLayout.vue';
 import DirectoryCreateButton from './DirectoryCreateButton.vue';
 import DirectorySearchBar from './DirectorySearchBar.vue';
+import { visibleDirectoryFilterGroups } from './directoryFilterOptions';
 import DirectoryFilterPanel from './DirectoryFilterPanel.vue';
 import DirectorySortControl from './DirectorySortControl.vue';
 import DirectoryPagination from './DirectoryPagination.vue';
@@ -34,9 +35,14 @@ defineSlots<{
     dialogs?(): unknown;
     toolbar?(): unknown;
 }>();
-const filter = computed(() =>
-    props.config.filter?.groups.length ? props.config.filter : undefined,
-);
+const filter = computed(() => {
+    const config = props.config.filter;
+    if (!config) return undefined;
+    const groups = visibleDirectoryFilterGroups(config.groups, config.values);
+    return groups.length || config.activeCount
+        ? { ...config, groups }
+        : undefined;
+});
 const gridClass = computed(() =>
     props.config.grid === 'cards'
         ? 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3'

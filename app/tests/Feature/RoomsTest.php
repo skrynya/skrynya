@@ -196,3 +196,47 @@ it('localizes room identifier validation on web and mobile according to the user
         ->assertUnprocessable()->assertJsonPath('errors.url.0', 'The identifier may contain only Latin letters, digits, hyphens, and underscores.');
     expect(Room::query()->count())->toBe(0);
 });
+
+it('composes literal search with floor and room numbers, parent names and tenant scope', function () {
+    [$user, $org, $location, $floor] = roomOwner();
+    [, $foreignOrg, $foreignLocation, $foreignFloor] = roomOwner();
+    $location->update(['name' => 'Main%_']);
+    $foreignLocation->update(['name' => 'Main%_']);
+    $floor->update(['floor_number' => 23, 'translations' => ['uk' => ['display_label' => 'Поверх%_']]]);
+    $foreignFloor->update(['floor_number' => 23, 'translations' => ['uk' => ['display_label' => 'Поверх%_']]]);
+    $room = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 234,
+        'url' => 'literal-room', 'friendly_name' => 'Local', 'icon' => 'house', 'translations' => ['uk' => ['friendly_name' => 'Кімната%_']]]);
+    Room::forceCreate(['organization_id' => $foreignOrg->id, 'floor_id' => $foreignFloor->id, 'room_number' => 234,
+        'url' => 'foreign-room', 'friendly_name' => 'Foreign', 'icon' => 'house', 'translations' => ['uk' => ['friendly_name' => 'Кімната%_']]]);
+    $otherLocation = Location::forceCreate(['organization_id' => $org->id, 'name' => 'MainXX', 'code' => 'OTHER', 'type' => 'internal', 'icon' => 'map-pin']);
+    $otherFloor = Floor::forceCreate(['organization_id' => $org->id, 'location_id' => $otherLocation->id, 'floor_number' => 9, 'display_label' => 'ПоверхXX']);
+    Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $otherFloor->id, 'room_number' => 9, 'url' => 'wildcard-room', 'friendly_name' => 'КімнатаXX', 'icon' => 'house']);
+
+    $this->actingAs($user);
+    foreach (['Main%_', 'Поверх%_', '23'] as $term) {
+        $this->get('/floors/'.$org->id.'?search='.urlencode($term))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('floors.total', 1)->where('floors.data.0.id', $floor->id));
+    }
+    foreach (['Main%_', 'Кімната%_', '234'] as $term) {
+        $this->get('/rooms/'.$org->id.'?search='.urlencode($term))->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('rooms.total', 1)->where('rooms.data.0.id', $room->id));
+    }
+});
+
+it('sorts rooms by translated friendly names, fallback locales and base values', function () {
+    [$user, $org, , $floor] = roomOwner();
+    $user->setExtraKey('locale', 'uk')->save();
+    config(['translations.locale' => 'uk', 'translations.fallback_locale' => 'en']);
+    $alpha = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 1,
+        'url' => 'sort-alpha', 'friendly_name' => 'Zulu', 'icon' => 'house', 'translations' => ['friendly_name' => ['en' => 'Alpha']]]);
+    $beta = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 2,
+        'url' => 'sort-beta', 'friendly_name' => 'Zulu', 'icon' => 'house', 'translations' => ['uk' => ['name' => 'Beta'], 'en' => ['friendly_name' => 'Aardvark']]]);
+    $gamma = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 3,
+        'url' => 'sort-gamma', 'friendly_name' => 'Gamma', 'icon' => 'house']);
+    $base = '/rooms/'.$org->id;
+    $this->actingAs($user)->get($base.'?sort=name-asc')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('rooms.data.0.id', $alpha->id)->where('rooms.data.0.name', 'Alpha')
+        ->where('rooms.data.1.id', $beta->id)->where('rooms.data.1.name', 'Beta')->where('rooms.data.2.id', $gamma->id));
+    $this->get($base.'?sort=name-desc')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('rooms.data.0.id', $gamma->id)->where('rooms.data.2.id', $alpha->id));
+});

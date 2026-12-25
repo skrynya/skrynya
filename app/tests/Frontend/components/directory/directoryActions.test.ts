@@ -4,6 +4,8 @@ import { renderToString } from 'vue/server-renderer';
 import DirectoryCreateButton from '@/components/directory/DirectoryCreateButton.vue';
 import DirectorySearchBar from '@/components/directory/DirectorySearchBar.vue';
 import DirectoryFilterPanel from '@/components/directory/DirectoryFilterPanel.vue';
+import { directorySortIcon } from '@/components/directory/directorySortIcons';
+import { isSelectableIcon } from '@/composables/useDynamicIcon';
 import DirectorySortControl from '@/components/directory/DirectorySortControl.vue';
 
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
@@ -32,6 +34,40 @@ describe('responsive directory actions', () => {
         expect(html).not.toContain('type="submit"');
         expect(html).toContain('access.reset');
     });
+    it('provides distinct sort icons with valid registered names and preserves explicit overrides', () => {
+        const keys = [
+            'order',
+            'name-asc',
+            'name-desc',
+            'newest',
+            'oldest',
+            'number-asc',
+            'number-desc',
+            'code-asc',
+            'code-desc',
+            'floors-count',
+            'rooms-count',
+            'equipments-count',
+            'containers-count',
+            'items-count',
+        ];
+        const names = keys.map((value) =>
+            directorySortIcon({ value, label: value }),
+        );
+        expect(new Set(names.slice(0, 5)).size).toBe(5);
+        expect(names.every(isSelectableIcon)).toBe(true);
+        expect(
+            directorySortIcon({
+                value: 'number-asc',
+                label: 'Floor',
+                icon: 'arrow-up',
+            }),
+        ).toBe('arrow-up');
+        expect(directorySortIcon({ value: 'other', label: 'Other' })).toBe(
+            'arrow-down-up',
+        );
+    });
+
     it('places mobile filter, search, and sorting controls in a single non-wrapping form', async () => {
         const html = await renderToString(
             createSSRApp({

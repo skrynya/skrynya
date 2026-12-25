@@ -1,15 +1,17 @@
 /* Authenticated application palette from the previous Skrynya layout. */
+:root[data-workspace-theme],
 .theme-workspace {
     --background: #f3f4f6;
-    --foreground: #1f2937;
-    --card: #ffffff;
-    --card-foreground: #1f2937;
-    --popover: #ffffff;
-    --popover-foreground: #1f2937;
+    --foreground: var(--workspace-text, #1f2937);
+    --card: var(--workspace-surface, #ffffff);
+    --field-surface: var(--card);
+    --card-foreground: var(--workspace-text, #1f2937);
+    --popover: var(--workspace-surface, #ffffff);
+    --popover-foreground: var(--workspace-text, #1f2937);
     --primary: var(--workspace-custom-accent, #174da6);
     --primary-foreground: var(--workspace-custom-foreground, #ffffff);
     --secondary: #f3f4f6;
-    --secondary-foreground: #1f2937;
+    --secondary-foreground: var(--workspace-text, #1f2937);
     --muted: #f3f4f6;
     --muted-foreground: #6b7280;
     --accent: #e5e7eb;
@@ -18,17 +20,19 @@
     --input: #d1d5db;
     --ring: var(--workspace-custom-light-text, #3193da);
 }
+:root.dark[data-workspace-theme],
 .dark .theme-workspace {
     --background: #111827;
-    --foreground: #f3f4f6;
-    --card: #1f2937;
-    --card-foreground: #f3f4f6;
-    --popover: #1f2937;
-    --popover-foreground: #f3f4f6;
+    --foreground: var(--workspace-text, #f3f4f6);
+    --card: var(--workspace-surface, #1f2937);
+    --field-surface: var(--card);
+    --card-foreground: var(--workspace-text, #f3f4f6);
+    --popover: var(--workspace-surface, #1f2937);
+    --popover-foreground: var(--workspace-text, #f3f4f6);
     --primary: var(--workspace-custom-accent, #3193da);
     --primary-foreground: var(--workspace-custom-foreground, #fff);
     --secondary: #374151;
-    --secondary-foreground: #f3f4f6;
+    --secondary-foreground: var(--workspace-text, #f3f4f6);
     --muted: #374151;
     --muted-foreground: #9ca3af;
     --accent: #374151;
@@ -46,4 +50,64 @@
 
 :root.dark {
     --workspace-brand: var(--workspace-custom-dark-text, #7dd3fc);
+}
+
+:root[data-workspace-theme] {
+    --success: var(--workspace-light-success, #15803d);
+    --success-foreground: var(--workspace-light-success-foreground, #ffffff);
+    --success-text: var(--workspace-light-success-text, #15803d);
+    --error: var(--workspace-light-error, #dc2626);
+    --error-foreground: var(--workspace-light-error-foreground, #ffffff);
+    --error-text: var(--workspace-light-error-text, #dc2626);
+    --destructive: var(--workspace-light-destructive, #dc2626);
+    --destructive-foreground: var(
+        --workspace-light-destructive-foreground,
+        #ffffff
+    );
+    --destructive-text: var(--workspace-light-destructive-text, #dc2626);
+    --warning: var(--workspace-light-warning, #d97706);
+    --warning-foreground: var(--workspace-light-warning-foreground, #ffffff);
+    --warning-text: var(--workspace-light-warning-text, #d97706);
+    --info: var(--workspace-light-info, #0369a1);
+    --info-foreground: var(--workspace-light-info-foreground, #ffffff);
+    --info-text: var(--workspace-light-info-text, #0369a1);
+    --workspace-custom-accent: var(--workspace-light-accent);
+    --workspace-custom-foreground: var(--workspace-light-accent-foreground);
+    --workspace-brand: var(--workspace-light-accent-text);
+    --workspace-brand-tint: var(--workspace-light-accent);
+    --workspace-text: var(--workspace-light-text);
+    --workspace-surface: var(--workspace-light-surface, #ffffff);
+    --workspace-logo-ornament: var(--workspace-light-ornament);
+    --workspace-custom-light-text: var(--workspace-light-accent-text);
+    --workspace-custom-dark-text: var(--workspace-light-accent-text);
+}
+
+:root.dark[data-workspace-theme] {
+    --success: var(--workspace-dark-success, #34d399);
+    --success-foreground: var(--workspace-dark-success-foreground, #000000);
+    --success-text: var(--workspace-dark-success-text, #34d399);
+    --error: var(--workspace-dark-error, #f87171);
+    --error-foreground: var(--workspace-dark-error-foreground, #000000);
+    --error-text: var(--workspace-dark-error-text, #f87171);
+    --destructive: var(--workspace-dark-destructive, #f87171);
+    --destructive-foreground: var(
+        --workspace-dark-destructive-foreground,
+        #000000
+    );
+    --destructive-text: var(--workspace-dark-destructive-text, #f87171);
+    --warning: var(--workspace-dark-warning, #fbbf24);
+    --warning-foreground: var(--workspace-dark-warning-foreground, #000000);
+    --warning-text: var(--workspace-dark-warning-text, #fbbf24);
+    --info: var(--workspace-dark-info, #38bdf8);
+    --info-foreground: var(--workspace-dark-info-foreground, #000000);
+    --info-text: var(--workspace-dark-info-text, #38bdf8);
+    --workspace-custom-accent: var(--workspace-dark-accent);
+    --workspace-custom-foreground: var(--workspace-dark-accent-foreground);
+    --workspace-brand: var(--workspace-dark-accent-text);
+    --workspace-brand-tint: var(--workspace-dark-accent);
+    --workspace-text: var(--workspace-dark-text);
+    --workspace-surface: var(--workspace-dark-surface, #1f2937);
+    --workspace-logo-ornament: var(--workspace-dark-ornament);
+    --workspace-custom-light-text: var(--workspace-dark-accent-text);
+    --workspace-custom-dark-text: var(--workspace-dark-accent-text);
 }

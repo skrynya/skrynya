@@ -58,7 +58,7 @@ const emit = defineEmits<{ submit: [] }>();
                     <slot />
                 </div>
                 <DialogFooter
-                    class="shrink-0 border-t border-border bg-gray-50 px-4 py-4 sm:px-6 dark:bg-gray-900/40"
+                    class="shrink-0 border-t border-border bg-muted/50 px-4 py-4 sm:px-6"
                     :show-esc-hint="!busy"
                 >
                     <Button

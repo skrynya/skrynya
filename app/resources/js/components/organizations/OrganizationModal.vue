@@ -5,6 +5,7 @@ import SchemaFormDialog from '@/components/forms/SchemaFormDialog.vue';
 import type { IconPickerCopy } from '@/components/IconPicker.vue';
 import { store, update } from '@/routes/organizations';
 import type { OrganizationCopy, OrganizationRow } from '@/types/organizations';
+import { themeValue } from '@/types/theme';
 import type { FormSchemas, SchemaValues } from '@/types/form-schema';
 
 const props = defineProps<{
@@ -30,7 +31,7 @@ const values = computed<SchemaValues>(() => ({
     description: props.organization?.description ?? '',
     icon: props.organization?.icon ?? 'building-2',
     logo: props.organization?.logo ?? '',
-    accent_color: props.organization?.accentColor ?? null,
+    theme: themeValue(props.organization?.theme),
     qr_logo: props.organization?.qrLogo ?? '',
 }));
 const logoCopy = computed(() => ({
@@ -58,6 +59,6 @@ const logoCopy = computed(() => ({
         :action-icon="organization ? 'check' : 'plus'"
         :icon-copy="iconCopy"
         :logo-copy="logoCopy"
-        :accent-fallback="page.props.workspace?.accent.global"
+        :theme-fallback="page.props.workspace?.theme?.globalEffective"
     />
 </template>

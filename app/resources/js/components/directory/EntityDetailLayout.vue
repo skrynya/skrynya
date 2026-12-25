@@ -45,7 +45,7 @@ defineProps<{
                     as-child
                     variant="outline"
                     size="sm"
-                    class="mb-6 bg-white dark:bg-gray-800"
+                    class="mb-6 bg-card"
                     ><Link :href="backHref"
                         ><DynamicIcon
                             name="chevron-left"
@@ -55,7 +55,7 @@ defineProps<{
                     ></Button
                 >
                 <h1
-                    class="text-2xl font-bold break-words text-gray-800 md:text-3xl dark:text-gray-100"
+                    class="text-2xl font-bold break-words text-foreground md:text-3xl"
                 >
                     {{ title }}
                 </h1>

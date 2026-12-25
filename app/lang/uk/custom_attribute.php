@@ -68,6 +68,8 @@ return [
         'date' => 'Дата',
         'textarea' => 'Багаторядковий текст',
         'country' => 'Країна',
+        'currency' => 'Валюта',
+        'color' => 'Колір',
         'dimension' => 'Розміри',
     ],
     'sorts' => [

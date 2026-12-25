@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
+import type { AvatarColorMode } from '@/types/ui';
+import {
+    accentForeground,
+    validAccentColor,
+} from '@/composables/useWorkspaceAccent';
 
 const props = defineProps<{
     image?: string | null;
     icon?: string | null;
+    color?: string | null;
+    colorMode?: AvatarColorMode;
     fallback: string;
     large?: boolean;
     size?: 'small' | 'default' | 'card' | 'large' | 'hero';
@@ -24,6 +31,19 @@ const sizes = {
     },
 };
 const failed = ref(false);
+const iconOnly = computed(() => !props.image || failed.value);
+const transparentIcon = computed(
+    () => iconOnly.value && props.colorMode === 'icon',
+);
+const iconColor = computed(() => {
+    if (!iconOnly.value || !validAccentColor(props.color)) return undefined;
+    return transparentIcon.value
+        ? { color: props.color }
+        : {
+              backgroundColor: props.color,
+              color: accentForeground(props.color),
+          };
+});
 watch(
     () => props.image,
     () => {
@@ -34,8 +54,14 @@ watch(
 
 <template>
     <span
-        class="flex shrink-0 items-center justify-center overflow-hidden bg-brand-tint/10 text-brand dark:bg-brand-tint/15"
-        :class="sizes[avatarSize].avatar"
+        class="flex shrink-0 items-center justify-center overflow-hidden text-brand"
+        :class="[
+            sizes[avatarSize].avatar,
+            transparentIcon
+                ? 'bg-transparent'
+                : 'bg-brand-tint/10 dark:bg-brand-tint/15',
+        ]"
+        :style="iconColor"
     >
         <img
             v-if="image && !failed"

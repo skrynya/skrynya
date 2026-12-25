@@ -181,7 +181,7 @@ const permissionOptions = computed(() => {
         <p
             v-for="(error, key) in form.errors"
             :key="key"
-            class="text-sm text-destructive"
+            class="text-sm text-error-text"
             role="alert"
         >
             {{ error }}

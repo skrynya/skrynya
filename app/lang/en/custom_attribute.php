@@ -68,6 +68,8 @@ return [
         'date' => 'Date',
         'textarea' => 'Long text',
         'country' => 'Country',
+        'currency' => 'Currency',
+        'color' => 'Color',
         'dimension' => 'Dimensions',
     ],
     'sorts' => [

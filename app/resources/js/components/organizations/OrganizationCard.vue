@@ -27,13 +27,13 @@ const { avatar, counts } = useOrganizationCard(props);
 
 <template>
     <article
-        class="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white shadow-xs dark:border-gray-700/60 dark:bg-gray-800"
+        class="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-card shadow-xs dark:border-gray-700/60"
     >
         <div class="flex flex-1 flex-col gap-3 p-5">
             <header class="flex items-start gap-3">
                 <OrganizationAvatar :organization="avatar" />
                 <h2
-                    class="min-w-0 flex-1 text-base font-semibold break-words text-gray-800 dark:text-gray-100"
+                    class="min-w-0 flex-1 text-base font-semibold break-words text-foreground"
                 >
                     <Link
                         :href="show(organization.id)"
@@ -75,7 +75,7 @@ const { avatar, counts } = useOrganizationCard(props);
                     <DynamicIcon :name="count.icon" class="size-4" />
                     {{ count.label }}:
                     <strong
-                        class="font-semibold text-gray-800 dark:text-gray-100"
+                        class="font-semibold text-foreground"
                         >{{ count.value }}</strong
                     >
                 </span>

@@ -1,4 +1,5 @@
 import type { DimensionValue } from './measurements';
+import type { ThemeValue } from './theme';
 
 export type ChoiceOption = {
     value: string;
@@ -12,6 +13,7 @@ export type SchemaValue =
     | boolean
     | number
     | DimensionValue
+    | ThemeValue
     | (string | number)[]
     | ChoiceOption[]
     | null;
@@ -67,6 +69,7 @@ export function supportsSchemaField(
         'select',
         'color',
         'accent-color',
+        'theme',
         'dimension',
         'multi-select',
         'attribute-options',

@@ -16,17 +16,17 @@ const metrics = [
     {
         key: 'running',
         icon: 'activity',
-        color: 'text-blue-600 dark:text-blue-400',
+        color: 'text-info-text',
     },
     {
         key: 'completed',
         icon: 'check',
-        color: 'text-emerald-600 dark:text-emerald-400',
+        color: 'text-success-text',
     },
     {
         key: 'failed',
         icon: 'alert-circle',
-        color: 'text-rose-600 dark:text-rose-400',
+        color: 'text-error-text',
     },
 ] as const;
 </script>

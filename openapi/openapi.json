@@ -83,6 +83,15 @@
     {
       "name": "Custom attributes",
       "description": "Organization-scoped item specification definitions."
+    },
+    {
+      "name": "Brands"
+    },
+    {
+      "name": "Categories"
+    },
+    {
+      "name": "Tags"
     }
   ],
   "paths": {
@@ -292,6 +301,33 @@
     },
     "/organizations/{organization}/custom-attributes/{attribute}": {
       "$ref": "paths/custom-attributes.json#/detail"
+    },
+    "/organizations/{organization}/brands": {
+      "$ref": "paths/catalog.json#/brands"
+    },
+    "/organizations/{organization}/brands/{record}": {
+      "$ref": "paths/catalog.json#/brand"
+    },
+    "/organizations/{organization}/brands/{record}/images/{field}": {
+      "$ref": "paths/catalog.json#/brand_image"
+    },
+    "/organizations/{organization}/categories": {
+      "$ref": "paths/catalog.json#/categories"
+    },
+    "/organizations/{organization}/categories/{record}": {
+      "$ref": "paths/catalog.json#/category"
+    },
+    "/organizations/{organization}/categories/{record}/images/{field}": {
+      "$ref": "paths/catalog.json#/category_image"
+    },
+    "/organizations/{organization}/tags": {
+      "$ref": "paths/catalog.json#/tags"
+    },
+    "/organizations/{organization}/tags/{record}": {
+      "$ref": "paths/catalog.json#/tag"
+    },
+    "/system-settings/theme": {
+      "$ref": "paths/system-settings.json#/system_settings_theme"
     }
   },
   "components": {

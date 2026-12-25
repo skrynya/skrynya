@@ -13,14 +13,14 @@ const props = withDefaults(
 );
 
 const backgrounds: Record<PermissionTone | 'brand', string> = {
-    brand: 'bg-brand',
-    neutral: 'bg-gray-600 dark:bg-gray-400',
-    sky: 'bg-sky-700 dark:bg-sky-400',
-    emerald: 'bg-emerald-700 dark:bg-emerald-400',
-    amber: 'bg-amber-700 dark:bg-amber-400',
-    red: 'bg-red-700 dark:bg-red-400',
-    violet: 'bg-violet-700 dark:bg-violet-400',
-    indigo: 'bg-indigo-700 dark:bg-indigo-400',
+    brand: 'bg-primary text-primary-foreground',
+    neutral: 'bg-gray-600 text-white dark:bg-gray-400 dark:text-gray-900',
+    sky: 'bg-info text-info-foreground',
+    emerald: 'bg-success text-success-foreground',
+    amber: 'bg-warning text-warning-foreground',
+    red: 'bg-destructive text-destructive-foreground',
+    violet: 'bg-violet-700 text-white dark:bg-violet-400 dark:text-gray-900',
+    indigo: 'bg-indigo-700 text-white dark:bg-indigo-400 dark:text-gray-900',
 };
 const background = computed(
     () => backgrounds[props.tone] ?? backgrounds.neutral,
@@ -29,7 +29,7 @@ const background = computed(
 <template>
     <span
         aria-hidden="true"
-        class="inline-flex shrink-0 items-center justify-center rounded-lg text-white dark:text-gray-900"
+        class="inline-flex shrink-0 items-center justify-center rounded-lg"
         :class="[background, compact ? 'size-6' : 'size-8']"
     >
         <DynamicIcon :name="icon" :class="compact ? 'size-3.5' : 'size-4'" />
