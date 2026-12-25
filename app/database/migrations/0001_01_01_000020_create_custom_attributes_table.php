@@ -3,11 +3,14 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Skrynya\Laravel\DatabaseSearch\SearchSelectors;
 
 return new class extends Migration
 {
     public function up(): void
     {
+        Schema::ensureExtensionExists('pg_trgm');
+
         Schema::create('custom_attributes', function (Blueprint $table): void {
             $table->snowflakeId();
             $table->ownership();
@@ -32,6 +35,8 @@ return new class extends Migration
             $table->unique(['organization_id', 'code']);
             $table->userstamps();
             $table->timestamps();
+            $table->index(['organization_id', 'sort_order', 'id'], 'custom_attributes_org_order_idx');
+            $table->trigramIndex(['name', 'code', 'description', ...SearchSelectors::translations(['name', 'description'], ['uk', 'en'])], 'custom_attributes_search_trgm_idx');
         });
     }
 

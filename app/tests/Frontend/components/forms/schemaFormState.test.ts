@@ -9,6 +9,8 @@ import {
     schemaTranslations,
     schemaFieldErrorKey,
     schemaDimensionErrors,
+    schemaNavigationErrors,
+    visibleSchema,
     unhandledSchemaErrors,
 } from '@/components/forms/schemaFormState';
 
@@ -231,5 +233,62 @@ it('passes one nested dimension object and associates axis errors with its schem
     });
     expect(unhandledSchemaErrors(errors, definition, 'nested', [])).toEqual({
         'values.dimension.unexpected': 'unexpected',
+    });
+});
+
+it('submits only visible type-specific fields and routes choice translations to the locale tab', () => {
+    const definition = schema(
+        field('type', 'select'),
+        field('options', 'attribute-options', {
+            group: 'configuration',
+            props: {
+                visibleWhen: {
+                    field: 'type',
+                    values: ['select', 'multi_select'],
+                },
+            },
+        }),
+        field('min', 'input', {
+            group: 'configuration',
+            props: { visibleWhen: { field: 'type', values: ['number'] } },
+        }),
+    );
+    const options = [
+        {
+            value: 'Red',
+            icon: 'palette',
+            color: null,
+            translations: { uk: 'Червоний' },
+        },
+    ];
+    const values = { type: 'select', options, min: '0' };
+    expect(
+        visibleSchema(definition, values)?.fields.map(({ key }) => key),
+    ).toEqual(['type', 'options']);
+    expect(schemaFormPayload(definition, values, 'flat', [], {})).toEqual({
+        type: 'select',
+        options,
+    });
+    expect(
+        schemaFormPayload(
+            definition,
+            { ...values, type: 'number' },
+            'flat',
+            [],
+            {},
+        ),
+    ).toEqual({ type: 'number', min: '0' });
+    expect(
+        schemaNavigationErrors(
+            {
+                'options.0.translations.uk': 'Invalid translation',
+                'options.0.value': 'Invalid option',
+            },
+            definition,
+            'flat',
+        ),
+    ).toEqual({
+        'translations.uk.options.0': 'Invalid translation',
+        'options.0.value': 'Invalid option',
     });
 });

@@ -1,0 +1,543 @@
+{
+  "CustomAttributeWrite": {
+    "type": "object",
+    "properties": {
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 100
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "select",
+          "multi_select",
+          "boolean",
+          "date",
+          "textarea",
+          "country",
+          "dimension"
+        ]
+      },
+      "icon": {
+        "type": "string"
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_required": {
+        "type": "boolean"
+      },
+      "is_filterable": {
+        "type": "boolean"
+      },
+      "is_searchable": {
+        "type": "boolean"
+      },
+      "sort_order": {
+        "type": "integer"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "default_value": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "unit_of_measurement_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "min": {
+        "type": [
+          "number",
+          "string",
+          "null"
+        ]
+      },
+      "max": {
+        "type": [
+          "number",
+          "string",
+          "null"
+        ]
+      },
+      "step": {
+        "type": [
+          "number",
+          "string",
+          "null"
+        ]
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "translations": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "default_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "category_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "item_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "CustomAttribute": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "select",
+          "multi_select",
+          "boolean",
+          "date",
+          "textarea",
+          "country",
+          "dimension"
+        ]
+      },
+      "icon": {
+        "type": "string"
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_required": {
+        "type": "boolean"
+      },
+      "is_filterable": {
+        "type": "boolean"
+      },
+      "is_searchable": {
+        "type": "boolean"
+      },
+      "is_global": {
+        "type": "boolean"
+      },
+      "sort_order": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "organization_id",
+      "name",
+      "code",
+      "type",
+      "icon",
+      "is_active",
+      "is_required",
+      "is_filterable",
+      "is_searchable",
+      "is_global",
+      "sort_order"
+    ],
+    "additionalProperties": false
+  },
+  "CustomAttributeDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "select",
+          "multi_select",
+          "boolean",
+          "date",
+          "textarea",
+          "country",
+          "dimension"
+        ]
+      },
+      "icon": {
+        "type": "string"
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_required": {
+        "type": "boolean"
+      },
+      "is_filterable": {
+        "type": "boolean"
+      },
+      "is_searchable": {
+        "type": "boolean"
+      },
+      "is_global": {
+        "type": "boolean"
+      },
+      "sort_order": {
+        "type": "integer"
+      },
+      "base_name": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "translated_description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "default_value": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "unit_of_measurement_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "min": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "max": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "step": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "options": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "icon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "translations": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "default_value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "category_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "tag_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "item_type_ids": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "required": [
+      "id",
+      "organization_id",
+      "name",
+      "code",
+      "type",
+      "icon",
+      "is_active",
+      "is_required",
+      "is_filterable",
+      "is_searchable",
+      "is_global",
+      "sort_order",
+      "base_name",
+      "description",
+      "translated_description",
+      "default_value",
+      "unit_of_measurement_id",
+      "min",
+      "max",
+      "step",
+      "options",
+      "translations"
+    ],
+    "additionalProperties": false
+  },
+  "CustomAttributeCapabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canDelete": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canDelete"
+    ],
+    "additionalProperties": false
+  },
+  "CustomAttributeList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "custom-attributes.json#/CustomAttribute"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "custom-attributes.json#/CustomAttributeCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "CustomAttributeResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "custom-attributes.json#/CustomAttributeDetail"
+      },
+      "capabilities": {
+        "$ref": "custom-attributes.json#/CustomAttributeCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  }
+}

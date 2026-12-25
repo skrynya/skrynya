@@ -29,12 +29,10 @@ return [
             'collections' => ['icon' => 'disc', 'scope' => 'organization', 'permission' => 'collections.view', 'route' => 'item-collections.index'],
         ],
         'customisation' => [
-            'item_customisation' => ['icon' => 'sliders-horizontal', 'children' => [
-                'brands' => ['icon' => 'award', 'scope' => 'organization', 'permission' => 'brands.view', 'route' => 'brands.index'],
-                'categories' => ['icon' => 'book-open', 'scope' => 'organization', 'permission' => 'categories.view', 'route' => 'categories.index'],
-                'tags' => ['icon' => 'tag', 'scope' => 'organization', 'permission' => 'tags.view', 'route' => 'tags.index'],
-                'custom_attributes' => ['icon' => 'sliders-horizontal', 'scope' => 'organization', 'permission' => 'custom_attributes.view', 'route' => 'custom-attributes.index'],
-            ]],
+            'brands' => ['icon' => 'award', 'scope' => 'organization', 'permission' => 'brands.view', 'route' => 'brands.index'],
+            'categories' => ['icon' => 'book-open', 'scope' => 'organization', 'permission' => 'categories.view', 'route' => 'categories.index'],
+            'tags' => ['icon' => 'tag', 'scope' => 'organization', 'permission' => 'tags.view', 'route' => 'tags.index'],
+            'custom_attributes' => ['icon' => 'sliders-horizontal', 'scope' => 'organization', 'permission' => 'custom_attributes.view', 'route' => 'custom-attributes.index'],
             'types' => ['icon' => 'boxes', 'children' => [
                 'item_types' => ['icon' => 'layers', 'scope' => 'organization', 'permission' => 'item_types.view', 'route' => 'item-types.index'],
                 'container_types' => ['icon' => 'box', 'scope' => 'organization', 'permission' => 'container_types.view', 'route' => 'container-types.index'],

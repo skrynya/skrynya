@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import FormField from './FormField.vue';
+import { Button } from '@/components/ui/button';
+import { __ } from '@/composables/useTranslation';
 import WorkspaceAvatar from '@/components/workspace/WorkspaceAvatar.vue';
 import {
     Select,
@@ -10,6 +12,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import type { SchemaField, SchemaValue } from '@/types/form-schema';
+import { useSchemaOptionAvatars } from './useSchemaOptionAvatars';
 
 const props = defineProps<{
     id: string;
@@ -18,47 +21,35 @@ const props = defineProps<{
     disabled?: boolean;
 }>();
 const value = defineModel<SchemaValue>({ required: true });
-type OptionAvatar = {
-    value: string | number;
-    icon?: string | null;
-    image?: string | null;
-};
-const configuration = computed(() =>
-    Array.isArray(props.field.props) ? {} : props.field.props,
+const { configuration, fallback, avatar } = useSchemaOptionAvatars(
+    () => props.field,
 );
-const fallback = computed(() =>
-    typeof configuration.value.optionAvatarFallback === 'string'
-        ? configuration.value.optionAvatarFallback
-        : null,
-);
-const avatars = computed(() => {
-    const entries = configuration.value.optionAvatars;
-    if (!Array.isArray(entries)) return new Map<string, OptionAvatar>();
-    return new Map(
-        entries
-            .filter(
-                (entry): entry is OptionAvatar =>
-                    entry &&
-                    typeof entry === 'object' &&
-                    ['string', 'number'].includes(typeof entry.value) &&
-                    (entry.icon == null || typeof entry.icon === 'string') &&
-                    (entry.image == null || typeof entry.image === 'string'),
-            )
-            .map((entry) => [String(entry.value), entry]),
-    );
-});
 const selected = computed(() =>
     props.field.options.find(
         (option) => String(option.value) === String(value.value ?? ''),
     ),
 );
-function avatar(option: string | number) {
-    return avatars.value.get(String(option));
-}
 </script>
 
 <template>
     <FormField :id="id" :label="field.label" :error="error">
+        <template
+            v-if="
+                configuration.allowClear === true &&
+                value != null &&
+                value !== ''
+            "
+            #label-action
+        >
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                :disabled="disabled"
+                @click="value = null"
+                >{{ __('custom_attribute.clear') }}</Button
+            >
+        </template>
         <Select
             :model-value="String(value ?? '')"
             :disabled="disabled"

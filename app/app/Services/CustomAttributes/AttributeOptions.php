@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Services\CustomAttributes;
+
+use App\Models\Items\CustomAttribute;
+use App\Services\LocaleService;
+
+final readonly class AttributeOptions
+{
+    public function __construct(private LocaleService $locales) {}
+
+    public function rows(CustomAttribute $attribute): array
+    {
+        return array_map(function (string $value) use ($attribute): array {
+            $translations = [];
+            foreach ($this->locales->codes() as $locale) {
+                $labels = $attribute->getTranslation('options', $locale, useFallback: false);
+                $translations[$locale] = is_array($labels) ? ($labels[$value] ?? null) : null;
+            }
+
+            return [
+                'value' => $value,
+                'icon' => $attribute->option_icons[$value] ?? null,
+                'color' => $attribute->option_colors[$value] ?? null,
+                'translations' => (object) $translations,
+            ];
+        }, array_values(array_filter($attribute->options ?? [], 'is_string')));
+    }
+
+    public function replace(CustomAttribute $attribute, array $rows): void
+    {
+        $values = array_column($rows, 'value');
+        $icons = $colors = [];
+        foreach ($rows as $row) {
+            if (! empty($row['icon'])) {
+                $icons[$row['value']] = $row['icon'];
+            }
+            if (! empty($row['color'])) {
+                $colors[$row['value']] = $row['color'];
+            }
+        }
+        // Preserve other translated fields and unsubmitted locale labels; remove deleted options.
+        $locales = array_unique([...$this->locales->codes(), ...array_keys($attribute->getTranslations('options'))]);
+        foreach ($locales as $locale) {
+            $old = $attribute->getTranslation('options', $locale, useFallback: false);
+            $labels = array_intersect_key(is_array($old) ? $old : [], array_flip($values));
+            foreach ($rows as $row) {
+                if (array_key_exists($locale, $row['translations'] ?? [])) {
+                    $label = $row['translations'][$locale];
+                    if ($label === null || $label === '') {
+                        unset($labels[$row['value']]);
+                    } else {
+                        $labels[$row['value']] = $label;
+                    }
+                }
+            }
+            $attribute->setTranslation('options', $locale, $labels ?: null);
+        }
+        $attribute->options = $values ?: null;
+        $attribute->setExtraKey('option_icons', $icons ?: null);
+        $attribute->setExtraKey('option_colors', $colors ?: null);
+    }
+}

@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Services\CustomAttributes;
+
+use App\Authorization\PermissionSet;
+use App\Models\User;
+use App\Services\Workspace\OrganizationContext;
+use Illuminate\Http\Request;
+use Skrynya\Laravel\Organizations\Models\Organization;
+
+final readonly class AttributeAccess
+{
+    public function __construct(private OrganizationContext $context) {}
+
+    /** @return array{Organization, PermissionSet} */
+    public function resolve(Request $request, ?int $id = null, string $action = 'view'): array
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+        $org = $id === null
+            ? $this->context->current($request, $this->context->memberships($user))
+            : $user->organizations()->whereKey($id)->first();
+        abort_unless($org instanceof Organization, $id === null ? 403 : 404);
+        $permissions = $user->organizationPermissionSet($org);
+        abort_unless($permissions->allows('custom_attributes.view', 'custom_attributes.'.$action), 403);
+        if ($action !== 'view' && $request->has('organization_id')) {
+            $data = $request->validate(['organization_id' => ['required', 'integer', 'min:1', 'max:9007199254740991']]);
+            abort_unless((int) $data['organization_id'] === $org->id, 409);
+        }
+
+        return [$org, $permissions];
+    }
+}

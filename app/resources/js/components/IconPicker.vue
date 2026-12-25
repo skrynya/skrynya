@@ -34,6 +34,8 @@ const props = withDefaults(
         fallback?: string;
         disabled?: boolean;
         compact?: boolean;
+        showHelp?: boolean;
+        compactSmall?: boolean;
         allowClear?: boolean;
         labels: IconPickerCopy;
     }>(),
@@ -41,6 +43,8 @@ const props = withDefaults(
         fallback: 'image',
         disabled: false,
         compact: false,
+        showHelp: true,
+        compactSmall: false,
         allowClear: false,
     },
 );
@@ -90,7 +94,13 @@ function submitSearch() {
                     :id="triggerId"
                     type="button"
                     variant="outline"
-                    :size="compact ? 'icon' : 'default'"
+                    :size="
+                        compact
+                            ? compactSmall
+                                ? 'icon-sm'
+                                : 'icon'
+                            : 'default'
+                    "
                     :disabled="disabled"
                     :class="
                         compact ? '' : 'h-11 min-w-0 flex-1 justify-between'
@@ -192,6 +202,6 @@ function submitSearch() {
                 </PopoverContent>
             </PopoverPortal>
         </PopoverRoot>
-        <IconPickerHint :labels="labels" :disabled="disabled" />
+        <IconPickerHint v-if="showHelp" :labels="labels" :disabled="disabled" />
     </div>
 </template>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Room\Room;
+use App\Services\CustomAttributes\AttributeScopes;
 
 return [
     'rooms' => [
@@ -70,5 +71,27 @@ return [
                 ['key' => 'has_rooms', 'value' => true, 'label' => 'location.has_rooms', 'icon' => Room::DEFAULT_ICON, 'count' => 'has_rooms', 'capability' => 'canViewRooms'],
             ],
         ],
+    ],
+    'custom_attributes' => [
+        'type' => ['label' => 'custom_attribute.fields.type', 'icon' => 'sliders-horizontal', 'kind' => 'choice', 'optionSource' => 'types', 'options' => [['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total']]],
+        'status' => ['label' => 'location.status', 'icon' => 'activity', 'kind' => 'choice', 'options' => [
+            ['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total'],
+            ['value' => 'active', 'label' => 'location.active', 'icon' => 'check', 'count' => 'active'],
+            ['value' => 'inactive', 'label' => 'location.inactive', 'icon' => 'ban', 'count' => 'inactive'],
+        ]],
+        'scope' => ['label' => 'common_ui.scope', 'icon' => 'target', 'kind' => 'choice', 'options' => [
+            ['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total'],
+            ['value' => 'global', 'label' => 'custom_attribute.global', 'icon' => 'globe', 'count' => 'global'],
+            ['value' => 'scoped', 'label' => 'custom_attribute.scoped', 'icon' => 'target', 'count' => 'scoped'],
+        ]],
+        'flags' => ['label' => 'common_ui.configuration', 'icon' => 'settings', 'kind' => 'flags', 'options' => [
+            ['key' => 'is_required', 'value' => true, 'label' => 'custom_attribute.fields.is_required', 'icon' => 'asterisk', 'count' => 'is_required'],
+            ['key' => 'is_filterable', 'value' => true, 'label' => 'custom_attribute.fields.is_filterable', 'icon' => 'filter', 'count' => 'is_filterable'],
+            ['key' => 'is_searchable', 'value' => true, 'label' => 'custom_attribute.fields.is_searchable', 'icon' => 'search', 'count' => 'is_searchable'],
+        ]],
+        ...array_combine(array_map(fn ($key) => str_replace('_ids', '_id', $key), array_keys(AttributeScopes::RELATIONS)), array_map(fn ($key) => [
+            'label' => 'custom_attribute.fields.'.$key, 'icon' => 'tag', 'kind' => 'choice', 'capability' => $key, 'optionSource' => str_replace('_ids', '_id', $key),
+            'options' => [['value' => null, 'label' => 'location.all', 'icon' => 'layers']],
+        ], array_keys(AttributeScopes::RELATIONS))),
     ],
 ];

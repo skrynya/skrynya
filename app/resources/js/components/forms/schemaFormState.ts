@@ -38,6 +38,33 @@ function pickValues(fields: SchemaField[], values: SchemaValues): SchemaValues {
     );
 }
 
+export function visibleSchema(
+    schema: FormSchema | null,
+    values: SchemaValues,
+): FormSchema | null {
+    if (!schema) return null;
+    return {
+        ...schema,
+        fields: schema.fields.filter((field) => {
+            const condition = Array.isArray(field.props)
+                ? null
+                : field.props.visibleWhen;
+            if (
+                !condition ||
+                typeof condition !== 'object' ||
+                !('field' in condition) ||
+                !('values' in condition)
+            )
+                return true;
+            return (
+                typeof condition.field === 'string' &&
+                Array.isArray(condition.values) &&
+                condition.values.includes(values[condition.field])
+            );
+        }),
+    };
+}
+
 export function schemaValues(
     schema: FormSchema | null,
     values: SchemaValues,
@@ -50,7 +77,7 @@ export function writableSchemaValues(
     values: SchemaValues,
 ): SchemaValues {
     return pickValues(
-        (schema?.fields ?? []).filter(
+        (visibleSchema(schema, values)?.fields ?? []).filter(
             (field) => !field.disabled && !field.readOnly,
         ),
         values,
@@ -118,7 +145,7 @@ export function schemaDimensionValidation(
             continue;
         const value = values[field.key] ?? null;
         const root = schemaFieldErrorKey(field.key, mode);
-        if (typeof value !== 'object') {
+        if (typeof value !== 'object' || Array.isArray(value)) {
             errors[root] = translate('measurements.invalid_number');
             continue;
         }
@@ -143,6 +170,50 @@ export function schemaDimensionValidation(
         }
     }
     return errors;
+}
+
+/** Route errors for translated option labels to the shared locale tab. */
+export function schemaNavigationErrors(
+    errors: Record<string, string>,
+    schema: FormSchema | null,
+    mode: SchemaPayloadMode,
+): Record<string, string> {
+    return Object.fromEntries(
+        Object.entries(errors).map(([key, message]) => {
+            for (const field of schema?.fields ?? []) {
+                if (field.component !== 'attribute-options') continue;
+                const prefix = schemaFieldErrorKey(field.key, mode) + '.';
+                if (!key.startsWith(prefix)) continue;
+                const match = key
+                    .slice(prefix.length)
+                    .match(/^(\d+)\.translations\.([^.]*)$/);
+                if (match)
+                    return [
+                        'translations.' +
+                            match[2] +
+                            '.' +
+                            field.key +
+                            '.' +
+                            match[1],
+                        message,
+                    ];
+            }
+            return [key, message];
+        }),
+    );
+}
+
+export function schemaNestedErrors(
+    errors: Record<string, string>,
+    key: string,
+    mode: SchemaPayloadMode,
+): Record<string, string> {
+    const prefix = schemaFieldErrorKey(key, mode) + '.';
+    return Object.fromEntries(
+        Object.entries(errors)
+            .filter(([path]) => path.startsWith(prefix))
+            .map(([path, message]) => [path.slice(prefix.length), message]),
+    );
 }
 
 export function schemaDimensionErrors(
@@ -176,7 +247,19 @@ export function unhandledSchemaErrors(
         ),
     ]);
     return Object.fromEntries(
-        Object.entries(errors).filter(([key]) => !handled.has(key)),
+        Object.entries(errors).filter(
+            ([key]) =>
+                !handled.has(key) &&
+                !(schema?.fields ?? []).some(
+                    (field) =>
+                        ['attribute-options', 'multi-select'].includes(
+                            field.component,
+                        ) &&
+                        key.startsWith(
+                            schemaFieldErrorKey(field.key, mode) + '.',
+                        ),
+                ),
+        ),
     );
 }
 

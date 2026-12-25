@@ -1,6 +1,20 @@
 import type { DimensionValue } from './measurements';
 
-export type SchemaValue = string | boolean | number | DimensionValue | null;
+export type ChoiceOption = {
+    value: string;
+    icon: string | null;
+    color: string | null;
+    translations: Record<string, string | null>;
+};
+
+export type SchemaValue =
+    | string
+    | boolean
+    | number
+    | DimensionValue
+    | (string | number)[]
+    | ChoiceOption[]
+    | null;
 
 export type SchemaField = {
     key: string;
@@ -54,5 +68,8 @@ export function supportsSchemaField(
         'color',
         'accent-color',
         'dimension',
+        'multi-select',
+        'attribute-options',
+        'attribute-default',
     ].includes(field.component);
 }

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'scope' => 'Область застосування',
+    'configuration' => 'Налаштування',
     'active' => 'Активно',
     'inactive' => 'Неактивно',
     'dimensions' => 'Розміри',

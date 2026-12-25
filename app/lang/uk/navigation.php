@@ -35,7 +35,7 @@ return [
         'brands' => 'Бренди',
         'categories' => 'Категорії',
         'tags' => 'Теги',
-        'custom_attributes' => 'Власні атрибути',
+        'custom_attributes' => 'Кастомні атрибути',
         'types' => 'Типи',
         'item_types' => 'Типи предметів',
         'container_types' => 'Типи контейнерів',

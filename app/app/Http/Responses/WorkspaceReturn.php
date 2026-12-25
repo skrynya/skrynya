@@ -16,6 +16,7 @@ final readonly class WorkspaceReturn
     private const DIRECTORIES = [
         'locations' => ['locations.view'],
         'floors' => ['locations.view', 'floors.view'],
+        'custom-attributes' => ['custom_attributes.view'],
         'rooms' => ['locations.view', 'floors.view', 'rooms.view'],
     ];
 
@@ -55,7 +56,7 @@ final readonly class WorkspaceReturn
                 }
             }
             unset($query['organization']);
-            if ($scopeChanged || $directory !== 'locations') {
+            if ($scopeChanged || in_array($directory, ['floors', 'rooms'], true)) {
                 unset($query['location_id'], $query['floor_id'], $query['page']);
             }
 

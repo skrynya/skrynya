@@ -54,6 +54,8 @@ function groupLabel(key: string) {
 function groupIcon(key: string) {
     if (key === 'appearance') return 'palette';
     if (key === 'dimensions') return 'ruler';
+    if (key === 'configuration') return 'settings';
+    if (key === 'scope') return 'target';
     return 'sliders-horizontal';
 }
 
@@ -142,6 +144,7 @@ const sections = computed<SectionNavigationOption[]>(() => [
                 :disabled="disabled"
                 @update:model-value="update(field, $event)"
             />
+            <slot name="translation-extra" :locale="locale" />
         </fieldset>
     </div>
 </template>

@@ -79,6 +79,10 @@
     {
       "name": "Rooms",
       "description": "Organization rooms and related inventory."
+    },
+    {
+      "name": "Custom attributes",
+      "description": "Organization-scoped item specification definitions."
     }
   ],
   "paths": {
@@ -282,6 +286,12 @@
     },
     "/rooms/{url}": {
       "$ref": "paths/rooms.json#/room_by_url"
+    },
+    "/organizations/{organization}/custom-attributes": {
+      "$ref": "paths/custom-attributes.json#/collection"
+    },
+    "/organizations/{organization}/custom-attributes/{attribute}": {
+      "$ref": "paths/custom-attributes.json#/detail"
     }
   },
   "components": {

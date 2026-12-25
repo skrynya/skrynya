@@ -10,8 +10,13 @@ import AccentColorField from '@/components/forms/AccentColorField.vue';
 import LogoPicker from '@/components/LogoPicker.vue';
 import SchemaSelectField from './SchemaSelectField.vue';
 import DimensionField from './DimensionField.vue';
+import SchemaMultiSelectField from './SchemaMultiSelectField.vue';
+import ChoiceOptionsField from './ChoiceOptionsField.vue';
+import AttributeDefaultField from './AttributeDefaultField.vue';
 import type {
     SchemaField,
+    SchemaValues,
+    ChoiceOption,
     SchemaValue,
     LogoPickerLabels,
 } from '@/types/form-schema';
@@ -22,6 +27,8 @@ const props = defineProps<{
     field: SchemaField;
     error?: string;
     dimensionErrors?: Record<string, string>;
+    nestedErrors?: Record<string, string>;
+    formValues?: SchemaValues;
     disabled?: boolean;
     iconCopy?: IconPickerCopy | null;
     logoCopy?: LogoPickerLabels | null;
@@ -70,7 +77,11 @@ const fallback = computed(() =>
             v-else-if="field.component === 'dimension'"
             :id="id"
             :label="field.label"
-            :model-value="typeof value === 'object' ? value : null"
+            :model-value="
+                typeof value === 'object' && !Array.isArray(value)
+                    ? value
+                    : null
+            "
             :options="field.options"
             :default-unit="
                 typeof configuration.defaultUnit === 'string'
@@ -94,6 +105,51 @@ const fallback = computed(() =>
             "
             :error="error"
             :errors="dimensionErrors"
+            :disabled="locked"
+            @update:model-value="value = $event"
+        />
+        <SchemaMultiSelectField
+            v-else-if="field.component === 'multi-select'"
+            :id="id"
+            :field="field"
+            :model-value="
+                Array.isArray(value)
+                    ? value.filter(
+                          (item): item is string | number =>
+                              typeof item === 'string' ||
+                              typeof item === 'number',
+                      )
+                    : []
+            "
+            :error="error ?? Object.values(nestedErrors ?? {})[0]"
+            :disabled="locked"
+            @update:model-value="value = $event"
+        />
+        <ChoiceOptionsField
+            v-else-if="field.component === 'attribute-options'"
+            :id="id"
+            :label="field.label"
+            :model-value="
+                Array.isArray(value)
+                    ? value.filter(
+                          (item): item is ChoiceOption =>
+                              typeof item === 'object',
+                      )
+                    : []
+            "
+            :error="error"
+            :errors="nestedErrors"
+            :icon-copy="iconCopy"
+            :disabled="locked"
+            @update:model-value="value = $event"
+        />
+        <AttributeDefaultField
+            v-else-if="field.component === 'attribute-default'"
+            :id="id"
+            :field="field"
+            :model-value="value"
+            :values="formValues ?? {}"
+            :error="error"
             :disabled="locked"
             @update:model-value="value = $event"
         />
@@ -225,8 +281,18 @@ const fallback = computed(() =>
             :required="field.required"
             :disabled="locked"
             :placeholder="field.placeholder ?? undefined"
+            :inputmode="
+                typeof configuration.inputmode === 'string'
+                    ? configuration.inputmode
+                    : undefined
+            "
             autocomplete="off"
-            @update:model-value="value = String($event)"
+            @update:model-value="
+                value =
+                    configuration.inputmode === 'decimal'
+                        ? String($event).replace(',', '.')
+                        : String($event)
+            "
         />
         <p v-else role="alert" class="text-sm text-destructive">
             {{ __('system_settings.unsupported_component') }}: {{ field.label }}

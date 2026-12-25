@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'scope' => 'Applicability',
+    'configuration' => 'Configuration',
     'active' => 'Active',
     'inactive' => 'Inactive',
     'dimensions' => 'Dimensions',

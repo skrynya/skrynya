@@ -52,16 +52,19 @@ function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
                     type="button"
                     variant="ghost"
                     size="auto"
-                    class="w-full justify-start px-1 py-2 text-xs font-semibold uppercase"
+                    class="w-full min-w-0 justify-start gap-2 px-1 py-2 text-xs font-semibold uppercase"
                 >
                     <DynamicIcon
                         :name="group.icon"
-                        class="size-4 text-muted-foreground"
+                        class="size-4 shrink-0 text-muted-foreground"
                     />
-                    <span class="flex-1 text-left">{{ group.label }}</span>
+                    <span
+                        class="min-w-0 flex-1 text-left leading-tight break-words whitespace-normal"
+                        >{{ group.label }}</span
+                    >
                     <DynamicIcon
                         name="chevron-down"
-                        class="size-3 transition-transform"
+                        class="size-3 shrink-0 transition-transform"
                         :class="open && 'rotate-180'"
                     />
                 </Button>

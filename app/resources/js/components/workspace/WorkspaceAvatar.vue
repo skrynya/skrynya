@@ -7,13 +7,14 @@ const props = defineProps<{
     icon?: string | null;
     fallback: string;
     large?: boolean;
-    size?: 'default' | 'card' | 'large' | 'hero';
+    size?: 'small' | 'default' | 'card' | 'large' | 'hero';
     cover?: boolean;
 }>();
 const avatarSize = computed(
     () => props.size ?? (props.large ? 'large' : 'default'),
 );
 const sizes = {
+    small: { avatar: 'size-6 rounded-md', icon: 'size-3.5' },
     default: { avatar: 'size-9 rounded-lg', icon: 'size-5' },
     card: { avatar: 'size-12 rounded-xl', icon: 'size-6' },
     large: { avatar: 'size-16 rounded-lg', icon: 'size-8' },
