@@ -47,6 +47,8 @@ it('redirects first access and blocks ordinary registration until setup succeeds
         ->has('setup.revision')
         ->has('setup.validateUrls.account')
         ->has('setup.validateUrls.organization')
+        ->where('copy.uk.organization_qr_logo', __('onboarding_preview.organization_qr_logo', [], 'uk'))
+        ->where('copy.en.organization_qr_logo', __('onboarding_preview.organization_qr_logo', [], 'en'))
         ->missing('setup.validateUrls.localization')
         ->has('setup.validateUrls.catalog')
         ->has('setup.validateUrls.storage_catalog')
@@ -67,9 +69,15 @@ it('completes actual installation atomically with the owner and selected referen
         ->encode(new PngEncoder)
         ->toDataUri()
         ->toString();
+    $qrLogo = ImageManager::usingDriver(Driver::class)
+        ->createImage(8, 4)
+        ->fill('#123456')
+        ->encode(new PngEncoder)
+        ->toDataUri()
+        ->toString();
     $payload = [
         'account' => ['name' => 'Test Administrator', 'email' => 'admin@example.test', 'password' => 'synthetic-test-password', 'password_confirmation' => 'synthetic-test-password'],
-        'organization' => ['name' => 'Test Organization', 'locale' => 'uk', 'icon' => 'warehouse', 'logo' => $logo],
+        'organization' => ['name' => 'Test Organization', 'locale' => 'uk', 'icon' => 'warehouse', 'logo' => $logo, 'qr_logo' => $qrLogo],
         'catalog' => [
             'reference' => ['countries' => ['UA'], 'currencies' => ['EUR']],
             'presets' => ['unit_types' => ['weight', 'quantity'], 'units' => ['kg', 'pcs'], 'icons' => ['warehouse', 'microchip']],
@@ -81,7 +89,7 @@ it('completes actual installation atomically with the owner and selected referen
     foreach (['catalog', 'organization', 'storage_catalog', 'item_catalog'] as $step) {
         $this->postJson('/onboarding/steps/'.$step.'/validate', ['data' => $payload[$step]])->assertOk();
     }
-    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $payload])->assertOk()->assertDontSee('synthetic-test-password')->assertJsonPath('summary.organization.has_logo', true)->assertDontSee($logo)->assertJsonPath('summary.catalog.countries', 1)->assertJsonPath('summary.catalog.currencies', 2);
+    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $payload])->assertOk()->assertDontSee('synthetic-test-password')->assertJsonPath('summary.organization.has_logo', true)->assertJsonPath('summary.organization.has_qr_logo', true)->assertDontSee($logo)->assertDontSee($qrLogo)->assertJsonPath('summary.catalog.countries', 1)->assertJsonPath('summary.catalog.currencies', 2);
     expect(User::count())->toBe(0)->and(Organization::count())->toBe(0)->and(Country::count())->toBe(0)->and(Icon::count())->toBe(0);
     $request = ['revision' => $revision, 'steps' => $payload, 'proof' => $preview->json('proof')];
     $this->assertGuest();
@@ -104,7 +112,12 @@ it('completes actual installation atomically with the owner and selected referen
     $this->assertAuthenticatedAs($user, 'web');
     $organization = Organization::firstOrFail();
     expect($organization->getExtraKey('icon'))->toBe('warehouse')
-        ->and($organization->getExtraKey('logo'))->toStartWith('data:image/png;base64,');
+        ->and($organization->getExtraKey('logo'))->toStartWith('data:image/png;base64,')
+        ->and($organization->getExtraKey('qr_logo'))->toStartWith('data:image/png;base64,')
+        ->and($organization->getExtraKey('qr_logo'))->not->toBe($organization->getExtraKey('logo'));
+    $qrStored = base64_decode(explode(',', $organization->getExtraKey('qr_logo'), 2)[1], true);
+    expect(getimagesizefromstring($qrStored)[0])->toBe(8)
+        ->and(getimagesizefromstring($qrStored)[1])->toBe(4);
     $stored = base64_decode(explode(',', $organization->getExtraKey('logo'), 2)[1], true);
     expect(getimagesizefromstring($stored)[0])->toBe(4);
     $decoded = imagecreatefromstring($stored);
@@ -219,7 +232,7 @@ it('does not authenticate when a later installation step rolls back', function (
         'storage_catalog' => ['presets' => []],
         'item_catalog' => ['presets' => []],
     ];
-    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $steps])->assertOk();
+    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $steps])->assertOk()->assertJsonPath('summary.organization.has_qr_logo', false);
     Organization::creating(fn () => throw new RuntimeException('Synthetic installation failure'));
 
     $this->postJson('/onboarding/complete', ['revision' => $revision, 'steps' => $steps, 'proof' => $preview->json('proof')])->assertServiceUnavailable();
@@ -244,6 +257,33 @@ it('rejects untrusted organization icon and logo input without creating records'
             'logo' => 'data:image/svg+xml;base64,'.base64_encode('<svg xmlns="http://www.w3.org/2000/svg"/>'),
         ],
     ])->assertUnprocessable()->assertJsonPath('code', 'validation_failed');
+    expect(Organization::count())->toBe(0);
+});
+
+it('validates optional QR branding independently and accepts two bounded logos', function (): void {
+    $data = ['name' => 'Branding', 'locale' => 'en'];
+    $this->postJson('/onboarding/steps/organization/validate', ['data' => $data])->assertOk();
+    $this->postJson('/onboarding/steps/organization/validate', ['data' => [...$data, 'qr_logo' => null]])->assertOk();
+    $this->postJson('/onboarding/steps/organization/validate', [
+        'data' => [...$data, 'qr_logo' => 'data:image/svg+xml;base64,'.base64_encode('<svg/>')],
+    ])->assertUnprocessable()->assertJsonValidationErrors('organization.qr_logo');
+
+    // A noisy 200 × 200 PNG is within each logo limit but exceeds the old
+    // combined onboarding payload limit when both images are present.
+    $image = imagecreatetruecolor(200, 200);
+    $pixels = unpack('V*', random_bytes(200 * 200 * 4));
+    foreach ($pixels as $index => $color) {
+        imagesetpixel($image, ($index - 1) % 200, intdiv($index - 1, 200), $color & 0xFFFFFF);
+    }
+    ob_start();
+    imagepng($image);
+    $imageBytes = ob_get_clean();
+    $logo = 'data:image/png;base64,'.base64_encode($imageBytes);
+    expect(strlen($imageBytes))->toBeLessThanOrEqual(128 * 1024);
+    $request = ['data' => [...$data, 'logo' => $logo, 'qr_logo' => $logo]];
+    expect(strlen(json_encode($request)))->toBeGreaterThan(262144);
+    $this->postJson('/onboarding/steps/organization/validate', $request)->assertOk();
+
     expect(Organization::count())->toBe(0);
 });
 

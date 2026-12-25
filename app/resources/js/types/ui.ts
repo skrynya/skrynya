@@ -12,3 +12,19 @@ export type DirectoryPage = {
     prev_page_url: string | null;
     next_page_url: string | null;
 };
+
+export type SectionNavigationOption = {
+    key: string;
+    label: string;
+    icon: string;
+    count?: number | null;
+};
+
+export type NavigationEntry = SectionNavigationOption & { href: string };
+
+export type DirectorySortOption = {
+    value: string;
+    label: string;
+    displayLabel?: string;
+    icon?: string;
+};

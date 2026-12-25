@@ -28,7 +28,9 @@ export function useOnboarding(
         organization: '',
         organizationIcon: 'building-2',
         organizationLogo: '',
+        organizationQrLogo: '',
         logoPending: false,
+        qrLogoPending: false,
         selectedCountries: [],
         selectedCurrencies: [],
         catalogSelections: {},
@@ -38,6 +40,9 @@ export function useOnboarding(
     const catalog = computed(() => props.catalog[state.locale]);
     const current = ref(0);
     const busy = ref(false);
+    const imagePending = computed(
+        () => state.logoPending || state.qrLogoPending,
+    );
     const error = ref<string | null>(null);
     const preview = ref<InstallationPreview | null>(null);
 
@@ -108,7 +113,7 @@ export function useOnboarding(
     async function advance() {
         const step = activeStep.value;
         const configuration = flow.value;
-        if (!configuration || !step || busy.value || state.logoPending) return;
+        if (!configuration || !step || busy.value || imagePending.value) return;
         if (!props.setup) {
             await move(current.value + 1);
             return;
@@ -157,6 +162,7 @@ export function useOnboarding(
         copy,
         current,
         busy,
+        imagePending,
         flowValid,
         stages,
         activeStep,

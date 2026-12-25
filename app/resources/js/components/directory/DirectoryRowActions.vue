@@ -3,12 +3,19 @@ import { computed } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button, type ButtonVariants } from '@/components/ui/button';
 import { __ } from '@/composables/useTranslation';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const props = defineProps<{
     name?: string;
     editable?: boolean;
     deletable?: boolean;
     compact?: boolean;
+    responsive?: boolean;
 }>();
 const emit = defineEmits<{ edit: []; remove: [] }>();
 type Action = {
@@ -43,21 +50,63 @@ const actions = computed(() => {
 </script>
 
 <template>
-    <div v-if="actions.length" class="flex shrink-0 gap-1">
-        <Button
-            v-for="action in actions"
-            :key="action.key"
-            type="button"
-            :variant="action.variant"
-            size="icon"
-            :title="action.label"
-            :aria-label="name ? action.label + ': ' + name : action.label"
-            @click="action.execute"
+    <div v-if="actions.length" class="flex shrink-0">
+        <div v-if="responsive" class="@min-[36rem]:hidden">
+            <DropdownMenu>
+                <DropdownMenuTrigger as-child>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        :aria-label="
+                            name
+                                ? __('common_ui.more_actions') + ': ' + name
+                                : __('common_ui.more_actions')
+                        "
+                        :title="__('common_ui.more_actions')"
+                    >
+                        <DynamicIcon name="more-horizontal" class="size-5" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" class="theme-workspace">
+                    <DropdownMenuItem
+                        v-for="action in actions"
+                        :key="action.key"
+                        :variant="
+                            action.variant === 'ghost-destructive'
+                                ? 'destructive'
+                                : 'default'
+                        "
+                        class="min-h-10 gap-3"
+                        @select="action.execute"
+                    >
+                        <DynamicIcon :name="action.icon" class="size-4" />{{
+                            action.label
+                        }}
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+        <div
+            :class="
+                responsive ? 'hidden gap-1 @min-[36rem]:flex' : 'flex gap-1'
+            "
         >
-            <DynamicIcon
-                :name="action.icon"
-                :class="compact ? 'size-4' : 'size-5'"
-            />
-        </Button>
+            <Button
+                v-for="action in actions"
+                :key="action.key"
+                type="button"
+                :variant="action.variant"
+                size="icon"
+                :title="action.label"
+                :aria-label="name ? action.label + ': ' + name : action.label"
+                @click="action.execute"
+            >
+                <DynamicIcon
+                    :name="action.icon"
+                    :class="compact ? 'size-4' : 'size-5'"
+                />
+            </Button>
+        </div>
     </div>
 </template>

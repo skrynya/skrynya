@@ -32,6 +32,7 @@ final class OrganizationStep implements OnboardingStep
             'locale' => $data['locale'],
             'icon' => $data['icon'] ?? null,
             'has_logo' => isset($data['logo']),
+            'has_qr_logo' => isset($data['qr_logo']),
         ];
     }
 

@@ -1,190 +1,4 @@
 {
-  "Role": {
-    "type": "object",
-    "properties": {
-      "id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
-      },
-      "icon": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "permissionIds": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        }
-      },
-      "permissionsCount": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "usersCount": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "editable": {
-        "type": "boolean"
-      },
-      "deletable": {
-        "type": "boolean"
-      },
-      "owner": {
-        "type": "boolean",
-        "description": "Reserved organization Owner role. Only a holder of this role may edit it."
-      },
-      "requiredPermissionIds": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "description": "Permission IDs that must be retained by this protected role."
-      },
-      "protected": {
-        "type": "boolean",
-        "description": "Reserved system role (global administrator or organization Owner). Only an existing holder with role-management permissions may edit it."
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "id",
-      "name",
-      "permissionIds"
-    ]
-  },
-  "User": {
-    "type": "object",
-    "properties": {
-      "id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
-      },
-      "email": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "format": "email"
-      },
-      "verified": {
-        "type": "boolean"
-      },
-      "roles": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "roleIds": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        }
-      },
-      "permissionIds": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        }
-      },
-      "editable": {
-        "type": "boolean"
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "id",
-      "name",
-      "email",
-      "verified",
-      "roles",
-      "roleIds",
-      "permissionIds",
-      "editable"
-    ]
-  },
-  "Permission": {
-    "type": "object",
-    "properties": {
-      "id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
-      },
-      "roles": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "id",
-      "name",
-      "roles"
-    ]
-  },
-  "Option": {
-    "type": "object",
-    "properties": {
-      "id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
-      },
-      "assignable": {
-        "type": "boolean"
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "id",
-      "name",
-      "assignable"
-    ]
-  },
   "RoleWrite": {
     "type": "object",
     "properties": {
@@ -215,45 +29,6 @@
     "required": [
       "name",
       "permission_ids"
-    ]
-  },
-  "OrganizationRoleWrite": {
-    "type": "object",
-    "properties": {
-      "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
-      },
-      "icon": {
-        "type": [
-          "string",
-          "null"
-        ],
-        "maxLength": 128,
-        "pattern": "^[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?$"
-      },
-      "permission_ids": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        }
-      },
-      "organization_id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "name",
-      "permission_ids",
-      "organization_id"
     ]
   },
   "UserCreate": {
@@ -318,41 +93,6 @@
       "permission_ids"
     ]
   },
-  "OrganizationGrantWrite": {
-    "type": "object",
-    "properties": {
-      "role_ids": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        }
-      },
-      "permission_ids": {
-        "type": "array",
-        "items": {
-          "type": "integer",
-          "format": "int64",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        }
-      },
-      "organization_id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "role_ids",
-      "permission_ids",
-      "organization_id"
-    ]
-  },
   "MemberCreate": {
     "type": "object",
     "properties": {
@@ -374,12 +114,6 @@
           "maximum": 9007199254740991
         }
       },
-      "organization_id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
       "email": {
         "type": "string",
         "format": "email",
@@ -390,130 +124,438 @@
     "required": [
       "role_ids",
       "permission_ids",
-      "organization_id",
       "email"
     ]
   },
-  "OrganizationIdentity": {
+  "User": {
     "type": "object",
     "properties": {
-      "organization_id": {
+      "id": {
         "type": "integer",
         "format": "int64",
         "minimum": 1,
         "maximum": 9007199254740991
-      }
-    },
-    "additionalProperties": false,
-    "required": [
-      "organization_id"
-    ]
-  },
-  "Directory": {
-    "type": "object",
-    "properties": {
-      "kind": {
-        "enum": [
-          "users",
-          "roles",
-          "permissions"
-        ]
       },
-      "visibleKinds": {
-        "type": "array",
-        "items": {
-          "type": "string"
-        }
-      },
-      "counts": {
-        "type": "object",
-        "additionalProperties": {
-          "type": "integer",
-          "minimum": 0
-        }
-      },
-      "organization": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "format": "int64",
-                "minimum": 1,
-                "maximum": 9007199254740991
-              },
-              "name": {
-                "type": "string",
-                "maxLength": 255,
-                "minLength": 1
-              }
-            },
-            "additionalProperties": false,
-            "required": [
-              "id",
-              "name"
-            ]
-          }
-        ]
-      },
-      "rows": {
-        "allOf": [
-          {
-            "$ref": "../schemas/common.json#/Page"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "type": "array",
-                "items": {
-                  "anyOf": [
-                    {
-                      "$ref": "../schemas/access.json#/Role"
-                    },
-                    {
-                      "$ref": "../schemas/access.json#/User"
-                    },
-                    {
-                      "$ref": "../schemas/access.json#/Permission"
-                    }
-                  ]
-                }
-              }
-            }
-          }
-        ]
-      },
-      "roles": {
-        "type": "array",
-        "items": {
-          "$ref": "../schemas/access.json#/Option"
-        }
-      },
-      "permissions": {
-        "type": "array",
-        "items": {
-          "$ref": "../schemas/access.json#/Option"
-        }
-      },
-      "search": {
+      "name": {
         "type": "string"
       },
-      "canCreate": {
+      "email": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "verified": {
         "type": "boolean"
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canEdit"
+        ],
+        "additionalProperties": false
       }
     },
-    "additionalProperties": false,
     "required": [
-      "kind",
-      "rows",
-      "roles",
-      "permissions",
-      "canCreate"
-    ]
+      "id",
+      "name",
+      "email",
+      "verified",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "UserDetail": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "canEdit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canEdit"
+            ],
+            "additionalProperties": false
+          },
+          "role_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "permission_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "verified",
+          "capabilities",
+          "role_ids",
+          "permission_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "UserList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "access.json#/User"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canCreate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canCreate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "Role": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "icon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "owner": {
+        "type": "boolean"
+      },
+      "protected": {
+        "type": "boolean"
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "canDelete": {
+            "type": "boolean"
+          },
+          "canAssign": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canEdit",
+          "canDelete",
+          "canAssign"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "icon",
+      "owner",
+      "protected",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "RoleDetail": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner": {
+            "type": "boolean"
+          },
+          "protected": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "canEdit": {
+                "type": "boolean"
+              },
+              "canDelete": {
+                "type": "boolean"
+              },
+              "canAssign": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canEdit",
+              "canDelete",
+              "canAssign"
+            ],
+            "additionalProperties": false
+          },
+          "permission_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required_permission_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "owner",
+          "protected",
+          "capabilities",
+          "permission_ids",
+          "required_permission_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "RoleList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "access.json#/Role"
+        }
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canCreate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canCreate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "Permission": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canAssign": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canAssign"
+        ],
+        "additionalProperties": false
+      },
+      "icon": {
+        "type": "string"
+      },
+      "group_icon": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "capabilities",
+      "icon",
+      "group_icon"
+    ],
+    "additionalProperties": false
+  },
+  "PermissionDetail": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "canAssign": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canAssign"
+            ],
+            "additionalProperties": false
+          },
+          "icon": {
+            "type": "string"
+          },
+          "group_icon": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "capabilities",
+          "icon",
+          "group_icon"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "PermissionList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "access.json#/Permission"
+        }
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canCreate": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canCreate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
   }
 }

@@ -1,0 +1,295 @@
+{
+  "Country": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "translated_name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "iso3": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "numeric_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "capital": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "translated_capital": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "translated_name",
+      "code",
+      "iso3",
+      "numeric_code",
+      "phone_code",
+      "capital",
+      "translated_capital",
+      "is_active"
+    ],
+    "additionalProperties": false
+  },
+  "CountryDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "translated_name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "iso3": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "numeric_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "capital": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "translated_capital": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "capital": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "translated_name",
+      "code",
+      "iso3",
+      "numeric_code",
+      "phone_code",
+      "capital",
+      "translated_capital",
+      "is_active",
+      "translations"
+    ],
+    "additionalProperties": false
+  },
+  "Capabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canDelete": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canDelete"
+    ],
+    "additionalProperties": false
+  },
+  "List": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "countries.json#/Country"
+        }
+      },
+      "capabilities": {
+        "$ref": "countries.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "Response": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "countries.json#/CountryDetail"
+      },
+      "capabilities": {
+        "$ref": "countries.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "Patch": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "code": {
+        "type": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "iso3": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 3
+      },
+      "numeric_code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 3
+      },
+      "phone_code": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "capital": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "capital": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  }
+}

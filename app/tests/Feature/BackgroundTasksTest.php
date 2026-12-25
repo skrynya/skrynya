@@ -80,7 +80,12 @@ it('uses the existing mobile host, bearer token and task authorization boundary'
     $this->getJson('http://localhost'.$path)->assertNotFound();
     $this->getJson('http://api.skrynya.test'.$path)->assertUnauthorized();
     $token = $user->createToken('mobile', ['mobile'], now()->addHour())->plainTextToken;
-    $this->withToken($token)->getJson('http://api.skrynya.test'.$path)->assertOk()->assertJsonPath('data.0.key', 'permissions.sync');
+    $this->withToken($token)->getJson('http://api.skrynya.test'.$path)->assertOk()->assertJsonPath('data.0.key', 'permissions.sync')->assertJsonMissingPath('pagination')->assertJsonMissingPath('stats')->assertJsonMissingPath('data.0.form')->assertJsonMissingPath('data.0.latest_run');
+    $this->getJson('http://api.skrynya.test'.$path.'/permissions.sync')->assertOk()->assertJsonPath('data.key', 'permissions.sync')->assertJsonStructure(['data' => ['form']]);
+    $this->getJson('http://api.skrynya.test/api/v1/background-tasks/stats')->assertOk()->assertJsonStructure(['data' => ['tasks']]);
+    $this->getJson('http://api.skrynya.test/api/v1/background-tasks/runs')->assertOk()
+        ->assertJsonPath('pagination.total', 0)->assertJsonPath('pagination.current_page', 1)
+        ->assertJsonPath('pagination.next_page_url', null)->assertJsonMissingPath('current_page');
     $this->postJson('http://api.skrynya.test/api/v1/background-tasks/tasks/permissions.sync/runs')->assertNotFound();
 });
 

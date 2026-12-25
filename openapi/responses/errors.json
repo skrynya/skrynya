@@ -44,14 +44,7 @@
     "content": {
       "application/json": {
         "schema": {
-          "anyOf": [
-            {
-              "$ref": "../schemas/common.json#/ValidationError"
-            },
-            {
-              "$ref": "../schemas/common.json#/Error"
-            }
-          ]
+          "$ref": "../schemas/common.json#/ValidationError"
         }
       }
     }
@@ -72,6 +65,53 @@
       "application/json": {
         "schema": {
           "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "400": {
+    "description": "Bad request",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "405": {
+    "description": "Method not allowed",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "500": {
+    "description": "Unexpected server error",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "../schemas/common.json#/Error"
+        }
+      }
+    }
+  },
+  "Default": {
+    "description": "Other errors (including rate limits and temporary service failures).",
+    "content": {
+      "application/json": {
+        "schema": {
+          "anyOf": [
+            {
+              "$ref": "../schemas/common.json#/Error"
+            },
+            {
+              "$ref": "../schemas/common.json#/ValidationError"
+            }
+          ]
         }
       }
     }

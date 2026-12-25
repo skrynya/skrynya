@@ -16,11 +16,11 @@ final readonly class OrganizationPage
     /** @return array<string, mixed> */
     public function read(Organization $organization, User $viewer, OrganizationTab $tab, string $search): array
     {
-        $canManageAccess = $viewer->hasOrganizationPermission($organization, 'roles.view');
+        $scope = new AccessScope($viewer, $organization);
+        $canManageAccess = $scope->can('roles.view');
         $kind = $tab->accessKind();
         abort_if($kind !== null && ! $canManageAccess, 403);
 
-        $scope = new AccessScope($viewer, $organization);
         $access = $kind === null ? null : $this->accessDirectory->read($scope, $kind, $search, withPresentation: true);
         $gate = Gate::forUser($viewer);
 
@@ -30,7 +30,7 @@ final readonly class OrganizationPage
             'accessCounts' => $canManageAccess ? ($access['counts'] ?? $this->accessDirectory->counts($scope)) : [],
             'canManageAccess' => $canManageAccess,
             'canViewDirectory' => $gate->allows('viewAny', Organization::class),
-            ...$this->details->read($organization, $viewer),
+            ...$this->details->read($organization, $viewer, includeLocations: $kind === null),
             'canEdit' => $gate->allows('update', $organization),
         ];
     }

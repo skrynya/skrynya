@@ -5,6 +5,7 @@ namespace App\Authorization;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ final class AccessScope
 
     public function __construct(public readonly User $actor, public readonly ?Organization $organization = null) {}
 
-    public static function resolve(Request $request, bool $organization): self
+    public static function resolve(Request $request, bool $organization, bool $requireSubmittedOrganization = true): self
     {
         $actor = $request->user();
         abort_unless($actor instanceof User, 403);
@@ -37,7 +38,9 @@ final class AccessScope
         // The requested URL identifies the organization, independently of the active workspace.
         // Reject mismatched form identity rather than redirect a stale write.
         $submitted = $request->input('organization_id');
-        abort_unless((is_int($submitted) || is_string($submitted)) && (string) $target->id === (string) $submitted, 409);
+        if ($requireSubmittedOrganization || $request->has('organization_id')) {
+            abort_unless((is_int($submitted) || is_string($submitted)) && (string) $target->id === (string) $submitted, 409);
+        }
 
         return new self($actor, $target);
     }
@@ -77,7 +80,7 @@ final class AccessScope
     /** @return list<string> */
     public function effective(User $user): array
     {
-        $permissions = app(NavigationPermissions::class);
+        $permissions = app(EffectivePermissions::class);
 
         return $this->organization
             ? $permissions->organization($user, $this->organization)
@@ -121,6 +124,11 @@ final class AccessScope
 
     public function canEditProtectedRole(Role|OrganizationRole $role): bool
     {
+        return $this->canEditProtectedRoleUsing($role, fn () => in_array($role->id, $this->roleIds($this->actor), true));
+    }
+
+    private function canEditProtectedRoleUsing(Role|OrganizationRole $role, Closure $assigned): bool
+    {
         $sameScope = $this->organization === null
             ? $role instanceof Role
             : $this->isOwnerRole($role);
@@ -129,7 +137,7 @@ final class AccessScope
             && $this->protectedRole($role)
             && $this->can('roles.edit')
             && $this->can('roles.view')
-            && in_array($role->id, $this->roleIds($this->actor), true);
+            && $assigned();
     }
 
     /** @return list<int> */
@@ -141,23 +149,38 @@ final class AccessScope
 
     public function canEditRole(Role|OrganizationRole $role): bool
     {
+        return $this->canEditRoleUsing($role,
+            fn () => in_array($role->id, $this->roleIds($this->actor), true),
+            fn () => $role->permissions()->pluck('name')->all(),
+        );
+    }
+
+    /** Shared rule for fresh write checks and bulk read projections. */
+    public function canEditRoleUsing(Role|OrganizationRole $role, Closure $assigned, Closure $permissionNames): bool
+    {
         if ($this->protectedRole($role)) {
-            return $this->canEditProtectedRole($role);
+            return $this->canEditProtectedRoleUsing($role, $assigned);
         }
 
-        return $this->can('roles.edit')
-            && ! $this->protectedRole($role)
-            && ! in_array($role->id, $this->roleIds($this->actor), true)
-            && $this->canGrant($role->permissions()->pluck('name')->all());
+        return $this->can('roles.edit') && ! $assigned() && $this->canGrant($permissionNames());
     }
 
     public function canEditUser(User $user): bool
     {
+        return $this->canEditUserUsing($user,
+            fn () => $this->roles()->whereIn('id', $this->roleIds($user))->where('name', 'ilike', $this->organization ? 'Owner' : 'administrator')->exists(),
+            fn () => $this->effective($user),
+        );
+    }
+
+    /** Shared rule for fresh write checks and bulk read projections. */
+    public function canEditUserUsing(User $user, Closure $protected, Closure $effective): bool
+    {
         return $this->can('roles.edit')
             && ($this->organization || $this->can('users.edit'))
             && $this->actor->id !== $user->id
-            && ! $this->roles()->whereIn('id', $this->roleIds($user))->where('name', 'ilike', $this->organization ? 'Owner' : 'administrator')->exists()
-            && $this->canGrant($this->effective($user));
+            && ! $protected()
+            && $this->canGrant($effective());
     }
 
     public function lock(): void

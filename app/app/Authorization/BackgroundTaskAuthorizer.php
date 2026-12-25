@@ -10,8 +10,10 @@ use Skrynya\Laravel\BackgroundTasks\Data\TaskScope;
 use Skrynya\Laravel\BackgroundTasks\Enums\TaskAction;
 use Skrynya\Laravel\BackgroundTasks\Enums\TaskScopeType;
 
-final class BackgroundTaskAuthorizer implements TaskAuthorizer
+final readonly class BackgroundTaskAuthorizer implements TaskAuthorizer
 {
+    public function __construct(private EffectivePermissions $permissions) {}
+
     public function allows(Authenticatable $user, TaskAction $action, TaskScope $scope, TaskDefinition $task): bool
     {
         if (! $user instanceof User || $task->metadata->scope !== $scope->type) {
@@ -21,7 +23,7 @@ final class BackgroundTaskAuthorizer implements TaskAuthorizer
         $permission = $task->permissionFor($action);
 
         if ($scope->type === TaskScopeType::Global) {
-            return $user->hasGlobalPermission($permission);
+            return $user->globalPermissionSet()->allows($permission);
         }
 
         $id = filter_var($scope->id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -29,8 +31,8 @@ final class BackgroundTaskAuthorizer implements TaskAuthorizer
             return false;
         }
 
-        $organization = $user->organizations()->whereKey($id)->first();
-
-        return $organization !== null && $user->hasOrganizationPermission($organization, $permission);
+        // EffectivePermissions joins membership and the scoped role/direct grants.
+        // Each authorization re-reads the database (including Run, Retry and Cancel).
+        return in_array($permission, $this->permissions->organizations($user, [$id])[$id] ?? [], true);
     }
 }

@@ -2,30 +2,25 @@
   "Error": {
     "type": "object",
     "properties": {
-      "message": {
+      "code": {
         "type": "string"
       },
-      "code": {
+      "message": {
         "type": "string"
       }
     },
-    "additionalProperties": true,
-    "anyOf": [
-      {
-        "required": [
-          "message"
-        ]
-      },
-      {
-        "required": [
-          "code"
-        ]
-      }
-    ]
+    "required": [
+      "code",
+      "message"
+    ],
+    "additionalProperties": false
   },
   "ValidationError": {
     "type": "object",
     "properties": {
+      "code": {
+        "const": "validation_failed"
+      },
       "message": {
         "type": "string"
       },
@@ -39,26 +34,28 @@
         }
       }
     },
-    "additionalProperties": false,
     "required": [
+      "code",
       "message",
       "errors"
-    ]
+    ],
+    "additionalProperties": false
   },
-  "Page": {
+  "Pagination": {
     "type": "object",
     "properties": {
       "current_page": {
         "type": "integer",
-        "minimum": 0
+        "minimum": 1
       },
       "last_page": {
         "type": "integer",
-        "minimum": 0
+        "minimum": 1
       },
       "per_page": {
         "type": "integer",
-        "minimum": 0
+        "minimum": 1,
+        "maximum": 100
       },
       "total": {
         "type": "integer",
@@ -87,20 +84,19 @@
           "string",
           "null"
         ]
-      },
-      "data": {
-        "type": "array",
-        "items": {}
       }
     },
-    "additionalProperties": true,
     "required": [
       "current_page",
       "last_page",
       "per_page",
       "total",
-      "data"
-    ]
+      "from",
+      "to",
+      "next_page_url",
+      "prev_page_url"
+    ],
+    "additionalProperties": false
   },
   "Locale": {
     "type": "object",
@@ -124,5 +120,77 @@
       "label",
       "flag"
     ]
+  },
+  "Created": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "RelatedRecord": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "icon": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "icon"
+    ],
+    "additionalProperties": false
+  },
+  "RelatedList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "common.json#/RelatedRecord"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      }
+    },
+    "required": [
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
   }
 }

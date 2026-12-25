@@ -11,6 +11,7 @@ use App\Services\LocaleService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Laravel\Scout\Builder as ScoutBuilder;
 use Skrynya\Laravel\LocalizationData\Models\Country;
 use Skrynya\Laravel\LocalizationData\Models\Currency;
 
@@ -19,40 +20,32 @@ final readonly class ReferenceDirectory
     public function __construct(private LocaleService $locales, private ReferenceFields $fields) {}
 
     /** @return LengthAwarePaginator<int, array<string, mixed>> */
-    public function read(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $canEdit, bool $canSelectUnitType): LengthAwarePaginator
+    public function read(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $canEdit, bool $canSelectUnitType, ?int $perPage = null, ?\Closure $present = null): LengthAwarePaginator
+    {
+        return $this->query($section, $search, $sort)->paginate($perPage ?? 24)
+            ->appends(['search' => $search, 'sort' => $sort->value])
+            ->through($present ?? fn (Model $row) => [
+                ...$this->present($row),
+                ...($canEdit ? ['edit' => $this->fields->values($section, $row, $canSelectUnitType)] : []),
+            ]);
+    }
+
+    public function query(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $withUnitType = true): Builder|ScoutBuilder
     {
         if ($section === SystemSettingsSection::Appearance) {
             throw new \InvalidArgumentException('Not a reference directory.');
         }
 
-        $query = $section->model()::query();
-        if ($section === SystemSettingsSection::Units) {
-            $query->with('unitType');
-        }
+        $configure = fn (Builder $query) => $this->configure($query, $section, $sort, $withUnitType);
+        $model = $section->model();
 
-        if ($search !== '') {
-            $columns = match ($section) {
-                SystemSettingsSection::Countries => ['name', 'code', 'iso3', 'capital', 'phone_code'],
-                SystemSettingsSection::Currencies => ['name', 'code', 'sign'],
-                SystemSettingsSection::UnitTypes => ['name', 'code'],
-                SystemSettingsSection::Units => ['name', 'short_name', 'unit_type'],
-                SystemSettingsSection::Icons => ['name'],
-            };
-            if ($section !== SystemSettingsSection::Icons) {
-                foreach ($this->locales->codes() as $locale) {
-                    foreach (['name', 'friendly_name', ...($section === SystemSettingsSection::Units ? ['short_name'] : []), ...($section === SystemSettingsSection::Countries ? ['capital'] : [])] as $field) {
-                        $columns[] = 'translations->'.$locale.'->'.$field;
-                        $columns[] = 'translations->'.$field.'->'.$locale;
-                    }
-                }
-            }
+        return $search === '' ? $configure($model::query()) : $model::searchLiteral($search)->query($configure);
+    }
 
-            $query->where(function (Builder $query) use ($columns, $search): void {
-                $pattern = '%'.addcslashes($search, '\\%_').'%';
-                foreach ($columns as $column) {
-                    $query->orWhere($column, 'ilike', $pattern);
-                }
-            });
+    private function configure(Builder $query, SystemSettingsSection $section, ReferenceSort $sort, bool $withUnitType): Builder
+    {
+        if ($withUnitType && $section === SystemSettingsSection::Units) {
+            $query->with('unitType:id,name,translations');
         }
 
         if ($sort === ReferenceSort::Newest || $sort === ReferenceSort::Oldest) {
@@ -77,12 +70,7 @@ final readonly class ReferenceDirectory
             }
         }
 
-        return $query->orderBy('id', $sort === ReferenceSort::Newest ? 'desc' : 'asc')->paginate(24)
-            ->appends(['search' => $search, 'sort' => $sort->value])
-            ->through(fn (Model $row) => [
-                ...$this->present($row),
-                ...($canEdit ? ['edit' => $this->fields->values($section, $row, $canSelectUnitType)] : []),
-            ]);
+        return $query->orderBy('id', $sort === ReferenceSort::Newest ? 'desc' : 'asc');
     }
 
     /** @return array<string, mixed> */

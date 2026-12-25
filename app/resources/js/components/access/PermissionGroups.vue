@@ -13,7 +13,7 @@ const { groups, anyOpen, isOpen, setOpen, toggleAll } =
 
 <template>
     <div v-if="groups.length" class="@container">
-        <div class="mb-3 flex justify-end">
+        <div class="mb-4 flex justify-end sm:mb-3">
             <Button type="button" size="sm" variant="ghost" @click="toggleAll">
                 <DynamicIcon
                     :name="anyOpen ? 'chevron-up' : 'chevron-down'"
@@ -23,7 +23,7 @@ const { groups, anyOpen, isOpen, setOpen, toggleAll } =
             </Button>
         </div>
         <div
-            class="grid items-start gap-3 @min-[400px]:grid-cols-2 @min-[570px]:grid-cols-3"
+            class="grid items-start gap-6 sm:gap-3 @min-[400px]:grid-cols-2 @min-[570px]:grid-cols-3"
         >
             <PermissionGroupCard
                 v-for="group in groups"

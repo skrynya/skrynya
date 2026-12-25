@@ -296,11 +296,21 @@
       "stale": {
         "type": "boolean"
       },
-      "can_retry": {
-        "type": "boolean"
-      },
-      "can_cancel": {
-        "type": "boolean"
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canRetry": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canRetry",
+          "canCancel"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
@@ -327,9 +337,9 @@
       "duration_ms",
       "cancel_requested",
       "stale",
-      "can_retry",
-      "can_cancel"
-    ]
+      "capabilities"
+    ],
+    "additionalProperties": false
   },
   "Task": {
     "type": "object",
@@ -400,9 +410,6 @@
         ],
         "format": "date-time"
       },
-      "can_run": {
-        "type": "boolean"
-      },
       "form": {
         "anyOf": [
           {
@@ -413,15 +420,17 @@
           }
         ]
       },
-      "latest_run": {
-        "anyOf": [
-          {
-            "$ref": "background-tasks.json#/Run"
-          },
-          {
-            "type": "null"
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canRun": {
+            "type": "boolean"
           }
-        ]
+        },
+        "required": [
+          "canRun"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
@@ -438,10 +447,10 @@
       "retryable",
       "cancellable",
       "next_run_at",
-      "can_run",
       "form",
-      "latest_run"
-    ]
+      "capabilities"
+    ],
+    "additionalProperties": false
   },
   "Stats": {
     "type": "object",
@@ -486,17 +495,14 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "background-tasks.json#/Task"
+          "$ref": "background-tasks.json#/TaskSummary"
         }
-      },
-      "stats": {
-        "$ref": "background-tasks.json#/Stats"
       }
     },
     "required": [
-      "data",
-      "stats"
-    ]
+      "data"
+    ],
+    "additionalProperties": false
   },
   "RunPage": {
     "type": "object",
@@ -504,57 +510,303 @@
       "data": {
         "type": "array",
         "items": {
-          "$ref": "background-tasks.json#/Run"
+          "$ref": "background-tasks.json#/RunSummary"
         }
       },
-      "current_page": {
-        "type": "integer",
-        "minimum": 1
-      },
-      "last_page": {
-        "type": "integer",
-        "minimum": 1
-      },
-      "per_page": {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": 100
-      },
-      "total": {
-        "type": "integer",
-        "minimum": 0
+      "pagination": {
+        "$ref": "common.json#/Pagination"
       }
     },
     "required": [
       "data",
-      "current_page",
-      "last_page",
-      "per_page",
-      "total"
-    ]
+      "pagination"
+    ],
+    "additionalProperties": false
   },
-  "Error": {
+  "RunSummary": {
     "type": "object",
     "properties": {
-      "message": {
+      "id": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "key": {
         "type": "string"
       },
-      "code": {
+      "name": {
         "type": "string"
       },
-      "errors": {
+      "icon": {
+        "type": "string"
+      },
+      "scope": {
+        "$ref": "background-tasks.json#/Scope"
+      },
+      "trigger": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "scheduled",
+          "retry"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "retry_of_id": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "actor_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "progress_current": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "progress_total": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "progress_percent": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 100
+      },
+      "error_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "created_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "started_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "finished_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "heartbeat_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "duration_ms": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      "cancel_requested": {
+        "type": "boolean"
+      },
+      "stale": {
+        "type": "boolean"
+      },
+      "capabilities": {
         "type": "object",
-        "additionalProperties": {
-          "type": "array",
-          "items": {
-            "type": "string"
+        "properties": {
+          "canRetry": {
+            "type": "boolean"
+          },
+          "canCancel": {
+            "type": "boolean"
           }
-        }
+        },
+        "required": [
+          "canRetry",
+          "canCancel"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
-      "message"
+      "id",
+      "key",
+      "name",
+      "icon",
+      "scope",
+      "trigger",
+      "status",
+      "retry_of_id",
+      "actor_id",
+      "progress_current",
+      "progress_total",
+      "progress_percent",
+      "error_code",
+      "created_at",
+      "started_at",
+      "finished_at",
+      "heartbeat_at",
+      "duration_ms",
+      "cancel_requested",
+      "stale",
+      "capabilities"
     ],
-    "additionalProperties": true
+    "additionalProperties": false
+  },
+  "TaskSummary": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "color": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "category": {
+        "type": "string"
+      },
+      "schedule": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Cron expression or two-line DTSTART and RRULE definition; null when not scheduled."
+      },
+      "schedule_type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "cron",
+          "rrule",
+          null
+        ]
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "global",
+          "organization"
+        ]
+      },
+      "manual": {
+        "type": "boolean"
+      },
+      "retryable": {
+        "type": "boolean"
+      },
+      "cancellable": {
+        "type": "boolean"
+      },
+      "next_run_at": {
+        "description": "Next calendar occurrence, strictly after now; null when scheduling is unavailable or exhausted.",
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canRun": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canRun"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "key",
+      "name",
+      "icon",
+      "color",
+      "category",
+      "schedule",
+      "schedule_type",
+      "scope",
+      "manual",
+      "retryable",
+      "cancellable",
+      "next_run_at",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "TaskResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "background-tasks.json#/Task"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "RunResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "background-tasks.json#/Run"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "StatsResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "background-tasks.json#/Stats"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
   }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\LocaleController;
+use App\Http\Controllers\Settings\LocationController;
 use App\Http\Controllers\Settings\OrganizationController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -17,6 +18,7 @@ Route::middleware(['auth'])->group(function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('settings/organization', OrganizationController::class)->name('organization.select');
+    Route::post('settings/location', LocationController::class)->name('location.select');
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::get('settings/security', [SecurityController::class, 'edit'])

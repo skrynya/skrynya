@@ -3,6 +3,13 @@
 namespace App\Models\General;
 
 use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\CountryResource;
+use App\Models\Items\Item;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\LocalizationData\Models\Country as BaseCountry;
@@ -19,4 +26,16 @@ use Skrynya\Laravel\LocalizationData\Models\Country as BaseCountry;
 #[FormField('capital', new Components\Input, labelKey: 'system_settings.fields.capital', order: 50, translatable: true, props: ['maxlength' => 255])]
 #[FormField('phone_code', new Components\Input, labelKey: 'system_settings.fields.phone_code', order: 60, props: ['maxlength' => 255])]
 #[FormField('is_active', new Components\SwitchInput, labelKey: 'system_settings.fields.is_active', order: 70, required: true)]
-class Country extends BaseCountry {}
+#[UseResource(CountryResource::class)]
+#[SearchableColumns(['name', 'code', 'iso3', 'capital', 'phone_code'])]
+#[SearchableTranslations(['name', 'friendly_name', 'capital'])]
+class Country extends BaseCountry
+{
+    use DatabaseSearchable;
+
+    /** @return HasMany<Item, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(Item::class, 'country_id');
+    }
+}

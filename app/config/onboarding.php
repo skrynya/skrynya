@@ -35,7 +35,7 @@ return [
     'preset_directory' => database_path(),
 
     // Increment whenever step semantics or preset contents change.
-    'flow_version' => '14',
+    'flow_version' => '15',
 
     // Host-owned page, not a package-provided design.
     'page' => '/onboarding',
@@ -43,6 +43,7 @@ return [
     // Additional middleware for explicitly registered HTTP endpoints.
     'middleware' => [AuthenticateAfterInstallation::class],
 
-    'max_payload_bytes' => 262144,
+    // Two individually bounded 128 KiB raster logos, base64-encoded, plus presets.
+    'max_payload_bytes' => 512 * 1024,
     'load_migrations' => true,
 ];

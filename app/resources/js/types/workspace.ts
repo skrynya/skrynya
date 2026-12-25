@@ -6,6 +6,13 @@ export type WorkspaceOrganization = {
     accentColor: string | null;
 };
 
+export type WorkspaceLocation = {
+    id: number;
+    name: string;
+    icon: string | null;
+    image: string | null;
+};
+
 export type WorkspaceNavItem = {
     key: string;
     label: string;
@@ -29,6 +36,10 @@ export type WorkspaceCopy = {
     close_sidebar: string;
     expand_sidebar: string;
     collapse_sidebar: string;
+    location: string;
+    locations: string;
+    switch_location: string;
+    all_locations: string;
     organization: string;
     organizations: string;
     organization_details: string;
@@ -64,5 +75,8 @@ export type WorkspaceData = {
     canViewOrganizations: boolean;
     canViewActiveOrganization: boolean;
     activeOrganizationId: number | null;
+    locations: WorkspaceLocation[];
+    activeLocationId: number | null;
+    canViewLocations: boolean;
     version: string | null;
 };

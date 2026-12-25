@@ -48,6 +48,10 @@ return [
         'icons' => 'Icons',
     ],
     'ui' => [
+        'location' => 'Location',
+        'locations' => 'Locations',
+        'switch_location' => 'Switch location',
+        'all_locations' => 'All locations',
         'settings_title' => 'Account settings',
         'settings_description' => 'Manage your profile, security and appearance.',
         'settings' => 'Settings',

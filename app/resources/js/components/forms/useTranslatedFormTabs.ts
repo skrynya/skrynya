@@ -2,7 +2,11 @@ import { computed, ref, watch, type Ref } from 'vue';
 import type { TranslationField, TranslationValues } from '@/types/translations';
 
 type Locale = { code: string; label: string };
+export type FormTabGroup = { key: string; errorKeys: string[] };
+export const groupTabId = (key: string) => 'group:' + key;
+
 type Options = {
+    groups: Readonly<Ref<FormTabGroup[]>>;
     fields: Readonly<Ref<TranslationField[]>>;
     errors: Readonly<Ref<Record<string, string>>>;
     translations: Ref<TranslationValues>;
@@ -11,7 +15,26 @@ type Options = {
 };
 
 export function useTranslatedFormTabs(options: Options) {
-    const active = ref('main');
+    const firstTab = computed(() =>
+        groupTabId(options.groups.value[0]?.key ?? 'general'),
+    );
+    const active = ref(firstTab.value);
+    const tabErrors = computed(() => {
+        const counts: Record<string, string[]> = Object.fromEntries(
+            options.groups.value.map(({ key }) => [groupTabId(key), []]),
+        );
+        for (const key of Object.keys(options.errors.value)) {
+            if (key === 'translations' || key.startsWith('translations.'))
+                continue;
+            const group = options.groups.value.find(({ errorKeys }) =>
+                errorKeys.some(
+                    (field) => key === field || key.startsWith(field + '.'),
+                ),
+            );
+            counts[group ? groupTabId(group.key) : firstTab.value]?.push(key);
+        }
+        return counts;
+    });
     const supportedLocales = computed(() => [
         ...new Set(options.fields.value.map(({ locale }) => locale)),
     ]);
@@ -59,16 +82,34 @@ export function useTranslatedFormTabs(options: Options) {
     watch(supportedLocales, (codes) => {
         if (!codes.includes(locale.value))
             locale.value = preferredLocale(codes);
-        if (!codes.length) active.value = 'main';
+        if (!codes.length && active.value === 'translations')
+            active.value = firstTab.value;
+    });
+
+    watch([options.groups, supportedLocales], () => {
+        if (active.value === 'translations' && supportedLocales.value.length)
+            return;
+        if (
+            !options.groups.value.some(
+                ({ key }) => groupTabId(key) === active.value,
+            )
+        ) {
+            active.value = firstTab.value;
+        }
     });
 
     watch(
         options.errors,
         () => {
-            if (!supportedLocales.value.length) return;
-            if (mainErrors.value.length) {
-                active.value = 'main';
-            } else if (translationErrors.value.length) {
+            const invalidGroup = options.groups.value.find(
+                ({ key }) => tabErrors.value[groupTabId(key)]?.length,
+            );
+            if (invalidGroup) {
+                active.value = groupTabId(invalidGroup.key);
+            } else if (
+                supportedLocales.value.length &&
+                translationErrors.value.length
+            ) {
                 active.value = 'translations';
                 if (invalidLocales.value[0])
                     locale.value = invalidLocales.value[0];
@@ -93,6 +134,7 @@ export function useTranslatedFormTabs(options: Options) {
         supportedLocales,
         fieldsForLocale,
         mainErrors,
+        tabErrors,
         translationErrors,
         invalidLocales,
         otherInvalidLanguages,

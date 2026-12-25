@@ -59,6 +59,7 @@ final readonly class OnboardingService
                 is_array($fallback) ? $fallback : [],
                 is_array($localized) ? $localized : [],
             );
+            $copy[$locale]['image_crop'] = Lang::get('image_crop', [], $locale);
             $catalog[$locale] = [
                 'countries' => $this->options($data['countries'], $locale),
                 'currencies' => $this->options($data['currencies'], $locale),

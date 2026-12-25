@@ -15,8 +15,7 @@ return [
             'access' => ['icon' => 'biskit:shield-key', 'scope' => 'global', 'any_permission' => ['users.view', 'roles.view', 'permissions.view'], 'route' => 'access.index'],
         ],
         'storage' => [
-            'locations' => ['icon' => 'map-pin', 'scope' => 'organization', 'permission' => 'locations.view', 'route' => 'locations.index'],
-            'floors' => ['icon' => 'layers', 'scope' => 'organization', 'permission' => 'floors.view', 'route' => 'floors.index'],
+            'floors' => ['icon' => 'layers', 'scope' => 'organization', 'all_permissions' => ['locations.view', 'floors.view'], 'route' => 'floors.index'],
             'rooms' => ['icon' => 'house', 'scope' => 'organization', 'permission' => 'rooms.view', 'route' => 'rooms.index'],
             'equipments' => ['icon' => 'archive', 'scope' => 'organization', 'permission' => 'equipments.view', 'route' => 'equipments.index'],
             'containers' => ['icon' => 'box', 'scope' => 'organization', 'permission' => 'containers.view', 'route' => 'containers.index'],

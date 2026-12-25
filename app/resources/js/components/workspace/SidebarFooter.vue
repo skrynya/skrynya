@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
 import type { WorkspaceData } from '@/types/workspace';
+import LanguageSwitcher from './LanguageSwitcher.vue';
+import LocationSwitcher from './LocationSwitcher.vue';
 import OrganizationSwitcher from './OrganizationSwitcher.vue';
 
 const props = defineProps<{
@@ -28,6 +30,17 @@ const version = computed(() =>
     <footer
         class="shrink-0 space-y-2 border-t border-gray-100 pt-3 dark:border-gray-700/60"
     >
+        <LanguageSwitcher
+            :label="workspace.copy.language"
+            :expanded="expanded"
+            @selected="$emit('navigate')"
+        />
+        <LocationSwitcher
+            v-if="workspace.canViewLocations"
+            :workspace="workspace"
+            :expanded="expanded"
+            @selected="$emit('navigate')"
+        />
         <OrganizationSwitcher
             :workspace="workspace"
             :expanded="expanded"

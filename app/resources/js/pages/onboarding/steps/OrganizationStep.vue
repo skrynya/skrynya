@@ -34,12 +34,27 @@ const { state, copy, setup, busy } = useOnboardingContext();
             v-model="state.organizationLogo"
             id="organization-logo"
             :choose="copy.logo_choose"
+            :crop-copy="copy.image_crop"
             :remove="copy.logo_remove"
             :invalid="copy.logo_invalid"
             :hint="copy.logo_hint"
             :preview-label="copy.organization_logo"
-            :disabled="busy"
+            :disabled="busy || state.qrLogoPending"
             @processing="state.logoPending = $event"
+        />
+    </FormField>
+    <FormField id="organization-qr-logo" :label="copy.organization_qr_logo">
+        <LogoPicker
+            v-model="state.organizationQrLogo"
+            id="organization-qr-logo"
+            :choose="copy.logo_choose"
+            :remove="copy.logo_remove"
+            :invalid="copy.logo_invalid"
+            :hint="copy.qr_logo_hint"
+            :preview-label="copy.organization_qr_logo"
+            :crop="false"
+            :disabled="busy || state.logoPending"
+            @processing="state.qrLogoPending = $event"
         />
     </FormField>
     <FormField id="setup-language" :label="copy.language">

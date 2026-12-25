@@ -25,10 +25,11 @@ final class ReferenceController extends Controller
         $user = $this->authorizeSection($request, $section);
         $filters = $this->filters($request);
         $sort = ReferenceSort::from($filters['sort']);
-        $canEdit = $user->hasGlobalPermission($section->permission('edit'));
-        $canCreate = $section === SystemSettingsSection::Icons && $user->hasGlobalPermission($section->permission('create'));
-        $canDelete = $user->hasGlobalPermission($section->permission('delete'));
-        $canSelectUnitType = $canEdit && $section === SystemSettingsSection::Units && $user->hasGlobalPermission(SystemSettingsSection::UnitTypes->permission());
+        $permissions = $user->globalPermissionSet();
+        $canEdit = $permissions->allows($section->permission('edit'));
+        $canCreate = $section === SystemSettingsSection::Icons && $permissions->allows($section->permission('create'));
+        $canDelete = $permissions->allows($section->permission('delete'));
+        $canSelectUnitType = $canEdit && $section === SystemSettingsSection::Units && $permissions->allows(SystemSettingsSection::UnitTypes->permission());
 
         return Inertia::render('system-settings/Catalog', [
             'tabs' => $navigation->tabs($user),

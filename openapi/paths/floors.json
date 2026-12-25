@@ -1,0 +1,609 @@
+{
+  "floors": {
+    "get": {
+      "operationId": "list_organization_floors",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "List floors",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "name": "location_id",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "enum": [
+              "number-asc",
+              "number-desc",
+              "newest",
+              "oldest"
+            ]
+          }
+        },
+        {
+          "name": "has_rooms",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "has_equipments",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "has_containers",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/floors.json#/FloorList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "post": {
+      "operationId": "create_organization_floor",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "Create floor",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/floors.json#/FloorResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/floors.json#/FloorWrite"
+            }
+          }
+        }
+      }
+    }
+  },
+  "floor": {
+    "get": {
+      "operationId": "get_organization_floor",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "Get floor and permitted related records",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/floors.json#/FloorResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_organization_floor",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "Update floor (move only if empty)",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/floors.json#/FloorResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/floors.json#/FloorPatch"
+            }
+          }
+        }
+      }
+    },
+    "delete": {
+      "operationId": "delete_organization_floor",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "Delete empty floor",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "Success"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "image": {
+    "get": {
+      "operationId": "get_floor_image",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "Read authorized private floor image",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "field",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "enum": [
+              "image",
+              "image_header"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "floor_rooms": {
+    "get": {
+      "operationId": "list_floor_rooms",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "List rooms in a floor",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/RelatedList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "floor_equipment": {
+    "get": {
+      "operationId": "list_floor_equipment",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "List equipment in a floor",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/RelatedList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "floor_containers": {
+    "get": {
+      "operationId": "list_floor_containers",
+      "tags": [
+        "Floors"
+      ],
+      "summary": "List containers in a floor",
+      "description": "Requires locations.view and floors.view in the explicit member organization. Writes also require the corresponding floor permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "floor",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/RelatedList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}

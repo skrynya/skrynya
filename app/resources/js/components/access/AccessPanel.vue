@@ -11,7 +11,7 @@ import type { AccessPanelProps } from '@/types/access';
 import { useAccessPanel } from './useAccessPanel';
 
 const props = defineProps<
-    AccessPanelProps & { indexUrl: string; tab?: string }
+    AccessPanelProps & { indexUrl: string; tab?: string; embedded?: boolean }
 >();
 const {
     title,
@@ -31,21 +31,37 @@ const {
 
 <template>
     <section class="min-w-0">
-        <header class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <header
+            v-if="!embedded"
+            class="mb-5 flex flex-wrap items-center justify-between gap-3"
+        >
             <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100">
                 {{ title }}
             </h2>
-            <Button v-if="canCreate && createLabel" size="lg" @click="create">
+            <Button
+                v-if="canCreate && createLabel"
+                variant="outline"
+                size="sm"
+                @click="create"
+            >
                 <DynamicIcon name="plus" class="size-4" />
                 {{ createLabel }}
             </Button>
         </header>
 
+        <h2 v-if="embedded" class="sr-only">{{ title }}</h2>
         <DirectorySearchBar
             v-model="searchValue"
             :result-count="resultCount"
             @search="search"
-        />
+        >
+            <template v-if="embedded && canCreate && createLabel" #actions>
+                <Button variant="outline" size="sm" @click="create">
+                    <DynamicIcon name="plus" class="size-4" />
+                    {{ createLabel }}
+                </Button>
+            </template>
+        </DirectorySearchBar>
 
         <p
             v-if="isPermissions"

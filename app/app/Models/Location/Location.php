@@ -3,20 +3,31 @@
 namespace App\Models\Location;
 
 use App\Enums\Location\LocationType;
+use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\LocationResource;
 use App\Models\Floor\Floor;
+use App\Models\Items\SerialNumber;
 use App\Models\Relations\InventoryMorphs;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Organizations\Concerns\BelongsToOrganization;
 use Skrynya\Laravel\Organizations\Models\Organization;
@@ -47,21 +58,41 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Collection<int, Room> $rooms
  * @property-read Collection<int, Container> $containers
  * @property-read Collection<int, Equipment> $equipments
+ * @property-read Collection<int, SerialNumber> $serialNumbers
  * @property array<string, mixed>|null $translations
  * @property array<string, mixed>|null $extra
  */
+#[DeleteConfirmation(titleKey: 'location.delete_title', descriptionKey: 'location.delete_confirm', noticeKeys: ['location.delete_notice'])]
+#[FormField('name', new Components\Input, labelKey: 'location.fields.name', order: 10, required: true, translatable: true, props: ['maxlength' => 255])]
+#[FormField('code', new Components\Input, labelKey: 'location.fields.code', order: 20, required: true, props: ['maxlength' => 50])]
+#[FormField('type', new Components\Select, labelKey: 'location.fields.type', order: 30, required: true, options: [['value' => 'internal', 'labelKey' => 'location.internal'], ['value' => 'external', 'labelKey' => 'location.external']])]
+#[FormField('icon', new Components\IconPicker, labelKey: 'location.fields.icon', order: 40, required: true, group: 'appearance', props: ['fallback' => 'map-pin'])]
+#[FormField('location', new Components\Input, labelKey: 'location.fields.location', order: 50, props: ['maxlength' => 255])]
+#[FormField('description', new Components\Textarea, labelKey: 'location.fields.description', order: 60, translatable: true, props: ['maxlength' => 2000, 'rows' => 3])]
+#[FormField('is_active', new Components\SwitchInput, labelKey: 'location.fields.is_active', order: 70)]
+#[FormField('image', new Components\LogoPicker, labelKey: 'location.fields.image', order: 80, descriptionKey: 'location.image_hint', group: 'appearance', props: ['cropAspectRatio' => 1])]
+#[FormField('image_header', new Components\LogoPicker, labelKey: 'location.fields.image_header', order: 90, descriptionKey: 'location.header_hint', group: 'appearance', props: ['maxDimension' => 1600, 'maxBytes' => 393216, 'wide' => true, 'cropAspectRatio' => 2560 / 440])]
 #[Table('locations')]
 #[Fillable(['name', 'code', 'type', 'icon', 'image', 'image_header', 'location', 'description', 'is_active', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_description'])]
+#[UseResource(LocationResource::class)]
+#[SearchableColumns(['name', 'code', 'location', 'description'])]
+#[SearchableTranslations(['name', 'description'])]
 class Location extends Model
 {
-    use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}', 'is_active' => true];
 
     protected function casts(): array
     {
         return ['type' => LocationType::class, 'is_active' => 'boolean'];
+    }
+
+    #[Scope]
+    protected function active(Builder $query, bool $active = true): Builder
+    {
+        return $query->where('is_active', $active);
     }
 
     /** @return HasMany<Floor, $this> */
@@ -86,5 +117,19 @@ class Location extends Model
     public function equipments(): MorphMany
     {
         return InventoryMorphs::many($this, Equipment::class, 'parent');
+    }
+
+    /** @return MorphMany<SerialNumber, $this> */
+    public function serialNumbers(): MorphMany
+    {
+        return InventoryMorphs::many($this, SerialNumber::class, 'location');
+    }
+
+    public function isInUse(): bool
+    {
+        return $this->floors()->exists()
+            || $this->containers()->exists()
+            || $this->equipments()->exists()
+            || $this->serialNumbers()->exists();
     }
 }

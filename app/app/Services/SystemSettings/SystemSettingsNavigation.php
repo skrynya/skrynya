@@ -2,13 +2,13 @@
 
 namespace App\Services\SystemSettings;
 
-use App\Authorization\NavigationPermissions;
+use App\Authorization\EffectivePermissions;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Models\User;
 
 final readonly class SystemSettingsNavigation
 {
-    public function __construct(private NavigationPermissions $permissions) {}
+    public function __construct(private EffectivePermissions $permissions) {}
 
     /** @return list<array{key: string, icon: string, label: string, href: string, count: int|null}> */
     public function tabs(User $user): array

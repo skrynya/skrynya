@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Location\Location;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -29,7 +30,6 @@ function workspaceMenuKeys(mixed $groups): array
 it('shows only member organizations and permissions for the active workspace', function (): void {
     // Simulate future routes solely to verify permission-based menu filtering.
     Route::get('/workspace-test-items', fn () => response()->noContent())->name('items.index');
-    Route::get('/workspace-test-locations', fn () => response()->noContent())->name('locations.index');
     app('router')->getRoutes()->refreshNameLookups();
     $user = User::factory()->create();
     $first = Organization::factory()->create(['name' => 'First organization']);
@@ -64,7 +64,9 @@ it('shows only member organizations and permissions for the active workspace', f
     $this->post(route('organization.select'), ['organization_id' => $second->id])->assertRedirect('/dashboard');
     $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
         ->where('workspace.activeOrganizationId', $second->id)
-        ->where('workspace.groups', fn ($groups) => array_diff(['dashboard', 'access', 'locations'], workspaceMenuKeys($groups)) === []
+        ->where('workspace.canViewLocations', true)
+        ->where('workspace.groups', fn ($groups) => array_diff(['dashboard', 'access'], workspaceMenuKeys($groups)) === []
+            && ! in_array('locations', workspaceMenuKeys($groups), true)
             && ! in_array('items', workspaceMenuKeys($groups), true)));
 
     $user->organizations()->detach($second);
@@ -104,4 +106,67 @@ it('exposes the organization directory in the switcher for global viewers even w
         ->where('workspace.canViewActiveOrganization', false)
         ->where('workspace.groups', fn ($groups) => ! in_array('organizations', workspaceMenuKeys($groups), true)));
     $this->get('/organizations')->assertOk();
+});
+
+it('switches only between active locations of the current organization and can return to all locations', function (): void {
+    $user = User::factory()->create();
+    $first = Organization::factory()->create();
+    $second = Organization::factory()->create();
+    $outside = Organization::factory()->create();
+    $user->organizations()->attach([$first->id, $second->id]);
+    $permission = OrganizationPermission::firstOrCreate(['name' => 'locations.view', 'guard_name' => 'web']);
+    foreach ([$first, $second] as $organization) {
+        DB::table('organization_permission_user')->insert(['organization_id' => $organization->id, 'user_id' => $user->id, 'permission_id' => $permission->id]);
+    }
+
+    $create = fn (Organization $organization, string $code, bool $active = true) => Location::query()->forceCreate([
+        'organization_id' => $organization->id, 'name' => $code, 'code' => $code,
+        'type' => 'internal', 'icon' => 'map-pin', 'is_active' => $active,
+    ]);
+    $location = $create($first, 'A');
+    $inactive = $create($first, 'B', false);
+    $foreign = $create($second, 'C');
+    $private = $create($outside, 'D');
+    $select = route('location.select');
+
+    $this->actingAs($user)->withSession(['workspace.organization_id' => $first->id])->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+        ->where('workspace.canViewLocations', true)
+        ->where('workspace.activeLocationId', null)
+        ->has('workspace.locations', 1)
+        ->where('workspace.locations.0.id', $location->id)
+        ->where('workspace.locations.0.name', 'A'));
+
+    $this->post($select, ['organization_id' => $first->id, 'location_id' => $location->id])
+        ->assertRedirect(route('locations.show', [$first->id, $location->id]))
+        ->assertSessionHas('workspace.location_id', $location->id);
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.activeLocationId', $location->id));
+    foreach ([$inactive, $foreign, $private] as $invalid) {
+        $this->postJson($select, ['organization_id' => $first->id, 'location_id' => $invalid->id])
+            ->assertNotFound()->assertSessionHas('workspace.location_id', $location->id);
+    }
+    $this->postJson($select, ['organization_id' => $second->id, 'location_id' => $foreign->id])->assertNotFound();
+    $this->postJson($select, ['organization_id' => $first->id])->assertUnprocessable()->assertJsonValidationErrors('location_id');
+    $this->post($select, ['organization_id' => $first->id, 'location_id' => null])
+        ->assertRedirect(route('locations.organization', $first->id))->assertSessionMissing('workspace.location_id');
+    $this->post($select, ['organization_id' => $first->id, 'location_id' => $location->id])->assertRedirect();
+    $this->post(route('organization.select'), ['organization_id' => $second->id])->assertSessionMissing('workspace.location_id');
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.activeLocationId', null)
+        ->has('workspace.locations', 1)->where('workspace.locations.0.id', $foreign->id));
+    $this->post($select, ['organization_id' => $second->id, 'location_id' => $foreign->id])->assertRedirect();
+
+    $foreign->update(['is_active' => false]);
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.activeLocationId', null)->has('workspace.locations', 0))
+        ->assertSessionMissing('workspace.location_id');
+    $foreign->update(['is_active' => true]);
+    $this->post($select, ['organization_id' => $second->id, 'location_id' => $foreign->id])->assertRedirect();
+    DB::table('organization_permission_user')->where('organization_id', $second->id)->where('user_id', $user->id)->delete();
+    $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.canViewLocations', false)
+        ->where('workspace.activeLocationId', null)->has('workspace.locations', 0))->assertSessionMissing('workspace.location_id');
+    $this->postJson($select, ['organization_id' => $second->id, 'location_id' => $foreign->id])->assertForbidden();
+});
+
+it('requires authentication and verified email for choosing a location', function (): void {
+    $this->post(route('location.select'), ['organization_id' => 1, 'location_id' => null])->assertRedirect('/login');
+    $this->actingAs(User::factory()->unverified()->create())
+        ->postJson(route('location.select'), ['organization_id' => 1, 'location_id' => null])->assertForbidden();
 });

@@ -2,23 +2,31 @@
 
 namespace App\Models\Floor;
 
+use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\FloorResource;
+use App\Models\Items\SerialNumber;
 use App\Models\Location\Location;
 use App\Models\Relations\InventoryMorphs;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
+use App\Services\Floors\FloorLocationOptions;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\Organizations\Concerns\BelongsToOrganization;
 use Skrynya\Laravel\Organizations\Models\Organization;
 use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
+use Skrynya\Laravel\Translations\Concerns\HasTranslations;
 use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 
 /**
@@ -32,6 +40,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property int $location_id
  * @property int $floor_number
  * @property string|null $display_label
+ * @property array<string, mixed>|null $translations
  * @property string|null $image
  * @property string|null $image_header
  * @property-read string $name
@@ -39,13 +48,21 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Collection<int, Room> $rooms
  * @property-read Collection<int, Container> $containers
  * @property-read Collection<int, Equipment> $equipments
+ * @property-read Collection<int, SerialNumber> $serialNumbers
  */
+#[DeleteConfirmation(titleKey: 'floor.delete_title', descriptionKey: 'floor.delete_confirm', noticeKeys: ['floor.delete_notice'])]
+#[FormField('location_id', new Components\Select, labelKey: 'floor.location', order: 5, required: true, optionsProvider: FloorLocationOptions::class, props: ['optionAvatarFallback' => 'map-pin'])]
+#[FormField('image', new Components\LogoPicker, labelKey: 'location.fields.image', order: 30, descriptionKey: 'location.image_hint', group: 'appearance', props: ['cropAspectRatio' => 1])]
+#[FormField('image_header', new Components\LogoPicker, labelKey: 'location.fields.image_header', order: 40, descriptionKey: 'location.header_hint', group: 'appearance', props: ['maxDimension' => 1600, 'maxBytes' => 393216, 'wide' => true, 'cropAspectRatio' => 2560 / 440])]
+#[FormField('floor_number', new Components\Number, labelKey: 'location.floor_number', order: 10, required: true, props: ['min' => -100, 'max' => 1000, 'step' => 1])]
+#[FormField('display_label', new Components\Input, labelKey: 'location.floor_label', order: 20, translatable: true, props: ['maxlength' => 100])]
 #[Table('floors')]
-#[Fillable(['location_id', 'floor_number', 'display_label', 'image', 'image_header'])]
+#[Fillable(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations'])]
 #[Appends(['name'])]
+#[UseResource(FloorResource::class)]
 class Floor extends Model
 {
-    use BelongsToOrganization, HasShortflakeId, HasUserStamps;
+    use BelongsToOrganization, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected function casts(): array
     {
@@ -54,7 +71,9 @@ class Floor extends Model
 
     public function getNameAttribute(): string
     {
-        return $this->display_label ?: __('floor.floor_number', ['number' => $this->floor_number]);
+        $label = $this->getTranslation('display_label');
+
+        return is_string($label) && $label !== '' ? $label : __('floor.floor_number', ['number' => $this->floor_number]);
     }
 
     /** @return BelongsTo<Location, $this> */
@@ -79,5 +98,19 @@ class Floor extends Model
     public function equipments(): MorphMany
     {
         return InventoryMorphs::many($this, Equipment::class, 'parent');
+    }
+
+    /** @return MorphMany<SerialNumber, $this> */
+    public function serialNumbers(): MorphMany
+    {
+        return InventoryMorphs::many($this, SerialNumber::class, 'location');
+    }
+
+    public function isInUse(): bool
+    {
+        return $this->rooms()->exists()
+            || $this->containers()->exists()
+            || $this->equipments()->exists()
+            || $this->serialNumbers()->exists();
     }
 }

@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
-import LanguagePicker from '@/components/LanguagePicker.vue';
 import { SheetTrigger } from '@/components/ui/sheet';
 import { useAppearance } from '@/composables/useAppearance';
-import { update as updateLocale } from '@/routes/locale';
 import type { BreadcrumbItem } from '@/types';
 import type { WorkspaceCopy } from '@/types/workspace';
 import HeaderAction from './workspace/HeaderAction.vue';
@@ -16,26 +13,6 @@ const props = defineProps<{
     breadcrumbs: BreadcrumbItem[];
     copy: WorkspaceCopy;
 }>();
-const page = usePage();
-const changingLocale = ref(false);
-const locale = computed({
-    get: () => page.props.localization.locale,
-    set: (value: string) => {
-        if (value === page.props.localization.locale || changingLocale.value)
-            return;
-        changingLocale.value = true;
-        router.post(
-            updateLocale.url(),
-            { locale: value },
-            {
-                preserveScroll: true,
-                onFinish: () => {
-                    changingLocale.value = false;
-                },
-            },
-        );
-    },
-});
 const { resolvedAppearance, updateAppearance } = useAppearance();
 const planned = computed(() => [
     { icon: 'printer', label: props.copy.print },
@@ -67,7 +44,7 @@ const planned = computed(() => [
                     class="hidden min-w-0 md:inline-flex"
                 />
             </div>
-            <div class="flex shrink-0 items-center gap-1 sm:gap-3">
+            <div class="flex shrink-0 items-center gap-4 sm:gap-3">
                 <HeaderAction
                     v-for="action in planned"
                     :key="action.icon"
@@ -84,12 +61,6 @@ const planned = computed(() => [
                             resolvedAppearance === 'dark' ? 'light' : 'dark',
                         )
                     "
-                />
-                <LanguagePicker
-                    v-model="locale"
-                    :label="copy.language"
-                    compact
-                    :disabled="changingLocale"
                 />
                 <span
                     class="h-6 w-px bg-gray-200 dark:bg-gray-700/60"

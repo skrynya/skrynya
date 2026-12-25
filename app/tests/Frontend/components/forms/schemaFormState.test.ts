@@ -3,6 +3,7 @@ import type { FormSchema, SchemaField } from '@/types/form-schema';
 import {
     validFormSchema,
     schemaValues,
+    schemaFormGroups,
     writableSchemaValues,
     schemaFormPayload,
     schemaTranslations,
@@ -38,6 +39,40 @@ function schema(...fields: SchemaField[]): FormSchema {
 const full = { icons: true, logos: true };
 
 describe('schema form state', () => {
+    it('groups fields from schema metadata without changing the submitted payload', () => {
+        const definition = schema(
+            field('icon', 'icon-picker', { group: 'appearance' }),
+            field('name'),
+            field('image', 'logo-picker', { group: 'appearance' }),
+        );
+        const groups = schemaFormGroups(definition, 'nested');
+        expect(
+            groups.map(({ key, fields, errorKeys }) => ({
+                key,
+                fields: fields.map((f) => f.key),
+                errorKeys,
+            })),
+        ).toEqual([
+            { key: 'general', fields: ['name'], errorKeys: ['values.name'] },
+            {
+                key: 'appearance',
+                fields: ['icon', 'image'],
+                errorKeys: ['values.icon', 'values.image'],
+            },
+        ]);
+        expect(
+            schemaFormPayload(
+                definition,
+                { name: 'Home', icon: 'house', image: 'keep' },
+                'nested',
+                [],
+                {},
+            ),
+        ).toEqual({
+            values: { name: 'Home', icon: 'house', image: 'keep' },
+        });
+    });
+
     it('supports organization component types only with the necessary picker context', () => {
         const definition = schema(
             field('name'),
@@ -136,6 +171,12 @@ describe('schema form payload modes', () => {
             schemaFormPayload(definition, values, 'nested', [], translations),
         ).toEqual({
             values: { name: 'Example' },
+        });
+        expect(
+            schemaFormPayload(definition, values, 'flat', fields, translations),
+        ).toEqual({
+            name: 'Example',
+            translations: { uk: { name: null } },
         });
         expect(schemaTranslations(fields, translations)).toEqual({
             uk: { name: null },

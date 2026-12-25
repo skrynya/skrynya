@@ -11,9 +11,9 @@ use Skrynya\Laravel\Organizations\Models\OrganizationRole;
 final class AccessWriter
 {
     /** @param array<string, mixed> $data */
-    public function role(AccessScope $scope, ?int $id, array $data): void
+    public function role(AccessScope $scope, ?int $id, array $data): Role|OrganizationRole
     {
-        DB::transaction(function () use ($scope, $id, $data): void {
+        return DB::transaction(function () use ($scope, $id, $data): Role|OrganizationRole {
             $scope->lock();
             $scope->authorize($id ? 'roles.edit' : 'roles.create');
             $role = $id ? $scope->roles()->findOrFail($id) : ($scope->organization ? new OrganizationRole : new Role);
@@ -46,6 +46,8 @@ final class AccessWriter
             }
             $role->save();
             $role->permissions()->sync($permissions);
+
+            return $role;
         });
     }
 
@@ -67,17 +69,18 @@ final class AccessWriter
     }
 
     /** @param array<string, mixed> $data */
-    public function createUser(AccessScope $scope, #[\SensitiveParameter] array $data): void
+    public function createUser(AccessScope $scope, #[\SensitiveParameter] array $data): User
     {
         $scope->authorize('users.create');
         abort_if($scope->organization !== null, 403);
-        User::create(array_intersect_key($data, array_flip(['name', 'email', 'password'])));
+
+        return User::create(array_intersect_key($data, array_flip(['name', 'email', 'password'])));
     }
 
     /** @param array<string, mixed> $data */
-    public function addMember(AccessScope $scope, string $email, array $data): void
+    public function addMember(AccessScope $scope, string $email, array $data): User
     {
-        DB::transaction(function () use ($scope, $email, $data): void {
+        return DB::transaction(function () use ($scope, $email, $data): User {
             $scope->lock();
             $scope->authorize('roles.edit');
             abort_unless($scope->organization !== null, 403);
@@ -87,6 +90,8 @@ final class AccessWriter
             }
             $scope->organization->users()->attach($user->id);
             $this->sync($scope, $user, $data);
+
+            return $user;
         });
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Authorization\EffectivePermissions;
+use App\Authorization\PermissionSet;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Models\General\Notification;
 use Database\Factories\UserFactory;
@@ -22,6 +24,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Organizations\Concerns\HasOrganizations;
+use Skrynya\Laravel\Organizations\Models\Organization;
 use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
 
 /**
@@ -85,6 +88,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function globalPermissions(): MorphToMany
     {
         return $this->morphToMany(Permission::class, 'model', 'model_has_permissions', 'model_id', 'permission_id');
+    }
+
+    public function globalPermissionSet(string $guard = 'web'): PermissionSet
+    {
+        return new PermissionSet(app(EffectivePermissions::class)->global($this, $guard));
+    }
+
+    public function organizationPermissionSet(Organization $organization, string $guard = 'web'): PermissionSet
+    {
+        return new PermissionSet(app(EffectivePermissions::class)->organization($this, $organization, $guard));
     }
 
     public function hasGlobalPermission(string $permission, string $guard = 'web'): bool

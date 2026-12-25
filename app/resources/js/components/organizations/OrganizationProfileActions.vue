@@ -38,7 +38,9 @@ const actions = computed(() =>
 </script>
 
 <template>
-    <div class="flex flex-col gap-2">
+    <div
+        class="flex flex-wrap items-center justify-center gap-2 sm:justify-end"
+    >
         <Button
             v-for="action in actions"
             :key="action.key"

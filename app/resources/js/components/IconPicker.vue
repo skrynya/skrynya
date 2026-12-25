@@ -25,6 +25,7 @@ export type IconPickerCopy = {
     sources: string;
     default_library: string;
     hint: string;
+    help: string;
 };
 
 const props = withDefaults(
@@ -76,108 +77,121 @@ function submitSearch() {
 </script>
 
 <template>
-    <PopoverRoot v-model:open="open">
-        <PopoverTrigger as-child :disabled="disabled">
-            <Button
-                :id="triggerId"
-                type="button"
-                variant="outline"
-                :size="compact ? 'icon' : 'default'"
-                :disabled="disabled"
-                :class="compact ? '' : 'h-11 w-full justify-between'"
-                :aria-label="labels.choose"
-            >
-                <DynamicIcon
-                    :name="selected"
-                    :fallback="fallback"
-                    class="size-4 shrink-0 text-muted-foreground"
-                />
-                <span v-if="!compact" class="flex-1 truncate text-left">{{
-                    selected || labels.choose
-                }}</span>
-                <DynamicIcon
-                    v-if="!compact"
-                    name="chevron-down"
-                    class="size-4 text-muted-foreground"
-                />
-            </Button>
-        </PopoverTrigger>
-        <IconPickerHint v-if="!compact" :labels="labels" />
-        <PopoverPortal>
-            <PopoverContent
-                side="bottom"
-                align="start"
-                :side-offset="6"
-                :collision-padding="12"
-                class="theme-workspace z-50 flex max-h-[min(28rem,var(--reka-popover-content-available-height))] max-w-[var(--reka-popover-content-available-width)] flex-col overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg outline-none"
-                :class="
-                    compact ? 'w-80' : 'w-[var(--reka-popover-trigger-width)]'
-                "
-            >
+    <div
+        :class="
+            compact
+                ? 'inline-flex items-center gap-1'
+                : 'flex w-full min-w-0 items-center gap-2'
+        "
+    >
+        <PopoverRoot v-model:open="open">
+            <PopoverTrigger as-child :disabled="disabled">
                 <Button
-                    v-if="allowClear"
+                    :id="triggerId"
                     type="button"
-                    variant="ghost"
-                    class="mb-2 w-full shrink-0 justify-start"
-                    @click="select('')"
+                    variant="outline"
+                    :size="compact ? 'icon' : 'default'"
+                    :disabled="disabled"
+                    :class="
+                        compact ? '' : 'h-11 min-w-0 flex-1 justify-between'
+                    "
+                    :aria-label="labels.choose"
                 >
-                    <DynamicIcon name="ban" class="size-4" />{{ labels.clear }}
                     <DynamicIcon
-                        v-if="!selected"
-                        name="check"
-                        class="ml-auto size-4"
+                        :name="selected"
+                        :fallback="fallback"
+                        class="size-4 shrink-0 text-muted-foreground"
+                    />
+                    <span v-if="!compact" class="flex-1 truncate text-left">{{
+                        selected || labels.choose
+                    }}</span>
+                    <DynamicIcon
+                        v-if="!compact"
+                        name="chevron-down"
+                        class="size-4 text-muted-foreground"
                     />
                 </Button>
-                <div class="relative mb-3 shrink-0">
-                    <DynamicIcon
-                        name="search"
-                        class="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
-                    />
-                    <Input
-                        v-model="query"
-                        :placeholder="labels.search"
-                        :aria-label="labels.search"
-                        class="pl-9"
-                        @keydown.enter.prevent="submitSearch"
-                    />
-                </div>
-                <IconPickerHint v-if="compact" :labels="labels" class="mb-2" />
-                <div
-                    class="grid max-h-64 min-h-0 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] justify-items-center gap-1 overflow-y-auto p-1"
+            </PopoverTrigger>
+            <PopoverPortal>
+                <PopoverContent
+                    side="bottom"
+                    align="start"
+                    :side-offset="6"
+                    :collision-padding="12"
+                    class="theme-workspace z-50 flex max-h-[min(28rem,var(--reka-popover-content-available-height))] max-w-[var(--reka-popover-content-available-width)] flex-col overflow-y-auto rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg outline-none"
+                    :class="
+                        compact
+                            ? 'w-80'
+                            : 'w-[var(--reka-popover-trigger-width)]'
+                    "
                 >
                     <Button
-                        v-for="name in filtered"
-                        :key="name"
+                        v-if="allowClear"
                         type="button"
-                        :variant="selected === name ? 'default' : 'ghost'"
-                        size="icon"
-                        :title="name"
-                        :aria-label="name"
-                        :aria-pressed="selected === name"
-                        @click="select(name)"
+                        variant="ghost"
+                        class="mb-2 w-full shrink-0 justify-start"
+                        @click="select('')"
                     >
-                        <DynamicIcon :name="name" class="size-4" />
+                        <DynamicIcon name="ban" class="size-4" />{{
+                            labels.clear
+                        }}
+                        <DynamicIcon
+                            v-if="!selected"
+                            name="check"
+                            class="ml-auto size-4"
+                        />
                     </Button>
-                    <p
-                        v-if="!filtered.length && !custom"
-                        class="col-span-full py-3 text-center text-xs text-muted-foreground"
+                    <div class="relative mb-3 shrink-0">
+                        <DynamicIcon
+                            name="search"
+                            class="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground"
+                        />
+                        <Input
+                            v-model="query"
+                            :placeholder="labels.search"
+                            :aria-label="labels.search"
+                            class="pl-9"
+                            @keydown.enter.prevent="submitSearch"
+                        />
+                    </div>
+                    <div
+                        class="grid max-h-64 min-h-0 grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] justify-items-center gap-1 overflow-y-auto p-1"
                     >
-                        {{ labels.empty }}
-                    </p>
-                </div>
-                <Button
-                    v-if="custom"
-                    type="button"
-                    variant="ghost"
-                    class="mt-2 w-full shrink-0 justify-start"
-                    @click="select(custom)"
-                >
-                    <DynamicIcon :name="custom" class="size-4" />
-                    <span class="truncate"
-                        >{{ labels.custom }}: {{ custom }}</span
+                        <Button
+                            v-for="name in filtered"
+                            :key="name"
+                            type="button"
+                            :variant="selected === name ? 'default' : 'ghost'"
+                            size="icon"
+                            :title="name"
+                            :aria-label="name"
+                            :aria-pressed="selected === name"
+                            @click="select(name)"
+                        >
+                            <DynamicIcon :name="name" class="size-4" />
+                        </Button>
+                        <p
+                            v-if="!filtered.length && !custom"
+                            class="col-span-full py-3 text-center text-xs text-muted-foreground"
+                        >
+                            {{ labels.empty }}
+                        </p>
+                    </div>
+                    <Button
+                        v-if="custom"
+                        type="button"
+                        variant="ghost"
+                        class="mt-2 w-full shrink-0 justify-start"
+                        @click="select(custom)"
                     >
-                </Button>
-            </PopoverContent>
-        </PopoverPortal>
-    </PopoverRoot>
+                        <DynamicIcon :name="custom" class="size-4" />
+                        <span class="truncate"
+                            >{{ labels.custom }}: {{ custom }}</span
+                        >
+                    </Button>
+                </PopoverContent>
+            </PopoverPortal>
+        </PopoverRoot>
+        <IconPickerHint :labels="labels" :disabled="disabled" />
+    </div>
 </template>

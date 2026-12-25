@@ -12,7 +12,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/access.json#/Directory"
+                "$ref": "../schemas/access.json#/UserList"
               }
             }
           }
@@ -23,20 +23,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -49,12 +40,10 @@
           }
         },
         {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
         }
       ]
     },
@@ -65,8 +54,15 @@
       ],
       "summary": "Create user",
       "responses": {
-        "204": {
-          "description": "No content"
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/Created"
+              }
+            }
+          }
         },
         "401": {
           "$ref": "../responses/errors.json#/401"
@@ -74,20 +70,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "requestBody": {
@@ -115,7 +102,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/access.json#/Directory"
+                "$ref": "../schemas/access.json#/RoleList"
               }
             }
           }
@@ -126,20 +113,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -150,16 +128,9 @@
             "type": "string",
             "maxLength": 100
           }
-        },
-        {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
         }
-      ]
+      ],
+      "description": "Complete catalog of matching records in this scope. No pagination; optional search narrows the result."
     },
     "post": {
       "operationId": "post_access_roles",
@@ -168,8 +139,15 @@
       ],
       "summary": "Create role",
       "responses": {
-        "204": {
-          "description": "No content"
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/Created"
+              }
+            }
+          }
         },
         "401": {
           "$ref": "../responses/errors.json#/401"
@@ -177,20 +155,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "requestBody": {
@@ -218,7 +187,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/access.json#/Directory"
+                "$ref": "../schemas/access.json#/PermissionList"
               }
             }
           }
@@ -229,20 +198,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -253,16 +213,9 @@
             "type": "string",
             "maxLength": 100
           }
-        },
-        {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
         }
-      ]
+      ],
+      "description": "Complete catalog of matching records in this scope. No pagination; optional search narrows the result."
     }
   },
   "access_roles_role": {
@@ -285,17 +238,11 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -341,17 +288,52 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "role",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    },
+    "get": {
+      "operationId": "get_access_roles_role",
+      "tags": [
+        "Access"
+      ],
+      "summary": "Get role",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/access.json#/RoleDetail"
+              }
+            }
+          }
         },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
+        "401": {
+          "$ref": "../responses/errors.json#/401"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
+        "403": {
+          "$ref": "../responses/errors.json#/403"
         },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -389,17 +371,11 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -440,7 +416,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/access.json#/Directory"
+                "$ref": "../schemas/access.json#/UserList"
               }
             }
           }
@@ -454,17 +430,11 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -488,12 +458,10 @@
           }
         },
         {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
         }
       ]
     },
@@ -504,8 +472,15 @@
       ],
       "summary": "Add member",
       "responses": {
-        "204": {
-          "description": "No content"
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/Created"
+              }
+            }
+          }
         },
         "401": {
           "$ref": "../responses/errors.json#/401"
@@ -522,11 +497,8 @@
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "description": "Organization writes require organization_id equal to the URL ID.",
@@ -568,7 +540,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/access.json#/Directory"
+                "$ref": "../schemas/access.json#/RoleList"
               }
             }
           }
@@ -582,17 +554,11 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -614,16 +580,9 @@
             "type": "string",
             "maxLength": 100
           }
-        },
-        {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
         }
-      ]
+      ],
+      "description": "Complete catalog of matching records in this scope. No pagination; optional search narrows the result."
     },
     "post": {
       "operationId": "post_organizations_organization_roles",
@@ -632,8 +591,15 @@
       ],
       "summary": "Create role",
       "responses": {
-        "204": {
-          "description": "No content"
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/common.json#/Created"
+              }
+            }
+          }
         },
         "401": {
           "$ref": "../responses/errors.json#/401"
@@ -650,11 +616,8 @@
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "description": "Organization writes require organization_id equal to the URL ID.",
@@ -676,7 +639,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../schemas/access.json#/OrganizationRoleWrite"
+              "$ref": "../schemas/access.json#/RoleWrite"
             }
           }
         }
@@ -696,7 +659,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/access.json#/Directory"
+                "$ref": "../schemas/access.json#/PermissionList"
               }
             }
           }
@@ -710,17 +673,11 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -742,16 +699,9 @@
             "type": "string",
             "maxLength": 100
           }
-        },
-        {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
         }
-      ]
+      ],
+      "description": "Complete catalog of matching records in this scope. No pagination; optional search narrows the result."
     }
   },
   "organizations_organization_roles_role": {
@@ -780,11 +730,8 @@
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "description": "Organization writes require organization_id equal to the URL ID.",
@@ -817,7 +764,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../schemas/access.json#/OrganizationRoleWrite"
+              "$ref": "../schemas/access.json#/RoleWrite"
             }
           }
         }
@@ -845,14 +792,8 @@
         "409": {
           "$ref": "../responses/errors.json#/409"
         },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "description": "Organization writes require organization_id equal to the URL ID.",
@@ -879,17 +820,62 @@
             "maximum": 9007199254740991
           }
         }
+      ]
+    },
+    "get": {
+      "operationId": "get_organizations_organization_roles_role",
+      "tags": [
+        "Organization access"
       ],
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "../schemas/access.json#/OrganizationIdentity"
+      "summary": "Get role",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/access.json#/RoleDetail"
+              }
             }
           }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
-      }
+      },
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "role",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
     }
   },
   "organizations_organization_members_user_grants": {
@@ -918,11 +904,8 @@
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "description": "Organization writes require organization_id equal to the URL ID.",
@@ -955,11 +938,217 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../schemas/access.json#/OrganizationGrantWrite"
+              "$ref": "../schemas/access.json#/GrantWrite"
             }
           }
         }
       }
+    }
+  },
+  "access_users_user": {
+    "get": {
+      "operationId": "get_access_users_user",
+      "tags": [
+        "Access"
+      ],
+      "summary": "Get user",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/access.json#/UserDetail"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "user",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    }
+  },
+  "access_permissions_permission": {
+    "get": {
+      "operationId": "get_access_permissions_permission",
+      "tags": [
+        "Access"
+      ],
+      "summary": "Get permission",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/access.json#/PermissionDetail"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "permission",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    }
+  },
+  "organizations_organization_members_user": {
+    "get": {
+      "operationId": "get_organizations_organization_members_user",
+      "tags": [
+        "Organization access"
+      ],
+      "summary": "Get user",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/access.json#/UserDetail"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "user",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    }
+  },
+  "organizations_organization_permissions_permission": {
+    "get": {
+      "operationId": "get_organizations_organization_permissions_permission",
+      "tags": [
+        "Organization access"
+      ],
+      "summary": "Get permission",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/access.json#/PermissionDetail"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "permission",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
     }
   }
 }

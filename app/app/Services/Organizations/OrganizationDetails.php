@@ -4,18 +4,23 @@ namespace App\Services\Organizations;
 
 use App\Models\Location\Location;
 use App\Models\User;
+use App\Services\Inventory\InventoryMedia;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class OrganizationDetails
 {
+    public function __construct(private readonly InventoryMedia $media) {}
+
     /** @return array<string, mixed> */
-    public function read(Organization $organization, User $viewer): array
+    public function read(Organization $organization, User $viewer, bool $includeLocations = true): array
     {
         // Global organization administration does not bypass inventory permissions.
-        $canViewLocations = $viewer->hasOrganizationPermission($organization, 'locations.view');
-        $locations = $canViewLocations
-            ? Location::query()->where('organization_id', $organization->id)
-                ->withCount('floors')->orderBy('name')->orderBy('id')
+        $permissions = $viewer->organizationPermissionSet($organization);
+        $canViewLocations = $permissions->allows('locations.view');
+        $canViewFloors = $includeLocations && $canViewLocations && $permissions->allows('floors.view');
+        $locations = $includeLocations && $canViewLocations
+            ? Location::query()->forOrganization($organization)
+                ->when($canViewFloors, fn ($query) => $query->withCount('floors'))->orderBy('name')->orderBy('id')
                 ->paginate(12, ['*'], 'locations_page')->withQueryString()
                 ->through(fn (Location $location) => [
                     'id' => $location->id,
@@ -23,10 +28,13 @@ final class OrganizationDetails
                     'code' => $location->code,
                     'type' => $location->type->value,
                     'icon' => $location->icon,
+                    'image' => $this->media->url($location, 'image'),
                     'isActive' => $location->is_active,
-                    'floorsCount' => $location->floors_count,
+                    'floorsCount' => $canViewFloors ? $location->floors_count : null,
                 ])
             : null;
+
+        $organization->loadCount(['users', 'roles']);
 
         return [
             'organization' => [
@@ -36,8 +44,8 @@ final class OrganizationDetails
                 'displayName' => $organization->translated_name,
                 'description' => $organization->description,
                 'displayDescription' => $organization->translated_description,
-                'usersCount' => $organization->users()->count(),
-                'rolesCount' => $organization->roles()->count(),
+                'usersCount' => $organization->users_count,
+                'rolesCount' => $organization->roles_count,
             ],
             'locations' => $locations,
             'canViewLocations' => $canViewLocations,

@@ -1,4 +1,6 @@
 import type { WorkspaceOrganization } from './workspace';
+import type { FormSchemas } from './form-schema';
+import type { IconPickerCopy } from '@/components/IconPicker.vue';
 
 export type OrganizationRow = WorkspaceOrganization & {
     displayName: string;
@@ -28,8 +30,9 @@ export type OrganizationLocation = {
     code: string;
     type: 'internal' | 'external';
     icon: string | null;
+    image: string | null;
     isActive: boolean;
-    floorsCount: number;
+    floorsCount: number | null;
 };
 
 export type OrganizationCopy = {
@@ -75,4 +78,14 @@ export type OrganizationCopy = {
     active: string;
     not_member: string;
     switch: string;
+};
+
+export type OrganizationDirectoryProps = {
+    organizations: OrganizationPage;
+    filters: { search: string };
+    canCreate: boolean;
+    canEdit: boolean;
+    copy: OrganizationCopy;
+    iconCopy: IconPickerCopy;
+    formSchemas: FormSchemas;
 };

@@ -3,13 +3,18 @@
 namespace App\Models\General;
 
 use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\UnitOfMeasurementTypeResource;
 use App\Onboarding\CatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
@@ -57,9 +62,12 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 40, required: true, props: ['fallback' => 'scale'])]
 #[FormField('color', new Components\Color, labelKey: 'system_settings.fields.color', order: 50, required: true)]
 #[FormField('is_active', new Components\SwitchInput, labelKey: 'system_settings.fields.is_active', order: 60, required: true)]
+#[UseResource(UnitOfMeasurementTypeResource::class)]
+#[SearchableColumns(['name', 'code'])]
+#[SearchableTranslations(['name', 'friendly_name'])]
 class UnitOfMeasurementType extends Model
 {
-    use HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}'];
 
@@ -67,5 +75,11 @@ class UnitOfMeasurementType extends Model
     public function units(): HasMany
     {
         return $this->hasMany(UnitOfMeasurement::class, 'unit_of_measurement_type_id');
+    }
+
+    /** @return HasMany<UnitOfMeasurement, $this> */
+    public function legacyUnits(): HasMany
+    {
+        return $this->hasMany(UnitOfMeasurement::class, 'unit_type', 'code');
     }
 }

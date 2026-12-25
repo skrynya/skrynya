@@ -3,13 +3,21 @@
 namespace App\Models\General;
 
 use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\UnitOfMeasurementResource;
+use App\Models\Items\CustomAttribute;
+use App\Models\Items\Item;
 use App\Onboarding\CatalogStep;
 use App\Services\SystemSettings\UnitTypeOptions;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
@@ -51,9 +59,12 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('short_name', new Components\Input, labelKey: 'system_settings.fields.short_name', order: 20, translatable: true, props: ['maxlength' => 50])]
 #[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 30, props: ['fallback' => 'ruler'])]
 #[FormField('unit_of_measurement_type_id', new Components\Select, labelKey: 'system_settings.fields.unit_type', order: 40, placeholderKey: 'system_settings.select_type', optionsProvider: UnitTypeOptions::class)]
+#[UseResource(UnitOfMeasurementResource::class)]
+#[SearchableColumns(['name', 'short_name', 'unit_type'])]
+#[SearchableTranslations(['name', 'friendly_name', 'short_name'])]
 class UnitOfMeasurement extends Model
 {
-    use HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}'];
 
@@ -68,5 +79,17 @@ class UnitOfMeasurement extends Model
     public function unitType(): BelongsTo
     {
         return $this->belongsTo(UnitOfMeasurementType::class, 'unit_of_measurement_type_id');
+    }
+
+    /** @return HasMany<Item, $this> */
+    public function items(): HasMany
+    {
+        return $this->hasMany(Item::class, 'unit_of_measurement_id');
+    }
+
+    /** @return HasMany<CustomAttribute, $this> */
+    public function customAttributes(): HasMany
+    {
+        return $this->hasMany(CustomAttribute::class, 'unit_of_measurement_id');
     }
 }

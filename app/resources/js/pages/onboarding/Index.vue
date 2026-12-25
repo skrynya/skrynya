@@ -24,6 +24,7 @@ const {
     copy,
     current,
     busy,
+    imagePending,
     flowValid,
     stages,
     activeStep,
@@ -49,7 +50,7 @@ function reloadSetup() {
                 v-model="state.locale"
                 :label="copy.language"
                 compact
-                :disabled="busy || state.logoPending"
+                :disabled="busy || imagePending"
             />
         </template>
         <div
@@ -97,7 +98,7 @@ function reloadSetup() {
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <Button
                     v-if="current > 0"
-                    :disabled="busy || state.logoPending"
+                    :disabled="busy || imagePending"
                     type="button"
                     variant="outline"
                     size="lg"
@@ -106,7 +107,7 @@ function reloadSetup() {
                 >
                 <Button
                     type="submit"
-                    :disabled="busy || state.logoPending"
+                    :disabled="busy || imagePending"
                     size="lg"
                     class="ml-auto h-11 bg-[#172a4d] text-white hover:bg-[#172a4d]/90 dark:bg-[#ffd347] dark:text-[#172a4d] dark:hover:bg-[#ffd347]/90"
                 >

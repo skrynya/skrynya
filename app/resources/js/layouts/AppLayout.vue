@@ -86,6 +86,8 @@ watch(desktop, (value) => {
             </aside>
             <SheetContent
                 side="left"
+                close-icon="arrow-left"
+                :close-label="workspace.copy.close_sidebar"
                 class="theme-workspace w-64 max-w-[85vw] gap-0 bg-white px-4 pt-4 pb-4 lg:hidden dark:bg-gray-800"
             >
                 <SheetTitle class="sr-only">{{

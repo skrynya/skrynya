@@ -83,16 +83,22 @@ it('shows organization summary and locations without duplicating access director
     $outsider = User::factory()->create(['name' => 'Private member']);
     grantOrganizationManagement($viewer, ['view', 'edit']);
     $locationPermission = OrganizationPermission::create(['name' => 'locations.view', 'guard_name' => 'web']);
+    OrganizationPermission::firstOrCreate(['name' => 'roles.view', 'guard_name' => 'web']);
     $writer = app(OrganizationWriter::class);
     $first = $writer->create($viewer, ['name' => 'First workspace']);
     $second = $writer->create($outsider, ['name' => 'Other workspace']);
     $member->organizations()->attach($first);
 
-    $createLocation = function (Organization $organization, string $name, string $code): void {
+    $createLocation = function (Organization $organization, string $name, string $code): Location {
         $location = new Location(['name' => $name, 'code' => $code, 'type' => LocationType::INTERNAL, 'icon' => 'warehouse']);
         $location->forceFill(['organization_id' => $organization->id])->save();
+
+        return $location;
     };
-    $createLocation($first, 'First location', 'first');
+    $location = $createLocation($first, 'First location', 'first');
+    $imagePath = 'inventory/locations/'.$first->id.'/'.$location->id.'/12345678-1234-1234-1234-123456789abc.webp';
+    $location->forceFill(['image' => $imagePath])->save();
+    $imageUrl = route('locations.image', ['organization' => $first->id, 'location' => $location->id, 'field' => 'image', 'v' => substr(hash('sha256', $imagePath), 0, 12)], absolute: false);
     $createLocation($second, 'Other location', 'other');
 
     $this->actingAs($viewer)->get(route('organizations.show', $first))->assertOk()->assertInertia(fn (Assert $page) => $page
@@ -106,7 +112,11 @@ it('shows organization summary and locations without duplicating access director
         ->missing('roles')
         ->where('canViewLocations', true)
         ->has('locations.data', 1)
-        ->where('locations.data.0.name', 'First location'));
+        ->where('locations.data.0.name', 'First location')
+        ->where('locations.data.0.image', $imageUrl));
+
+    $this->get(route('organizations.show', $first).'?tab=roles')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('tab', 'roles')->where('locations', null)->where('canViewLocations', true));
 
     $this->get(route('organizations.show', $second))->assertInertia(fn (Assert $page) => $page
         ->where('organization.id', $second->id)

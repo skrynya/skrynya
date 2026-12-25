@@ -7,6 +7,7 @@ import TranslatedFormTabs from './TranslatedFormTabs.vue';
 import {
     validFormSchema,
     schemaValues,
+    schemaFormGroups,
     schemaTranslations,
     schemaFormPayload,
     schemaFieldErrorKey,
@@ -44,6 +45,7 @@ const props = withDefaults(
         iconCopy?: IconPickerCopy | null;
         logoCopy?: LogoPickerLabels | null;
         accentFallback?: string | null;
+        mediaPreviews?: Record<string, string | null>;
     }>(),
     {
         idPrefix: 'schema',
@@ -69,6 +71,9 @@ const valid = computed(() =>
         icons: !!props.iconCopy,
         logos: !!props.logoCopy,
     }),
+);
+const groups = computed(() =>
+    schemaFormGroups(props.schema, props.payloadMode),
 );
 const errors = computed(() => form.errors as Record<string, string>);
 const otherErrors = computed(() =>
@@ -146,23 +151,27 @@ function submit() {
             v-if="open && schema"
             v-model:translations="form.translations"
             :fields="translationFields"
+            :groups="groups"
             :errors="errors"
             :disabled="busy"
         >
-            <SchemaFieldRenderer
-                v-for="field in schema.fields"
-                :key="field.key"
-                :id="idPrefix + '-' + field.key.replaceAll('_', '-')"
-                :field="field"
-                :model-value="form.values[field.key] ?? null"
-                :error="errors[schemaFieldErrorKey(field.key, payloadMode)]"
-                :icon-copy="iconCopy"
-                :logo-copy="logoCopy"
-                :accent-fallback="accentFallback"
-                :disabled="form.processing"
-                @update:model-value="form.values[field.key] = $event"
-                @processing="processing(field.key, $event)"
-            />
+            <template #default="{ group }">
+                <SchemaFieldRenderer
+                    v-for="field in group.fields"
+                    :key="field.key"
+                    :id="idPrefix + '-' + field.key.replaceAll('_', '-')"
+                    :field="field"
+                    :model-value="form.values[field.key] ?? null"
+                    :error="errors[schemaFieldErrorKey(field.key, payloadMode)]"
+                    :icon-copy="iconCopy"
+                    :logo-copy="logoCopy"
+                    :accent-fallback="accentFallback"
+                    :media-preview="mediaPreviews?.[field.key]"
+                    :disabled="form.processing"
+                    @update:model-value="form.values[field.key] = $event"
+                    @processing="processing(field.key, $event)"
+                />
+            </template>
         </TranslatedFormTabs>
         <p v-if="!valid" class="text-sm text-destructive" role="alert">
             {{ __('system_settings.unsupported_component') }}

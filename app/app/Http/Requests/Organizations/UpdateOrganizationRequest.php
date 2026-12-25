@@ -18,6 +18,11 @@ final class UpdateOrganizationRequest extends FormRequest
     /** @return array<string, list<string|OrganizationLogoRule>> */
     public function rules(): array
     {
-        return OrganizationFields::rules();
+        $rules = OrganizationFields::rules();
+        if ($this->routeIs('api.v1.*') && $this->isMethod('PATCH')) {
+            array_unshift($rules['name'], 'sometimes');
+        }
+
+        return $rules;
     }
 }

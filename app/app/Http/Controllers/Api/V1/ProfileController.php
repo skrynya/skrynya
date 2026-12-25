@@ -16,7 +16,7 @@ final class ProfileController
 {
     public function show(Request $request, LocaleService $locales): JsonResponse
     {
-        return response()->json($this->present($this->user($request), $locales));
+        return response()->json(['data' => $this->present($this->user($request), $locales)]);
     }
 
     public function update(ProfileUpdateRequest $request, LocaleService $locales): JsonResponse
@@ -28,7 +28,7 @@ final class ProfileController
         }
         $user->save();
 
-        return response()->json($this->present($user, $locales));
+        return response()->json(['data' => $this->present($user, $locales)]);
     }
 
     public function locale(Request $request, LocaleService $locales): JsonResponse
@@ -37,7 +37,7 @@ final class ProfileController
         $user = $this->user($request);
         $user->setExtraKey('locale', $data['locale'])->save();
 
-        return response()->json($this->present($user, $locales));
+        return response()->json(['data' => $this->present($user, $locales)]);
     }
 
     public function password(PasswordUpdateRequest $request): Response
@@ -64,6 +64,6 @@ final class ProfileController
     {
         return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email,
             'email_verified' => $user->hasVerifiedEmail(), 'locale' => $locales->resolve($user->getExtraKey('locale')),
-            'available_locales' => $locales->available(), 'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication()];
+            'two_factor_enabled' => $user->hasEnabledTwoFactorAuthentication()];
     }
 }

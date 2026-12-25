@@ -9,9 +9,10 @@
         "maximum": 9007199254740991
       },
       "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
+        "type": "string"
+      },
+      "translated_name": {
+        "type": "string"
       },
       "icon": {
         "type": [
@@ -23,24 +24,25 @@
         "type": [
           "string",
           "null"
-        ]
+        ],
+        "description": "Authenticated server-relative image URL."
       },
-      "accentColor": {
+      "accent_color": {
         "type": [
           "string",
           "null"
-        ],
-        "pattern": "^#[0-9a-fA-F]{6}$"
+        ]
       }
     },
-    "additionalProperties": false,
     "required": [
       "id",
       "name",
+      "translated_name",
       "icon",
       "logo",
-      "accentColor"
-    ]
+      "accent_color"
+    ],
+    "additionalProperties": false
   },
   "Organization": {
     "type": "object",
@@ -52,9 +54,10 @@
         "maximum": 9007199254740991
       },
       "name": {
-        "type": "string",
-        "maxLength": 255,
-        "minLength": 1
+        "type": "string"
+      },
+      "translated_name": {
+        "type": "string"
       },
       "icon": {
         "type": [
@@ -66,17 +69,14 @@
         "type": [
           "string",
           "null"
-        ]
+        ],
+        "description": "Authenticated server-relative image URL."
       },
-      "accentColor": {
+      "accent_color": {
         "type": [
           "string",
           "null"
-        ],
-        "pattern": "^#[0-9a-fA-F]{6}$"
-      },
-      "displayName": {
-        "type": "string"
+        ]
       },
       "description": {
         "type": [
@@ -84,32 +84,32 @@
           "null"
         ]
       },
-      "displayDescription": {
+      "translated_description": {
         "type": [
           "string",
           "null"
         ]
       },
-      "qrLogo": {
+      "qr_logo": {
         "type": [
           "string",
           "null"
-        ]
-      },
-      "usersCount": {
-        "type": "integer",
-        "minimum": 0
-      },
-      "rolesCount": {
-        "type": "integer",
-        "minimum": 0
+        ],
+        "description": "Authenticated server-relative image URL."
       }
     },
-    "additionalProperties": true,
     "required": [
       "id",
-      "name"
-    ]
+      "name",
+      "translated_name",
+      "icon",
+      "logo",
+      "accent_color",
+      "description",
+      "translated_description",
+      "qr_logo"
+    ],
+    "additionalProperties": false
   },
   "OrganizationWrite": {
     "type": "object",
@@ -161,111 +161,69 @@
       "name"
     ]
   },
-  "Location": {
+  "OrganizationPatch": {
     "type": "object",
     "properties": {
-      "id": {
-        "type": "integer",
-        "format": "int64",
-        "minimum": 1,
-        "maximum": 9007199254740991
-      },
       "name": {
         "type": "string",
         "maxLength": 255,
         "minLength": 1
       },
-      "code": {
+      "description": {
         "type": [
           "string",
           "null"
-        ]
-      },
-      "type": {
-        "type": "string"
+        ],
+        "maxLength": 2000
       },
       "icon": {
         "type": [
           "string",
           "null"
-        ]
+        ],
+        "maxLength": 128,
+        "pattern": "^[a-z0-9][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?$"
       },
-      "isActive": {
-        "type": "boolean"
+      "accent_color": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
       },
-      "floorsCount": {
-        "type": "integer",
-        "minimum": 0
+      "logo": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 174800
+      },
+      "qr_logo": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 174800
       }
     },
-    "additionalProperties": true,
-    "required": [
-      "id",
-      "name"
-    ]
+    "required": [],
+    "additionalProperties": false
   },
-  "OrganizationList": {
+  "OrganizationListCapabilities": {
     "type": "object",
     "properties": {
-      "organizations": {
-        "allOf": [
-          {
-            "$ref": "../schemas/common.json#/Page"
-          },
-          {
-            "type": "object",
-            "properties": {
-              "data": {
-                "type": "array",
-                "items": {
-                  "$ref": "../schemas/organizations.json#/Organization"
-                }
-              }
-            }
-          }
-        ]
-      },
       "canCreate": {
         "type": "boolean"
       }
     },
-    "additionalProperties": false,
     "required": [
-      "organizations",
       "canCreate"
-    ]
+    ],
+    "additionalProperties": false
   },
-  "OrganizationDetail": {
+  "OrganizationDetailCapabilities": {
     "type": "object",
     "properties": {
-      "organization": {
-        "$ref": "../schemas/organizations.json#/Organization"
-      },
-      "locations": {
-        "anyOf": [
-          {
-            "type": "null"
-          },
-          {
-            "allOf": [
-              {
-                "$ref": "../schemas/common.json#/Page"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "data": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "../schemas/organizations.json#/Location"
-                    }
-                  }
-                }
-              }
-            ]
-          }
-        ]
-      },
       "canViewLocations": {
         "type": "boolean"
       },
@@ -276,78 +234,169 @@
         "type": "boolean"
       }
     },
-    "additionalProperties": false,
     "required": [
-      "organization",
-      "locations",
       "canViewLocations",
       "canEdit",
       "canManageAccess"
-    ]
+    ],
+    "additionalProperties": false
+  },
+  "OrganizationList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "organizations.json#/OrganizationSummary"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "organizations.json#/OrganizationListCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "MembershipList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "organizations.json#/OrganizationSummary"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      }
+    },
+    "required": [
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
+  },
+  "OrganizationDetail": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "organizations.json#/Organization"
+      },
+      "capabilities": {
+        "$ref": "organizations.json#/OrganizationDetailCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
   },
   "Workspace": {
     "type": "object",
-    "required": [
-      "organizations",
-      "activeOrganizationId",
-      "permissions",
-      "accent",
-      "version"
-    ],
     "properties": {
-      "organizations": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "active_organization_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "accent": {
+            "type": "object",
+            "properties": {
+              "global": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "effective": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "global",
+              "effective"
+            ],
+            "additionalProperties": false
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active_organization_id",
+          "accent",
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "EffectivePermissions": {
+    "type": "object",
+    "properties": {
+      "data": {
         "type": "array",
         "items": {
-          "$ref": "../schemas/organizations.json#/OrganizationSummary"
-        }
-      },
-      "activeOrganizationId": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "maximum": 9007199254740991
-      },
-      "permissions": {
-        "type": "object",
-        "properties": {
-          "global": {
-            "type": "array",
-            "items": {
-              "type": "string"
+          "type": "object",
+          "properties": {
+            "scope": {
+              "type": "string",
+              "enum": [
+                "global",
+                "organization"
+              ]
+            },
+            "organization_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "permissions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
-          "organization": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
+          "required": [
+            "scope",
+            "organization_id",
+            "permissions"
+          ],
+          "additionalProperties": false
         }
-      },
-      "accent": {
-        "type": "object",
-        "properties": {
-          "global": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "effective": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        }
-      },
-      "version": {
-        "type": [
-          "string",
-          "null"
-        ]
       }
-    }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
   }
 }

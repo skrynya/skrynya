@@ -33,6 +33,8 @@ return [
     'organization' => 'Organization',
     'organization_icon' => 'Organization icon',
     'organization_logo' => 'Organization logo',
+    'organization_qr_logo' => 'QR code logo',
+    'qr_logo_hint' => 'Optional separate logo for the center of QR codes. PNG, JPEG or WebP; resized to at most 512 × 512.',
     'icon_picker' => [
         'choose' => 'Choose icon',
         'search' => 'Search icons',
@@ -40,6 +42,7 @@ return [
         'clear' => 'No icon',
         'custom' => 'Use icon',
         'sources' => 'Icon libraries:',
+        'help' => 'Icon help',
         'default_library' => 'Lucide is the default',
         'hint' => 'Use a built-in name or a library-prefixed icon identifier.',
     ],

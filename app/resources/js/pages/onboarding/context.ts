@@ -14,7 +14,9 @@ export type OnboardingState = {
     organization: string;
     organizationIcon: string;
     organizationLogo: string;
+    organizationQrLogo: string;
     logoPending: boolean;
+    qrLogoPending: boolean;
     selectedCountries: string[];
     selectedCurrencies: string[];
     catalogSelections: Record<string, string[]>;

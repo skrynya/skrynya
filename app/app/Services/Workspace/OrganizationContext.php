@@ -24,6 +24,10 @@ final class OrganizationContext
         $organization = $memberships->first(fn (Organization $organization) => $organization->id === $selected)
             ?? $memberships->first();
 
+        if ($organization?->id !== $selected || $organization === null) {
+            $request->session()->forget(LocationContext::SESSION_KEY);
+        }
+
         if ($organization === null) {
             $request->session()->forget(self::SESSION_KEY);
         } else {
@@ -37,6 +41,9 @@ final class OrganizationContext
     {
         // The active organization never grants membership or permissions.
         $organization = $user->organizations()->whereKey($id)->firstOrFail();
+        if ($request->session()->get(self::SESSION_KEY) !== $organization->id) {
+            $request->session()->forget(LocationContext::SESSION_KEY);
+        }
         $request->session()->put(self::SESSION_KEY, $organization->id);
     }
 }

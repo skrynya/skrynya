@@ -7,6 +7,10 @@ const en = { locale: 'en', key: 'name', label: 'Name', max: 100 };
 const uk = { locale: 'uk', key: 'name', label: 'Назва', max: 100 };
 
 function setup(initialErrors: Record<string, string> = {}) {
+    const groups = ref([
+        { key: 'general', errorKeys: ['name', 'values.name'] },
+        { key: 'appearance', errorKeys: ['values.image', 'values.icon'] },
+    ]);
     const scope = effectScope();
     const fields = ref<TranslationField[]>([
         en,
@@ -26,6 +30,7 @@ function setup(initialErrors: Record<string, string> = {}) {
     const tabs = scope.run(() =>
         useTranslatedFormTabs({
             fields,
+            groups,
             errors,
             translations,
             currentLocale,
@@ -66,9 +71,32 @@ describe('translated form tabs', () => {
         expect(tabs.otherInvalidLanguages.value).toEqual(['Українська']);
         errors.value = { name: 'required', 'translations.uk.name': 'invalid' };
         await nextTick();
-        expect(tabs.active.value).toBe('main');
+        expect(tabs.active.value).toBe('group:general');
         expect(tabs.mainErrors.value).toEqual(['name']);
         expect(tabs.translationErrors.value).toEqual(['translations.uk.name']);
+        scope.stop();
+    });
+
+    it('opens the invalid field group and retains counts for other tabs', async () => {
+        const { scope, tabs, errors, fields } = setup();
+        errors.value = {
+            'values.image': 'invalid',
+            'values.icon': 'required',
+            'translations.uk.name': 'invalid',
+        };
+        await nextTick();
+        expect(tabs.active.value).toBe('group:appearance');
+        expect(tabs.tabErrors.value['group:appearance']).toEqual([
+            'values.image',
+            'values.icon',
+        ]);
+        expect(tabs.translationErrors.value).toEqual(['translations.uk.name']);
+        fields.value = [];
+        await nextTick();
+        expect(tabs.active.value).toBe('group:appearance');
+        errors.value = { 'values.name': 'required', 'values.image': 'invalid' };
+        await nextTick();
+        expect(tabs.active.value).toBe('group:general');
         scope.stop();
     });
 
@@ -82,7 +110,7 @@ describe('translated form tabs', () => {
         expect(tabs.locale.value).toBe('en');
         fields.value = [];
         await nextTick();
-        expect(tabs.active.value).toBe('main');
+        expect(tabs.active.value).toBe('group:general');
         expect(tabs.locale.value).toBe('');
         scope.stop();
     });

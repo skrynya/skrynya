@@ -19,3 +19,7 @@ require __DIR__.'/access.php';
 require __DIR__.'/system-settings.php';
 
 require __DIR__.'/background-tasks.php';
+
+require __DIR__.'/locations.php';
+
+require __DIR__.'/floors.php';

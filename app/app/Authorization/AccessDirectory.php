@@ -6,7 +6,6 @@ use App\Forms\Attributes\DeleteConfirmation;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Skrynya\Laravel\Organizations\Models\OrganizationRole;
 use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 
@@ -36,15 +35,15 @@ final class AccessDirectory
      * @param  'users'|'roles'|'permissions'  $kind
      * @return array<string, mixed>
      */
-    public function read(AccessScope $scope, string $kind, string $search, bool $withPresentation = false): array
+    public function read(AccessScope $scope, string $kind, string $search, bool $withPresentation = false, bool $paginatePermissions = false): array
     {
         $permissionScope = $scope->organization ? PermissionScope::Organization : PermissionScope::Global;
         $display = fn (string $name): array => $withPresentation
             ? ['presentation' => $this->presentation->for($name, $permissionScope)]
             : [];
-        $permissions = $scope->permissions()->orderBy('name')->get(['id', 'name']);
-        $roles = $scope->roles()->with('permissions:id,name,guard_name')->orderBy('name')->get();
-        $roleOptions = $roles->map(fn ($role) => [
+        $permissions = $kind !== 'permissions' ? $scope->permissions()->orderBy('name')->get(['id', 'name']) : collect();
+        $roles = $kind !== 'roles' ? $scope->roles()->with('permissions:id,name,guard_name')->orderBy('name')->get() : collect();
+        $roleOptions = ($kind === 'users' ? $roles : collect())->map(fn ($role) => [
             'id' => $role->id,
             'name' => (string) $role->getAttribute('name'),
             'assignable' => ! $scope->protectedRole($role) && $scope->canGrant($role->permissions->pluck('name')->all()),
@@ -56,8 +55,8 @@ final class AccessDirectory
             ...$display((string) $permission->name),
         ])->all();
         $base = match ($kind) {
-            'users' => $scope->users(),
-            'roles' => $scope->roles(),
+            'users' => $scope->users()->select(['id', 'name', 'email', 'email_verified_at']),
+            'roles' => $scope->roles()->with('permissions:id,name,guard_name'),
             'permissions' => $scope->permissions(),
         };
         $query = $base->when($search !== '', fn ($query) => $query->where(function ($query) use ($scope, $kind, $search) {
@@ -67,36 +66,35 @@ final class AccessDirectory
             }
         }))->orderBy('name')->orderBy('id');
 
-        if ($kind === 'permissions') {
+        if ($kind === 'permissions' && ! $paginatePermissions) {
             $records = $query->get();
             $page = new LengthAwarePaginator($records, $records->count(), max(1, $records->count()), 1, ['path' => request()->url()]);
         } else {
             $page = $query->paginate(20)->withQueryString();
         }
 
-        $page->through(function ($row) use ($scope, $roles, $display) {
+        $grants = $kind === 'permissions' ? null : new AccessReadGrants($scope, $roles, $permissions,
+            $kind === 'users' ? $page->getCollection()->modelKeys() : [],
+            $kind === 'roles' ? $page->getCollection()->modelKeys() : []);
+
+        $page->through(function ($row) use ($scope, $roles, $display, $grants) {
             if ($row instanceof User) {
-                $roleIds = $scope->roleIds($row);
+                $roleIds = $grants->roleIds($row);
 
                 return [
                     'id' => $row->id, 'name' => (string) $row->getAttribute('name'),
                     'email' => $scope->organization ? null : $row->email,
                     'verified' => $row->hasVerifiedEmail(),
                     'roles' => $roles->whereIn('id', $roleIds)->pluck('name')->values()->all(),
-                    'roleIds' => $roleIds, 'permissionIds' => $scope->permissionIds($row),
-                    'editable' => $scope->canEditUser($row),
+                    'roleIds' => $roleIds, 'permissionIds' => $grants->permissionIds($row),
+                    'editable' => $grants->canEditUser($row),
                 ];
             }
             if ($row instanceof Role || $row instanceof OrganizationRole) {
-                $role = $roles->firstWhere('id', $row->id);
-                abort_unless($role !== null, 404);
-                $usersCount = $scope->organization
-                    ? DB::table('organization_role_user')->where('organization_role_id', $row->id)->count()
-                    : DB::table('model_has_roles')->where('role_id', $row->id)->count();
-
+                $usersCount = $grants->usersCount($row);
                 $protected = $scope->protectedRole($row);
-                $editable = $scope->canEditRole($row);
-                $rolePermissions = $protected ? $role->permissions->where('guard_name', 'web') : $role->permissions;
+                $editable = $grants->canEditRole($row);
+                $rolePermissions = $protected ? $row->permissions->where('guard_name', 'web') : $row->permissions;
 
                 return [
                     'id' => $row->id, 'name' => (string) $row->getAttribute('name'),

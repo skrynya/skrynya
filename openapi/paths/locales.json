@@ -1,0 +1,40 @@
+{
+  "locales": {
+    "get": {
+      "operationId": "list_locales",
+      "tags": [
+        "Localization"
+      ],
+      "summary": "List configured application locales",
+      "description": "Public locale catalog for language selection before authentication.",
+      "security": [],
+      "responses": {
+        "200": {
+          "description": "Available locales",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "../schemas/common.json#/Locale"
+                    }
+                  }
+                },
+                "required": [
+                  "data"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}

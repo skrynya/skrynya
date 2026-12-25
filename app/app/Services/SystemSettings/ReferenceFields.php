@@ -91,6 +91,11 @@ final readonly class ReferenceFields
             $values['unit_of_measurement_type_id'] = $row->unit_of_measurement_type_id === null ? null : (string) $row->unit_of_measurement_type_id;
         }
 
+        return ['values' => $values, 'translations' => $this->translationValues($section, $row)];
+    }
+
+    public function translationValues(SystemSettingsSection $section, Model $row): array
+    {
         $translations = [];
         if ($row instanceof Country || $row instanceof Currency || $row instanceof UnitOfMeasurementType || $row instanceof UnitOfMeasurement) {
             foreach ($this->locales->codes() as $locale) {
@@ -101,7 +106,7 @@ final readonly class ReferenceFields
             }
         }
 
-        return ['values' => $values, 'translations' => $translations];
+        return $translations;
     }
 
     /** @param array<string, mixed> $input
@@ -112,7 +117,7 @@ final readonly class ReferenceFields
         $definitions = $this->writeDefinitions($section);
         $canSelect = $section === SystemSettingsSection::Units && $canSelectUnitType;
         $keys = [...array_keys($definitions), ...($canSelect ? ['unit_of_measurement_type_id'] : [])];
-        $rules = ['values' => ['required', 'array:'.implode(',', $keys)]];
+        $rules = ['values' => [$row->exists ? 'present' : 'required', 'array:'.implode(',', $keys)]];
         foreach ($definitions as $key => $definition) {
             $rules['values.'.$key] = $definition['type'] === 'boolean'
                 ? ['sometimes', 'boolean']

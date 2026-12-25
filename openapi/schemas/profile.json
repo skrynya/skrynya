@@ -24,12 +24,6 @@
       "locale": {
         "type": "string"
       },
-      "available_locales": {
-        "type": "array",
-        "items": {
-          "$ref": "../schemas/common.json#/Locale"
-        }
-      },
       "two_factor_enabled": {
         "type": "boolean"
       }
@@ -41,7 +35,6 @@
       "email",
       "email_verified",
       "locale",
-      "available_locales",
       "two_factor_enabled"
     ]
   },
@@ -60,10 +53,7 @@
       }
     },
     "additionalProperties": false,
-    "required": [
-      "name",
-      "email"
-    ]
+    "required": []
   },
   "LocaleChange": {
     "type": "object",
@@ -105,5 +95,17 @@
       "password",
       "password_confirmation"
     ]
+  },
+  "ProfileResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "profile.json#/Profile"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
   }
 }

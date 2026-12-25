@@ -7,6 +7,6 @@ Route::middleware(['auth', 'verified'])->prefix('background-tasks')->name('backg
     Route::get('/', BackgroundTaskController::class)->name('index');
 
     Route::middleware('throttle:60,1')->prefix('data')->group(function (): void {
-        require __DIR__.'/background-task-endpoints.php';
+        (require __DIR__.'/background-task-endpoints.php')();
     });
 });

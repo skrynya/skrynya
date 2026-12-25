@@ -23,20 +23,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -49,12 +40,10 @@
           }
         },
         {
-          "name": "page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
         }
       ]
     },
@@ -66,11 +55,11 @@
       "summary": "Create organization",
       "responses": {
         "201": {
-          "description": "Success",
+          "description": "Created",
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/organizations.json#/OrganizationSummary"
+                "$ref": "../schemas/organizations.json#/OrganizationDetail"
               }
             }
           }
@@ -81,20 +70,14 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
         "409": {
           "$ref": "../responses/errors.json#/409"
         },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "requestBody": {
@@ -122,19 +105,48 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "data": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "../schemas/organizations.json#/OrganizationSummary"
-                    }
-                  }
-                },
-                "additionalProperties": false,
-                "required": [
-                  "data"
-                ]
+                "$ref": "../schemas/organizations.json#/MembershipList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ]
+    }
+  },
+  "organizations_organization": {
+    "get": {
+      "operationId": "get_organizations_organization",
+      "tags": [
+        "Organizations"
+      ],
+      "summary": "Get organization details",
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/organizations.json#/OrganizationDetail"
               }
             }
           }
@@ -148,28 +160,30 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
-      }
-    }
-  },
-  "organizations_organization": {
-    "get": {
-      "operationId": "get_organizations_organization",
+      },
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ]
+    },
+    "patch": {
+      "operationId": "patch_organizations_organization",
       "tags": [
         "Organizations"
       ],
-      "summary": "Organization details",
+      "summary": "Update organization",
       "responses": {
         "200": {
           "description": "Success",
@@ -196,72 +210,8 @@
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
-        }
-      },
-      "parameters": [
-        {
-          "name": "organization",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          }
-        },
-        {
-          "name": "locations_page",
-          "in": "query",
-          "schema": {
-            "type": "integer",
-            "minimum": 1
-          }
-        }
-      ]
-    },
-    "put": {
-      "operationId": "put_organizations_organization",
-      "tags": [
-        "Organizations"
-      ],
-      "summary": "Update organization",
-      "responses": {
-        "200": {
-          "description": "Success",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "../schemas/organizations.json#/OrganizationSummary"
-              }
-            }
-          }
-        },
-        "401": {
-          "$ref": "../responses/errors.json#/401"
-        },
-        "403": {
-          "$ref": "../responses/errors.json#/403"
-        },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [
@@ -282,70 +232,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "../schemas/organizations.json#/OrganizationWrite"
-            }
-          }
-        }
-      }
-    },
-    "patch": {
-      "operationId": "patch_organizations_organization",
-      "tags": [
-        "Organizations"
-      ],
-      "summary": "Update organization",
-      "responses": {
-        "200": {
-          "description": "Success",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "../schemas/organizations.json#/OrganizationSummary"
-              }
-            }
-          }
-        },
-        "401": {
-          "$ref": "../responses/errors.json#/401"
-        },
-        "403": {
-          "$ref": "../responses/errors.json#/403"
-        },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
-        }
-      },
-      "parameters": [
-        {
-          "name": "organization",
-          "in": "path",
-          "required": true,
-          "schema": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 1,
-            "maximum": 9007199254740991
-          }
-        }
-      ],
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "../schemas/organizations.json#/OrganizationWrite"
+              "$ref": "../schemas/organizations.json#/OrganizationPatch"
             }
           }
         }
@@ -392,17 +279,131 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "organization_media": {
+    "get": {
+      "operationId": "get_organization_media",
+      "tags": [
+        "Organizations"
+      ],
+      "summary": "Download organization image",
+      "responses": {
+        "200": {
+          "description": "PNG image",
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "field",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "logo",
+              "qr_logo"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "me_permissions": {
+    "get": {
+      "operationId": "get_me_permissions",
+      "tags": [
+        "Organizations"
+      ],
+      "summary": "List my effective permissions",
+      "description": "The mobile client stores its selected organization locally. If organization_id is provided, membership is required; no browser session is used.",
+      "parameters": [
+        {
+          "name": "scope",
+          "in": "query",
+          "description": "Omit to include global and all organization scopes.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "global",
+              "organization"
+            ]
+          }
+        },
+        {
+          "name": "organization_id",
+          "in": "query",
+          "description": "Restrict organization permissions to this membership; cannot be combined with scope=global.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/organizations.json#/EffectivePermissions"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
         },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       }
     }

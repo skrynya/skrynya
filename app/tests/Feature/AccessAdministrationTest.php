@@ -229,7 +229,7 @@ it('allows the holder of the global administrator role to maintain it without un
 
     app('auth')->forgetGuards();
     $this->withToken($admin->createToken('mobile', ['mobile'], now()->addHour())->plainTextToken)
-        ->patchJson('http://api.skrynya.test/api/v1'.$url, ['name' => 'administrator', 'permission_ids' => array_values($ids)])->assertNoContent();
+        ->patchJson('http://api.skrynya.test/api/v1/roles/'.$administrator->id, ['name' => 'administrator', 'permission_ids' => array_values($ids)])->assertNoContent();
     expect($admin->hasGlobalPermission('backups.view'))->toBeFalse()
         ->and($admin->hasGlobalPermission('roles.edit'))->toBeTrue();
 });

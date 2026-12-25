@@ -1,0 +1,434 @@
+{
+  "LocationWrite": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "code": {
+        "type": "string",
+        "maxLength": 50
+      },
+      "type": {
+        "enum": [
+          "internal",
+          "external"
+        ]
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Data URI (PNG/JPEG/WebP), null removes the image; keep preserves the existing image on update."
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Data URI (PNG/JPEG/WebP), null removes the image; keep preserves the existing image on update."
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "name",
+      "code",
+      "type",
+      "icon",
+      "is_active"
+    ],
+    "additionalProperties": false
+  },
+  "LocationPatch": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "code": {
+        "type": "string",
+        "maxLength": 50
+      },
+      "type": {
+        "enum": [
+          "internal",
+          "external"
+        ]
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Data URI (PNG/JPEG/WebP), null removes the image; keep preserves the existing image on update."
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Data URI (PNG/JPEG/WebP), null removes the image; keep preserves the existing image on update."
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "Location": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "translated_name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "internal",
+          "external"
+        ]
+      },
+      "icon": {
+        "type": "string"
+      },
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "organization_id",
+      "name",
+      "translated_name",
+      "code",
+      "type",
+      "icon",
+      "location",
+      "is_active",
+      "image",
+      "image_header"
+    ],
+    "additionalProperties": false
+  },
+  "LocationDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "translated_name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "internal",
+          "external"
+        ]
+      },
+      "icon": {
+        "type": "string"
+      },
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "translated_description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "created_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "id",
+      "organization_id",
+      "name",
+      "translated_name",
+      "code",
+      "type",
+      "icon",
+      "location",
+      "is_active",
+      "image",
+      "image_header",
+      "description",
+      "translated_description",
+      "translations",
+      "created_at",
+      "updated_at"
+    ],
+    "additionalProperties": false
+  },
+  "Capabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canDelete": {
+        "type": "boolean"
+      },
+      "canViewFloors": {
+        "type": "boolean"
+      },
+      "canViewRooms": {
+        "type": "boolean"
+      },
+      "canCreateFloor": {
+        "type": "boolean"
+      },
+      "canViewEquipments": {
+        "type": "boolean"
+      },
+      "canViewContainers": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canDelete",
+      "canViewFloors",
+      "canViewRooms",
+      "canCreateFloor",
+      "canViewEquipments",
+      "canViewContainers"
+    ],
+    "additionalProperties": false
+  },
+  "LocationList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "locations.json#/Location"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "locations.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "LocationResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "locations.json#/LocationDetail"
+      },
+      "capabilities": {
+        "$ref": "locations.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  }
+}

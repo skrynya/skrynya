@@ -8,13 +8,7 @@ import SwitchField from '@/components/forms/SwitchField.vue';
 import ColorField from '@/components/forms/ColorField.vue';
 import AccentColorField from '@/components/forms/AccentColorField.vue';
 import LogoPicker from '@/components/LogoPicker.vue';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import SchemaSelectField from './SchemaSelectField.vue';
 import type {
     SchemaField,
     SchemaValue,
@@ -30,6 +24,7 @@ const props = defineProps<{
     iconCopy?: IconPickerCopy | null;
     logoCopy?: LogoPickerLabels | null;
     accentFallback?: string | null;
+    mediaPreview?: string | null;
 }>();
 const value = defineModel<SchemaValue>({ required: true });
 defineEmits<{ processing: [pending: boolean] }>();
@@ -78,38 +73,15 @@ const fallback = computed(() =>
             :disabled="locked"
             @update:model-value="value = $event"
         />
-        <FormField
+        <SchemaSelectField
             v-else-if="field.component === 'select'"
             :id="id"
-            :label="field.label"
+            :field="field"
+            :model-value="value"
             :error="error"
-        >
-            <Select
-                :model-value="String(value ?? '')"
-                :disabled="locked"
-                @update:model-value="value = String($event)"
-            >
-                <SelectTrigger
-                    :id="id"
-                    class="w-full"
-                    :aria-invalid="!!error"
-                    :aria-describedby="error ? id + '-error' : undefined"
-                >
-                    <SelectValue
-                        :placeholder="field.placeholder ?? undefined"
-                    />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem
-                        v-for="option in field.options"
-                        :key="option.value"
-                        :value="String(option.value)"
-                        :disabled="option.disabled"
-                        >{{ option.label }}</SelectItem
-                    >
-                </SelectContent>
-            </Select>
-        </FormField>
+            :disabled="locked"
+            @update:model-value="value = $event"
+        />
         <FormField
             v-else-if="field.component === 'textarea'"
             :id="id"
@@ -158,6 +130,24 @@ const fallback = computed(() =>
                 :remove="logoCopy.remove"
                 :invalid="logoCopy.invalid"
                 :hint="field.description ?? ''"
+                :current-preview="mediaPreview"
+                :max-dimension="
+                    typeof configuration.maxDimension === 'number'
+                        ? configuration.maxDimension
+                        : undefined
+                "
+                :max-bytes="
+                    typeof configuration.maxBytes === 'number'
+                        ? configuration.maxBytes
+                        : undefined
+                "
+                :wide="configuration.wide === true"
+                :crop="configuration.crop !== false"
+                :crop-aspect-ratio="
+                    typeof configuration.cropAspectRatio === 'number'
+                        ? configuration.cropAspectRatio
+                        : undefined
+                "
                 :preview-label="field.label"
                 :disabled="locked"
                 @update:model-value="value = $event"
@@ -175,11 +165,29 @@ const fallback = computed(() =>
             @update:model-value="value = $event"
         />
         <InputField
-            v-else-if="field.component === 'input'"
+            v-else-if="
+                field.component === 'input' || field.component === 'number'
+            "
             :id="id"
             :label="field.label"
             :error="error"
             :model-value="String(value ?? '')"
+            :type="field.component === 'number' ? 'number' : 'text'"
+            :min="
+                typeof configuration.min === 'number'
+                    ? configuration.min
+                    : undefined
+            "
+            :max="
+                typeof configuration.max === 'number'
+                    ? configuration.max
+                    : undefined
+            "
+            :step="
+                typeof configuration.step === 'number'
+                    ? configuration.step
+                    : undefined
+            "
             :maxlength="maximum"
             :required="field.required"
             :disabled="locked"

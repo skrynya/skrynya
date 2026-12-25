@@ -48,6 +48,10 @@ return [
         'icons' => 'Іконки',
     ],
     'ui' => [
+        'location' => 'Локація',
+        'locations' => 'Локації',
+        'switch_location' => 'Змінити локацію',
+        'all_locations' => 'Усі локації',
         'settings_title' => 'Налаштування акаунту',
         'settings_description' => 'Керуйте профілем, безпекою та зовнішнім виглядом.',
         'settings' => 'Налаштування',

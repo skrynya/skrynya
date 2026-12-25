@@ -44,6 +44,7 @@ export function supportsSchemaField(
     if (field.component === 'logo-picker') return context.logos === true;
     return [
         'input',
+        'number',
         'textarea',
         'icon-picker',
         'switch',

@@ -126,6 +126,7 @@ export const stepRegistry: Readonly<Record<string, StepDefinition>> = {
             locale: state.locale,
             icon: state.organizationIcon || null,
             logo: state.organizationLogo || null,
+            qr_logo: state.organizationQrLogo || null,
         }),
         reviewRows: (state, copy, _preview, locales) => [
             {
@@ -147,6 +148,16 @@ export const stepRegistry: Readonly<Record<string, StepDefinition>> = {
                           label: copy.organization_logo,
                           value: copy.logo_selected,
                           image: state.organizationLogo,
+                      },
+                  ]
+                : []),
+            ...(state.organizationQrLogo
+                ? [
+                      {
+                          key: 'organization-qr-logo',
+                          label: copy.organization_qr_logo,
+                          value: copy.logo_selected,
+                          image: state.organizationQrLogo,
                       },
                   ]
                 : []),

@@ -12,7 +12,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/profile.json#/Profile"
+                "$ref": "../schemas/profile.json#/ProfileResponse"
               }
             }
           }
@@ -23,20 +23,8 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       }
     },
@@ -52,7 +40,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/profile.json#/Profile"
+                "$ref": "../schemas/profile.json#/ProfileResponse"
               }
             }
           }
@@ -63,20 +51,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "description": "Changing email clears verification; verified-only routes remain unavailable until verification.",
@@ -105,7 +84,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "../schemas/profile.json#/Profile"
+                "$ref": "../schemas/profile.json#/ProfileResponse"
               }
             }
           }
@@ -116,20 +95,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "requestBody": {
@@ -161,20 +131,11 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "requestBody": {
@@ -209,11 +170,15 @@
                     "items": {
                       "$ref": "../schemas/auth.json#/TokenDevice"
                     }
+                  },
+                  "pagination": {
+                    "$ref": "../schemas/common.json#/Pagination"
                   }
                 },
                 "additionalProperties": false,
                 "required": [
-                  "data"
+                  "data",
+                  "pagination"
                 ]
               }
             }
@@ -225,22 +190,21 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
         "422": {
           "$ref": "../responses/errors.json#/422"
         },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
-      }
+      },
+      "parameters": [
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ]
     }
   },
   "me_tokens_current": {
@@ -260,20 +224,8 @@
         "403": {
           "$ref": "../responses/errors.json#/403"
         },
-        "404": {
-          "$ref": "../responses/errors.json#/404"
-        },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       }
     }
@@ -298,17 +250,8 @@
         "404": {
           "$ref": "../responses/errors.json#/404"
         },
-        "409": {
-          "$ref": "../responses/errors.json#/409"
-        },
-        "422": {
-          "$ref": "../responses/errors.json#/422"
-        },
-        "429": {
-          "$ref": "../responses/errors.json#/429"
-        },
-        "503": {
-          "$ref": "../responses/errors.json#/503"
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
         }
       },
       "parameters": [

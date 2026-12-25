@@ -7,7 +7,7 @@ use App\Settings\AppearanceSettings;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use Skrynya\Laravel\Organizations\Models\Organization;
-use Skrynya\Laravel\Organizations\Models\OrganizationRole;
+use Skrynya\Laravel\Organizations\Models\OrganizationPermission;
 
 final class OrganizationWriter
 {
@@ -22,15 +22,13 @@ final class OrganizationWriter
             $this->update($organization, $data);
 
             $organization->users()->attach($owner->id);
-            $role = new OrganizationRole(['name' => 'Owner', 'guard_name' => 'web']);
-            $role->setConnection($connection->getName());
-            $role->forceFill(['organization_id' => $organization->id])->save();
+            $role = $organization->roles()->create(['name' => 'Owner', 'guard_name' => 'web']);
             $connection->table('organization_role_user')->insert([
                 'organization_id' => $organization->id,
                 'user_id' => $owner->id,
                 'organization_role_id' => $role->id,
             ]);
-            $role->permissions()->attach($connection->table('organization_permissions')->where('guard_name', 'web')->pluck('id')->all());
+            $role->permissions()->attach(OrganizationPermission::on($connection->getName())->where('guard_name', 'web')->pluck('id')->all());
 
             return $organization;
         });

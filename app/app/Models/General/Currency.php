@@ -3,6 +3,11 @@
 namespace App\Models\General;
 
 use App\Forms\Attributes\DeleteConfirmation;
+use App\Http\Resources\Api\V1\CurrencyResource;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\LocalizationData\Models\Currency as BaseCurrency;
@@ -16,4 +21,10 @@ use Skrynya\Laravel\LocalizationData\Models\Currency as BaseCurrency;
 #[FormField('code', new Components\Input, labelKey: 'system_settings.fields.code', order: 20, required: true, props: ['maxlength' => 3])]
 #[FormField('sign', new Components\Input, labelKey: 'system_settings.fields.sign', order: 30, props: ['maxlength' => 255])]
 #[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 40, props: ['fallback' => 'coins'])]
-class Currency extends BaseCurrency {}
+#[UseResource(CurrencyResource::class)]
+#[SearchableColumns(['name', 'code', 'sign'])]
+#[SearchableTranslations(['name', 'friendly_name'])]
+class Currency extends BaseCurrency
+{
+    use DatabaseSearchable;
+}

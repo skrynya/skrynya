@@ -15,7 +15,7 @@ use Skrynya\Laravel\FormSchema\Components\Textarea;
 #[FormField('icon', new IconPicker, labelKey: 'organizations.icon', order: 30, props: ['fallback' => 'building-2'])]
 #[FormField('accent_color', new AccentColor, labelKey: 'appearance.accent_color', order: 40, props: ['inherit' => true])]
 #[FormField('logo', new LogoPicker, labelKey: 'organizations.logo', order: 50, descriptionKey: 'organizations.logo_hint')]
-#[FormField('qr_logo', new LogoPicker, labelKey: 'organizations.qr_logo', order: 60, descriptionKey: 'organizations.qr_logo_hint')]
+#[FormField('qr_logo', new LogoPicker, labelKey: 'organizations.qr_logo', order: 60, descriptionKey: 'organizations.qr_logo_hint', props: ['crop' => false])]
 final class OrganizationFields
 {
     /** @return array<string, list<string|OrganizationLogoRule>> */

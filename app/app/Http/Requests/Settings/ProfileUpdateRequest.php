@@ -28,6 +28,14 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
-        return $this->profileRules($this->user()->id);
+        $rules = $this->profileRules($this->user()->id);
+        if ($this->routeIs('api.v1.*')) {
+            foreach ($rules as &$field) {
+                array_unshift($field, 'sometimes');
+            }
+            unset($field);
+        }
+
+        return $rules;
     }
 }

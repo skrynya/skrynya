@@ -2,9 +2,12 @@
 
 namespace App\Services\Workspace;
 
-use App\Authorization\NavigationPermissions;
+use App\Authorization\EffectivePermissions;
+use App\Authorization\PermissionSet;
+use App\Models\Location\Location;
 use App\Models\User;
 use App\Services\BackgroundTasks\BackgroundTaskPage;
+use App\Services\Inventory\InventoryMedia;
 use App\Services\Organizations\OrganizationPresentation;
 use App\Settings\AppearanceSettings;
 use Illuminate\Http\Request;
@@ -16,7 +19,9 @@ final readonly class WorkspaceData
 {
     public function __construct(
         private OrganizationContext $organizations,
-        private NavigationPermissions $permissions,
+        private LocationContext $locations,
+        private InventoryMedia $locationMedia,
+        private EffectivePermissions $permissions,
         private BackgroundTaskPage $tasks,
     ) {}
 
@@ -36,6 +41,10 @@ final readonly class WorkspaceData
             'organization' => $this->permissions->organization($user, $current),
             'tasks' => $this->tasks->canView($user, $current) ? ['view'] : [],
         ];
+
+        $canViewLocations = $current !== null && $user->hasVerifiedEmail() && in_array('locations.view', $permissions['organization'], true);
+        $locations = $this->locations->available($user, $current, new PermissionSet($permissions['organization']));
+        $location = $this->locations->current($request, $locations);
 
         $groups = [];
         foreach (config('navigation.groups', []) as $key => $items) {
@@ -60,6 +69,14 @@ final readonly class WorkspaceData
             'groups' => $groups,
             'organizations' => $memberships->map(fn (Organization $organization) => OrganizationPresentation::summary($organization))->values()->all(),
             'activeOrganizationId' => $current?->id,
+            'locations' => $locations->map(fn (Location $location) => [
+                'id' => $location->id,
+                'name' => $location->translated_name,
+                'icon' => $location->icon,
+                'image' => $this->locationMedia->url($location, 'image'),
+            ])->values()->all(),
+            'activeLocationId' => $location?->id,
+            'canViewLocations' => $canViewLocations,
             'canViewOrganizations' => $canViewOrganizations,
             'canViewActiveOrganization' => $current !== null && ($canViewOrganizations || in_array('roles.view', $permissions['organization'], true)),
             'version' => config('changelog.current_version'),
@@ -76,6 +93,9 @@ final readonly class WorkspaceData
         $entries = [];
         foreach ($items as $key => $item) {
             if (isset($item['permission']) && ! in_array($item['permission'], $permissions[$item['scope']], true)) {
+                continue;
+            }
+            if (isset($item['all_permissions']) && array_diff($item['all_permissions'], $permissions[$item['scope']]) !== []) {
                 continue;
             }
             if (isset($item['any_permission']) && array_intersect($item['any_permission'], $permissions[$item['scope']]) === []) {

@@ -83,7 +83,13 @@ export function schemaFormPayload(
 ) {
     const writable = writableSchemaValues(schema, values);
     const localized = schemaTranslations(translationFields, translations);
-    if (mode === 'flat') return writable;
+    if (mode === 'flat')
+        return {
+            ...writable,
+            ...(Object.keys(localized).length
+                ? { translations: localized }
+                : {}),
+        };
     return {
         values: writable,
         ...(Object.keys(localized).length ? { translations: localized } : {}),
@@ -114,4 +120,26 @@ export function unhandledSchemaErrors(
     return Object.fromEntries(
         Object.entries(errors).filter(([key]) => !handled.has(key)),
     );
+}
+
+export function schemaFormGroups(
+    schema: FormSchema | null,
+    mode: SchemaPayloadMode,
+) {
+    const groups = new Map<
+        string,
+        { key: string; fields: SchemaField[]; errorKeys: string[] }
+    >();
+    for (const field of schema?.fields ?? []) {
+        const key = field.group || 'general';
+        const group = groups.get(key) ?? { key, fields: [], errorKeys: [] };
+        group.fields.push(field);
+        group.errorKeys.push(schemaFieldErrorKey(field.key, mode));
+        groups.set(key, group);
+    }
+    const general = groups.get('general');
+    return [
+        ...(general ? [general] : []),
+        ...[...groups.values()].filter(({ key }) => key !== 'general'),
+    ];
 }

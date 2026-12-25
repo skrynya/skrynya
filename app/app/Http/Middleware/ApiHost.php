@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Responses\ApiError;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,15 +17,12 @@ final class ApiHost
         if ($apiPath || $apiHost) {
             $request->headers->set('Accept', 'application/json');
             if (! $apiHost || (! $apiPath && ! $request->is('up'))) {
-                return response()->json(['message' => __('api.not_found')], 404, ['Cache-Control' => 'no-store']);
+                return ApiError::normalize(response()->json(['message' => __('api.not_found')], 404), $request);
             }
         }
 
         $response = $next($request);
-        if ($apiPath) {
-            $response->headers->set('Cache-Control', 'no-store');
-        }
 
-        return $response;
+        return ApiError::normalize($response, $request);
     }
 }

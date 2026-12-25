@@ -4,18 +4,16 @@ import DirectoryLayout from '@/components/directory/DirectoryLayout.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Badge } from '@/components/ui/badge';
 
-export type DirectoryTab = {
-    key: string;
-    label: string;
-    icon: string;
-    href: string;
-    count?: number | null;
-};
+import type { NavigationEntry } from '@/types/ui';
+import SectionNavigationDropdown from './SectionNavigationDropdown.vue';
+
+export type DirectoryTab = NavigationEntry;
 
 defineProps<{
     title: string;
     description?: string;
     navigationLabel: string;
+    navigationHeading?: string;
     tabs: DirectoryTab[];
     active: string;
 }>();
@@ -29,9 +27,26 @@ defineProps<{
                     class="shrink-0 border-b border-border bg-muted/30 md:w-64 md:border-r md:border-b-0 md:bg-transparent"
                 >
                     <nav
-                        class="flex items-center gap-1.5 overflow-x-auto p-3 md:flex-col md:items-stretch md:p-4"
+                        v-if="tabs.length"
+                        class="p-3 md:hidden"
                         :aria-label="navigationLabel"
                     >
+                        <SectionNavigationDropdown
+                            :entries="tabs"
+                            :active="active"
+                            :label="navigationLabel"
+                        />
+                    </nav>
+                    <nav
+                        class="hidden flex-col items-stretch gap-1.5 p-4 md:flex"
+                        :aria-label="navigationLabel"
+                    >
+                        <div
+                            v-if="navigationHeading"
+                            class="mb-1.5 px-3 text-xs font-semibold text-muted-foreground uppercase"
+                        >
+                            {{ navigationHeading }}
+                        </div>
                         <Link
                             v-for="tab in tabs"
                             :key="tab.key"
@@ -50,10 +65,9 @@ defineProps<{
                                 :name="tab.icon"
                                 class="size-4 shrink-0"
                             />
-                            <span
-                                class="min-w-0 flex-1 max-md:whitespace-nowrap"
-                                >{{ tab.label }}</span
-                            >
+                            <span class="min-w-0 flex-1 break-words">{{
+                                tab.label
+                            }}</span>
                             <Badge
                                 v-if="
                                     tab.count !== undefined &&

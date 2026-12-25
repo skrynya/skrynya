@@ -1,4 +1,5 @@
 import type { LocalizationProps } from '@/types/localization';
+import type { ImageCropCopy } from '@/components/media/imageCrop';
 import type { IconPickerCopy } from '@/components/IconPicker.vue';
 import type { InstallationSetup } from './installationApi';
 
@@ -68,7 +69,10 @@ export type PreviewCopy = {
     organization_name: string;
     organization_icon: string;
     organization_logo: string;
+    organization_qr_logo: string;
+    qr_logo_hint: string;
     icon_picker: IconPickerCopy;
+    image_crop: ImageCropCopy;
     logo_choose: string;
     logo_remove: string;
     logo_invalid: string;
