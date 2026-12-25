@@ -5,6 +5,10 @@ import {
     useDynamicIcon,
 } from '@/composables/useDynamicIcon';
 import { CircleHelp } from '@lucide/vue';
+import { addIcon } from '@iconify/vue';
+import { createSSRApp, h } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import DynamicIcon from '@/components/DynamicIcon.vue';
 
 describe('automatic icon resolution', () => {
     it('recognizes Lucide icons not present in the old catalog and preserves legacy names', () => {
@@ -22,6 +26,9 @@ describe('automatic icon resolution', () => {
         expect(getIcon('alarm-clock')).not.toBe(CircleHelp);
         expect(getIcon('alarm-clock')).toBe(getIcon('lucide:alarm-clock'));
         expect(getIcon('biskit:shield-key')).not.toBe(CircleHelp);
+        expect(getIcon('fluent:conference-room-28-filled')).not.toBe(
+            CircleHelp,
+        );
     });
 });
 
@@ -33,5 +40,27 @@ it('actually loads the new Lucide component and a compatible legacy icon', async
         };
         expect(typeof component.__asyncLoader).toBe('function');
         expect(await component.__asyncLoader!()).toBeTruthy();
+    }
+});
+
+it('renders arbitrary namespaced icons through the shared DynamicIcon and caches their resolver', async () => {
+    const { getIcon } = useDynamicIcon();
+    for (const name of [
+        'fluent:conference-room-28-filled',
+        'biskit:shield-key',
+        'mdi:archive',
+    ]) {
+        addIcon(name, { body: '<path d="M0 0h16v16H0z"/>' });
+        expect(isSelectableIcon(name)).toBe(true);
+        expect(getIcon(name)).toBe(getIcon(name));
+        const html = await renderToString(
+            createSSRApp({
+                render: () => h(DynamicIcon, { name, size: 24, ssr: true }),
+            }),
+        );
+        expect(html).toContain('<svg');
+        expect(html).toContain('width="24"');
+        expect(html).toContain('height="24"');
+        expect(html).toContain('M0 0h16v16H0z');
     }
 });

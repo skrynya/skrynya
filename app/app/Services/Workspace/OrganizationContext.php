@@ -37,7 +37,7 @@ final class OrganizationContext
         return $organization;
     }
 
-    public function select(Request $request, User $user, int $id): void
+    public function select(Request $request, User $user, int $id): Organization
     {
         // The active organization never grants membership or permissions.
         $organization = $user->organizations()->whereKey($id)->firstOrFail();
@@ -45,5 +45,7 @@ final class OrganizationContext
             $request->session()->forget(LocationContext::SESSION_KEY);
         }
         $request->session()->put(self::SESSION_KEY, $organization->id);
+
+        return $organization;
     }
 }

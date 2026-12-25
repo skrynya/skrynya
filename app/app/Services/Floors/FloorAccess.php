@@ -12,10 +12,10 @@ final readonly class FloorAccess
 
     public function resolve(Request $request, ?int $organization = null, string $action = 'view'): Organization
     {
-        $target = $this->locations->resolve($request, $organization);
-        $user = $request->user();
-        abort_unless($user->hasOrganizationPermission($target, 'floors.view')
-            && ($action === 'view' || $user->hasOrganizationPermission($target, 'floors.'.$action)), 403);
+        $target = $this->locations->resolveOrganization($request, $organization);
+        $permissions = $request->user()->organizationPermissionSet($target);
+        abort_unless($permissions->allows('locations.view', 'floors.view')
+            && ($action === 'view' || $permissions->allows('floors.'.$action)), 403);
 
         return $target;
     }

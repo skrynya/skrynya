@@ -15,10 +15,15 @@ const props = {
     ],
 };
 
-async function renderHero(cover?: string) {
+async function renderHero(cover?: string, active?: boolean) {
     return renderToString(
         createSSRApp({
-            render: () => h(EntityHeroHeader, { ...props, cover }),
+            render: () =>
+                h(EntityHeroHeader, {
+                    ...props,
+                    cover,
+                    ...(active === undefined ? {} : { active }),
+                }),
         }),
     );
 }
@@ -53,6 +58,18 @@ describe('compact entity hero', () => {
         expect(html).toContain('object-contain');
         expect(html).not.toContain('object-cover');
         expect(html).toContain('Switch organization');
+        expect(html).not.toContain('data-entity-active=');
+    });
+
+    it('uses the same activity styling and does not mark floors inactive', async () => {
+        expect(await renderHero()).not.toContain('data-entity-active=');
+        expect(await renderHero('/media/cover.webp', true)).toContain(
+            'data-entity-active="true"',
+        );
+        const inactive = await renderHero('/media/cover.webp', false);
+        expect(inactive).toContain('data-entity-active="false"');
+        expect(inactive).toContain('entity-state-media');
+        expect(inactive).toContain('href="/floors"');
     });
 
     it('retains the actual cover and overlapping avatar when a cover exists', async () => {

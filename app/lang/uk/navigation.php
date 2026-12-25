@@ -70,6 +70,7 @@ return [
         'theme' => 'Змінити тему',
         'profile' => 'Профіль',
         'security' => 'Безпека',
+        'mobile_tokens' => 'Мобільні пристрої',
         'appearance' => 'Зовнішній вигляд',
         'logout' => 'Вийти',
         'account' => 'Акаунт',

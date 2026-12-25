@@ -34,6 +34,7 @@ const config = computed<EntityDetailsConfig>(() => ({
     backHref: organizationIndex(props.organization.id),
     wide: true,
     hero: {
+        active: props.location.isActive,
         cover: props.location.imageHeader,
         image: props.location.image,
         icon: props.location.icon,

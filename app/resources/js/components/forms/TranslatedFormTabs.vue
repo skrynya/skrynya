@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { computed, toRef, useId } from 'vue';
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
-import DynamicIcon from '@/components/DynamicIcon.vue';
 import SectionNavigationDropdown from '@/components/directory/SectionNavigationDropdown.vue';
 import LanguagePicker from '@/components/LanguagePicker.vue';
 import FormField from '@/components/forms/FormField.vue';
 import InputField from '@/components/forms/InputField.vue';
-import { Badge } from '@/components/ui/badge';
 import { useTranslation } from '@/composables/useTranslation';
 import { groupTabId, useTranslatedFormTabs } from './useTranslatedFormTabs';
 import type { SchemaField } from '@/types/form-schema';
@@ -55,7 +52,9 @@ function groupLabel(key: string) {
 }
 
 function groupIcon(key: string) {
-    return key === 'appearance' ? 'palette' : 'sliders-horizontal';
+    if (key === 'appearance') return 'palette';
+    if (key === 'dimensions') return 'ruler';
+    return 'sliders-horizontal';
 }
 
 const sections = computed<SectionNavigationOption[]>(() => [
@@ -76,67 +75,35 @@ const sections = computed<SectionNavigationOption[]>(() => [
           ]
         : []),
 ]);
-
-const triggerClass =
-    'flex min-w-max flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=active]:bg-card data-[state=active]:text-brand data-[state=active]:shadow-xs';
 </script>
 
 <template>
-    <TabsRoot
-        v-if="groups.length > 1 || fields.length"
-        v-model="active"
-        :unmount-on-hide="false"
-        class="@container w-full min-w-0 space-y-5"
-    >
-        <div class="@min-[28rem]:hidden">
-            <SectionNavigationDropdown
-                :entries="sections"
-                :active="active"
-                :label="__('common_ui.form_sections')"
-                :disabled="disabled"
-                count-variant="destructive"
-                @select="active = $event"
-            />
-        </div>
-        <TabsList
-            :aria-label="__('common_ui.form_sections')"
-            class="hidden w-full flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-1 @min-[28rem]:flex"
-        >
-            <TabsTrigger
-                v-for="section in sections"
-                :key="section.key"
-                :value="section.key"
-                type="button"
-                :disabled="disabled"
-                :class="triggerClass"
-            >
-                <DynamicIcon :name="section.icon" class="size-4 shrink-0" />
-                {{ section.label }}
-                <Badge
-                    v-if="section.count != null"
-                    variant="destructive"
-                    class="rounded-full px-1.5 text-xs"
-                    >{{ section.count }}</Badge
-                >
-            </TabsTrigger>
-        </TabsList>
-        <TabsContent
+    <div v-if="sections.length" class="w-full min-w-0 space-y-5">
+        <SectionNavigationDropdown
+            v-if="sections.length > 1"
+            :entries="sections"
+            :active="active"
+            :label="__('common_ui.form_sections')"
+            :disabled="disabled"
+            count-variant="destructive"
+            @select="active = $event"
+        />
+        <fieldset
             v-for="group in groups"
+            v-show="active === groupTabId(group.key)"
             :key="group.key"
-            :value="groupTabId(group.key)"
-            class="outline-none"
+            :aria-label="groupLabel(group.key)"
+            :disabled="disabled || active !== groupTabId(group.key)"
+            class="min-w-0 space-y-5"
         >
-            <fieldset
-                :disabled="active !== groupTabId(group.key)"
-                class="min-w-0 space-y-5"
-            >
-                <slot :group="group" />
-            </fieldset>
-        </TabsContent>
-        <TabsContent
+            <slot :group="group" />
+        </fieldset>
+        <fieldset
             v-if="fields.length"
-            value="translations"
-            class="space-y-4 outline-none"
+            v-show="active === 'translations'"
+            :aria-label="__('common_ui.translations')"
+            :disabled="disabled || active !== 'translations'"
+            class="min-w-0 space-y-4"
         >
             <FormField
                 :id="id + '-locale'"
@@ -175,9 +142,6 @@ const triggerClass =
                 :disabled="disabled"
                 @update:model-value="update(field, $event)"
             />
-        </TabsContent>
-    </TabsRoot>
-    <div v-else-if="groups[0]" class="space-y-5">
-        <slot :group="groups[0]" />
+        </fieldset>
     </div>
 </template>

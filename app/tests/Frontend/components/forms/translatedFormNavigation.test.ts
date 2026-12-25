@@ -19,14 +19,19 @@ const groups = [
     { key: 'appearance', errorKeys: ['image'], fields: [] },
 ];
 
-function renderForm(errors: Record<string, string> = {}, disabled = false) {
+function renderForm(
+    errors: Record<string, string> = {},
+    disabled = false,
+    sections = groups,
+    translated = true,
+) {
     const app = createSSRApp({
         render: () =>
             h(TranslatedFormTabs, {
-                groups,
-                fields: [
-                    { locale: 'uk', key: 'name', label: 'Name', max: 100 },
-                ],
+                groups: sections,
+                fields: translated
+                    ? [{ locale: 'uk', key: 'name', label: 'Name', max: 100 }]
+                    : [],
                 translations: {},
                 errors,
                 disabled,
@@ -37,14 +42,36 @@ function renderForm(errors: Record<string, string> = {}, disabled = false) {
 }
 
 describe('responsive form section navigation', () => {
-    it('uses the selected section in the dropdown and preserves desktop tabs', async () => {
+    it('uses only the dropdown at every width and keeps hidden fieldsets mounted', async () => {
         const html = await renderForm();
         expect(html).toContain('aria-label="common_ui.form_sections: general"');
         expect(html).toContain('aria-haspopup="menu"');
-        expect(html).toContain('@min-[28rem]:hidden');
-        expect(html).toContain('@min-[28rem]:flex');
+        expect(html).not.toContain('role="tablist"');
+        expect(html).not.toContain('role="tab"');
+        expect(html).toMatch(
+            /<fieldset[^>]*aria-label="appearance"[^>]*disabled/,
+        );
+        expect(html).toContain('display:none');
         expect(html).toContain('appearance');
         expect(html).toContain('common_ui.translations');
+    });
+
+    it('uses the same dropdown for four sections and skips it for one section', async () => {
+        const html = await renderForm({}, false, [
+            ...groups,
+            { key: 'dimensions', errorKeys: ['dimension'], fields: [] },
+        ]);
+        expect(html).toContain('aria-haspopup="menu"');
+        expect(html).not.toContain('role="tablist"');
+        expect(html).toContain('aria-label="dimensions"');
+        expect(await renderForm({}, false, [groups[0]!], false)).not.toContain(
+            'aria-haspopup="menu"',
+        );
+        const translationsOnly = await renderForm({}, false, [], true);
+        expect(translationsOnly).not.toContain('aria-haspopup="menu"');
+        expect(translationsOnly).toContain(
+            'aria-label="common_ui.translations"',
+        );
     });
 
     it('shows the invalid section and error count while keeping navigation disabled when busy', async () => {

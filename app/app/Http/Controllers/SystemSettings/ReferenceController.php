@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\SystemSettings;
 
+use App\Authorization\Attributes\PermissionGroup;
 use App\Enums\SystemSettings\ReferenceSort;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Controllers\Controller;
+use App\Http\Responses\EditReturn;
 use App\Models\User;
 use App\Services\SystemSettings\ReferenceDirectory;
 use App\Services\SystemSettings\ReferenceFields;
@@ -17,9 +19,21 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
+use Skrynya\Laravel\Permissions\Attributes\Permission;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 
+#[PermissionGroup('countries', 'flag', scope: PermissionScope::Global)]
+#[PermissionGroup('currencies', 'coins', scope: PermissionScope::Global)]
+#[PermissionGroup('units_of_measurement', 'ruler', scope: PermissionScope::Global)]
+#[PermissionGroup('unit_of_measurement_types', 'ruler', scope: PermissionScope::Global)]
+#[PermissionGroup('icons', 'image', scope: PermissionScope::Global)]
 final class ReferenceController extends Controller
 {
+    #[Permission('countries.view', scope: PermissionScope::Global)]
+    #[Permission('currencies.view', scope: PermissionScope::Global)]
+    #[Permission('units_of_measurement.view', scope: PermissionScope::Global)]
+    #[Permission('unit_of_measurement_types.view', scope: PermissionScope::Global)]
+    #[Permission('icons.view', scope: PermissionScope::Global)]
     public function index(Request $request, SystemSettingsSection $section, ReferenceDirectory $directory, SystemSettingsNavigation $navigation, ReferenceFields $fields): Response
     {
         $user = $this->authorizeSection($request, $section);
@@ -46,6 +60,7 @@ final class ReferenceController extends Controller
         ]);
     }
 
+    #[Permission('icons.create', scope: PermissionScope::Global)]
     public function storeIcon(Request $request, ReferenceWriter $writer): RedirectResponse
     {
         $section = SystemSettingsSection::Icons;
@@ -57,6 +72,11 @@ final class ReferenceController extends Controller
         return to_route('system-settings.catalog', ['section' => $section->value, ...$filters]);
     }
 
+    #[Permission('countries.edit', scope: PermissionScope::Global)]
+    #[Permission('currencies.edit', scope: PermissionScope::Global)]
+    #[Permission('units_of_measurement.edit', scope: PermissionScope::Global)]
+    #[Permission('unit_of_measurement_types.edit', scope: PermissionScope::Global)]
+    #[Permission('icons.edit', scope: PermissionScope::Global)]
     public function update(Request $request, SystemSettingsSection $section, int $record, ReferenceWriter $writer): RedirectResponse
     {
         $user = $this->authorizeSection($request, $section, 'edit');
@@ -64,9 +84,14 @@ final class ReferenceController extends Controller
         $writer->update($section, $record, $request->only(['values', 'translations']), $user->hasGlobalPermission(SystemSettingsSection::UnitTypes->permission()));
         Inertia::flash('toast', ['type' => 'success', 'message' => __('system_settings.record_saved')]);
 
-        return to_route('system-settings.catalog', ['section' => $section->value, ...$filters]);
+        return EditReturn::to($request, route('system-settings.catalog', ['section' => $section->value, ...$filters]));
     }
 
+    #[Permission('countries.delete', scope: PermissionScope::Global)]
+    #[Permission('currencies.delete', scope: PermissionScope::Global)]
+    #[Permission('units_of_measurement.delete', scope: PermissionScope::Global)]
+    #[Permission('unit_of_measurement_types.delete', scope: PermissionScope::Global)]
+    #[Permission('icons.delete', scope: PermissionScope::Global)]
     public function destroy(Request $request, SystemSettingsSection $section, int $record, ReferenceWriter $writer): RedirectResponse
     {
         $this->authorizeSection($request, $section, 'delete');

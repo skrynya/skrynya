@@ -18,7 +18,9 @@ final readonly class ResolveLocale
         $user = $request->user();
         $preferred = $user instanceof User ? $user->getExtraKey('locale') : null;
 
-        app()->setLocale($this->locales->resolve($preferred ?? $previous));
+        $locale = $this->locales->resolve($preferred ?? $previous);
+        $request->attributes->set('resolved_locale', $locale);
+        app()->setLocale($locale);
         try {
             return $next($request);
         } finally {

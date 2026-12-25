@@ -51,6 +51,7 @@ export type WorkspaceCopy = {
     profile: string;
     security: string;
     appearance: string;
+    mobile_tokens: string;
     logout: string;
     account: string;
     print: string;

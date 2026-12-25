@@ -3,6 +3,8 @@ import { computed, ref } from 'vue';
 import EntityDetailsPage from '@/components/directory/EntityDetailsPage.vue';
 import type { EntityDetailsConfig } from '@/types/entity-pages';
 import FloorModal from '@/components/floors/FloorModal.vue';
+import RoomModal from '@/components/rooms/RoomModal.vue';
+import type { RoomContext } from '@/types/rooms';
 import { __ } from '@/composables/useTranslation';
 import {
     index,
@@ -16,12 +18,17 @@ import {
 import type { FloorContext, FloorRow } from '@/types/floors';
 import type { EntitySections } from '@/types/entity-sections';
 const props = defineProps<
-    FloorContext & EntitySections & { floor: FloorRow }
+    FloorContext &
+        EntitySections & { floor: FloorRow; roomContext?: RoomContext | null }
 >();
 defineOptions({
     layout: { breadcrumbs: [{ title: 'floors', href: index() }] },
 });
 const open = ref(false);
+const roomOpen = ref(false);
+function sectionAction(key: string) {
+    if (key === 'add-room' && props.roomContext) roomOpen.value = true;
+}
 const removing = ref(false);
 function showModal(remove = false) {
     removing.value = remove;
@@ -76,13 +83,23 @@ const config = computed<EntityDetailsConfig>(() => ({
         :config="config"
         @edit="showModal()"
         @remove="showModal(true)"
+        @section-action="sectionAction"
     >
         <template #dialogs>
+            <RoomModal
+                v-if="roomContext"
+                v-model:open="roomOpen"
+                :context="roomContext"
+                :row="null"
+                :removing="false"
+                :floor-id="floor.id"
+            />
             <FloorModal
                 v-model:open="open"
                 :context="props"
                 :row="floor"
                 :removing="removing"
+                detail
             />
         </template>
     </EntityDetailsPage>

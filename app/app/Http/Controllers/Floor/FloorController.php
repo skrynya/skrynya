@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Floor;
 
+use App\Authorization\Attributes\PermissionGroup;
+use App\Http\Responses\EditReturn;
 use App\Models\Floor\Floor;
 use App\Services\Floors\FloorAccess;
 use App\Services\Floors\FloorDirectory;
@@ -11,12 +13,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Skrynya\Laravel\Permissions\Attributes\Permission;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+#[PermissionGroup('floors', 'layout-grid', scope: PermissionScope::Organization)]
 final readonly class FloorController
 {
     public function __construct(private FloorAccess $access, private FloorDirectory $directory, private FloorWriter $writer, private InventoryMedia $media) {}
 
+    #[Permission('floors.view', scope: PermissionScope::Organization)]
     public function index(Request $request, ?int $organization = null): Response
     {
         return Inertia::render('floors/Index', $this->directory->index($request, $this->access->resolve($request, $organization)));
@@ -27,6 +33,7 @@ final readonly class FloorController
         return Inertia::render('floors/Show', $this->directory->show($request, $this->access->resolve($request, $organization), $floor));
     }
 
+    #[Permission('floors.create', scope: PermissionScope::Organization)]
     public function store(Request $request, int $organization): RedirectResponse
     {
         $floor = $this->writer->save($this->access->resolve($request, $organization, 'create'), $request->only(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations']));
@@ -35,14 +42,19 @@ final readonly class FloorController
         return to_route('floors.show', [$organization, $floor->id]);
     }
 
+    #[Permission('floors.edit', scope: PermissionScope::Organization)]
     public function update(Request $request, int $organization, int $floor): RedirectResponse
     {
         $row = $this->writer->save($this->access->resolve($request, $organization, 'edit'), $request->only(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations']), $floor);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('floor.updated')]);
 
-        return to_route('floors.show', [$organization, $row->id]);
+        $detail = route('floors.show', [$organization, $row->id]);
+        $index = route('floors.organization', $organization);
+
+        return EditReturn::to($request, $request->boolean('detail') ? $detail : $index, [$detail, $index, route('floors.index')]);
     }
 
+    #[Permission('floors.delete', scope: PermissionScope::Organization)]
     public function destroy(Request $request, int $organization, int $floor): RedirectResponse
     {
         $this->writer->delete($this->access->resolve($request, $organization, 'delete'), $floor);

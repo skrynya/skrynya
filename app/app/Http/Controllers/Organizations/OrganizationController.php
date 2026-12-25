@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Organizations;
 
+use App\Authorization\Attributes\PermissionGroup;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Organizations\ShowOrganizationRequest;
 use App\Http\Requests\Organizations\StoreOrganizationRequest;
 use App\Http\Requests\Organizations\UpdateOrganizationRequest;
+use App\Http\Responses\EditReturn;
 use App\Models\User;
 use App\Services\Organizations\OrganizationDirectory;
 use App\Services\Organizations\OrganizationForm;
@@ -18,9 +20,13 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Permissions\Attributes\Permission;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 
+#[PermissionGroup('organizations', 'building-2', scope: PermissionScope::Global)]
 final class OrganizationController extends Controller
 {
+    #[Permission('organizations.view', scope: PermissionScope::Global)]
     public function index(Request $request, OrganizationDirectory $directory, OrganizationForm $form): Response
     {
         Gate::authorize('viewAny', Organization::class);
@@ -43,6 +49,7 @@ final class OrganizationController extends Controller
         ]);
     }
 
+    #[Permission('roles.view', scope: PermissionScope::Organization)]
     public function show(ShowOrganizationRequest $request, Organization $organization, OrganizationPage $page, OrganizationForm $form): Response
     {
         $data = $page->read($organization, $request->viewer(), $request->tab(), $request->search());
@@ -58,6 +65,7 @@ final class OrganizationController extends Controller
         ]);
     }
 
+    #[Permission('organizations.create', scope: PermissionScope::Global)]
     public function store(StoreOrganizationRequest $request, OrganizationWriter $writer): RedirectResponse
     {
         $user = $request->user();
@@ -68,13 +76,15 @@ final class OrganizationController extends Controller
         return to_route('organizations.index');
     }
 
+    #[Permission('organizations.edit', scope: PermissionScope::Global)]
     public function update(UpdateOrganizationRequest $request, Organization $organization, OrganizationWriter $writer): RedirectResponse
     {
         $writer->update($organization, $request->validated());
         Inertia::flash('toast', ['type' => 'success', 'message' => __('organizations.updated')]);
 
-        return $request->boolean('detail')
-            ? to_route('organizations.show', $organization)
-            : to_route('organizations.index');
+        $detail = route('organizations.show', $organization);
+        $index = route('organizations.index');
+
+        return EditReturn::to($request, $request->boolean('detail') ? $detail : $index, [$detail, $index]);
     }
 }

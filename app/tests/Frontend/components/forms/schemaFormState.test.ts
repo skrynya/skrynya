@@ -8,6 +8,7 @@ import {
     schemaFormPayload,
     schemaTranslations,
     schemaFieldErrorKey,
+    schemaDimensionErrors,
     unhandledSchemaErrors,
 } from '@/components/forms/schemaFormState';
 
@@ -202,5 +203,33 @@ describe('schema form payload modes', () => {
             'translations.uk': 'invalid locale',
             values: 'invalid values',
         });
+    });
+});
+
+it('passes one nested dimension object and associates axis errors with its schema field', () => {
+    const definition = schema(
+        field('dimension', 'dimension', { group: 'dimensions' }),
+    );
+    const dimension = { width: '12.5', length: null, height: '2', unit: 'cm' };
+    expect(
+        validFormSchema(definition, 'edit', { icons: false, logos: false }),
+    ).toBe(true);
+    expect(
+        schemaFormPayload(definition, { dimension }, 'flat', [], {}),
+    ).toEqual({ dimension });
+    expect(
+        schemaFormPayload(definition, { dimension }, 'nested', [], {}),
+    ).toEqual({ values: { dimension } });
+    const errors = {
+        'values.dimension.width': 'invalid width',
+        'values.dimension.unit': 'invalid unit',
+        'values.dimension.unexpected': 'unexpected',
+    };
+    expect(schemaDimensionErrors(errors, 'dimension', 'nested')).toEqual({
+        width: 'invalid width',
+        unit: 'invalid unit',
+    });
+    expect(unhandledSchemaErrors(errors, definition, 'nested', [])).toEqual({
+        'values.dimension.unexpected': 'unexpected',
     });
 });

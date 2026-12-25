@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\WorkspaceReturn;
 use App\Models\User;
 use App\Services\Workspace\LocationContext;
 use App\Services\Workspace\OrganizationContext;
@@ -12,7 +13,7 @@ use Inertia\Inertia;
 
 final class LocationController extends Controller
 {
-    public function __invoke(Request $request, OrganizationContext $organizations, LocationContext $locations): RedirectResponse
+    public function __invoke(Request $request, OrganizationContext $organizations, LocationContext $locations, WorkspaceReturn $return): RedirectResponse
     {
         $data = $request->validate([
             'organization_id' => ['required', 'integer', 'min:1', 'max:9007199254740991'],
@@ -27,8 +28,6 @@ final class LocationController extends Controller
         $locations->select($request, $user, $organization, $id);
         Inertia::clearHistory();
 
-        return $id === null
-            ? to_route('locations.organization', $organization->id)
-            : to_route('locations.show', [$organization->id, $id]);
+        return $return->to($request, $user, $organization, organizationChanged: false);
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\LocaleController;
 use App\Http\Controllers\Settings\LocationController;
+use App\Http\Controllers\Settings\MobileTokenController;
 use App\Http\Controllers\Settings\OrganizationController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
@@ -14,6 +15,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    // Revocation remains available even after an email change makes the account unverified.
+    Route::get('settings/mobile-tokens', [MobileTokenController::class, 'index'])->name('mobile-tokens.index');
+    Route::delete('settings/mobile-tokens/{token}', [MobileTokenController::class, 'destroy'])->whereNumber('token')->name('mobile-tokens.destroy');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {

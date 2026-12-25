@@ -4,11 +4,12 @@ namespace App\Services\Inventory;
 
 use App\Models\Floor\Floor;
 use App\Models\Location\Location;
+use App\Models\Room\Room;
 
 /** Tracks file replacements alongside a single database transaction. */
 final class InventoryMediaChanges
 {
-    private Location|Floor|null $entity = null;
+    private Location|Floor|Room|null $entity = null;
 
     /** @var list<string> */
     private array $created = [];
@@ -18,7 +19,7 @@ final class InventoryMediaChanges
 
     public function __construct(private readonly InventoryMedia $media) {}
 
-    public function apply(Location|Floor $entity, array $values): void
+    public function apply(Location|Floor|Room $entity, array $values): void
     {
         $this->entity = $entity;
         foreach (InventoryMedia::FIELDS as $field) {

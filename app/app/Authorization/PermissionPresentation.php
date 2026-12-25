@@ -5,6 +5,7 @@ namespace App\Authorization;
 use App\Authorization\Attributes\PermissionGroup;
 use App\Authorization\Attributes\PermissionOperation;
 use App\Enums\Authorization\PermissionTone;
+use Illuminate\Routing\Router;
 use ReflectionClass;
 use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 
@@ -23,10 +24,14 @@ final class PermissionPresentation
     /** @var array<string, array<string, PermissionOperation>> */
     private array $operations = [];
 
+    private bool $loaded = false;
+
+    public function __construct(private readonly Router $router) {}
+
     /** @return array{groupIcon: string, icon: string, tone: string} */
     public function for(string $name, PermissionScope $scope): array
     {
-        $this->load($scope);
+        $this->load();
         $parts = explode('.', $name, 2);
         $group = count($parts) === 2 ? $parts[0] : 'general';
         $action = $parts[1] ?? $name;
@@ -41,32 +46,43 @@ final class PermissionPresentation
         ];
     }
 
-    private function load(PermissionScope $scope): void
+    private function load(): void
     {
-        if (isset($this->groups[$scope->value])) {
+        if ($this->loaded) {
             return;
         }
 
-        $definition = $scope === PermissionScope::Global ? GlobalPermissions::class : OrganizationPermissions::class;
-        $groups = [];
-        $operations = [];
+        // Temporary registries for unported operations; actual controllers come from registered routes.
+        $classes = [GlobalPermissions::class, OrganizationPermissions::class];
+        foreach ($this->router->getRoutes() as $route) {
+            $controller = $route->getControllerClass();
+            if (is_string($controller) && class_exists($controller)) {
+                $classes[] = $controller;
+            }
+        }
+
+        // Common operations are defaults; controller-specific overrides can declare their scope.
         foreach ((new ReflectionClass(self::class))->getAttributes(PermissionOperation::class) as $attribute) {
-            $operation = $attribute->newInstance();
-            $operations[$operation->name] = $operation;
+            $this->registerOperation($attribute->newInstance());
+        }
+        foreach (array_unique($classes) as $class) {
+            $reflection = new ReflectionClass($class);
+            foreach ($reflection->getAttributes(PermissionGroup::class) as $attribute) {
+                $group = $attribute->newInstance();
+                $this->groups[$group->scope->value][$group->name] = $group;
+            }
+            foreach ($reflection->getAttributes(PermissionOperation::class) as $attribute) {
+                $this->registerOperation($attribute->newInstance());
+            }
         }
 
-        $reflection = new ReflectionClass($definition);
-        foreach ($reflection->getAttributes(PermissionGroup::class) as $attribute) {
-            $group = $attribute->newInstance();
-            $groups[$group->name] = $group;
-        }
+        $this->loaded = true;
+    }
 
-        foreach ($reflection->getAttributes(PermissionOperation::class) as $attribute) {
-            $operation = $attribute->newInstance();
-            $operations[$operation->name] = $operation;
+    private function registerOperation(PermissionOperation $operation): void
+    {
+        foreach ($operation->scope !== null ? [$operation->scope] : PermissionScope::cases() as $scope) {
+            $this->operations[$scope->value][$operation->name] = $operation;
         }
-
-        $this->groups[$scope->value] = $groups;
-        $this->operations[$scope->value] = $operations;
     }
 }

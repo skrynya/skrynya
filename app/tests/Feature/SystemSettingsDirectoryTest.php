@@ -127,7 +127,9 @@ it('applies separate edit and delete permissions without exposing edit values to
         ->where('editSchema.fields.3.component', 'icon-picker')
         ->where('editSchema.fields.3.props.fallback', 'coins')
         ->where('rows.data.0.edit.values.icon', null));
-    $this->patch($url, ['values' => ['name' => 'US Dollar']])->assertRedirect();
+    $origin = route('system-settings.catalog', ['section' => 'currencies', 'search' => 'Dollar', 'sort' => 'name-asc']);
+    $this->withHeader('Referer', $origin)->patch($url, ['values' => ['name' => 'US Dollar']])->assertRedirect($origin);
+    $this->withoutHeader('Referer');
     expect($currency->fresh()->name)->toBe('US Dollar');
     $this->deleteJson($url)->assertForbidden();
     $this->actingAs($deleter)->patchJson($url, ['values' => ['name' => 'Other']])->assertForbidden();

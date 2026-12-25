@@ -52,7 +52,9 @@ it('creates and edits roles and assigns direct permissions within the actor auth
     $this->actingAs($admin)->post('/access/roles', ['name' => 'Reader', 'icon' => 'book-open', 'permission_ids' => [$ids['countries.view']]])->assertRedirect('/access/roles');
     $role = Role::whereName('Reader')->firstOrFail();
     $this->get('/access/roles')->assertInertia(fn (Assert $page) => $page->component('access/Index')->where('rows.data.0.name', 'Reader')->where('rows.data.0.icon', 'book-open')->where('rows.data.0.editable', true)->where('deleteDialog.titleKey', 'access.delete_role')->where('deleteDialog.descriptionKey', 'access.delete_confirm'));
-    $this->patch('/access/roles/'.$role->id, ['name' => 'Catalog reader', 'permission_ids' => [$ids['countries.view']]])->assertRedirect('/access/roles');
+    $origin = route('roles.index', ['search' => 'Reader']);
+    $this->withHeader('Referer', $origin)->patch('/access/roles/'.$role->id, ['name' => 'Catalog reader', 'permission_ids' => [$ids['countries.view']]])->assertRedirect($origin);
+    $this->withoutHeader('Referer');
     $this->patch('/access/users/'.$target->id.'/grants', ['role_ids' => [$role->id], 'permission_ids' => [$ids['users.view']]])->assertRedirect('/access/users');
     expect($target->hasGlobalPermission('countries.view'))->toBeTrue()->and($target->hasGlobalPermission('users.view'))->toBeTrue();
     $this->get('/access/permissions?search=countries')->assertInertia(fn (Assert $page) => $page->where('kind', 'permissions')->has('rows.data', 1)->where('rows.data.0.roles.0', 'Catalog reader'));

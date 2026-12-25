@@ -70,6 +70,7 @@ return [
         'theme' => 'Switch theme',
         'profile' => 'Profile',
         'security' => 'Security',
+        'mobile_tokens' => 'Mobile devices',
         'appearance' => 'Appearance',
         'logout' => 'Sign out',
         'account' => 'Account',

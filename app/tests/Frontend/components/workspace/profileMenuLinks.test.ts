@@ -5,16 +5,23 @@ const copy = {
     profile: 'Профіль',
     security: 'Безпека',
     appearance: 'Зовнішній вигляд',
+    mobile_tokens: 'Мобільні пристрої',
 };
 
 describe('profile menu navigation', () => {
-    it('allows only the profile link before email verification', () => {
+    it('allows profile and mobile access revocation before email verification', () => {
         expect(profileMenuLinks(copy, false)).toEqual([
             {
                 key: 'profile',
                 label: copy.profile,
                 icon: 'user-round',
                 href: { url: '/settings/profile', method: 'get' },
+            },
+            {
+                key: 'mobile_tokens',
+                label: copy.mobile_tokens,
+                icon: 'smartphone',
+                href: { url: '/settings/mobile-tokens', method: 'get' },
             },
         ]);
     });
@@ -36,6 +43,11 @@ describe('profile menu navigation', () => {
                 'security',
                 copy.security,
                 { url: '/settings/security', method: 'get' },
+            ],
+            [
+                'mobile_tokens',
+                copy.mobile_tokens,
+                { url: '/settings/mobile-tokens', method: 'get' },
             ],
             [
                 'appearance',

@@ -16,7 +16,11 @@ type Options = {
 
 export function useTranslatedFormTabs(options: Options) {
     const firstTab = computed(() =>
-        groupTabId(options.groups.value[0]?.key ?? 'general'),
+        options.groups.value[0]
+            ? groupTabId(options.groups.value[0].key)
+            : options.fields.value.length
+              ? 'translations'
+              : groupTabId('general'),
     );
     const active = ref(firstTab.value);
     const tabErrors = computed(() => {

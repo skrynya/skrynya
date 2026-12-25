@@ -40,6 +40,7 @@ const breadcrumbs = computed(() => {
                 'settings/Profile': copy.profile,
                 'settings/Security': copy.security,
                 'settings/Appearance': copy.appearance,
+                'settings/MobileTokens': copy.mobile_tokens,
             };
             return { ...item, title: titles[page.component] ?? item.title };
         }

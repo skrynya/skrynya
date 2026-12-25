@@ -1,5 +1,5 @@
 <?php
 
 return [
-    'components' => ['accent-color'],
+    'components' => ['accent-color', 'dimension'],
 ];

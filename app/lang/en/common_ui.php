@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'active' => 'Active',
+    'inactive' => 'Inactive',
+    'dimensions' => 'Dimensions',
     'more_actions' => 'More actions',
     'close' => 'Close',
     'show_password' => 'Show password',

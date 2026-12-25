@@ -13,6 +13,7 @@ use App\Services\Directories\DirectoryFilterSchema;
 use App\Services\Directories\EntitySectionDirectory;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
+use App\Services\Rooms\RoomDirectory;
 use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -140,10 +141,13 @@ final readonly class FloorDirectory
         if ($api) {
             return ['data' => EntityResource::present($floor, detail: true), 'capabilities' => $caps];
         }
+        $roomDirectory = app(RoomDirectory::class);
+        $roomCaps = $roomDirectory->capabilities($request->user(), $organization);
+        $caps['canCreateRoom'] = $caps['canViewRooms'] && $roomCaps['canCreate'];
         $sections = $this->sectionDirectory->read($request, 'floors', $this->relatedSections->sources($floor, $caps, false), $caps,
             fn (string $key) => route('floors.show', ['organization' => $organization->id, 'floor' => $floor->id, 'section' => $key], absolute: false));
 
-        return [...$this->common($organization, $caps), 'floor' => $this->present($floor, $caps), ...$sections];
+        return [...$this->common($organization, $caps), 'floor' => $this->present($floor, $caps), 'roomContext' => $caps['canCreateRoom'] ? $roomDirectory->common($organization, $roomCaps) : null, ...$sections];
     }
 
     private function present(Floor $floor, array $caps): array

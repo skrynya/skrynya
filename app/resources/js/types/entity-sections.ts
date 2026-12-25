@@ -14,6 +14,7 @@ export type EntitySectionRow = {
     id: number;
     name: string;
     icon?: string | null;
+    isActive?: boolean;
     subtitle?: string | null;
     image?: string | null;
     stats?: { key: string; label: string; icon: string; count: number }[];

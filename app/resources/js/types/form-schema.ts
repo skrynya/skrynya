@@ -1,4 +1,6 @@
-export type SchemaValue = string | boolean | number | null;
+import type { DimensionValue } from './measurements';
+
+export type SchemaValue = string | boolean | number | DimensionValue | null;
 
 export type SchemaField = {
     key: string;
@@ -51,5 +53,6 @@ export function supportsSchemaField(
         'select',
         'color',
         'accent-color',
+        'dimension',
     ].includes(field.component);
 }

@@ -3,7 +3,7 @@
   "info": {
     "title": "Skrynya Mobile API",
     "version": "1.0.0",
-    "description": "Stateless JSON API for mobile clients using a separate API_DOMAIN. List responses contain data and pagination; singleton resources contain data; capabilities describe allowed actions. Domain fields use snake_case, capability names use canAction. Lists accept page and per_page (1\u2013100, default 24). Related entities, translations for editing, media, and task results are requested separately. Bearer tokens expire after 30 days; browser cookie sessions are not accepted. Organization IDs in URLs determine scope. Installation, registration, passkey enrollment, email verification and account deletion are web workflows. Error responses contain a stable code and localized message. Locales, countries, currencies, measurement units and types, roles, permissions, own effective permissions, and registered background task definitions are complete, unpaginated catalogs. Task history and database resource listings are paginated."
+    "description": "Stateless JSON API for mobile clients using a separate API_DOMAIN. List responses contain data and pagination; singleton resources contain data; capabilities describe allowed actions. Domain fields use snake_case, capability names use canAction. Lists accept page and per_page (1–100, default 24). Related entities, translations for editing, media, and task results are requested separately. Bearer tokens expire after 30 days; browser cookie sessions are not accepted. Organization IDs in URLs determine scope. Installation, registration, passkey enrollment, email verification and account deletion are web workflows. Error responses contain a stable code and localized message. Locales, countries, currencies, measurement units and types, roles, permissions, own effective permissions, and registered background task definitions are complete, unpaginated catalogs. Task history and database resource listings are paginated."
   },
   "servers": [
     {
@@ -75,6 +75,10 @@
     },
     {
       "name": "Background tasks"
+    },
+    {
+      "name": "Rooms",
+      "description": "Organization rooms and related inventory."
     }
   ],
   "paths": {
@@ -254,6 +258,30 @@
     },
     "/workspace": {
       "$ref": "paths/organizations.json#/workspace"
+    },
+    "/organizations/{organization}/rooms": {
+      "$ref": "paths/rooms.json#/rooms"
+    },
+    "/organizations/{organization}/rooms/{room}": {
+      "$ref": "paths/rooms.json#/room"
+    },
+    "/organizations/{organization}/rooms/{room}/media/{field}": {
+      "$ref": "paths/rooms.json#/image"
+    },
+    "/organizations/{organization}/rooms/{room}/equipment": {
+      "$ref": "paths/rooms.json#/room_equipment"
+    },
+    "/organizations/{organization}/rooms/{room}/containers": {
+      "$ref": "paths/rooms.json#/room_containers"
+    },
+    "/organizations/{organization}/rooms/{room}/items": {
+      "$ref": "paths/rooms.json#/room_items"
+    },
+    "/organizations/{organization}/rooms/{room}/vehicles": {
+      "$ref": "paths/rooms.json#/room_vehicles"
+    },
+    "/rooms/{url}": {
+      "$ref": "paths/rooms.json#/room_by_url"
     }
   },
   "components": {

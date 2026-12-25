@@ -10,6 +10,7 @@ const props = defineProps<{
     context: FloorContext;
     row: FloorRow | null;
     removing: boolean;
+    detail?: boolean;
     locationId?: number | null;
 }>();
 const open = defineModel<boolean>('open', { required: true });
@@ -34,7 +35,9 @@ const url = computed(() => {
     const organization = props.context.organization.id;
     if (!props.row) return store.url(organization);
     const args = { organization, floor: props.row.id };
-    return props.removing ? destroy.url(args) : update.url(args);
+    return props.removing
+        ? destroy.url(args)
+        : update.url(args, { query: { detail: props.detail ? 1 : undefined } });
 });
 const photos = computed(() => ({
     choose: __('location.choose_image'),

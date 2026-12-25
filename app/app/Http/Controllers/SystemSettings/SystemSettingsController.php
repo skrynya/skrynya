@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\SystemSettings;
 
+use App\Authorization\Attributes\PermissionGroup;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -11,10 +12,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Skrynya\Laravel\Permissions\Attributes\Permission;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 use Skrynya\Laravel\Settings\Facades\Settings;
 
+#[PermissionGroup('settings', 'settings', scope: PermissionScope::Global)]
 final class SystemSettingsController extends Controller
 {
+    #[Permission('settings.view', scope: PermissionScope::Global)]
     public function index(Request $request, SystemSettingsNavigation $navigation): Response|RedirectResponse
     {
         $user = $request->user();
@@ -29,6 +34,7 @@ final class SystemSettingsController extends Controller
         return Inertia::render('system-settings/Index', ['tabs' => $tabs]);
     }
 
+    #[Permission('settings.edit', scope: PermissionScope::Global)]
     public function updateAccent(Request $request): RedirectResponse
     {
         $user = $request->user();

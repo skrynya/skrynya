@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ROOM_ICON } from '@/components/rooms/roomIcon';
 import { computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import DynamicIcon from '@/components/DynamicIcon.vue';
@@ -7,7 +8,7 @@ import type { FloorRow } from '@/types/floors';
 const props = defineProps<{ floor: FloorRow }>();
 const badges = computed(() =>
     [
-        { key: 'rooms', count: props.floor.roomsCount, icon: 'house' },
+        { key: 'rooms', count: props.floor.roomsCount, icon: ROOM_ICON },
         {
             key: 'equipments',
             count: props.floor.equipmentsCount,

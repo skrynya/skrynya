@@ -53,7 +53,9 @@ it('creates a new organization with the creator as owner and updates its brandin
         ->and($organization->getExtraKey('icon'))->toBe('warehouse')
         ->and($user->organizations()->whereKey($organization->id)->exists())->toBeTrue()
         ->and($user->hasOrganizationPermission($organization, 'items.view'))->toBeTrue();
-    $this->patch(route('organizations.update', $organization), ['name' => 'Renamed', 'description' => null, 'icon' => 'building-2'])->assertRedirect('/organizations');
+    $origin = route('organizations.index', ['search' => 'My', 'page' => 2]);
+    $this->withHeader('Referer', $origin)->patch(route('organizations.update', $organization), ['name' => 'Renamed', 'description' => null, 'icon' => 'building-2'])->assertRedirect($origin);
+    $this->withoutHeader('Referer');
     $organization->refresh();
     expect($organization->name)->toBe('Renamed')
         ->and($organization->description)->toBeNull()

@@ -16,11 +16,12 @@ defineEmits<{ edit: []; remove: [] }>();
 
 <template>
     <article
-        class="flex min-w-0 gap-3 rounded-xl border border-border bg-card p-4 shadow-xs"
+        class="entity-state-surface flex min-w-0 gap-3 rounded-xl border p-4 shadow-xs"
+        :data-entity-active="row.active"
         :class="icons ? 'flex-col items-center text-center' : 'items-start'"
     >
         <div
-            class="flex shrink-0 items-center justify-center rounded-lg bg-brand-tint/10 text-brand"
+            class="entity-state-media flex shrink-0 items-center justify-center rounded-lg bg-brand-tint/10 text-brand"
             :class="icons ? 'size-12' : 'size-10'"
         >
             <CountryFlag v-if="row.flag" :code="row.flag" />

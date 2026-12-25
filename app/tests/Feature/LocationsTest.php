@@ -42,7 +42,9 @@ it('creates, lists, filters, edits and removes an empty location within an expli
     $this->get($base.'?search=Склад')->assertInertia(fn (Assert $page) => $page->where('locations.total', 1));
     $this->get($base.'?status=inactive')->assertInertia(fn (Assert $page) => $page->where('locations.total', 0));
     $this->postJson($base, $payload)->assertUnprocessable()->assertJsonValidationErrors(['values.name', 'values.code']);
-    $this->patch($base.'/'.$location->id, [...locationPayload('New name'), 'values' => [...locationPayload('New name')['values'], 'is_active' => false]])->assertSessionHasNoErrors();
+    $origin = route('locations.organization', ['organization' => $org->id, 'search' => 'Склад', 'sort' => 'name-asc', 'page' => 2]);
+    $this->withHeader('Referer', $origin)->patch($base.'/'.$location->id, [...locationPayload('New name'), 'values' => [...locationPayload('New name')['values'], 'is_active' => false]])->assertSessionHasNoErrors()->assertRedirect($origin);
+    $this->withoutHeader('Referer');
     $this->get($base.'/'.$location->id)->assertInertia(fn (Assert $page) => $page->component('locations/Show')->where('location.isActive', false)->where('floors.total', 0));
     $this->delete($base.'/'.$location->id)->assertRedirect($base);
     $this->assertModelMissing($location);

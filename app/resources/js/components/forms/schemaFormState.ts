@@ -4,6 +4,8 @@ import type {
     SchemaValues,
 } from '@/types/form-schema';
 import { supportsSchemaField } from '@/types/form-schema';
+import { dimensionKeys } from '@/types/measurements';
+import { validateDimension } from './dimensionEditor';
 import type { TranslationField, TranslationValues } from '@/types/translations';
 
 export type SchemaPayloadMode = 'flat' | 'nested';
@@ -103,6 +105,59 @@ export function schemaFieldErrorKey(
     return mode === 'nested' ? 'values.' + key : key;
 }
 
+/** Validate even hidden panels; a native disabled fieldset cannot do this. */
+export function schemaDimensionValidation(
+    schema: FormSchema | null,
+    values: SchemaValues,
+    mode: SchemaPayloadMode,
+    translate: Parameters<typeof validateDimension>[2],
+): Record<string, string> {
+    const errors: Record<string, string> = {};
+    for (const field of schema?.fields ?? []) {
+        if (field.component !== 'dimension' || field.disabled || field.readOnly)
+            continue;
+        const value = values[field.key] ?? null;
+        const root = schemaFieldErrorKey(field.key, mode);
+        if (typeof value !== 'object') {
+            errors[root] = translate('measurements.invalid_number');
+            continue;
+        }
+        const config = Array.isArray(field.props) ? {} : field.props;
+        const issues = validateDimension(
+            value,
+            {
+                min: typeof config.min === 'number' ? config.min : undefined,
+                max: typeof config.max === 'number' ? config.max : undefined,
+                precision:
+                    typeof config.precision === 'number'
+                        ? config.precision
+                        : undefined,
+                units: field.options
+                    .filter((option) => !option.disabled)
+                    .map((option) => String(option.value)),
+            },
+            translate,
+        );
+        for (const [key, message] of Object.entries(issues)) {
+            if (message) errors[root + '.' + key] = message;
+        }
+    }
+    return errors;
+}
+
+export function schemaDimensionErrors(
+    errors: Record<string, string>,
+    key: string,
+    mode: SchemaPayloadMode,
+): Record<string, string> {
+    const prefix = schemaFieldErrorKey(key, mode) + '.';
+    return Object.fromEntries(
+        dimensionKeys.flatMap((part) =>
+            errors[prefix + part] ? [[part, errors[prefix + part]!]] : [],
+        ),
+    );
+}
+
 export function unhandledSchemaErrors(
     errors: Record<string, string>,
     schema: FormSchema | null,
@@ -110,9 +165,12 @@ export function unhandledSchemaErrors(
     translationFields: TranslationField[],
 ): Record<string, string> {
     const handled = new Set([
-        ...(schema?.fields ?? []).map(({ key }) =>
-            schemaFieldErrorKey(key, mode),
-        ),
+        ...(schema?.fields ?? []).flatMap(({ key, component }) => {
+            const root = schemaFieldErrorKey(key, mode);
+            return component === 'dimension'
+                ? [root, ...dimensionKeys.map((part) => root + '.' + part)]
+                : [root];
+        }),
         ...translationFields.map(
             ({ locale, key }) => 'translations.' + locale + '.' + key,
         ),

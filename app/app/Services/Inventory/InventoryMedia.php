@@ -4,6 +4,7 @@ namespace App\Services\Inventory;
 
 use App\Models\Floor\Floor;
 use App\Models\Location\Location;
+use App\Models\Room\Room;
 use Illuminate\Image\ImageException;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
@@ -82,7 +83,7 @@ final class InventoryMedia
         return $rules;
     }
 
-    public function store(Location|Floor $location, string $field, string $data): string
+    public function store(Location|Floor|Room $location, string $field, string $data): string
     {
         $bytes = self::normalize($field, $data);
         if ($bytes === null) {
@@ -96,12 +97,12 @@ final class InventoryMedia
         return $path;
     }
 
-    public function validPath(Location|Floor $location, ?string $path): bool
+    public function validPath(Location|Floor|Room $location, ?string $path): bool
     {
         return $path !== null && preg_match('/\A'.preg_quote($this->prefix($location), '/').'[a-f0-9-]{36}\.webp\z/D', $path) === 1;
     }
 
-    public function url(Location|Floor $location, string $field, bool $api = false): ?string
+    public function url(Location|Floor|Room $location, string $field, bool $api = false): ?string
     {
         if (! in_array($field, self::FIELDS, true)) {
             return null;
@@ -111,29 +112,29 @@ final class InventoryMedia
             return null;
         }
 
-        return route(($api ? 'api.v1.' : '').($location instanceof Floor ? 'floors.image' : 'locations.image'), [
+        return route(($api ? 'api.v1.' : '').($this->entityKey($location).'s.image'), [
             'organization' => $location->organization_id,
-            ($location instanceof Floor ? 'floor' : 'location') => $location->id,
+            $this->entityKey($location) => $location->id,
             'field' => $field,
             'v' => substr(hash('sha256', $path), 0, 12),
         ], absolute: false);
     }
 
-    public function remove(Location|Floor $location, ?string $path): void
+    public function remove(Location|Floor|Room $location, ?string $path): void
     {
         if ($this->validPath($location, $path)) {
             Storage::disk('local')->delete($path);
         }
     }
 
-    public function removeAll(Location|Floor $entity): void
+    public function removeAll(Location|Floor|Room $entity): void
     {
         foreach (self::FIELDS as $field) {
             $this->remove($entity, $entity->getAttribute($field));
         }
     }
 
-    public function response(Location|Floor $location, string $field): StreamedResponse
+    public function response(Location|Floor|Room $location, string $field): StreamedResponse
     {
         abort_unless(in_array($field, self::FIELDS, true), 404);
         $path = $location->getAttribute($field);
@@ -146,8 +147,17 @@ final class InventoryMedia
         ]);
     }
 
-    private function prefix(Location|Floor $location): string
+    private function entityKey(Location|Floor|Room $entity): string
     {
-        return 'inventory/'.($location instanceof Floor ? 'floors' : 'locations').'/'.$location->organization_id.'/'.$location->id.'/';
+        return match (true) {
+            $entity instanceof Room => 'room',
+            $entity instanceof Floor => 'floor',
+            default => 'location',
+        };
+    }
+
+    private function prefix(Location|Floor|Room $location): string
+    {
+        return 'inventory/'.($this->entityKey($location).'s').'/'.$location->organization_id.'/'.$location->id.'/';
     }
 }

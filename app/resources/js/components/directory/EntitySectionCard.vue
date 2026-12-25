@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import DynamicIcon from '@/components/DynamicIcon.vue';
+import EntityStatusBadge from './EntityStatusBadge.vue';
 import WorkspaceAvatar from '@/components/workspace/WorkspaceAvatar.vue';
 import type { EntitySectionRow } from '@/types/entity-sections';
 
@@ -12,7 +13,8 @@ defineProps<{ row: EntitySectionRow; fallback: string }>();
         <component
             :is="row.href ? Link : 'div'"
             v-bind="row.href ? { href: row.href } : {}"
-            class="group flex h-full min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-xs"
+            class="entity-state-surface group flex h-full min-w-0 items-center gap-3 rounded-xl border p-4 shadow-xs"
+            :data-entity-active="row.isActive"
             :class="
                 row.href
                     ? 'transition-colors hover:border-brand-tint hover:bg-brand-tint/5 focus-visible:ring-2 focus-visible:ring-ring'
@@ -20,6 +22,7 @@ defineProps<{ row: EntitySectionRow; fallback: string }>();
             "
         >
             <WorkspaceAvatar
+                class="entity-state-media"
                 :image="row.image"
                 :icon="row.icon"
                 :fallback="fallback"
@@ -34,6 +37,10 @@ defineProps<{ row: EntitySectionRow; fallback: string }>();
                     {{ row.name }}
                 </div>
                 <slot name="details">
+                    <EntityStatusBadge
+                        v-if="row.isActive !== undefined"
+                        :active="row.isActive"
+                    />
                     <div
                         v-if="row.stats?.length"
                         class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"

@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\SystemSettings\SystemSettingsSection;
+use App\Models\Room\Room;
 
 return [
     // Entries without implemented routes stay configured but hidden until their route exists.
@@ -16,7 +17,7 @@ return [
         ],
         'storage' => [
             'floors' => ['icon' => 'layers', 'scope' => 'organization', 'all_permissions' => ['locations.view', 'floors.view'], 'route' => 'floors.index'],
-            'rooms' => ['icon' => 'house', 'scope' => 'organization', 'permission' => 'rooms.view', 'route' => 'rooms.index'],
+            'rooms' => ['icon' => Room::DEFAULT_ICON, 'scope' => 'organization', 'all_permissions' => ['locations.view', 'floors.view', 'rooms.view'], 'route' => 'rooms.index'],
             'equipments' => ['icon' => 'archive', 'scope' => 'organization', 'permission' => 'equipments.view', 'route' => 'equipments.index'],
             'containers' => ['icon' => 'box', 'scope' => 'organization', 'permission' => 'containers.view', 'route' => 'containers.index'],
             'persons' => ['icon' => 'user-round', 'scope' => 'organization', 'permission' => 'persons.view', 'route' => 'persons.index'],

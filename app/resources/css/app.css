@@ -76,3 +76,30 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Entity status is presentation, not an interaction/authorization state. */
+@layer utilities {
+    .entity-state-surface {
+        border-color: var(--border);
+        background-color: var(--card);
+    }
+
+    .entity-state-surface[data-entity-active='true'] {
+        border-color: color-mix(
+            in srgb,
+            var(--workspace-brand-tint) 65%,
+            var(--border)
+        );
+    }
+
+    .entity-state-surface[data-entity-active='false'] {
+        border-color: var(--input);
+        border-style: dashed;
+        background-color: color-mix(in srgb, var(--card) 55%, var(--muted));
+    }
+
+    .entity-state-surface[data-entity-active='false'] .entity-state-media {
+        filter: grayscale(85%);
+        opacity: 0.78;
+    }
+}

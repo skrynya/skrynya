@@ -43,7 +43,7 @@ const timestamps = computed(() =>
 </script>
 
 <template>
-    <DirectoryImageCard>
+    <DirectoryImageCard :active="location.isActive">
         <template v-if="location.imageHeader" #cover>
             <Link :href="href" class="block h-24 overflow-hidden bg-muted">
                 <img

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'active' => 'Активно',
+    'inactive' => 'Неактивно',
+    'dimensions' => 'Розміри',
     'more_actions' => 'Більше дій',
     'close' => 'Закрити',
     'show_password' => 'Показати пароль',

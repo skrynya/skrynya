@@ -47,7 +47,9 @@ it('allows CRUD, scoped location filters and avatar metadata for floors', functi
     $this->get($base.'?location_id='.$second->id)->assertInertia(fn (Assert $page) => $page->where('floors.data.0.id', $floor->id));
     $this->post(route('location.select'), ['organization_id' => $org->id, 'location_id' => null])->assertRedirect();
     $this->get($base.'/'.$floor->id)->assertInertia(fn (Assert $page) => $page->component('floors/Show')->where('floor.name', 'Basement')->where('sections.rooms.total', 0));
-    $this->patch($base.'/'.$floor->id, [...$payload, 'location_id' => $second->id, 'floor_number' => 2])->assertSessionHasNoErrors();
+    $origin = route('floors.organization', ['organization' => $org->id, 'location_id' => $location->id, 'sort' => 'newest', 'page' => 2]);
+    $this->withHeader('Referer', $origin)->patch($base.'/'.$floor->id, [...$payload, 'location_id' => $second->id, 'floor_number' => 2])->assertSessionHasNoErrors()->assertRedirect($origin);
+    $this->withoutHeader('Referer');
     expect($floor->fresh()->location_id)->toBe($second->id);
     $this->delete($base.'/'.$floor->id)->assertRedirect($base);
     $this->assertModelMissing($floor);
@@ -60,7 +62,7 @@ it('protects nonempty floors and rejects cross-organization access, writes and f
     $room = Room::query()->forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 1, 'url' => 'room-one', 'friendly_name' => 'Office', 'icon' => 'house']);
     $second = Location::query()->forceCreate(['organization_id' => $org->id, 'name' => 'Second', 'code' => 'SECOND', 'type' => 'internal', 'icon' => 'map-pin']);
     $base = '/floors/'.$org->id;
-    $this->actingAs($owner)->get($base.'/'.$floor->id)->assertInertia(fn (Assert $page) => $page->where('sections.rooms.total', 1)->where('sections.rooms.data.0.name', 'Office'));
+    $this->actingAs($owner)->get($base.'/'.$floor->id)->assertInertia(fn (Assert $page) => $page->where('sections.rooms.total', 1)->where('sections.rooms.data.0.name', 'Office')->where('sections.rooms.data.0.isActive', true));
     $this->deleteJson($base.'/'.$floor->id)->assertUnprocessable()->assertJsonValidationErrors('floor');
     $this->patchJson($base.'/'.$floor->id, ['location_id' => $second->id, 'floor_number' => 1])->assertUnprocessable()->assertJsonValidationErrors('location_id');
     $this->postJson($base, ['location_id' => $foreign->id, 'floor_number' => 1])->assertNotFound();

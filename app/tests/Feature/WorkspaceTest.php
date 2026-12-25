@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Floor\Floor;
 use App\Models\Location\Location;
 use App\Models\Permission;
 use App\Models\Role;
@@ -86,7 +87,7 @@ it('requires authentication for switching organization and setting language', fu
 
 it('persists a configured language and rejects unsupported locales', function (): void {
     $user = User::factory()->create();
-    $this->actingAs($user)->from('/dashboard')->post(route('locale.update'), ['locale' => 'uk'])->assertRedirect('/dashboard');
+    $this->actingAs($user)->from(url('/dashboard'))->post(route('locale.update'), ['locale' => 'uk'])->assertRedirect('/dashboard');
     expect($user->fresh()->getExtraKey('locale'))->toBe('uk');
     $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page
         ->where('localization.locale', 'uk')
@@ -136,8 +137,8 @@ it('switches only between active locations of the current organization and can r
         ->where('workspace.locations.0.id', $location->id)
         ->where('workspace.locations.0.name', 'A'));
 
-    $this->post($select, ['organization_id' => $first->id, 'location_id' => $location->id])
-        ->assertRedirect(route('locations.show', [$first->id, $location->id]))
+    $this->from(url('/dashboard'))->post($select, ['organization_id' => $first->id, 'location_id' => $location->id])
+        ->assertRedirect(route('dashboard'))
         ->assertSessionHas('workspace.location_id', $location->id);
     $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.activeLocationId', $location->id));
     foreach ([$inactive, $foreign, $private] as $invalid) {
@@ -147,7 +148,7 @@ it('switches only between active locations of the current organization and can r
     $this->postJson($select, ['organization_id' => $second->id, 'location_id' => $foreign->id])->assertNotFound();
     $this->postJson($select, ['organization_id' => $first->id])->assertUnprocessable()->assertJsonValidationErrors('location_id');
     $this->post($select, ['organization_id' => $first->id, 'location_id' => null])
-        ->assertRedirect(route('locations.organization', $first->id))->assertSessionMissing('workspace.location_id');
+        ->assertRedirect(route('dashboard'))->assertSessionMissing('workspace.location_id');
     $this->post($select, ['organization_id' => $first->id, 'location_id' => $location->id])->assertRedirect();
     $this->post(route('organization.select'), ['organization_id' => $second->id])->assertSessionMissing('workspace.location_id');
     $this->get('/dashboard')->assertInertia(fn (Assert $page) => $page->where('workspace.activeLocationId', null)
@@ -169,4 +170,46 @@ it('requires authentication and verified email for choosing a location', functio
     $this->post(route('location.select'), ['organization_id' => 1, 'location_id' => null])->assertRedirect('/login');
     $this->actingAs(User::factory()->unverified()->create())
         ->postJson(route('location.select'), ['organization_id' => 1, 'location_id' => null])->assertForbidden();
+});
+
+it('reloads the sidebar source page in the newly selected workspace', function (): void {
+    $user = User::factory()->create();
+    $first = Organization::factory()->create();
+    $second = Organization::factory()->create();
+    $user->organizations()->attach([$first->id, $second->id]);
+    foreach (['locations.view', 'floors.view', 'rooms.view'] as $name) {
+        $permission = OrganizationPermission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        foreach ([$first, $second] as $organization) {
+            DB::table('organization_permission_user')->insert(['organization_id' => $organization->id, 'user_id' => $user->id, 'permission_id' => $permission->id]);
+        }
+    }
+    $location = Location::forceCreate(['organization_id' => $first->id, 'name' => 'A', 'code' => 'A', 'type' => 'internal', 'icon' => 'map-pin', 'is_active' => true]);
+    $otherLocation = Location::forceCreate(['organization_id' => $second->id, 'name' => 'B', 'code' => 'B', 'type' => 'internal', 'icon' => 'map-pin', 'is_active' => true]);
+    $floor = Floor::forceCreate(['organization_id' => $first->id, 'location_id' => $location->id, 'floor_number' => 1]);
+    Floor::forceCreate(['organization_id' => $second->id, 'location_id' => $otherLocation->id, 'floor_number' => 2]);
+    $this->actingAs($user)->withSession(['workspace.organization_id' => $first->id]);
+    $this->from(url('/floors?search=Second&location_id='.$location->id.'&page=2'))
+        ->post(route('location.select'), ['organization_id' => $first->id, 'location_id' => $location->id])
+        ->assertRedirect('/floors?search=Second');
+    $this->get('/floors')->assertInertia(fn (Assert $page) => $page
+        ->component('floors/Index')->where('workspace.activeLocationId', $location->id)->where('floors.total', 1));
+    $this->from(url('/rooms?location_id='.$location->id.'&floor_id='.$floor->id.'&status=active&page=2'))
+        ->post(route('location.select'), ['organization_id' => $first->id, 'location_id' => null])
+        ->assertRedirect('/rooms?status=active')->assertSessionMissing('workspace.location_id');
+    $this->from(url('/floors/'.$first->id.'?location_id='.$location->id.'&has_rooms=1&page=2'))
+        ->post(route('organization.select'), ['organization_id' => $second->id])
+        ->assertRedirect(route('floors.organization', $second->id));
+    $this->get('/floors/'.$second->id)->assertInertia(fn (Assert $page) => $page
+        ->component('floors/Index')->where('workspace.activeOrganizationId', $second->id)
+        ->where('floors.total', 1)->where('floors.data.0.locationId', $otherLocation->id));
+    $this->from(url('/settings/appearance'))->post(route('organization.select'), ['organization_id' => $first->id])
+        ->assertRedirect('/settings/appearance');
+    $detail = route('floors.show', [$first->id, $floor->id]).'?section=rooms';
+    $this->from($detail)->post(route('location.select'), ['organization_id' => $first->id, 'location_id' => $location->id])
+        ->assertRedirect($detail);
+    $this->from('https://example.invalid/floors')->post(route('organization.select'), ['organization_id' => $second->id])
+        ->assertRedirect('/dashboard');
+    DB::table('organization_permission_user')->where('organization_id', $first->id)->where('user_id', $user->id)->delete();
+    $this->from(url('/floors'))->post(route('organization.select'), ['organization_id' => $first->id])
+        ->assertRedirect('/dashboard');
 });

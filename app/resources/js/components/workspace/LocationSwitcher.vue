@@ -41,6 +41,7 @@ function choose(value: unknown) {
     router.flushAll();
     router.post(select.url(), target, {
         preserveScroll: false,
+        preserveState: false,
         onSuccess: () => emit('selected'),
         onFinish: () => {
             switching.value = false;

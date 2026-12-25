@@ -11,6 +11,8 @@ import {
     schemaTranslations,
     schemaFormPayload,
     schemaFieldErrorKey,
+    schemaDimensionErrors,
+    schemaDimensionValidation,
     unhandledSchemaErrors,
     type SchemaPayloadMode,
 } from './schemaFormState';
@@ -75,7 +77,14 @@ const valid = computed(() =>
 const groups = computed(() =>
     schemaFormGroups(props.schema, props.payloadMode),
 );
-const errors = computed(() => form.errors as Record<string, string>);
+const validationAttempt = ref(0);
+const dimensionValidation = computed(() =>
+    schemaDimensionValidation(props.schema, form.values, props.payloadMode, __),
+);
+const errors = computed(() => ({
+    ...(form.errors as Record<string, string>),
+    ...(validationAttempt.value ? dimensionValidation.value : {}),
+}));
 const otherErrors = computed(() =>
     unhandledSchemaErrors(
         errors.value,
@@ -93,6 +102,7 @@ watch(
     open,
     (value) => {
         form.clearErrors();
+        validationAttempt.value = 0;
         processingFields.value = new Set();
         form.values = value
             ? schemaValues(props.schema, props.initialValues)
@@ -116,6 +126,11 @@ function processing(key: string, pending: boolean) {
 
 function submit() {
     if (busy.value || !valid.value || !open.value) return;
+    if (Object.keys(dimensionValidation.value).length) {
+        validationAttempt.value++;
+        return;
+    }
+    validationAttempt.value = 0;
     form.transform(({ values, translations }) =>
         schemaFormPayload(
             props.schema,
@@ -163,6 +178,15 @@ function submit() {
                     :field="field"
                     :model-value="form.values[field.key] ?? null"
                     :error="errors[schemaFieldErrorKey(field.key, payloadMode)]"
+                    :dimension-errors="
+                        field.component === 'dimension'
+                            ? schemaDimensionErrors(
+                                  errors,
+                                  field.key,
+                                  payloadMode,
+                              )
+                            : undefined
+                    "
                     :icon-copy="iconCopy"
                     :logo-copy="logoCopy"
                     :accent-fallback="accentFallback"

@@ -9,6 +9,7 @@ import ColorField from '@/components/forms/ColorField.vue';
 import AccentColorField from '@/components/forms/AccentColorField.vue';
 import LogoPicker from '@/components/LogoPicker.vue';
 import SchemaSelectField from './SchemaSelectField.vue';
+import DimensionField from './DimensionField.vue';
 import type {
     SchemaField,
     SchemaValue,
@@ -20,6 +21,7 @@ const props = defineProps<{
     id: string;
     field: SchemaField;
     error?: string;
+    dimensionErrors?: Record<string, string>;
     disabled?: boolean;
     iconCopy?: IconPickerCopy | null;
     logoCopy?: LogoPickerLabels | null;
@@ -64,6 +66,37 @@ const fallback = computed(() =>
                 @update:model-value="value = $event"
             />
         </FormField>
+        <DimensionField
+            v-else-if="field.component === 'dimension'"
+            :id="id"
+            :label="field.label"
+            :model-value="typeof value === 'object' ? value : null"
+            :options="field.options"
+            :default-unit="
+                typeof configuration.defaultUnit === 'string'
+                    ? configuration.defaultUnit
+                    : undefined
+            "
+            :min="
+                typeof configuration.min === 'number'
+                    ? configuration.min
+                    : undefined
+            "
+            :max="
+                typeof configuration.max === 'number'
+                    ? configuration.max
+                    : undefined
+            "
+            :precision="
+                typeof configuration.precision === 'number'
+                    ? configuration.precision
+                    : undefined
+            "
+            :error="error"
+            :errors="dimensionErrors"
+            :disabled="locked"
+            @update:model-value="value = $event"
+        />
         <SwitchField
             v-else-if="field.component === 'switch'"
             :id="id"

@@ -31,13 +31,19 @@ const location: LocationRow = {
     edit: { values: {}, translations: {} },
 };
 
-function renderCard(canEdit: boolean, canDelete: boolean, cover = true) {
+function renderCard(
+    canEdit: boolean,
+    canDelete: boolean,
+    cover = true,
+    active = true,
+) {
     return renderToString(
         createSSRApp({
             render: () =>
                 h(LocationCard, {
                     location: {
                         ...location,
+                        isActive: active,
                         imageHeader: cover ? location.imageHeader : null,
                     },
                     canEdit,
@@ -69,6 +75,17 @@ describe('responsive location card', () => {
         expect(withCover).toContain('ring-4 ring-card');
         expect(withoutCover).not.toContain('-mt-10');
         expect(withoutCover).not.toContain('/cover.webp');
+    });
+
+    it('shows distinct states without disabling inactive record actions', async () => {
+        const active = await renderCard(true, true);
+        const inactive = await renderCard(true, true, true, false);
+        expect(active).toContain('data-entity-active="true"');
+        expect(inactive).toContain('data-entity-active="false"');
+        expect(inactive).toContain('data-entity-status="inactive"');
+        expect(inactive).toContain('location.inactive');
+        expect(inactive).toContain('entity-state-media');
+        expect(inactive).toContain('aria-label="access.edit: Home"');
     });
 
     it('does not offer actions to a viewer lacking edit and delete permissions', async () => {

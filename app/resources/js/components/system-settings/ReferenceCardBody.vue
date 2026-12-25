@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
+import EntityStatusBadge from '@/components/directory/EntityStatusBadge.vue';
 import { __ } from '@/composables/useTranslation';
 import type { ReferenceRow } from '@/types/system-settings';
 
@@ -23,17 +24,16 @@ const details = computed(() =>
             class="mt-2 flex flex-wrap items-center gap-1.5"
         >
             <Badge v-if="row.code" variant="outline">{{ row.code }}</Badge>
-            <Badge
+            <EntityStatusBadge
                 v-if="row.active !== undefined"
-                :variant="row.active ? 'secondary' : 'outline'"
-            >
-                {{
+                :active="row.active"
+                :label="
                     __(
                         'system_settings.' +
                             (row.active ? 'active' : 'inactive'),
                     )
-                }}
-            </Badge>
+                "
+            />
         </div>
         <p v-if="row.description" class="mt-2 text-xs text-muted-foreground">
             {{ row.description }}

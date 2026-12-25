@@ -1,7 +1,6 @@
 import { defineAsyncComponent, defineComponent, h, markRaw } from 'vue';
 import type { Component } from 'vue';
 import { CircleHelp } from '@lucide/vue';
-import BiskitShieldKey from '@/components/icons/BiskitShieldKey.vue';
 
 // Vite discovers the installed Lucide components automatically; each icon loads on demand.
 const lucide = import.meta.glob<Component>(
@@ -11,9 +10,6 @@ const lucide = import.meta.glob<Component>(
     ],
     { import: 'default' },
 );
-const localIcons: Readonly<Record<string, Component>> = {
-    'biskit:shield-key': BiskitShieldKey,
-};
 // These identifiers were saved by older versions of the app or Lucide.
 const lucideAliases: Readonly<Record<string, string>> = {
     'ruler-horizontal': 'ruler',
@@ -83,8 +79,6 @@ export function useDynamicIcon() {
     ): Component {
         const trimmed = name?.trim();
         if (!trimmed) return fallback;
-        // Bundled namespaced icons (e.g. navigation) must not depend on the remote API.
-        if (Object.hasOwn(localIcons, trimmed)) return localIcons[trimmed]!;
         const parsed = parseIconName(trimmed);
         const local = normalizeIconName(parsed.name);
         if (!parsed.namespace || parsed.namespace === 'lucide') {

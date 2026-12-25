@@ -8,17 +8,21 @@ import DynamicIcon from '@/components/DynamicIcon.vue';
 import WorkspaceAvatar from '@/components/workspace/WorkspaceAvatar.vue';
 import { Button } from '@/components/ui/button';
 
-const props = defineProps<{
-    title: string;
-    backLabel: string;
-    backHref: NonNullable<InertiaLinkProps['href']>;
-    cover?: string | null;
-    image?: string | null;
-    icon?: string | null;
-    fallback: string;
-    avatarCover?: boolean;
-    breadcrumbs?: BreadcrumbItem[];
-}>();
+const props = withDefaults(
+    defineProps<{
+        title: string;
+        backLabel: string;
+        backHref: NonNullable<InertiaLinkProps['href']>;
+        cover?: string | null;
+        image?: string | null;
+        icon?: string | null;
+        fallback: string;
+        avatarCover?: boolean;
+        active?: boolean;
+        breadcrumbs?: BreadcrumbItem[];
+    }>(),
+    { active: undefined },
+);
 
 const coverFailed = ref(false);
 const hasCover = computed(() => !!props.cover && !coverFailed.value);
@@ -39,9 +43,11 @@ watch(
 
 <template>
     <header
-        class="mb-6 overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
+        class="entity-state-surface mb-6 overflow-hidden rounded-2xl border shadow-xs"
+        :data-entity-active="active"
         :class="{
-            'bg-linear-to-br from-card via-card to-brand-tint/10': !hasCover,
+            'bg-linear-to-br from-card via-card to-brand-tint/10':
+                !hasCover && active !== false,
         }"
     >
         <div
@@ -53,7 +59,7 @@ watch(
                 v-if="cover"
                 :src="cover"
                 alt=""
-                class="absolute inset-0 size-full object-cover object-center"
+                class="entity-state-media absolute inset-0 size-full object-cover object-center"
                 @error="coverFailed = true"
             />
             <Button
@@ -77,7 +83,7 @@ watch(
             :class="hasCover ? 'pb-5 sm:items-end' : 'py-5 sm:items-center'"
         >
             <div
-                class="shrink-0 rounded-2xl bg-card p-1 shadow-sm"
+                class="entity-state-media shrink-0 rounded-2xl bg-card p-1 shadow-sm"
                 :class="hasCover ? '-mt-12 sm:-mt-14 sm:self-start' : ''"
             >
                 <WorkspaceAvatar

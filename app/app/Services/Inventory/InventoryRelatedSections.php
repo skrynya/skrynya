@@ -4,29 +4,36 @@ namespace App\Services\Inventory;
 
 use App\Models\Floor\Floor;
 use App\Models\Location\Location;
+use App\Models\Room\Room;
+use App\Models\Storage\Container;
 use App\Services\Directories\EntitySectionSource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
 final class InventoryRelatedSections
 {
-    private const CAPABILITIES = ['rooms' => 'canViewRooms', 'equipments' => 'canViewEquipments', 'containers' => 'canViewContainers'];
+    private const CAPABILITIES = ['rooms' => 'canViewRooms', 'equipments' => 'canViewEquipments', 'containers' => 'canViewContainers', 'items' => 'canViewItems', 'vehicles' => 'canViewVehicles'];
 
-    private const ICONS = ['rooms' => 'house', 'equipments' => 'archive', 'containers' => 'box'];
+    private const ICONS = ['rooms' => Room::DEFAULT_ICON, 'equipments' => 'archive', 'containers' => 'box', 'items' => 'package', 'vehicles' => 'car'];
 
     public function __construct(private readonly InventoryMedia $media) {}
 
     /** @return array<string, EntitySectionSource> */
-    public function sources(Location|Floor $entity, array $caps, bool $api): array
+    public function sources(Location|Floor|Room $entity, array $caps, bool $api): array
     {
         $sources = [];
         foreach (self::CAPABILITIES as $relation => $permission) {
-            if ($caps[$permission] ?? false) {
+            if (($caps[$permission] ?? false) && method_exists($entity, $relation)) {
                 $sources[$relation] = new EntitySectionSource(
                     fn () => $this->query($entity, $relation)->when(! $api && $relation === 'rooms', fn ($query) => $query->withCount($this->visibleStats($caps, ['equipments', 'containers']))),
                     fn (Model $row) => [
-                        'id' => $row->id, 'name' => $row->translated_friendly_name, 'icon' => $relation === 'containers' ? null : $row->icon,
-                        ...(! $api && $relation === 'rooms' ? ['stats' => $this->stats($row, $caps, ['equipments', 'containers'])] : []),
+                        'id' => $row->id, 'name' => in_array($relation, ['items', 'vehicles'], true) ? $row->translated_name : $row->translated_friendly_name, 'icon' => $relation === 'containers' ? null : $row->icon,
+                        ...(! $api && ($row instanceof Room || $row instanceof Container) ? ['isActive' => $row->is_active] : []),
+                        ...(! $api && $row instanceof Room ? [
+                            'image' => ($entity instanceof Floor || ($caps['canViewFloors'] ?? false)) ? $this->media->url($row, 'image') : null,
+                            'href' => ($entity instanceof Floor || ($caps['canViewFloors'] ?? false)) ? route('rooms.show', ['organization' => $entity->organization_id, 'room' => $row->id], absolute: false) : null,
+                            'stats' => $this->stats($row, $caps, ['equipments', 'containers']),
+                        ] : []),
                     ],
                 );
             }
@@ -64,7 +71,7 @@ final class InventoryRelatedSections
         ], $this->visibleStats($caps, $relations));
     }
 
-    private function query(Location|Floor $entity, string $relation): Relation
+    private function query(Location|Floor|Room $entity, string $relation): Relation
     {
         $query = $entity->{$relation}();
         $related = $query->getRelated();

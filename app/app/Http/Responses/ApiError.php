@@ -29,7 +29,7 @@ final class ApiError
         if (in_array($body['code'] ?? null, $known, true)) {
             $code = $body['code'];
         }
-        $error = ['code' => $code, 'message' => __('api.'.$code)];
+        $error = ['code' => $code, 'message' => __('api.'.$code, [], $request->attributes->get('resolved_locale'))];
         if ($status === 422) {
             $errors = [];
             foreach (($body['errors'] ?? []) as $key => $messages) {

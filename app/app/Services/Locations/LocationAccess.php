@@ -14,14 +14,22 @@ final readonly class LocationAccess
 
     public function resolve(Request $request, ?int $organization = null, string $action = 'view'): Organization
     {
+        $target = $this->resolveOrganization($request, $organization);
+        $permissions = $request->user()->organizationPermissionSet($target);
+        abort_unless($permissions->allows('locations.view')
+            && ($action === 'view' || $permissions->allows('locations.'.$action)), 403);
+
+        return $target;
+    }
+
+    public function resolveOrganization(Request $request, ?int $organization = null): Organization
+    {
         $user = $request->user();
         abort_unless($user instanceof User, 403);
         $target = $organization === null
             ? $this->context->current($request, $this->context->memberships($user))
             : $user->organizations()->whereKey($organization)->first();
         abort_unless($target instanceof Organization, $organization === null ? 403 : 404);
-        abort_unless($user->hasOrganizationPermission($target, 'locations.view')
-            && ($action === 'view' || $user->hasOrganizationPermission($target, 'locations.'.$action)), 403);
 
         return $target;
     }

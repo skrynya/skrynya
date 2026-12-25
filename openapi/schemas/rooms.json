@@ -1,0 +1,581 @@
+{
+  "RoomWrite": {
+    "type": "object",
+    "properties": {
+      "floor_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "friendly_name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "room_number": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2000
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_default": {
+        "type": "boolean"
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "description": "Positive measurement, up to four decimal places."
+          },
+          "length": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "description": "Positive measurement, up to four decimal places."
+          },
+          "height": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "description": "Positive measurement, up to four decimal places."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "dm",
+              "m"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "PNG/JPEG/WebP data URL; null clears, keep retains an existing image."
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "PNG/JPEG/WebP data URL; null clears, keep retains an existing image."
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2000
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "floor_id",
+      "friendly_name"
+    ],
+    "additionalProperties": false
+  },
+  "RoomPatch": {
+    "type": "object",
+    "properties": {
+      "floor_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "friendly_name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "room_number": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 2000
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_default": {
+        "type": "boolean"
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "description": "Positive measurement, up to four decimal places."
+          },
+          "length": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "description": "Positive measurement, up to four decimal places."
+          },
+          "height": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ],
+            "description": "Positive measurement, up to four decimal places."
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "dm",
+              "m"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "PNG/JPEG/WebP data URL; null clears, keep retains an existing image."
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "PNG/JPEG/WebP data URL; null clears, keep retains an existing image."
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2000
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "Room": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "floor_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "room_number": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "friendly_name": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_default": {
+        "type": "boolean"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "organization_id",
+      "floor_id",
+      "room_number",
+      "friendly_name",
+      "name",
+      "icon",
+      "is_active",
+      "is_default",
+      "image",
+      "image_header"
+    ],
+    "additionalProperties": false
+  },
+  "RoomDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "floor_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "room_number": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "friendly_name": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "is_active": {
+        "type": "boolean"
+      },
+      "is_default": {
+        "type": "boolean"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "translated_description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "length": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "dm",
+              "m"
+            ]
+          }
+        },
+        "required": [
+          "width",
+          "length",
+          "height",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            },
+            "description": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 2000
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "created_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      },
+      "updated_at": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "id",
+      "organization_id",
+      "floor_id",
+      "room_number",
+      "friendly_name",
+      "name",
+      "icon",
+      "is_active",
+      "is_default",
+      "image",
+      "image_header",
+      "url",
+      "description",
+      "translated_description",
+      "dimension",
+      "translations",
+      "created_at",
+      "updated_at"
+    ],
+    "additionalProperties": false
+  },
+  "Capabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canDelete": {
+        "type": "boolean"
+      },
+      "canViewEquipments": {
+        "type": "boolean"
+      },
+      "canViewContainers": {
+        "type": "boolean"
+      },
+      "canViewItems": {
+        "type": "boolean"
+      },
+      "canViewVehicles": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canDelete",
+      "canViewEquipments",
+      "canViewContainers",
+      "canViewItems",
+      "canViewVehicles"
+    ],
+    "additionalProperties": false
+  },
+  "RoomList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "rooms.json#/Room"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "rooms.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "RoomResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "rooms.json#/RoomDetail"
+      },
+      "capabilities": {
+        "$ref": "rooms.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  }
+}

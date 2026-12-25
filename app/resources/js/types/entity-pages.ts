@@ -47,6 +47,7 @@ export type EntityDirectoryConfig = {
 };
 
 export type EntityHeroConfig = {
+    active?: boolean;
     cover?: string | null;
     image?: string | null;
     icon?: string | null;

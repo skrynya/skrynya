@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Location;
 
+use App\Authorization\Attributes\PermissionGroup;
+use App\Http\Responses\EditReturn;
 use App\Services\Floors\FloorWriter;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Locations\LocationAccess;
@@ -11,12 +13,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Skrynya\Laravel\Permissions\Attributes\Permission;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+#[PermissionGroup('locations', 'map-pin', scope: PermissionScope::Organization)]
 final readonly class LocationController
 {
     public function __construct(private LocationAccess $access, private LocationDirectory $directory, private LocationWriter $writer, private InventoryMedia $media) {}
 
+    #[Permission('locations.view', scope: PermissionScope::Organization)]
     public function index(Request $request, ?int $organization = null): Response
     {
         return Inertia::render('locations/Index', $this->directory->index($request, $this->access->resolve($request, $organization)));
@@ -27,6 +33,7 @@ final readonly class LocationController
         return Inertia::render('locations/Show', $this->directory->show($request, $this->access->resolve($request, $organization), $location));
     }
 
+    #[Permission('locations.create', scope: PermissionScope::Organization)]
     public function store(Request $request, int $organization): RedirectResponse
     {
         $target = $this->access->resolve($request, $organization, 'create');
@@ -36,15 +43,20 @@ final readonly class LocationController
         return to_route('locations.organization', $organization);
     }
 
+    #[Permission('locations.edit', scope: PermissionScope::Organization)]
     public function update(Request $request, int $organization, int $location): RedirectResponse
     {
         $target = $this->access->resolve($request, $organization, 'edit');
         $this->writer->save($target, $request->only(['values', 'translations']), $location);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('location.updated')]);
 
-        return $request->boolean('detail') ? to_route('locations.show', [$organization, $location]) : to_route('locations.organization', $organization);
+        $detail = route('locations.show', [$organization, $location]);
+        $index = route('locations.organization', $organization);
+
+        return EditReturn::to($request, $request->boolean('detail') ? $detail : $index, [$detail, $index, route('locations.index')]);
     }
 
+    #[Permission('locations.delete', scope: PermissionScope::Organization)]
     public function destroy(Request $request, int $organization, int $location): RedirectResponse
     {
         $this->writer->delete($this->access->resolve($request, $organization, 'delete'), $location);

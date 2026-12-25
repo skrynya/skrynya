@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { ROOM_ICON } from '@/components/rooms/roomIcon';
 import { computed } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Badge } from '@/components/ui/badge';
+import EntityStatusBadge from '@/components/directory/EntityStatusBadge.vue';
 import { __ } from '@/composables/useTranslation';
 import type { LocationRow } from '@/types/locations';
 
@@ -24,7 +26,7 @@ const counts = computed(() =>
             value: props.location.floorsCount,
         },
         {
-            icon: 'house',
+            icon: ROOM_ICON,
             label: __('location.rooms'),
             value: props.location.roomsCount,
         },
@@ -47,17 +49,12 @@ const counts = computed(() =>
                 class="size-3"
             />{{ __('location.' + location.type) }}</Badge
         >
-        <Badge
-            :variant="location.isActive ? 'secondary' : 'outline'"
-            :class="
-                location.isActive
-                    ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                    : 'text-muted-foreground'
-            "
-            >{{
+        <EntityStatusBadge
+            :active="location.isActive"
+            :label="
                 __('location.' + (location.isActive ? 'active' : 'inactive'))
-            }}</Badge
-        >
+            "
+        />
         <Badge
             v-for="count in showCounts ? counts : []"
             :key="count.icon"

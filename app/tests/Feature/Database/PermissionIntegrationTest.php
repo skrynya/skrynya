@@ -1,12 +1,23 @@
 <?php
 
+use App\Authorization\GlobalPermissions;
+use App\Authorization\OrganizationPermissions;
+use App\Authorization\PermissionPresentation;
+use App\Http\Controllers\Access\AccessController;
+use App\Http\Controllers\Api\V1\RoomController as ApiRoomController;
+use App\Http\Controllers\Room\RoomController;
+use App\Http\Controllers\SystemSettings\ReferenceController;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Room\Room;
 use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Permissions\Attributes\Permission as PermissionAttribute;
+use Skrynya\Laravel\Permissions\Discovery\PermissionDiscovery;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 use Skrynya\Laravel\Permissions\Jobs\SyncPermissionsJob;
 use Skrynya\Laravel\Permissions\Services\PermissionSynchronizer;
 
@@ -56,4 +67,49 @@ it('rolls permission synchronization back with the surrounding installation tran
         throw new RuntimeException('Synthetic rollback');
     }))->toThrow(RuntimeException::class, 'Synthetic rollback');
     expect(Permission::count())->toBe(0)->and(DB::table('organization_permissions')->count())->toBe(0);
+});
+
+it('discovers implemented permissions from canonical controllers using the original scopes', function (): void {
+    $attributes = fn (string $controller, string $method) => array_map(
+        fn (ReflectionAttribute $attribute) => $attribute->newInstance()->key(),
+        (new ReflectionMethod($controller, $method))->getAttributes(PermissionAttribute::class),
+    );
+    expect($attributes(RoomController::class, 'update'))->toBe([
+        (new PermissionAttribute('rooms.edit', PermissionScope::Organization))->key(),
+    ])->and($attributes(ApiRoomController::class, 'update'))->toBe([])
+        ->and($attributes(AccessController::class, 'updateRole'))->toContain(
+            (new PermissionAttribute('roles.edit', PermissionScope::Global))->key(),
+            (new PermissionAttribute('roles.edit', PermissionScope::Organization))->key(),
+        )->and($attributes(ReferenceController::class, 'update'))->toContain(
+            (new PermissionAttribute('countries.edit', PermissionScope::Global))->key(),
+        );
+
+    $discovered = collect(app(PermissionDiscovery::class)->discover())->map(fn (PermissionAttribute $permission) => $permission->key());
+    foreach ([
+        new PermissionAttribute('rooms.edit', PermissionScope::Organization),
+        new PermissionAttribute('roles.edit', PermissionScope::Global),
+        new PermissionAttribute('roles.edit', PermissionScope::Organization),
+        new PermissionAttribute('countries.edit', PermissionScope::Global),
+        new PermissionAttribute('items.view', PermissionScope::Organization),
+        new PermissionAttribute('backups.restore', PermissionScope::Global),
+    ] as $permission) {
+        expect($discovered->filter(fn ($key) => $key === $permission->key()))->toHaveCount(1);
+    }
+
+    // Unported permissions remain in the temporary registries until their actual controller exists.
+    $pendingOrganization = array_map(fn (ReflectionAttribute $attribute) => $attribute->newInstance()->name, (new ReflectionClass(OrganizationPermissions::class))->getAttributes(PermissionAttribute::class));
+    $pendingGlobal = array_map(fn (ReflectionAttribute $attribute) => $attribute->newInstance()->name, (new ReflectionClass(GlobalPermissions::class))->getAttributes(PermissionAttribute::class));
+    expect($pendingOrganization)->toContain('items.view', 'equipments.layout-edit')->not->toContain('rooms.edit')
+        ->and($pendingGlobal)->toContain('backups.restore', 'countries.create')->not->toContain('countries.edit');
+});
+
+it('reads permission group icons from controllers and pending registries without mixing scopes', function (): void {
+    $presentation = app(PermissionPresentation::class);
+    expect($presentation->for('rooms.edit', PermissionScope::Organization))->toMatchArray(['groupIcon' => Room::DEFAULT_ICON, 'icon' => 'pencil', 'tone' => 'amber'])
+        ->and($presentation->for('rooms.edit', PermissionScope::Global)['groupIcon'])->toBe('folder')
+        ->and($presentation->for('roles.edit', PermissionScope::Organization)['groupIcon'])->toBe('shield-check')
+        ->and($presentation->for('roles.edit', PermissionScope::Global)['groupIcon'])->toBe('shield-check')
+        ->and($presentation->for('countries.create', PermissionScope::Global)['groupIcon'])->toBe('flag')
+        ->and($presentation->for('items.view', PermissionScope::Organization)['groupIcon'])->toBe('package')
+        ->and($presentation->for('backups.restore', PermissionScope::Global)['groupIcon'])->toBe('database');
 });

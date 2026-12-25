@@ -25,7 +25,7 @@ it('matches actual API JSON to each resource and pagination exception in the pub
     $org = app(OrganizationWriter::class)->create($user, ['name' => 'Contract organization']);
     $location = Location::forceCreate(['organization_id' => $org->id, 'name' => 'Main', 'code' => 'MAIN', 'type' => 'internal', 'icon' => 'map-pin']);
     $floor = Floor::forceCreate(['organization_id' => $org->id, 'location_id' => $location->id, 'floor_number' => 1]);
-    Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 1, 'url' => 'room-one', 'friendly_name' => 'Office', 'icon' => 'house']);
+    $room = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'room_number' => 1, 'url' => 'room-one', 'friendly_name' => 'Office', 'icon' => 'house']);
     $records = [
         'countries' => Country::create(['code' => 'UA', 'name' => 'Ukraine', 'capital' => 'Kyiv']),
         'currencies' => Currency::create(['code' => 'UAH', 'name' => 'Hryvnia', 'sign' => '₴']),
@@ -43,7 +43,7 @@ it('matches actual API JSON to each resource and pagination exception in the pub
         ApiContractShape::assert($this->getJson($base.'/'.$path)->assertOk(), '/'.$path);
         ApiContractShape::assert($this->getJson($base.'/'.$path.'/'.$row->id)->assertOk(), '/'.$path.'/{record}');
     }
-    foreach (['' => '', '/locations' => '/locations', '/locations/'.$location->id => '/locations/{location}', '/locations/'.$location->id.'/rooms' => '/locations/{location}/rooms', '/floors' => '/floors', '/floors/'.$floor->id => '/floors/{floor}', '/floors/'.$floor->id.'/rooms' => '/floors/{floor}/rooms', '/members' => '/members', '/roles' => '/roles', '/roles/'.$org->roles()->firstOrFail()->id => '/roles/{role}', '/permissions' => '/permissions'] as $actual => $contract) {
+    foreach (['' => '', '/locations' => '/locations', '/locations/'.$location->id => '/locations/{location}', '/locations/'.$location->id.'/rooms' => '/locations/{location}/rooms', '/floors' => '/floors', '/floors/'.$floor->id => '/floors/{floor}', '/floors/'.$floor->id.'/rooms' => '/floors/{floor}/rooms', '/rooms' => '/rooms', '/rooms/'.$room->id => '/rooms/{room}', '/members' => '/members', '/roles' => '/roles', '/roles/'.$org->roles()->firstOrFail()->id => '/roles/{role}', '/permissions' => '/permissions'] as $actual => $contract) {
         ApiContractShape::assert($this->getJson($base.'/organizations/'.$org->id.$actual)->assertOk(), '/organizations/{organization}'.$contract);
     }
     ApiContractShape::assert($this->getJson($base.'/icons?per_page=101')->assertUnprocessable(), '/icons');

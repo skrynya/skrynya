@@ -14,6 +14,7 @@ export function useOrganizationSwitch(onSelected?: () => void) {
             { organization_id: id },
             {
                 preserveScroll: false,
+                preserveState: false,
                 onSuccess: () => onSelected?.(),
                 onFinish: () => {
                     switching.value = false;
