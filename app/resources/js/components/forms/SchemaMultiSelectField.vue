@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import FormField from './FormField.vue';
 import SchemaMultiSelectChips from './SchemaMultiSelectChips.vue';
-import SchemaMultiSelectDropdown from './SchemaMultiSelectDropdown.vue';
+import SchemaSearchDropdown from './SchemaSearchDropdown.vue';
 import {
     useSchemaMultiSelect,
     type MultiSelectValue,
@@ -30,13 +30,15 @@ const { search, fallback, selected, choices, toggle } = useSchemaMultiSelect(
             :disabled="disabled"
             @remove="toggle"
         />
-        <SchemaMultiSelectDropdown
+        <SchemaSearchDropdown
             :id="id"
             v-model:search="search"
             :options="choices"
             :fallback="fallback"
             :disabled="disabled"
-            @toggle="toggle"
+            :error="error"
+            :placeholder="field.placeholder"
+            @choose="toggle"
         />
     </FormField>
 </template>

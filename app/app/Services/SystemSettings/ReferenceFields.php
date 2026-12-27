@@ -40,7 +40,7 @@ final readonly class ReferenceFields
                 'icon' => [...$icon, 'required' => true], 'color' => $text(7, true), 'is_active' => $active,
             ],
             SystemSettingsSection::Units => [
-                'name' => $text(required: true), 'short_name' => $text(50), 'icon' => [...$icon, 'max' => 100],
+                'name' => $text(required: true), 'short_name' => $text(50), 'icon' => [...$icon, 'max' => 100], 'allows_fractional_quantity' => $active,
             ],
             SystemSettingsSection::Icons => ['name' => [...$icon, 'required' => true]],
             SystemSettingsSection::Appearance => [],
@@ -86,7 +86,7 @@ final readonly class ReferenceFields
     {
         $values = [];
         foreach ($this->writeDefinitions($section) as $key => $definition) {
-            $values[$key] = $row->getAttribute($key);
+            $values[$key] = $row instanceof UnitOfMeasurement && $key === 'allows_fractional_quantity' ? $row->allowsFractionalQuantity() : $row->getAttribute($key);
         }
         if ($row instanceof UnitOfMeasurement && $canSelectUnitType) {
             $values['unit_of_measurement_type_id'] = $row->unit_of_measurement_type_id === null ? null : (string) $row->unit_of_measurement_type_id;

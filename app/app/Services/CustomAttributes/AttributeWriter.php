@@ -23,6 +23,10 @@ final readonly class AttributeWriter
                     : CustomAttribute::query()->forOrganization($org)->lockForUpdate()->findOrFail($id);
                 $data = $this->fields->validate($org, $attribute, $this->fields->writeInput($attribute, $input));
                 $attribute->fill(Arr::only($data, $attribute->definitionFields()));
+                if ($attribute->exists && $attribute->isVariantAxis() && ($attribute->isDirty(['is_active', 'type', 'code']) || $this->changedAxisScope($attribute, $data))) {
+                    throw ValidationException::withMessages(['code' => __('custom_attribute.in_use')]);
+                }
+
                 if ($attribute->exists && ($attribute->isDirty(['code', 'type'])
                     || (isset($data['options']) && array_diff($attribute->options ?? [], array_column($data['options'], 'value')) !== []))
                     && $attribute->isInUse()) {
@@ -43,6 +47,17 @@ final readonly class AttributeWriter
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['code' => __('validation.unique', ['attribute' => __('custom_attribute.fields.code')])]);
         }
+    }
+
+    private function changedAxisScope(CustomAttribute $attribute, array $data): bool
+    {
+        foreach (AttributeScopes::RELATIONS as $field => [, $relation]) {
+            if (array_key_exists($field, $data) && $attribute->{$relation}()->pluck($attribute->{$relation}()->getRelated()->getQualifiedKeyName())->sort()->values()->all() !== collect($data[$field])->map(fn ($id) => (int) $id)->sort()->values()->all()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function delete(Organization $org, int $id): void

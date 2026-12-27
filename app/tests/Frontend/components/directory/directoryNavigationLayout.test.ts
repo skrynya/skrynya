@@ -37,8 +37,8 @@ describe('responsive directory navigation', () => {
         );
         expect(html).toContain('aria-label="Access navigation: Roles"');
         expect(html).toContain('aria-haspopup="menu"');
-        expect(html).toContain('md:hidden');
-        expect(html).toContain('md:flex');
+        expect(html).toContain('@min-[48rem]:hidden');
+        expect(html).toContain('@min-[48rem]:flex');
         expect(html).toContain('href="/users"');
         expect(html).toContain('href="/roles"');
         expect(html).toContain('aria-current="page"');

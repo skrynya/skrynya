@@ -98,3 +98,10 @@ it('registers only one scheduled permission synchronization and accepts a calend
     $task = app(TaskRegistry::class)->get('permissions.sync', TaskScope::global());
     expect($task->scheduleExpression->type()->value)->toBe('rrule');
 });
+
+it('does not register or schedule item index reconciliation in PostgreSQL-only mode', function (): void {
+    expect(app(TaskRegistry::class)->all())->not->toHaveKey('items.search-reindex');
+    $events = collect(app(Schedule::class)->events());
+    expect($events->contains(fn ($event) => str_contains($event->description ?? '', 'items.search-reindex') || str_contains($event->command ?? '', 'items:search-reindex')))->toBeFalse();
+    expect(config('queue.connections.background-tasks.retry_after'))->toBeGreaterThan(1800);
+});

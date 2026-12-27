@@ -21,7 +21,7 @@ final readonly class SystemSettingsNavigation
                 'icon' => $section->icon(),
                 'label' => __('system_settings.sections.'.$section->value),
                 'href' => $section->href(),
-                'count' => $section === SystemSettingsSection::Appearance ? null : $section->model()::query()->count(),
+                'count' => $section->isReference() ? $section->model()::query()->count() : null,
             ],
             array_filter(SystemSettingsSection::cases(), fn (SystemSettingsSection $section) => in_array($section->permission(), $granted, true)),
         ));

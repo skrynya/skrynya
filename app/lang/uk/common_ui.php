@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'taxonomy' => 'Класифікація',
+    'identifiers' => 'Ідентифікатори',
+    'attributes' => 'Кастомні атрибути',
+
     'theme' => 'Тема',
     'scope' => 'Область застосування',
     'configuration' => 'Налаштування',
@@ -13,16 +17,19 @@ return [
     'hide_password' => 'Приховати пароль',
     'error' => 'Сталася помилка.',
     'loading' => 'Завантаження',
+    'search' => 'Пошук',
     'choose' => 'Обрати',
     'copy' => 'Копіювати',
     'general' => 'Основне',
     'appearance' => 'Оформлення',
     'translations' => 'Переклади',
+    'no_filter_options' => 'Немає варіантів',
     'filter_description' => 'Оберіть фільтри, щоб звузити результати пошуку.',
     'entity_sections' => 'Розділи',
     'entity_sections_description' => 'Оберіть, які пов’язані записи показати.',
     'entity_sections_empty' => 'Немає доступних розділів.',
     'form_sections' => 'Розділи форми',
+    'section_required_fields' => 'Містить обов’язкові поля',
     'translation_language' => 'Мова перекладу',
     'translation_errors' => 'Перевірте також переклади: :languages.',
 ];

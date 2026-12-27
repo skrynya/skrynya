@@ -38,6 +38,52 @@ function pickValues(fields: SchemaField[], values: SchemaValues): SchemaValues {
     );
 }
 
+function resolveFieldStep(
+    field: SchemaField,
+    values: SchemaValues,
+): SchemaField {
+    if (Array.isArray(field.props) || !Array.isArray(field.props.stepOverrides))
+        return field;
+    const rule = field.props.stepOverrides.find(
+        (rule) =>
+            rule &&
+            typeof rule === 'object' &&
+            typeof rule.step === 'number' &&
+            rule.when &&
+            typeof rule.when === 'object' &&
+            Object.entries(rule.when).every(
+                ([key, candidates]) =>
+                    Array.isArray(candidates) &&
+                    candidates.some(
+                        (candidate) =>
+                            String(candidate ?? '') ===
+                            String(values[key] ?? ''),
+                    ),
+            ),
+    );
+    return rule
+        ? { ...field, props: { ...field.props, step: rule.step } }
+        : field;
+}
+
+function resolveFieldOptions(
+    field: SchemaField,
+    values: SchemaValues,
+): SchemaField {
+    if (Array.isArray(field.props) || field.props.hideDisabledOptions !== true)
+        return field;
+    const value = values[field.key];
+    const selected = new Set(
+        (Array.isArray(value) ? value : [value]).map(String),
+    );
+    return {
+        ...field,
+        options: field.options.filter(
+            (option) => !option.disabled || selected.has(String(option.value)),
+        ),
+    };
+}
+
 export function visibleSchema(
     schema: FormSchema | null,
     values: SchemaValues,
@@ -45,23 +91,66 @@ export function visibleSchema(
     if (!schema) return null;
     return {
         ...schema,
-        fields: schema.fields.filter((field) => {
-            const condition = Array.isArray(field.props)
-                ? null
-                : field.props.visibleWhen;
-            if (
-                !condition ||
-                typeof condition !== 'object' ||
-                !('field' in condition) ||
-                !('values' in condition)
-            )
-                return true;
-            return (
-                typeof condition.field === 'string' &&
-                Array.isArray(condition.values) &&
-                condition.values.includes(values[condition.field])
-            );
-        }),
+        fields: schema.fields
+            .filter((field) => {
+                const hidden = Array.isArray(field.props)
+                    ? null
+                    : field.props.hiddenWhenAny;
+                if (
+                    hidden &&
+                    typeof hidden === 'object' &&
+                    !Array.isArray(hidden) &&
+                    Object.entries(hidden).some(
+                        ([key, candidates]) =>
+                            Array.isArray(candidates) &&
+                            candidates.some(
+                                (candidate) =>
+                                    String(candidate ?? '') ===
+                                    String(values[key] ?? ''),
+                            ),
+                    )
+                )
+                    return false;
+                const any = Array.isArray(field.props)
+                    ? null
+                    : field.props.visibleWhenAny;
+                if (any && typeof any === 'object' && !Array.isArray(any)) {
+                    if (
+                        !Object.entries(any).some(([key, ids]) => {
+                            if (!Array.isArray(ids)) return false;
+                            const value = values[key];
+                            const selected = Array.isArray(value)
+                                ? value
+                                : [value];
+                            return selected.some((id) =>
+                                ids.some(
+                                    (candidate) =>
+                                        String(candidate) === String(id),
+                                ),
+                            );
+                        })
+                    )
+                        return false;
+                }
+                const condition = Array.isArray(field.props)
+                    ? null
+                    : field.props.visibleWhen;
+                if (
+                    !condition ||
+                    typeof condition !== 'object' ||
+                    !('field' in condition) ||
+                    !('values' in condition)
+                )
+                    return true;
+                return (
+                    typeof condition.field === 'string' &&
+                    Array.isArray(condition.values) &&
+                    condition.values.includes(values[condition.field])
+                );
+            })
+            .map((field) =>
+                resolveFieldOptions(resolveFieldStep(field, values), values),
+            ),
     };
 }
 
@@ -109,8 +198,19 @@ export function schemaFormPayload(
     mode: SchemaPayloadMode,
     translationFields: TranslationField[],
     translations: TranslationValues,
+    previousValues?: SchemaValues,
 ) {
-    const writable = writableSchemaValues(schema, values);
+    const allWritable = writableSchemaValues(schema, values);
+    const writable =
+        previousValues === undefined
+            ? allWritable
+            : Object.fromEntries(
+                  Object.entries(allWritable).filter(
+                      ([key, value]) =>
+                          JSON.stringify(value) !==
+                          JSON.stringify(previousValues[key] ?? null),
+                  ),
+              );
     const localized = schemaTranslations(translationFields, translations);
     if (mode === 'flat')
         return {

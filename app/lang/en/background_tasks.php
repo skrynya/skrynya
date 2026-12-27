@@ -58,6 +58,10 @@ return [
         'name' => 'Synchronize permissions',
         'description' => 'Discover missing global and organization permission definitions. Existing grants are not changed.',
     ],
+    'rebuild_item_search' => [
+        'name' => 'Rebuild item search index',
+        'description' => 'Rebuild the private Meilisearch index from PostgreSQL without changing item records.',
+    ],
     'errors' => [
         'validation_failed' => 'Check the input values.',
         'conflict' => 'This task is already running or the action is unavailable.',

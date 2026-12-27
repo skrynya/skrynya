@@ -39,6 +39,9 @@
         ],
         "minimum": 1,
         "maximum": 9007199254740991
+      },
+      "allows_fractional_quantity": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -48,7 +51,8 @@
       "short_name",
       "translated_short_name",
       "icon",
-      "unit_of_measurement_type_id"
+      "unit_of_measurement_type_id",
+      "allows_fractional_quantity"
     ],
     "additionalProperties": false
   },
@@ -120,6 +124,9 @@
           "required": [],
           "additionalProperties": false
         }
+      },
+      "allows_fractional_quantity": {
+        "type": "boolean"
       }
     },
     "required": [
@@ -130,7 +137,8 @@
       "translated_short_name",
       "icon",
       "unit_of_measurement_type_id",
-      "translations"
+      "translations",
+      "allows_fractional_quantity"
     ],
     "additionalProperties": false
   },
@@ -250,6 +258,9 @@
           "required": [],
           "additionalProperties": false
         }
+      },
+      "allows_fractional_quantity": {
+        "type": "boolean"
       }
     },
     "required": [],

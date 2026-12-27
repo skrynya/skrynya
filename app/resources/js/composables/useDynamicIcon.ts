@@ -103,6 +103,17 @@ export function useDynamicIcon() {
         const component = markRaw(
             defineAsyncComponent(async () => {
                 const { Icon } = await import('@iconify/vue');
+                const brands =
+                    parsed.namespace === 'logos' ||
+                    parsed.namespace === 'selfhst' ||
+                    parsed.namespace === 'bxl'
+                        ? (await import('@/lib/system-brand-icons.json'))
+                              .default
+                        : null;
+                const bundled =
+                    brands && Object.hasOwn(brands, trimmed)
+                        ? brands[trimmed as keyof typeof brands]
+                        : undefined;
                 return defineComponent({
                     inheritAttrs: false,
                     setup(_, { attrs }) {
@@ -110,7 +121,7 @@ export function useDynamicIcon() {
                             const { size, width, height, ...rest } = attrs;
                             return h(Icon, {
                                 ...rest,
-                                icon: trimmed,
+                                icon: bundled ?? trimmed,
                                 width: (width ?? size) as
                                     | string
                                     | number

@@ -21,6 +21,7 @@ export type DirectoryFilterConfig = {
     groups: DirectoryFilterGroup[];
     values: Record<string, FilterValue>;
     activeCount: number;
+    emptyLabel?: string;
 };
 
 export type EntityDirectoryConfig = {
@@ -67,6 +68,7 @@ export type EntityDetailsSections =
     | { kind: 'related'; data: EntitySections }
     | {
           kind: 'custom';
+          layout?: 'sidebar';
           entries: NavigationEntry[];
           active: string | null;
           label: string;

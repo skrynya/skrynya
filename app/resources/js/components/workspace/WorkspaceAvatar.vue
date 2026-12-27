@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
+import CountryFlag from '@/components/CountryFlag.vue';
 import type { AvatarColorMode } from '@/types/ui';
 import {
     accentForeground,
@@ -10,6 +11,7 @@ import {
 const props = defineProps<{
     image?: string | null;
     icon?: string | null;
+    flag?: string | null;
     color?: string | null;
     colorMode?: AvatarColorMode;
     fallback: string;
@@ -72,6 +74,7 @@ watch(
             :class="cover ? 'object-cover' : 'object-contain'"
             @error="failed = true"
         />
+        <CountryFlag v-else-if="flag" :code="flag" />
         <DynamicIcon
             v-else
             :name="icon"

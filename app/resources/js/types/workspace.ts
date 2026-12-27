@@ -75,6 +75,7 @@ export type WorkspaceData = {
     };
     copy: WorkspaceCopy;
     groups: WorkspaceNavGroup[];
+    footerItems: WorkspaceNavItem[];
     organizations: WorkspaceOrganization[];
     canViewOrganizations: boolean;
     canViewActiveOrganization: boolean;

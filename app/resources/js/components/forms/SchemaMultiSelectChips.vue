@@ -25,7 +25,7 @@ defineEmits<{ remove: [value: MultiSelectValue] }>();
             class="max-w-full gap-1.5 py-1"
         >
             <DynamicIcon
-                v-if="fallback && !option.image"
+                v-if="fallback && !option.image && !option.flag"
                 :name="option.icon"
                 :fallback="fallback"
                 class="size-3.5 shrink-0 text-brand"
@@ -34,6 +34,7 @@ defineEmits<{ remove: [value: MultiSelectValue] }>();
                 v-else-if="fallback"
                 :image="option.image"
                 :icon="option.icon"
+                :flag="option.flag"
                 :fallback="fallback"
                 size="small"
                 cover

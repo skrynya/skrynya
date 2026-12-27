@@ -42,7 +42,16 @@ const current = computed(() =>
                 variant="outline"
                 size="auto"
                 class="min-h-11 w-full justify-start rounded-lg bg-card px-3 py-2.5 text-left text-card-foreground"
-                :aria-label="current ? label + ': ' + current.label : label"
+                :aria-label="
+                    current
+                        ? label +
+                          ': ' +
+                          current.label +
+                          (current.requiredHint
+                              ? ' — ' + current.requiredHint
+                              : '')
+                        : label
+                "
             >
                 <span
                     class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-brand-tint/15 text-brand"
@@ -52,9 +61,18 @@ const current = computed(() =>
                         class="size-4"
                     />
                 </span>
-                <span class="min-w-0 flex-1 truncate">{{
-                    current?.label ?? label
-                }}</span>
+                <span class="flex min-w-0 flex-1 items-baseline gap-1">
+                    <span class="min-w-0 truncate">{{
+                        current?.label ?? label
+                    }}</span>
+                    <span
+                        v-if="current?.requiredHint"
+                        class="shrink-0 font-semibold text-error-text"
+                        :title="current.requiredHint"
+                        aria-hidden="true"
+                        >*</span
+                    >
+                </span>
                 <Badge
                     v-if="current?.count != null"
                     :variant="countVariant ?? 'secondary'"
@@ -107,9 +125,21 @@ const current = computed(() =>
                     >
                         <DynamicIcon :name="entry.icon" class="size-4" />
                     </span>
-                    <span class="min-w-0 flex-1 break-words">{{
-                        entry.label
-                    }}</span>
+                    <span class="flex min-w-0 flex-1 items-baseline gap-1">
+                        <span class="min-w-0 break-words">{{
+                            entry.label
+                        }}</span>
+                        <span
+                            v-if="entry.requiredHint"
+                            class="shrink-0 font-semibold text-error-text"
+                            :title="entry.requiredHint"
+                            aria-hidden="true"
+                            >*</span
+                        >
+                        <span v-if="entry.requiredHint" class="sr-only">{{
+                            entry.requiredHint
+                        }}</span>
+                    </span>
                     <Badge
                         v-if="entry.count != null"
                         :variant="countVariant ?? 'secondary'"

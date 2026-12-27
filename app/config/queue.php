@@ -44,6 +44,16 @@ return [
             'after_commit' => false,
         ],
 
+        // Separate reservation window and worker for long, tracked system tasks.
+        'background-tasks' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => 'background-tasks',
+            'retry_after' => 1860,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

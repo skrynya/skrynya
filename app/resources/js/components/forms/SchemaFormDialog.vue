@@ -51,6 +51,7 @@ const props = withDefaults(
         actionIcon?: string;
         idPrefix?: string;
         wide?: boolean;
+        onlyChanged?: boolean;
         iconCopy?: IconPickerCopy | null;
         logoCopy?: LogoPickerLabels | null;
         accentFallback?: string | null;
@@ -75,6 +76,7 @@ const form = useForm<{ values: SchemaValues; translations: TranslationValues }>(
     },
 );
 const processingFields = ref<Set<string>>(new Set());
+const originalValues = ref<SchemaValues>({});
 const busy = computed(() => form.processing || processingFields.value.size > 0);
 const valid = computed(() =>
     validFormSchema(props.schema, props.mode, {
@@ -141,6 +143,9 @@ watch(
         form.values = value
             ? schemaValues(props.schema, props.initialValues)
             : {};
+        originalValues.value = props.onlyChanged
+            ? JSON.parse(JSON.stringify(form.values))
+            : {};
         form.translations = value
             ? schemaTranslations(
                   props.translationFields,
@@ -171,8 +176,23 @@ function updateField(key: string, value: SchemaValue) {
     form.values[key] = value;
 }
 
+const hasChanges = computed(
+    () =>
+        !props.onlyChanged ||
+        Object.keys(
+            schemaFormPayload(
+                props.schema,
+                form.values,
+                props.payloadMode,
+                props.translationFields,
+                form.translations,
+                originalValues.value,
+            ),
+        ).length > 0,
+);
+
 function submit() {
-    if (busy.value || !valid.value || !open.value) return;
+    if (busy.value || !valid.value || !open.value || !hasChanges.value) return;
     if (Object.keys(dimensionValidation.value).length) {
         validationAttempt.value++;
         return;
@@ -185,6 +205,7 @@ function submit() {
             props.payloadMode,
             props.translationFields,
             translations,
+            props.onlyChanged ? originalValues.value : undefined,
         ),
     ).submit(props.method, props.url, {
         preserveScroll: true,
@@ -206,7 +227,7 @@ function submit() {
         :action-icon="actionIcon"
         :wide="wide"
         :busy="busy"
-        :submit-disabled="!valid"
+        :submit-disabled="!valid || !hasChanges"
         @submit="submit"
     >
         <TranslatedFormTabs

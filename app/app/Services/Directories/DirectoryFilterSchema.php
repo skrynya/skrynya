@@ -7,6 +7,12 @@ use LogicException;
 /** Builds localized UI metadata. Query validation and authorization stay in the domain service. */
 final class DirectoryFilterSchema
 {
+    /**
+     * @param  array<string, bool>  $capabilities
+     * @param  array<string, int|null>  $counts
+     * @param  array<string, list<array<string, mixed>>>  $dynamicOptions
+     * @return list<array<string, mixed>>
+     */
     public function build(string $directory, array $capabilities, array $counts, array $dynamicOptions = []): array
     {
         $groups = [];
@@ -31,6 +37,7 @@ final class DirectoryFilterSchema
                     'label' => $option['labelText'] ?? __($option['label']),
                     'icon' => $option['icon'],
                     ...(isset($option['color']) ? ['color' => $option['color']] : []),
+                    ...(isset($option['flag']) ? ['flag' => $option['flag']] : []),
                     'count' => isset($option['count']) ? ($counts[$option['count']] ?? null) : null,
                 ];
             }

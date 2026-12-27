@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'taxonomy' => 'Classification',
+    'identifiers' => 'Identifiers',
+    'attributes' => 'Custom attributes',
+
     'theme' => 'Theme',
     'scope' => 'Applicability',
     'configuration' => 'Configuration',
@@ -13,16 +17,19 @@ return [
     'hide_password' => 'Hide password',
     'error' => 'Something went wrong.',
     'loading' => 'Loading',
+    'search' => 'Search',
     'choose' => 'Choose',
     'copy' => 'Copy',
     'general' => 'General',
     'appearance' => 'Appearance',
     'translations' => 'Translations',
+    'no_filter_options' => 'No filter options',
     'filter_description' => 'Choose filters to narrow the results.',
     'entity_sections' => 'Sections',
     'entity_sections_description' => 'Choose which related records to display.',
     'entity_sections_empty' => 'No accessible sections.',
     'form_sections' => 'Form sections',
+    'section_required_fields' => 'Contains required fields',
     'translation_language' => 'Translation language',
     'translation_errors' => 'Also check translations: :languages.',
 ];

@@ -29,6 +29,11 @@ services:
       DB_USERNAME: skrynya
       DB_PASSWORD: ${SKRYNYA_DEV_DB_PASSWORD:-skrynya-local-only}
       REDIS_HOST: redis
+      ITEM_SEARCH_DRIVER: ${ITEM_SEARCH_DRIVER:-meilisearch}
+      BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE: "${BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE:-30 3 * * *}"
+      MEILISEARCH_ITEM_INDEX: ${MEILISEARCH_ITEM_INDEX:-skrynya_items_v1}
+      MEILISEARCH_HOST: http://meilisearch:7700
+      MEILISEARCH_KEY: ${SKRYNYA_DEV_MEILI_KEY:-skrynya-local-search-only-2026}
       CACHE_STORE: redis
       SESSION_DRIVER: redis
       QUEUE_CONNECTION: database
@@ -88,6 +93,14 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.2
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${SKRYNYA_DEV_MEILI_KEY:-skrynya-local-search-only-2026}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch:/meili_data
   redis:
     image: redis:8.10-alpine
     healthcheck:
@@ -102,3 +115,4 @@ volumes:
   storage:
   bootstrap_cache:
   local_key:
+  meilisearch:

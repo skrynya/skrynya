@@ -76,6 +76,7 @@ final readonly class WorkspaceData
             ],
             'copy' => __('navigation.ui'),
             'groups' => $groups,
+            'footerItems' => $this->entries(config('navigation.footer', []), $permissions),
             'organizations' => $memberships->map(fn (Organization $organization) => OrganizationPresentation::summary($organization))->values()->all(),
             'activeOrganizationId' => $current?->id,
             'locations' => $locations->map(fn (Location $location) => [

@@ -8,6 +8,7 @@ import {
     isFilterOptionPressed,
 } from './directoryFilterOptions';
 import DynamicIcon from '@/components/DynamicIcon.vue';
+import CountryFlag from '@/components/CountryFlag.vue';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -24,6 +25,7 @@ import type {
 const props = defineProps<{
     groups: DirectoryFilterGroup[];
     values: Record<string, FilterValue>;
+    emptyLabel?: string;
 }>();
 const emit = defineEmits<{ change: [key: string, value: FilterValue] }>();
 const { opened, toggle } = useDirectoryFilterDisclosure(
@@ -44,7 +46,17 @@ function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
 }
 </script>
 <template>
-    <div class="divide-y divide-border/60">
+    <div
+        v-if="!groups.length && emptyLabel"
+        class="flex min-h-12 items-center gap-2 py-2 text-xs text-muted-foreground"
+    >
+        <DynamicIcon
+            name="filter-x"
+            class="size-4 shrink-0 text-muted-foreground/70"
+        />
+        <span>{{ emptyLabel }}</span>
+    </div>
+    <div v-else class="divide-y divide-border/60">
         <Collapsible
             v-for="group in groups"
             :key="group.key"
@@ -101,6 +113,10 @@ function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
                             v-if="option.color"
                             class="size-4 rounded-full border border-border"
                             :style="{ backgroundColor: option.color }"
+                        />
+                        <CountryFlag
+                            v-else-if="option.flag"
+                            :code="option.flag"
                         />
                         <DynamicIcon
                             v-else

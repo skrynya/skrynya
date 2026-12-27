@@ -1,14 +1,21 @@
 <?php
 
 use App\Authorization\BackgroundTaskAuthorizer;
+use App\Tasks\RebuildItemSearchIndex;
 use App\Tasks\SyncPermissions;
 use Skrynya\Laravel\Permissions\Contracts\PermissionSource;
 use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
 
+$itemSearchEnabled = env('ITEM_SEARCH_DRIVER', 'database') === 'meilisearch' && filled(env('MEILISEARCH_KEY'));
+
 return [
     'table' => 'background_task_runs',
     'id_generator' => ShortflakeIdGenerator::class,
-    'tasks' => [SyncPermissions::class],
+    'tasks' => [SyncPermissions::class, ...($itemSearchEnabled ? [RebuildItemSearchIndex::class] : [])],
+    'queue' => [
+        'connection' => env('QUEUE_CONNECTION', 'database') === 'database' ? 'background-tasks' : null,
+        'name' => env('QUEUE_CONNECTION', 'database') === 'database' ? 'background-tasks' : null,
+    ],
     'schedule' => [
         'enabled' => (bool) env('BACKGROUND_TASKS_SCHEDULE_ENABLED', true),
         'timezone' => config('app.timezone'),
@@ -17,6 +24,7 @@ return [
         // Minute-level intervals require cron.
         'overrides' => [
             'permissions.sync' => env('BACKGROUND_TASKS_PERMISSIONS_SCHEDULE', '*/15 * * * *'),
+            ...($itemSearchEnabled ? ['items.search-reindex' => env('BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE', '30 3 * * *')] : []),
         ],
         'scopes' => null,
         'parameters' => [],

@@ -7,6 +7,8 @@ use App\Database\Schema\InventoryColumns;
 use App\Models\PersonalAccessToken;
 use App\Models\Relations\InventoryMorphs;
 use App\Policies\OrganizationPolicy;
+use App\Services\Items\Search\ItemSearchCandidates;
+use App\Services\Items\Search\ItemSearchEvents;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Config\Repository;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\Sanctum;
+use Meilisearch\Client;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
         $config = $this->app->make(Repository::class);
         $config->set('database.connections', ['pgsql' => $config->get('database.connections.pgsql')]);
 
+        $this->app->scoped(ItemSearchCandidates::class);
+        $this->app->singleton(Client::class, fn () => new Client(
+            config('scout.meilisearch.host'), config('scout.meilisearch.key'),
+            new \GuzzleHttp\Client(['connect_timeout' => 1.0, 'timeout' => 5.0]),
+        ));
         CheckConstraints::register();
         InventoryColumns::register();
     }
@@ -42,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        ItemSearchEvents::register();
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('api-login', fn (Request $request) => [
             Limit::perMinute(20)->by('api-ip:'.$request->ip()),

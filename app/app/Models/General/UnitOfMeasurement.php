@@ -20,6 +20,7 @@ use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
+use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Onboarding\Attributes\OnboardingPreset;
 use Skrynya\Laravel\Shortflake\Concerns\HasShortflakeId;
@@ -31,6 +32,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property string $name
  * @property string|null $short_name
  * @property string|null $icon
+ * @property bool|null $allows_fractional_quantity
  * @property string $unit_type
  * @property int|null $unit_of_measurement_type_id
  * @property array<string, mixed>|null $translations
@@ -45,8 +47,9 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
     noticeKeys: ['system_settings.delete_notice'],
 )]
 #[Table('unit_of_measurements')]
-#[Fillable(['name', 'short_name', 'icon', 'unit_type', 'unit_of_measurement_type_id', 'translations', 'extra'])]
+#[Fillable(['name', 'short_name', 'icon', 'unit_type', 'unit_of_measurement_type_id', 'translations', 'extra', 'allows_fractional_quantity'])]
 #[Appends(['translated_name', 'translated_short_name'])]
+#[ExtraField('allows_fractional_quantity', cast: 'boolean')]
 #[OnboardingPreset(
     step: CatalogStep::POSITION,
     file: 'data/units_of_measurement.json',
@@ -59,6 +62,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('short_name', new Components\Input, labelKey: 'system_settings.fields.short_name', order: 20, translatable: true, props: ['maxlength' => 50])]
 #[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 30, props: ['fallback' => 'ruler'])]
 #[FormField('unit_of_measurement_type_id', new Components\Select, labelKey: 'system_settings.fields.unit_type', order: 40, placeholderKey: 'system_settings.select_type', optionsProvider: UnitTypeOptions::class)]
+#[FormField('allows_fractional_quantity', new Components\SwitchInput, labelKey: 'system_settings.fields.allows_fractional_quantity', order: 50)]
 #[UseResource(UnitOfMeasurementResource::class)]
 #[SearchableColumns(['name', 'short_name', 'unit_type'])]
 #[SearchableTranslations(['name', 'friendly_name', 'short_name'])]
@@ -67,6 +71,11 @@ class UnitOfMeasurement extends Model
     use DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}'];
+
+    public function allowsFractionalQuantity(): bool
+    {
+        return $this->allows_fractional_quantity ?? $this->unit_type !== 'quantity';
+    }
 
     public function getTranslatedShortNameAttribute(): ?string
     {

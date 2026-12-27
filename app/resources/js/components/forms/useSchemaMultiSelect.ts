@@ -1,12 +1,16 @@
 import { computed, ref, toValue, type MaybeRefOrGetter, type Ref } from 'vue';
 import type { SchemaField } from '@/types/form-schema';
-import { useSchemaOptionAvatars } from './useSchemaOptionAvatars';
+import {
+    schemaOptionMatches,
+    useSchemaOptionAvatars,
+} from './useSchemaOptionAvatars';
 
 export type MultiSelectValue = string | number;
 export type MultiSelectOption = SchemaField['options'][number] & {
     selected: boolean;
     icon?: string | null;
     image?: string | null;
+    flag?: string | null;
 };
 
 export function useSchemaMultiSelect(
@@ -23,15 +27,17 @@ export function useSchemaMultiSelect(
             selected: selectedIds.value.has(String(option.value)),
             icon: avatar(option.value)?.icon,
             image: avatar(option.value)?.image,
+            flag: avatar(option.value)?.flag,
         })),
     );
     const selected = computed(() =>
         options.value.filter((option) => option.selected),
     );
     const choices = computed(() => {
-        const query = search.value.toLowerCase().trim();
-        return options.value.filter((option) =>
-            option.label.toLowerCase().includes(query),
+        return options.value.filter(
+            (option) =>
+                !option.selected &&
+                schemaOptionMatches(option, search.value, option.flag),
         );
     });
 

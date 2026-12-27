@@ -49,6 +49,7 @@ return [
     'delete_icon_notice' => 'Only the icon directory entry will be removed. Previously assigned icons remain unchanged.',
     'delete_reference_links' => 'This record’s associations with countries or currencies will also be removed. The associated countries or currencies remain.',
     'in_use' => 'This record is used by other entities. Change the related records first.',
+    'unit_fractional_in_use' => 'This unit has fractional inventory or placements. Correct their quantities before disabling fractions.',
     'unit_type_in_use' => 'An in-use unit cannot change type, and its type cannot be cleared.',
     'record_saved' => 'Record saved.',
     'record_deleted' => 'Record deleted.',
@@ -67,6 +68,7 @@ return [
         'oldest' => 'Oldest first',
     ],
     'fields' => [
+        'allows_fractional_quantity' => 'Allow fractional quantities',
         'name' => 'Name',
         'code' => 'Code',
         'numeric_code' => 'Numeric code',

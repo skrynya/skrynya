@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Authorization\PermissionSet;
+use App\Models\Items\Item;
 use App\Services\Inventory\InventoryMedia;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -53,8 +54,8 @@ final readonly class CatalogRelated
                 return ['id' => $record->id, 'name' => $record->translated_name, 'icon' => $record->icon,
                     'color' => $kind?->hasColor() ? $record->color : null,
                     'colorMode' => $kind?->avatarColorMode() ?? 'fill',
-                    'image' => $kind?->hasImage() ? $this->media->url($record, 'image') : null,
-                    'href' => $kind ? route($kind->value.'.show', ['organization' => $org->id, 'record' => $record->id], absolute: false) : null];
+                    'image' => $kind?->hasImage() || $record instanceof Item ? $this->media->url($record, 'image') : null,
+                    'href' => $record instanceof Item ? route('items.show', ['organization' => $org->id, 'item' => $record->id], absolute: false) : ($kind ? route($kind->value.'.show', ['organization' => $org->id, 'record' => $record->id], absolute: false) : null)];
             });
         }
 

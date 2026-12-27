@@ -76,6 +76,55 @@ describe('schema form state', () => {
         });
     });
 
+    it('changes the quantity step from unit policy and serial requirements without rounding the draft', () => {
+        const definition = schema(
+            field('quantity', 'number', {
+                props: {
+                    step: 0.0001,
+                    stepOverrides: [
+                        { when: { item_type_id: [3] }, step: 1 },
+                        { when: { unit_id: [1] }, step: 1 },
+                        {
+                            when: { unit_id: [null], item_type_id: [2] },
+                            step: 1,
+                        },
+                    ],
+                },
+            }),
+        );
+        const step = (unit_id: string | null, item_type_id: string | null) => {
+            const values = { unit_id, item_type_id, quantity: '0.3' };
+            const resolved = visibleSchema(definition, values)!;
+            expect(values.quantity).toBe('0.3');
+            return (resolved.fields[0]!.props as Record<string, unknown>).step;
+        };
+        expect(step('1', null)).toBe(1);
+        expect(step('2', '2')).toBe(0.0001);
+        expect(step('2', '3')).toBe(1);
+        expect(step(null, '2')).toBe(1);
+    });
+
+    it('hides unavailable choices while preserving an already selected legacy value', () => {
+        const definition = schema(
+            field('item_type_id', 'select', {
+                props: { hideDisabledOptions: true },
+                options: [
+                    { value: 1, label: 'Common', disabled: false },
+                    { value: 2, label: 'Bundle', disabled: true },
+                    { value: 3, label: 'Inactive', disabled: true },
+                ],
+            }),
+        );
+        const choices = (value: string | null) =>
+            visibleSchema(definition, {
+                item_type_id: value,
+            })?.fields[0]?.options.map(({ value }) => value);
+        expect(choices(null)).toEqual([1]);
+        expect(choices('2')).toEqual([1, 2]);
+        expect(choices('1')).toEqual([1]);
+        expect(definition.fields[0]?.options).toHaveLength(3);
+    });
+
     it('supports organization component types only with the necessary picker context', () => {
         const definition = schema(
             field('name'),

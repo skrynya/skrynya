@@ -42,7 +42,7 @@ HELP
             -e DB_HOST=test-database -e DB_PORT=5432 \
             -e DB_DATABASE=skrynya_test -e DB_USERNAME=skrynya_test -e DB_PASSWORD=skrynya-test-only \
             -e DB_URL= -e APP_CONFIG_CACHE=/app/bootstrap/cache/config.testing.php \
-            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync \
+            -e CACHE_STORE=array -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -e ITEM_SEARCH_DRIVER=database \
             php skrynya-entrypoint php vendor/bin/pest "$@"
         ;;
     sh|bash|shell)

@@ -20,6 +20,7 @@ export type SectionNavigationOption = {
     label: string;
     icon: string;
     count?: number | null;
+    requiredHint?: string;
 };
 
 export type NavigationEntry = SectionNavigationOption & { href: string };

@@ -5,7 +5,20 @@ type OptionAvatar = {
     value: string | number;
     icon?: string | null;
     image?: string | null;
+    flag?: string | null;
 };
+
+export function schemaOptionMatches(
+    option: SchemaField['options'][number],
+    search: string,
+    flag?: string | null,
+): boolean {
+    const query = search.trim().toLowerCase();
+    return (
+        option.label.toLowerCase().includes(query) ||
+        (flag?.toLowerCase().includes(query) ?? false)
+    );
+}
 
 export function useSchemaOptionAvatars(field: MaybeRefOrGetter<SchemaField>) {
     const configuration = computed(() => {
@@ -30,7 +43,8 @@ export function useSchemaOptionAvatars(field: MaybeRefOrGetter<SchemaField>) {
                         (entry.icon == null ||
                             typeof entry.icon === 'string') &&
                         (entry.image == null ||
-                            typeof entry.image === 'string'),
+                            typeof entry.image === 'string') &&
+                        (entry.flag == null || typeof entry.flag === 'string'),
                 )
                 .map((entry) => [String(entry.value), entry]),
         );

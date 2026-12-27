@@ -21,6 +21,4 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[Permission('backups.create', scope: PermissionScope::Global)]
 #[Permission('backups.restore', scope: PermissionScope::Global)]
 #[Permission('backups.delete', scope: PermissionScope::Global)]
-#[PermissionGroup('system_info', 'info', scope: PermissionScope::Global)]
-#[Permission('system_info.view', scope: PermissionScope::Global)]
 final class GlobalPermissions {}

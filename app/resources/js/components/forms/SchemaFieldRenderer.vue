@@ -277,7 +277,13 @@ const fallback = computed(() =>
             :label="field.label"
             :error="error"
             :model-value="String(value ?? '')"
-            :type="field.component === 'number' ? 'number' : 'text'"
+            :type="
+                field.component === 'number'
+                    ? 'number'
+                    : configuration.type === 'date'
+                      ? 'date'
+                      : 'text'
+            "
             :min="
                 typeof configuration.min === 'number'
                     ? configuration.min

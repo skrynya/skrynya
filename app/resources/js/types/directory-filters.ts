@@ -5,6 +5,7 @@ export type DirectoryFilterOption = {
     label: string;
     icon: string;
     color?: string;
+    flag?: string;
     count: number | null;
 };
 export type DirectoryFilterGroup = {

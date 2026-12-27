@@ -59,9 +59,9 @@ it('shares frontend translation keys for the saved locale and falls back to conf
     $user->setExtraKey('locale', 'uk')->save();
     $this->actingAs($user)->get(route('profile.edit'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('localization.locale', 'uk')
-        ->where('translations', fn ($lines) => $lines->get('profile.title') === 'Профіль' && $lines->get('profile.save') === 'Зберегти' && $lines->get('security.title') === 'Налаштування безпеки' && $lines->get('appearance.dark') === 'Темна'));
+        ->where('translations', fn ($lines) => $lines->get('profile.title') === 'Профіль' && $lines->get('profile.save') === 'Зберегти' && $lines->get('security.title') === 'Налаштування безпеки' && $lines->get('appearance.dark') === 'Темна' && $lines->get('common_ui.search') === 'Пошук'));
 
     $user->setExtraKey('locale', 'fr')->save();
     $this->get(route('profile.edit'))->assertInertia(fn (Assert $page) => $page
-        ->where('translations', fn ($lines) => $lines->get('profile.title') === 'Profile'));
+        ->where('translations', fn ($lines) => $lines->get('profile.title') === 'Profile' && $lines->get('common_ui.search') === 'Search'));
 });

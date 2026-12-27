@@ -7,6 +7,8 @@ use App\Models\General\Country;
 use App\Models\General\Icon;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\General\UnitOfMeasurementType;
+use App\Models\Items\Item;
+use App\Services\Items\ItemStock;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +60,15 @@ final readonly class ReferenceWriter
             if ($row instanceof UnitOfMeasurementType && array_key_exists('is_active', $values)) {
                 $row->setExtraKey('is_active', (bool) $values['is_active']);
                 unset($values['is_active']);
+            }
+
+            if ($row instanceof UnitOfMeasurement && array_key_exists('allows_fractional_quantity', $values) && ! (bool) $values['allows_fractional_quantity']
+                && $row->allowsFractionalQuantity() && ItemStock::hasFractionalInventory(Item::query()->where('unit_of_measurement_id', $row->id))) {
+                throw ValidationException::withMessages(['values.allows_fractional_quantity' => __('system_settings.unit_fractional_in_use')]);
+            }
+
+            if ($row instanceof UnitOfMeasurement && array_key_exists('allows_fractional_quantity', $values)) {
+                $values['allows_fractional_quantity'] = (bool) $values['allows_fractional_quantity'];
             }
 
             $row->fill($values);

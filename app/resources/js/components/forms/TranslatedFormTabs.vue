@@ -56,14 +56,22 @@ function groupIcon(key: string) {
     if (key === 'dimensions') return 'ruler';
     if (key === 'configuration') return 'settings';
     if (key === 'scope') return 'target';
+    if (key === 'identifiers') return 'scan-barcode';
+    if (key === 'taxonomy') return 'folder-tree';
+    if (key === 'attributes') return 'list-checks';
     return 'sliders-horizontal';
 }
 
 const sections = computed<SectionNavigationOption[]>(() => [
-    ...props.groups.map(({ key }) => ({
+    ...props.groups.map(({ key, fields }) => ({
         key: groupTabId(key),
         label: groupLabel(key),
         icon: groupIcon(key),
+        requiredHint: fields.some(
+            (field) => field.required && !field.readOnly && !field.disabled,
+        )
+            ? __('common_ui.section_required_fields')
+            : undefined,
         count: tabErrors.value[groupTabId(key)]?.length || null,
     })),
     ...(props.fields.length

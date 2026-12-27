@@ -32,7 +32,10 @@ const breadcrumbs = computed(() => {
         return [
             { title: workspace.value.copy.dashboard_title, href: dashboard() },
         ];
-    const items = workspace.value.groups.flatMap((group) => group.items);
+    const items = [
+        ...workspace.value.groups.flatMap((group) => group.items),
+        ...(workspace.value.footerItems ?? []),
+    ];
     return props.breadcrumbs.map((item) => {
         if (page.component.startsWith('settings/')) {
             const copy = workspace.value!.copy;

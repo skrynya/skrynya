@@ -92,6 +92,10 @@
     },
     {
       "name": "Tags"
+    },
+    {
+      "name": "Items",
+      "description": "Organization inventory items"
     }
   ],
   "paths": {
@@ -328,6 +332,54 @@
     },
     "/system-settings/theme": {
       "$ref": "paths/system-settings.json#/system_settings_theme"
+    },
+    "/organizations/{organization}/items": {
+      "$ref": "paths/items.json#/items"
+    },
+    "/organizations/{organization}/items/{item}": {
+      "$ref": "paths/items.json#/item"
+    },
+    "/organizations/{organization}/items/{item}/images/{field}": {
+      "$ref": "paths/items.json#/image"
+    },
+    "/organizations/{organization}/items/{item}/rooms": {
+      "$ref": "paths/items.json#/rooms"
+    },
+    "/organizations/{organization}/items/{item}/rooms/{placement}": {
+      "$ref": "paths/items.json#/room_placement"
+    },
+    "/organizations/{organization}/items/{item}/serials": {
+      "$ref": "paths/items.json#/serials"
+    },
+    "/organizations/{organization}/items/{item}/serials/{serial}": {
+      "$ref": "paths/items.json#/serial"
+    },
+    "/organizations/{organization}/items/{item}/gallery": {
+      "$ref": "paths/items.json#/gallery"
+    },
+    "/organizations/{organization}/items/{item}/gallery/{image}": {
+      "$ref": "paths/items.json#/gallery_image"
+    },
+    "/organizations/{organization}/items/{item}/variant-group": {
+      "$ref": "paths/items.json#/variant_group"
+    },
+    "/organizations/{organization}/items/{item}/variant-options": {
+      "$ref": "paths/items.json#/variant_options"
+    },
+    "/organizations/{organization}/items/{item}/bundle": {
+      "$ref": "paths/items.json#/bundle"
+    },
+    "/organizations/{organization}/items/{item}/bundle/choices": {
+      "$ref": "paths/items.json#/bundle_choices"
+    },
+    "/organizations/{organization}/items/{item}/bundle/assemble": {
+      "$ref": "paths/items.json#/bundle_assemble"
+    },
+    "/organizations/{organization}/items/{item}/bundle/disassemble": {
+      "$ref": "paths/items.json#/bundle_disassemble"
+    },
+    "/organizations/{organization}/items/{item}/bundle/serial-choices": {
+      "$ref": "paths/items.json#/bundle_serial_choices"
     }
   },
   "components": {

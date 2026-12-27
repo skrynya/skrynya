@@ -15,6 +15,11 @@ import type {
     ImageCropCopy,
 } from '@/components/media/imageCrop';
 import { __ } from '@/composables/useTranslation';
+import {
+    decodeUploadImage,
+    encodeFullImage,
+    IMAGE_ACCEPT,
+} from '@/components/media/imageUpload';
 
 const props = withDefaults(
     defineProps<{
@@ -49,7 +54,6 @@ const lastSelection = ref<CropSelection>(initialCrop());
 const dialogSelection = ref<CropSelection>(initialCrop());
 let disposed = false;
 
-const MAX_SOURCE_BYTES = 10 * 1024 * 1024;
 const aspect = computed(() => {
     const configured = props.cropAspectRatio;
     return typeof configured === 'number' &&
@@ -136,19 +140,8 @@ async function prepareImage(file: File, selection: CropSelection) {
     processing(true);
     let bitmap: ImageBitmap | null = null;
     try {
-        if (
-            !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
-            file.size > MAX_SOURCE_BYTES
-        )
-            throw new Error();
-        bitmap = await createImageBitmap(file);
+        bitmap = await decodeUploadImage(file);
         if (disposed) return;
-        if (
-            !bitmap.width ||
-            !bitmap.height ||
-            bitmap.width * bitmap.height > 40_000_000
-        )
-            throw new Error();
         if (props.crop) {
             draft.value = bitmap;
             draftFile.value = file;
@@ -158,12 +151,10 @@ async function prepareImage(file: File, selection: CropSelection) {
             cropOpen.value = true;
             return;
         }
-        logo.value = encodeCrop(
+        logo.value = encodeFullImage(
             bitmap,
-            { x: 0, y: 0, width: bitmap.width, height: bitmap.height },
-            props.maxDimension ?? 512,
-            props.maxBytes ?? 128 * 1024,
-            true,
+            props.maxDimension,
+            props.maxBytes,
         );
     } catch {
         if (!disposed) error.value = true;
@@ -227,7 +218,7 @@ onBeforeUnmount(() => {
                     :id="id"
                     type="file"
                     :aria-label="choose"
-                    accept="image/png,image/jpeg,image/webp"
+                    :accept="IMAGE_ACCEPT"
                     class="sr-only"
                     :disabled="disabled || pending"
                     @change="chooseFile"

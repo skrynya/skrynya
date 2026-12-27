@@ -43,6 +43,7 @@ defineEmits<{ change: [key: string, value: FilterValue]; reset: [] }>();
             </Button>
         </header>
         <DirectoryFilterGroups
+            :empty-label="emptyLabel"
             :groups="groups"
             :values="values"
             @change="(key, value) => $emit('change', key, value)"
@@ -103,6 +104,7 @@ defineEmits<{ change: [key: string, value: FilterValue]; reset: [] }>();
             </SheetHeader>
             <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
                 <DirectoryFilterGroups
+                    :empty-label="emptyLabel"
                     :groups="groups"
                     :values="values"
                     @change="(key, value) => $emit('change', key, value)"

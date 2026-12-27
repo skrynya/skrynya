@@ -30,6 +30,11 @@ enum SystemSettingsSection: string
         }.'.'.$action;
     }
 
+    public function isReference(): bool
+    {
+        return $this !== self::Appearance;
+    }
+
     /** @return class-string<Model> */
     public function model(): string
     {
@@ -57,9 +62,10 @@ enum SystemSettingsSection: string
 
     public function href(): string
     {
-        return $this === self::Appearance
-            ? route('system-settings.index', absolute: false)
-            : route('system-settings.catalog', ['section' => $this->value], absolute: false);
+        return match ($this) {
+            self::Appearance => route('system-settings.index', absolute: false),
+            default => route('system-settings.catalog', ['section' => $this->value], absolute: false),
+        };
     }
 
     /** @return list<string> */

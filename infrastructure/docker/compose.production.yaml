@@ -31,6 +31,11 @@ services:
       DB_USERNAME: skrynya
       DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       REDIS_HOST: redis
+      ITEM_SEARCH_DRIVER: ${ITEM_SEARCH_DRIVER:-database}
+      BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE: "${BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE:-30 3 * * *}"
+      MEILISEARCH_ITEM_INDEX: ${MEILISEARCH_ITEM_INDEX:-skrynya_items_v1}
+      MEILISEARCH_HOST: http://meilisearch:7700
+      MEILISEARCH_KEY: ${MEILISEARCH_KEY:-${MEILI_MASTER_KEY:-}}
       CACHE_STORE: redis
       SESSION_DRIVER: redis
       QUEUE_CONNECTION: database
@@ -56,6 +61,16 @@ services:
       interval: 3s
       timeout: 3s
       retries: 30
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.2
+    profiles: [search]
+    restart: unless-stopped
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - meilisearch:/meili_data
   redis:
     image: redis:8.10-alpine
     restart: unless-stopped
@@ -67,3 +82,4 @@ services:
 volumes:
   database:
   storage:
+  meilisearch:

@@ -9,6 +9,7 @@ return [
         'customisation' => 'Довідники',
     ],
     'items' => [
+        'system_info' => 'Інформація про систему',
         'background_tasks' => 'Фонові задачі',
         'dashboard' => 'Дашборд',
         'print_templates' => 'Шаблони друку',

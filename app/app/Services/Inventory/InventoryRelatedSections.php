@@ -3,6 +3,7 @@
 namespace App\Services\Inventory;
 
 use App\Models\Floor\Floor;
+use App\Models\Items\Item;
 use App\Models\Location\Location;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
@@ -29,6 +30,7 @@ final class InventoryRelatedSections
                     fn (Model $row) => [
                         'id' => $row->id, 'name' => in_array($relation, ['items', 'vehicles'], true) ? $row->translated_name : $row->translated_friendly_name, 'icon' => $relation === 'containers' ? null : $row->icon,
                         ...(! $api && ($row instanceof Room || $row instanceof Container) ? ['isActive' => $row->is_active] : []),
+                        ...(! $api && $row instanceof Item ? ['image' => $this->media->url($row, 'image'), 'href' => route('items.show', ['organization' => $row->organization_id, 'item' => $row->id], absolute: false)] : []),
                         ...(! $api && $row instanceof Room ? [
                             'image' => ($entity instanceof Floor || ($caps['canViewFloors'] ?? false)) ? $this->media->url($row, 'image') : null,
                             'href' => ($entity instanceof Floor || ($caps['canViewFloors'] ?? false)) ? route('rooms.show', ['organization' => $entity->organization_id, 'room' => $row->id], absolute: false) : null,

@@ -57,6 +57,20 @@ describe('schema multi-select', () => {
         expect(value.value).toEqual([99, 1]);
     });
 
+    it('excludes selected options from choices and restores them on removal', () => {
+        const value = ref<MultiSelectValue[]>(['2']);
+        const select = useSchemaMultiSelect(field(), value);
+        expect(select.choices.value.map(({ value }) => value)).toEqual([1, 3]);
+        select.toggle(1);
+        expect(select.choices.value.map(({ value }) => value)).toEqual([3]);
+        select.toggle(2);
+        expect(select.choices.value.map(({ value }) => value)).toEqual([2, 3]);
+        select.search.value = 'Tools';
+        expect(select.choices.value).toEqual([]);
+        select.toggle(1);
+        expect(select.choices.value.map(({ value }) => value)).toEqual([1]);
+    });
+
     it('filters labels without losing selection or avatar metadata', () => {
         const value = ref<MultiSelectValue[]>(['1']);
         const select = useSchemaMultiSelect(field(), value);
@@ -68,6 +82,7 @@ describe('schema multi-select', () => {
                 disabled: false,
                 image: '/category-photo.webp',
                 icon: undefined,
+                flag: undefined,
                 selected: false,
             },
         ]);

@@ -6,6 +6,7 @@ import type { WorkspaceData } from '@/types/workspace';
 import LanguageSwitcher from './LanguageSwitcher.vue';
 import LocationSwitcher from './LocationSwitcher.vue';
 import OrganizationSwitcher from './OrganizationSwitcher.vue';
+import SidebarNavItem from './SidebarNavItem.vue';
 
 const props = defineProps<{
     workspace: WorkspaceData;
@@ -46,6 +47,16 @@ const version = computed(() =>
             :expanded="expanded"
             @selected="$emit('navigate')"
         />
+        <ul v-if="workspace.footerItems?.length" class="space-y-0.5">
+            <SidebarNavItem
+                v-for="item in workspace.footerItems"
+                :key="item.key"
+                :item="item"
+                :expanded="expanded"
+                :unavailable="workspace.copy.coming_soon"
+                @navigate="$emit('navigate')"
+            />
+        </ul>
         <div
             class="flex items-center gap-1.5"
             :class="expanded ? 'justify-between' : 'flex-col'"

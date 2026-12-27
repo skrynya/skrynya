@@ -41,6 +41,20 @@ it('redirects to the first permitted global directory and hides unauthorized tab
     $this->patchJson('/system-settings/accent', ['accent_color' => '#333333'])->assertForbidden();
 });
 
+it('exposes fractional quantity policy and prevents disabling it while fractional stock exists', function () {
+    $user = systemDirectoryViewer('units_of_measurement.view', 'units_of_measurement.edit');
+    $metre = UnitOfMeasurement::create(['name' => 'Metre', 'unit_type' => 'dimension']);
+    $org = Organization::forceCreate(['name' => 'Inventory']);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Cable', 'total_quantity' => '0.3', 'unit_of_measurement_id' => $metre->id]);
+    $this->actingAs($user)->get('/system-settings/units')->assertOk()->assertInertia(fn (Assert $page) => $page->where('rows.data.0.edit.values.allows_fractional_quantity', true));
+    $url = '/system-settings/units/'.$metre->id;
+    $this->patchJson($url, ['values' => ['allows_fractional_quantity' => false]])->assertUnprocessable()->assertJsonValidationErrors('values.allows_fractional_quantity');
+    expect($metre->fresh()->allowsFractionalQuantity())->toBeTrue();
+    $item->update(['total_quantity' => '1']);
+    $this->patch($url, ['values' => ['allows_fractional_quantity' => false]])->assertRedirect();
+    expect($metre->fresh()->allowsFractionalQuantity())->toBeFalse();
+});
+
 it('protects every reference directory with its own global permission', function (string $section, string $permission): void {
     $this->get('/system-settings/'.$section)->assertRedirect('/login');
     $user = systemDirectoryViewer('settings.view');
@@ -228,11 +242,11 @@ it('uses the model form schema and filters unit type options by view permission'
     $unit = UnitOfMeasurement::create(['name' => 'Metre', 'unit_type' => 'length', 'unit_of_measurement_type_id' => $type->id]);
     $editor = systemDirectoryViewer('units_of_measurement.view', 'units_of_measurement.edit');
     $this->actingAs($editor)->get('/system-settings/units')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->has('editSchema.fields', 3)->missing('rows.data.0.edit.values.unit_of_measurement_type_id'));
+        ->has('editSchema.fields', 4)->missing('rows.data.0.edit.values.unit_of_measurement_type_id'));
     $this->patchJson('/system-settings/units/'.$unit->id, ['values' => ['unit_of_measurement_type_id' => $type->id]])->assertUnprocessable()->assertJsonValidationErrors('values');
     $editor->globalPermissions()->attach(Permission::firstOrCreate(['name' => 'unit_of_measurement_types.view', 'guard_name' => 'web']));
     $this->get('/system-settings/units')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->has('editSchema.fields', 4)->where('editSchema.fields.3.component', 'select')
+        ->has('editSchema.fields', 5)->where('editSchema.fields.3.component', 'select')
         ->where('editSchema.fields.3.options.0.value', (string) $type->id)
         ->where('rows.data.0.edit.values.unit_of_measurement_type_id', (string) $type->id));
     $editor->globalPermissions()->attach(Permission::firstOrCreate(['name' => 'unit_of_measurement_types.edit', 'guard_name' => 'web']));

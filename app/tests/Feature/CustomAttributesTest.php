@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\General\UnitOfMeasurement;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
@@ -27,6 +28,13 @@ function attributeOwner(array $permissions = ['custom_attributes.view', 'custom_
 
     return [$user, $org, $category, $tag, $type];
 }
+
+it('uses each configured measurement unit icon in the numeric attribute form', function () {
+    [$user, $org] = attributeOwner();
+    $unit = UnitOfMeasurement::create(['name' => 'Hour', 'short_name' => 'h', 'unit_type' => 'time', 'icon' => 'clock']);
+    $this->actingAs($user)->get('/custom-attributes/'.$org->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('formSchemas.create.fields', fn ($fields) => collect(collect($fields)->firstWhere('key', 'unit_of_measurement_id')['props']['optionAvatars'])->firstWhere('value', $unit->id)['icon'] === 'clock'));
+});
 
 it('creates and edits translated custom attribute choices and scoped associations', function () {
     [$user, $org, $category, $tag, $type] = attributeOwner();

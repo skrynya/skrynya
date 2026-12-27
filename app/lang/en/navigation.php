@@ -9,6 +9,7 @@ return [
         'customisation' => 'Customisation',
     ],
     'items' => [
+        'system_info' => 'System information',
         'background_tasks' => 'Background tasks',
         'dashboard' => 'Dashboard',
         'print_templates' => 'Print templates',

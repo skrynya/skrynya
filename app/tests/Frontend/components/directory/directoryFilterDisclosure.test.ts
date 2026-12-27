@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test';
+import { describe, expect, it, vi } from 'vite-plus/test';
 import { reactive, createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import DirectoryFilterGroups from '@/components/directory/DirectoryFilterGroups.vue';
@@ -8,6 +8,14 @@ import type {
     DirectoryFilterGroup,
     FilterValue,
 } from '@/types/directory-filters';
+
+vi.mock('@/components/CountryFlag.vue', () => ({
+    default: {
+        props: ['code'],
+        setup: (props: { code: string }) => () =>
+            h('span', { 'data-flag': props.code }),
+    },
+}));
 
 const groups: DirectoryFilterGroup[] = [
     {
@@ -126,4 +134,37 @@ describe('filter disclosure', () => {
         expect(html).toContain('aria-expanded="false"');
         expect(html).toContain('Children');
     });
+});
+
+it('renders a localized country option with its flag and retains the selected code', async () => {
+    const countries: DirectoryFilterGroup[] = [
+        {
+            key: 'attribute__origin',
+            label: 'Країна виробництва',
+            icon: 'globe',
+            kind: 'choice',
+            options: [
+                { value: null, label: 'Усі', icon: 'layers', count: null },
+                {
+                    value: 'IL',
+                    label: 'Ізраїль',
+                    icon: 'globe',
+                    flag: 'IL',
+                    count: 1,
+                },
+            ],
+        },
+    ];
+    const html = await renderToString(
+        createSSRApp({
+            render: () =>
+                h(DirectoryFilterGroups, {
+                    groups: countries,
+                    values: { attribute__origin: 'IL' },
+                }),
+        }),
+    );
+    expect(html).toContain('data-flag="IL"');
+    expect(html).toContain('Ізраїль');
+    expect(html).toContain('aria-pressed="true"');
 });

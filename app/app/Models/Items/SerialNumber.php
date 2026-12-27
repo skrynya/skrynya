@@ -4,6 +4,7 @@ namespace App\Models\Items;
 
 use App\Enums\Items\SerialNumberStatus;
 use App\Models\Relations\InventoryMorphs;
+use App\Models\Relations\OrganizationMorphTo;
 use App\Models\Values\ExtraDimension;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,7 +13,6 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Carbon;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
@@ -27,6 +27,8 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property int $organization_id
  * @property string $serial_number
  * @property int $item_id
+ * @property int|null $bundle_instance_id
+ * @property-read ItemBundleInstance|null $bundleInstance
  * @property string|null $location_type
  * @property int|null $location_id
  * @property SerialNumberStatus $status
@@ -59,8 +61,7 @@ class SerialNumber extends Model
         static::saving(fn (SerialNumber $model) => InventoryMorphs::validate($model, 'location_type', 'location_id', InventoryMorphs::SERIAL_LOCATIONS, nullable: true));
     }
 
-    /** @return MorphTo<Model, $this> */
-    public function location(): MorphTo
+    public function location(): OrganizationMorphTo
     {
         return InventoryMorphs::to($this, 'location', 'location_type', 'location_id', InventoryMorphs::SERIAL_LOCATIONS);
     }
@@ -76,20 +77,32 @@ class SerialNumber extends Model
         return $this->belongsTo(Item::class);
     }
 
-    public function getIsAttachedAttribute(): bool
+    /** @return BelongsTo<ItemBundleInstance, $this> */
+    public function bundleInstance(): BelongsTo
     {
-        return $this->location_id !== null;
+        return $this->belongsTo(ItemBundleInstance::class, 'bundle_instance_id');
     }
 
+    public function getIsAttachedAttribute(): bool
+    {
+        return $this->location_id !== null || $this->bundle_instance_id !== null;
+    }
+
+    /** @param Builder<SerialNumber> $query
+     * @return Builder<SerialNumber>
+     */
     #[Scope]
     protected function available(Builder $query): Builder
     {
-        return $query->whereNull('location_id')->where('status', SerialNumberStatus::AVAILABLE->value);
+        return $query->whereNull('location_id')->whereNull('bundle_instance_id')->where('status', SerialNumberStatus::AVAILABLE->value);
     }
 
+    /** @param Builder<SerialNumber> $query
+     * @return Builder<SerialNumber>
+     */
     #[Scope]
     protected function attached(Builder $query): Builder
     {
-        return $query->whereNotNull('location_id');
+        return $query->where(fn (Builder $q) => $q->whereNotNull('location_id')->orWhereNotNull('bundle_instance_id'));
     }
 }

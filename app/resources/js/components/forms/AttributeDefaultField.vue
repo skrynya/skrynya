@@ -58,7 +58,19 @@ const selectField = computed<SchemaField | null>(() => {
         ...props.field,
         component: 'select',
         options,
-        props: { allowClear: true },
+        props: {
+            allowClear: true,
+            ...(type.value === 'country'
+                ? {
+                      optionAvatarFallback: 'globe',
+                      searchable: true,
+                      optionAvatars: options.map(({ value }) => ({
+                          value,
+                          flag: String(value),
+                      })),
+                  }
+                : {}),
+        },
     };
 });
 </script>

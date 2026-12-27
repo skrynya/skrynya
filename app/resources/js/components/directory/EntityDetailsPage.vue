@@ -4,6 +4,7 @@ import EntityDetailLayout from './EntityDetailLayout.vue';
 import EntityDetailActions from './EntityDetailActions.vue';
 import EntitySectionBrowser from './EntitySectionBrowser.vue';
 import EntitySectionHeader from './EntitySectionHeader.vue';
+import DirectoryNavigationPanel from './DirectoryNavigationPanel.vue';
 import type { EntityDetailsConfig } from '@/types/entity-pages';
 import type {
     EntitySectionEntry,
@@ -64,6 +65,19 @@ defineSlots<{
                 ><slot name="related" v-bind="scope"
             /></template>
         </EntitySectionBrowser>
+        <DirectoryNavigationPanel
+            v-else-if="
+                config.sections?.kind === 'custom' &&
+                config.sections.layout === 'sidebar'
+            "
+            :tabs="config.sections.entries"
+            :active="config.sections.active"
+            :navigation-label="config.sections.label"
+            :navigation-heading="config.sections.label"
+            preserve-scroll
+        >
+            <slot name="section" :active="config.sections.active" />
+        </DirectoryNavigationPanel>
         <div v-else class="min-w-0 space-y-5">
             <EntitySectionHeader
                 v-if="

@@ -12,14 +12,17 @@ use App\Models\Pivots\InventoryPivot;
 use App\Onboarding\ItemCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseResource;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -84,7 +87,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('min', new Components\Input, labelKey: 'custom_attribute.fields.min', order: 60, group: 'configuration', props: ['visibleWhen' => ['field' => 'type', 'values' => ['number']], 'inputmode' => 'decimal'])]
 #[FormField('max', new Components\Input, labelKey: 'custom_attribute.fields.max', order: 61, group: 'configuration', props: ['visibleWhen' => ['field' => 'type', 'values' => ['number']], 'inputmode' => 'decimal'])]
 #[FormField('step', new Components\Input, labelKey: 'custom_attribute.fields.step', order: 62, group: 'configuration', props: ['visibleWhen' => ['field' => 'type', 'values' => ['number']], 'inputmode' => 'decimal'])]
-#[FormField('unit_of_measurement_id', new Components\Select, labelKey: 'custom_attribute.fields.unit_of_measurement_id', order: 70, group: 'configuration', props: ['visibleWhen' => ['field' => 'type', 'values' => ['number']], 'allowClear' => true])]
+#[FormField('unit_of_measurement_id', new Components\Select, labelKey: 'custom_attribute.fields.unit_of_measurement_id', order: 70, group: 'configuration', props: ['visibleWhen' => ['field' => 'type', 'values' => ['number']], 'allowClear' => true, 'optionAvatarFallback' => 'ruler'])]
 #[FormField('default_value', new AttributeDefaultInput, labelKey: 'custom_attribute.fields.default_value', order: 80, group: 'configuration', props: ['resetOnChange' => 'type'])]
 #[FormField('category_ids', new Components\MultiSelect, labelKey: 'custom_attribute.fields.category_ids', order: 90, group: 'scope', descriptionKey: 'custom_attribute.scope_hint', props: ['optionAvatarFallback' => 'folder'])]
 #[FormField('tag_ids', new Components\MultiSelect, labelKey: 'custom_attribute.fields.tag_ids', order: 91, group: 'scope', props: ['optionAvatarFallback' => 'tag'])]
@@ -108,11 +111,36 @@ class CustomAttribute extends Model
 {
     use BelongsToOrganization, DatabaseSearchable, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
 
+    public const RESERVED_ITEM_CODES = ['dimension', 'expires_at', 'batch_number', 'serial_number'];
+
     protected $attributes = ['extra' => '{}', 'icon' => 'sliders-horizontal', 'is_required' => false, 'is_filterable' => true, 'is_searchable' => true, 'is_active' => true, 'sort_order' => 0];
 
     protected function casts(): array
     {
         return ['type' => CustomAttributeType::class, 'item_types' => 'array', 'options' => 'array', 'is_required' => 'boolean', 'is_filterable' => 'boolean', 'is_searchable' => 'boolean', 'is_active' => 'boolean', 'sort_order' => 'integer'];
+    }
+
+    /** @param Builder<CustomAttribute> $query
+     * @return Builder<CustomAttribute>
+     */
+    #[Scope]
+    protected function itemValues(Builder $query): Builder
+    {
+        return $query->where('is_active', true)->whereNotIn('code', self::RESERVED_ITEM_CODES);
+    }
+
+    /** @param Builder<CustomAttribute> $query
+     * @return Builder<CustomAttribute>
+     */
+    #[Scope]
+    protected function searchableItemValues(Builder $query): Builder
+    {
+        return $query->itemValues()->where('is_searchable', true);
+    }
+
+    public function isUsableItemAttribute(): bool
+    {
+        return $this->is_active && ! in_array($this->code, self::RESERVED_ITEM_CODES, true);
     }
 
     /** @return list<string> */
@@ -121,7 +149,10 @@ class CustomAttribute extends Model
         return array_values(array_diff($this->getFillable(), ['item_types', 'options', 'extra', 'translations']));
     }
 
-    /** Normalize numeric metadata without replacing unrelated Extra fields. */
+    /** Normalize numeric metadata without replacing unrelated Extra fields.
+     *
+     * @param  array<string,mixed>  $data
+     */
     public function configureNumbers(array $data): void
     {
         $numeric = [];
@@ -139,19 +170,19 @@ class CustomAttribute extends Model
         return $this->belongsTo(UnitOfMeasurement::class);
     }
 
-    /** @return BelongsToMany<ItemType, $this> */
+    /** @return BelongsToMany<ItemType, $this, InventoryPivot> */
     public function applicableItemTypes(): BelongsToMany
     {
         return $this->belongsToMany(ItemType::class, 'item_type_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 
-    /** @return BelongsToMany<Category, $this> */
+    /** @return BelongsToMany<Category, $this, InventoryPivot> */
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'category_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 
-    /** @return BelongsToMany<Tag, $this> */
+    /** @return BelongsToMany<Tag, $this, InventoryPivot> */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class, 'tag_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
@@ -164,8 +195,17 @@ class CustomAttribute extends Model
             && ! ($this->getAttribute('applicable_item_types_exists') ?? $this->applicableItemTypes()->exists());
     }
 
+    public function isVariantAxis(): bool
+    {
+        return DB::table('item_variant_group_axes')->where('organization_id', $this->organization_id)->where('custom_attribute_id', $this->id)->exists();
+    }
+
     public function isInUse(): bool
     {
+        if ($this->isVariantAxis()) {
+            return true;
+        }
+
         // Inventory values refer to the persisted code, even while an edit is dirty.
         $code = $this->getRawOriginal('code') ?? $this->code;
 

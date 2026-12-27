@@ -2,12 +2,16 @@
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Organizations\OrganizationController;
+use App\Http\Controllers\SystemInfoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    Route::get('system-info', SystemInfoController::class)->name('system-info.index');
+    // Preserve bookmarks to the original settings page.
+    Route::get('system-settings/system-info', fn () => to_route('system-info.index'));
     Route::resource('organizations', OrganizationController::class)->only(['index', 'show', 'store', 'update']);
 });
 
@@ -27,3 +31,5 @@ require __DIR__.'/rooms.php';
 require __DIR__.'/custom-attributes.php';
 
 require __DIR__.'/catalog.php';
+
+require __DIR__.'/items.php';

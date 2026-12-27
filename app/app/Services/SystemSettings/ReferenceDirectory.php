@@ -31,7 +31,7 @@ final readonly class ReferenceDirectory
 
     public function query(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $withUnitType = true): Builder|ScoutBuilder
     {
-        if ($section === SystemSettingsSection::Appearance) {
+        if (! $section->isReference()) {
             throw new \InvalidArgumentException('Not a reference directory.');
         }
 

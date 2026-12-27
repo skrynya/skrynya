@@ -39,7 +39,7 @@ const filter = computed(() => {
     const config = props.config.filter;
     if (!config) return undefined;
     const groups = visibleDirectoryFilterGroups(config.groups, config.values);
-    return groups.length || config.activeCount
+    return groups.length || config.activeCount || config.emptyLabel
         ? { ...config, groups }
         : undefined;
 });

@@ -4,6 +4,9 @@ use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Models\Room\Room;
 
 return [
+    'footer' => [
+        'system_info' => ['icon' => 'info', 'scope' => 'global', 'permission' => 'system_info.view', 'route' => 'system-info.index'],
+    ],
     // Entries without implemented routes stay configured but hidden until their route exists.
     'groups' => [
         'management' => [

@@ -99,7 +99,7 @@ it('discovers implemented permissions from canonical controllers using the origi
     // Unported permissions remain in the temporary registries until their actual controller exists.
     $pendingOrganization = array_map(fn (ReflectionAttribute $attribute) => $attribute->newInstance()->name, (new ReflectionClass(OrganizationPermissions::class))->getAttributes(PermissionAttribute::class));
     $pendingGlobal = array_map(fn (ReflectionAttribute $attribute) => $attribute->newInstance()->name, (new ReflectionClass(GlobalPermissions::class))->getAttributes(PermissionAttribute::class));
-    expect($pendingOrganization)->toContain('items.view', 'equipments.layout-edit')->not->toContain('rooms.edit')
+    expect($pendingOrganization)->toContain('equipments.layout-edit')->not->toContain('rooms.edit', 'items.view')
         ->and($pendingGlobal)->toContain('backups.restore', 'countries.create')->not->toContain('countries.edit');
 });
 

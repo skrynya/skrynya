@@ -124,6 +124,27 @@ describe('configurable entity pages', () => {
         expect(html).not.toContain('No entities');
     });
 
+    it('keeps an explicitly configured filter panel visible without results or options', async () => {
+        const filter = {
+            ...listConfig.filter!,
+            groups: [],
+            values: {},
+            activeCount: 0,
+        };
+        const emptyPage = { ...page, data: [], total: 0 };
+        const hidden = await renderList({ ...listConfig, filter }, emptyPage);
+        expect(hidden).not.toContain('aria-label="Filters"');
+        const html = await renderList(
+            {
+                ...listConfig,
+                filter: { ...filter, emptyLabel: 'No filters available' },
+            },
+            emptyPage,
+        );
+        expect(html).toContain('aria-label="Filters"');
+        expect(html).toContain('No filters available');
+    });
+
     it('omits empty options and groups, but keeps selected zero-count options and their reset', async () => {
         const filter = {
             ...listConfig.filter!,

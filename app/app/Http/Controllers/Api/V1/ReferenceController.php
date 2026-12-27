@@ -95,7 +95,7 @@ final readonly class ReferenceController
 
     private function authorize(Request $request, SystemSettingsSection $section, string $action = 'view'): User
     {
-        abort_if($section === SystemSettingsSection::Appearance, 404);
+        abort_if(! $section->isReference(), 404);
         $user = $request->user();
         abort_unless($user instanceof User && $user->hasGlobalPermission($section->permission()) && ($action === 'view' || $user->hasGlobalPermission($section->permission($action))), 403);
 

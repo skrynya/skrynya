@@ -4,6 +4,7 @@
         "short_name": "pcs",
         "icon": "boxes",
         "unit_type": "quantity",
+        "extra": {"allows_fractional_quantity": false},
         "translations": {
             "uk": {
                 "name": "Штука (шт)|Штуки (шт)|Штук (шт)",
@@ -20,6 +21,7 @@
         "short_name": "box",
         "icon": "box",
         "unit_type": "quantity",
+        "extra": {"allows_fractional_quantity": false},
         "translations": {
             "uk": {
                 "name": "Коробка (кор)|Коробки (кор)|Коробок (кор)",
@@ -36,6 +38,7 @@
         "short_name": "pk",
         "icon": "package",
         "unit_type": "quantity",
+        "extra": {"allows_fractional_quantity": false},
         "translations": {
             "uk": {
                 "name": "Упаковка (уп)|Упаковки (уп)|Упаковок (уп)",
@@ -52,6 +55,7 @@
         "short_name": "plt",
         "icon": "layers",
         "unit_type": "quantity",
+        "extra": {"allows_fractional_quantity": false},
         "translations": {
             "uk": {
                 "name": "Палета (пал)|Палети (пал)|Палет (пал)",
@@ -68,6 +72,7 @@
         "short_name": "set",
         "icon": "boxes",
         "unit_type": "quantity",
+        "extra": {"allows_fractional_quantity": false},
         "translations": {
             "uk": {
                 "name": "Комплект (компл)|Комплекти (компл)|Комплектів (компл)",
@@ -84,6 +89,7 @@
         "short_name": "ctn",
         "icon": "box",
         "unit_type": "quantity",
+        "extra": {"allows_fractional_quantity": false},
         "translations": {
             "uk": {
                 "name": "Картонний ящик (ящ)|Картонні ящики (ящ)|Картонних ящиків (ящ)",
@@ -100,6 +106,7 @@
         "short_name": "kg",
         "icon": "scale",
         "unit_type": "weight",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Кілограм (кг)|Кілограми (кг)|Кілограмів (кг)",
@@ -116,6 +123,7 @@
         "short_name": "g",
         "icon": "scale",
         "unit_type": "weight",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Грам (г)|Грами (г)|Грамів (г)",
@@ -132,6 +140,7 @@
         "short_name": "t",
         "icon": "weight",
         "unit_type": "weight",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Тонна (т)|Тонни (т)|Тонн (т)",
@@ -148,6 +157,7 @@
         "short_name": "lb",
         "icon": "scale",
         "unit_type": "weight",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Фунт (фунт)|Фунти (фунти)|Фунтів (фунтів)",
@@ -164,6 +174,7 @@
         "short_name": "m",
         "icon": "ruler",
         "unit_type": "dimension",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Метр (м)|Метри (м)|Метрів (м)",
@@ -180,6 +191,7 @@
         "short_name": "cm",
         "icon": "ruler",
         "unit_type": "dimension",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Сантиметр (см)|Сантиметри (см)|Сантиметрів (см)",
@@ -196,6 +208,7 @@
         "short_name": "mm",
         "icon": "ruler",
         "unit_type": "dimension",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Міліметр (мм)|Міліметри (мм)|Міліметрів (мм)",
@@ -212,6 +225,7 @@
         "short_name": "ft",
         "icon": "ruler",
         "unit_type": "dimension",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Фут (фут)|Фути (фути)|Футів (футів)",
@@ -228,6 +242,7 @@
         "short_name": "l",
         "icon": "droplet",
         "unit_type": "other",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Літр (л)|Літри (л)|Літрів (л)",
@@ -244,6 +259,7 @@
         "short_name": "ml",
         "icon": "droplet",
         "unit_type": "other",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Мілілітр (мл)|Мілілітри (мл)|Мілілітрів (мл)",
@@ -260,6 +276,7 @@
         "short_name": "m²",
         "icon": "maximize-2",
         "unit_type": "other",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Квадратний метр (м²)|Квадратні метри (м²)|Квадратних метрів (м²)",
@@ -276,6 +293,7 @@
         "short_name": "unit",
         "icon": "tag",
         "unit_type": "costs",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Одиниця (од)|Одиниці (од)|Одиниць (од)",
@@ -292,6 +310,7 @@
         "short_name": "hr",
         "icon": "clock",
         "unit_type": "costs",
+        "extra": {"allows_fractional_quantity": true},
         "translations": {
             "uk": {
                 "name": "Година (год)|Години (год)|Годин (год)",

@@ -28,8 +28,8 @@ final readonly class AttributeFields
     public function schemas(PermissionSet $permissions, array $choices): array
     {
         $choices['type'] = array_map(fn ($type) => ['value' => $type->value, 'label' => __('custom_attribute.types.'.$type->value), 'disabled' => false], CustomAttributeType::cases());
-        $choices['unit_of_measurement_id'] = UnitOfMeasurement::query()->orderBy('name')->get(['id', 'name', 'short_name', 'translations'])
-            ->map(fn ($unit) => ['value' => $unit->id, 'label' => $unit->translated_name.($unit->translated_short_name ? ' ('.$unit->translated_short_name.')' : ''), 'disabled' => false])->all();
+        $choices['unit_of_measurement_id'] = UnitOfMeasurement::query()->orderBy('name')->get(['id', 'name', 'short_name', 'icon', 'translations'])
+            ->map(fn ($unit) => ['value' => $unit->id, 'label' => $unit->translated_name.($unit->translated_short_name ? ' ('.$unit->translated_short_name.')' : ''), 'disabled' => false, 'icon' => $unit->icon ?: 'ruler'])->all();
         $choices['default_value'] = Country::query()->orderBy('name')->get(['code', 'name', 'translations'])
             ->map(fn ($country) => ['value' => $country->code, 'label' => $country->translated_name, 'disabled' => false])->all();
         $currencyOptions = Currency::query()->orderBy('name')->get(['code', 'name', 'sign', 'translations'])
@@ -53,7 +53,7 @@ final readonly class AttributeFields
                 if (isset($choices[$field['key']])) {
                     $options = $choices[$field['key']];
                     $field['options'] = array_map(fn ($option) => Arr::only($option, ['value', 'label', 'disabled']), $options);
-                    if (isset(AttributeScopes::RELATIONS[$field['key']])) {
+                    if (isset(AttributeScopes::RELATIONS[$field['key']]) || $field['key'] === 'unit_of_measurement_id') {
                         $field['props']['optionAvatars'] = array_map(fn ($option) => Arr::only($option, ['value', 'icon']), $options);
                     }
                 }
