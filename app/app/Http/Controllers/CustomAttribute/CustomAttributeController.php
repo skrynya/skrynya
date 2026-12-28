@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\CustomAttribute;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Http\Responses\EditReturn;
 use App\Services\CustomAttributes\AttributeAccess;
 use App\Services\CustomAttributes\AttributeDirectory;
@@ -19,7 +20,7 @@ final readonly class CustomAttributeController
 {
     public function __construct(private AttributeAccess $access, private AttributeDirectory $directory, private AttributeWriter $writer) {}
 
-    #[Permission('custom_attributes.view', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::CUSTOM_ATTRIBUTES_VIEW, scope: PermissionScope::Organization)]
     public function index(Request $request, ?int $organization = null): Response
     {
         [$org, $permissions] = $this->access->resolve($request, $organization);
@@ -27,7 +28,7 @@ final readonly class CustomAttributeController
         return Inertia::render('custom-attributes/Index', $this->directory->index($request, $org, $permissions));
     }
 
-    #[Permission('custom_attributes.create', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::CUSTOM_ATTRIBUTES_CREATE, scope: PermissionScope::Organization)]
     public function store(Request $request, int $organization): RedirectResponse
     {
         [$org, $permissions] = $this->access->resolve($request, $organization, 'create');
@@ -37,7 +38,7 @@ final readonly class CustomAttributeController
         return to_route('custom-attributes.organization', $organization);
     }
 
-    #[Permission('custom_attributes.edit', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::CUSTOM_ATTRIBUTES_EDIT, scope: PermissionScope::Organization)]
     public function update(Request $request, int $organization, int $attribute): RedirectResponse
     {
         [$org, $permissions] = $this->access->resolve($request, $organization, 'edit');
@@ -47,7 +48,7 @@ final readonly class CustomAttributeController
         return EditReturn::to($request, route('custom-attributes.organization', $organization), [route('custom-attributes.index')]);
     }
 
-    #[Permission('custom_attributes.delete', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::CUSTOM_ATTRIBUTES_DELETE, scope: PermissionScope::Organization)]
     public function destroy(Request $request, int $organization, int $attribute): RedirectResponse
     {
         [$org] = $this->access->resolve($request, $organization, 'delete');

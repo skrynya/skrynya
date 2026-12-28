@@ -2,6 +2,7 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\Items\Brand;
@@ -9,6 +10,7 @@ use App\Models\Items\Category;
 use App\Models\Items\Item;
 use App\Models\Items\ItemType;
 use App\Models\Items\Tag;
+use App\Services\Inventory\InventoryMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\LocalizationData\Models\Country;
@@ -18,12 +20,12 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 final class ItemReferences
 {
     public const FIELDS = [
-        'brand_id' => [Brand::class, 'brand', 'brands.view', false, 'bookmark'],
-        'item_type_id' => [ItemType::class, 'itemType', 'item_types.view', false, 'layers'],
+        'brand_id' => [Brand::class, 'brand', PermissionNames::BRANDS_VIEW, false, 'bookmark'],
+        'item_type_id' => [ItemType::class, 'itemType', PermissionNames::ITEM_TYPES_VIEW, false, 'layers'],
         'country_id' => [Country::class, 'country', null, false, 'globe'],
         'unit_of_measurement_id' => [UnitOfMeasurement::class, 'unitOfMeasurement', null, false, 'ruler'],
-        'category_ids' => [Category::class, 'categories', 'categories.view', true, 'folder'],
-        'tag_ids' => [Tag::class, 'tags', 'tags.view', true, 'tag'],
+        'category_ids' => [Category::class, 'categories', PermissionNames::CATEGORIES_VIEW, true, 'folder'],
+        'tag_ids' => [Tag::class, 'tags', PermissionNames::TAGS_VIEW, true, 'tag'],
     ];
 
     /**
@@ -51,6 +53,17 @@ final class ItemReferences
     {
         $choices = [];
         foreach (self::visible($permissions) as $field => [, , , , $icon]) {
+            if ($field === 'brand_id') {
+                $media = app(InventoryMedia::class);
+                $choices[$field] = Brand::query()->forOrganization($org)->orderByTranslation('name')->orderBy('id')
+                    ->get(['id', 'organization_id', 'name', 'translations', 'icon', 'color', 'image'])
+                    ->map(fn (Brand $brand) => [
+                        'value' => $brand->id, 'label' => $brand->translated_name, 'icon' => $brand->icon ?: $icon, 'disabled' => false,
+                        'image' => $media->url($brand, 'image'), 'color' => $brand->color, 'colorMode' => 'icon',
+                    ])->all();
+
+                continue;
+            }
             if ($field === 'item_type_id') {
                 $choices[$field] = ItemType::query()->forOrganization($org)->orderByTranslation('name')->orderBy('id')->get()->map(fn (ItemType $row) => [
                     'value' => $row->id, 'label' => $row->translated_name, 'icon' => $row->icon,
@@ -76,6 +89,10 @@ final class ItemReferences
             $choices[$field] = self::query($field, $org)->orderByTranslation('name')->orderBy('id')->get()->map(fn ($row) => [
                 'value' => $row->id, 'label' => $row->translated_name, 'icon' => $row->icon ?: $icon, 'disabled' => false,
             ])->all();
+        }
+
+        if (isset($choices['brand_id'], $choices['category_ids']) && ($permissions->allows(PermissionNames::ITEMS_CREATE) || $permissions->allows(PermissionNames::ITEMS_EDIT))) {
+            $choices['brandAvailability'] = (object) ItemBrandAvailability::byCategory($org);
         }
 
         return $choices;

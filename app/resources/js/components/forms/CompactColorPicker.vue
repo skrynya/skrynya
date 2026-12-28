@@ -10,12 +10,14 @@ import { Button } from '@/components/ui/button';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import ColorField from './ColorField.vue';
 import { __ } from '@/composables/useTranslation';
+import { accentForeground } from '@/composables/useWorkspaceAccent';
 
 const props = defineProps<{
     id: string;
     label: string;
     disabled?: boolean;
     small?: boolean;
+    foreground?: boolean;
     error?: string;
 }>();
 const color = defineModel<string | null>({ required: true });
@@ -36,8 +38,22 @@ const swatch = computed(() =>
                 :aria-invalid="!!error"
                 :disabled="disabled"
             >
+                <DynamicIcon
+                    v-if="foreground"
+                    name="type"
+                    class="size-4 rounded-sm"
+                    :class="!swatch && 'text-muted-foreground'"
+                    :style="
+                        swatch
+                            ? {
+                                  color: swatch,
+                                  backgroundColor: accentForeground(swatch),
+                              }
+                            : undefined
+                    "
+                />
                 <span
-                    v-if="swatch"
+                    v-else-if="swatch"
                     :style="{ backgroundColor: swatch }"
                     class="size-4 rounded-full border border-black/15 ring-1 ring-border"
                 />
@@ -72,7 +88,13 @@ const swatch = computed(() =>
                     @click="color = null"
                 >
                     <DynamicIcon name="ban" class="size-4" />
-                    {{ __('custom_attribute.clear') }}
+                    {{
+                        __(
+                            foreground
+                                ? 'custom_attribute.option_foreground_auto'
+                                : 'custom_attribute.clear',
+                        )
+                    }}
                 </Button>
             </PopoverContent>
         </PopoverPortal>

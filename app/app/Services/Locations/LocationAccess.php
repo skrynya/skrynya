@@ -2,6 +2,7 @@
 
 namespace App\Services\Locations;
 
+use App\Authorization\OrganizationAccessRequirements;
 use App\Models\Location\Location;
 use App\Models\User;
 use App\Services\Workspace\OrganizationContext;
@@ -16,8 +17,7 @@ final readonly class LocationAccess
     {
         $target = $this->resolveOrganization($request, $organization);
         $permissions = $request->user()->organizationPermissionSet($target);
-        abort_unless($permissions->allows('locations.view')
-            && ($action === 'view' || $permissions->allows('locations.'.$action)), 403);
+        abort_unless(OrganizationAccessRequirements::allows($permissions, 'locations', $action), 403);
 
         return $target;
     }

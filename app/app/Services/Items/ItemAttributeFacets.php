@@ -2,10 +2,12 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Enums\Items\CustomAttributeType as Type;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
+use App\Services\CustomAttributes\AttributeOptionDecorations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\Rule;
@@ -51,7 +53,7 @@ final class ItemAttributeFacets
      */
     public function groups(Organization $org, PermissionSet $permissions, Collection $definitions, array $filters, ?array $countryOptions = null, ?array $currencyOptions = null): array
     {
-        if (! $permissions->allows('custom_attributes.view')) {
+        if (! $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW)) {
             return [];
         }
         $groups = [];
@@ -72,7 +74,10 @@ final class ItemAttributeFacets
                 $allowed[] = $filters[$key];
             }
             $options = [];
-            $icons = $attribute->option_icons ?? [];
+            $decorations = AttributeOptionDecorations::for($attribute);
+            $icons = $decorations['option_icons'];
+            $colors = $decorations['option_colors'];
+            $foregroundColors = $decorations['option_foreground_colors'];
             foreach ($allowed as $value) {
                 $count = $counts[$value] ?? 0;
                 if ($count === 0 && ($filters[$key] ?? null) !== $value) {
@@ -88,7 +93,9 @@ final class ItemAttributeFacets
                     $currencies ??= array_column($currencyOptions ?? ItemReferences::currencyOptions(), 'label', 'value');
                 }
                 $label = ItemAttributeDisplay::label($attribute, $value, array_column($countries ?? [], 'label', 'flag'), $currencies ?? []) ?? $value;
-                $options[] = ['value' => $value, 'label' => $label, 'icon' => $icons[$value] ?? $attribute->icon, 'count' => $count,
+                $options[] = ['value' => $value, 'label' => $label, 'icon' => $icons[$value] ?? $attribute->icon, 'color' => $colors[$value] ?? null, 'count' => $count,
+                    ...(isset($foregroundColors[$value]) ? ['foregroundColor' => $foregroundColors[$value]] : []),
+                    ...((isset($icons[$value], $colors[$value]) || isset($foregroundColors[$value])) ? ['colorMode' => 'fill'] : []),
                     ...($country !== null ? ['flag' => $country['flag']] : []),
                 ];
             }

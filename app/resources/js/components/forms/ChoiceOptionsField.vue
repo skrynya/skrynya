@@ -83,6 +83,7 @@ function rowError(index: number): boolean {
                     :invalid="rowError(i)"
                     :edit-disabled="editing !== null"
                     :color-error="errors?.[i + '.color']"
+                    :foreground-error="errors?.[i + '.foreground_color']"
                     :disabled="disabled"
                     @update="update(i, $event)"
                     @edit="edit(i)"

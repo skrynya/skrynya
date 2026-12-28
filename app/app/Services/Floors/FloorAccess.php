@@ -2,6 +2,7 @@
 
 namespace App\Services\Floors;
 
+use App\Authorization\OrganizationAccessRequirements;
 use App\Services\Locations\LocationAccess;
 use Illuminate\Http\Request;
 use Skrynya\Laravel\Organizations\Models\Organization;
@@ -14,8 +15,7 @@ final readonly class FloorAccess
     {
         $target = $this->locations->resolveOrganization($request, $organization);
         $permissions = $request->user()->organizationPermissionSet($target);
-        abort_unless($permissions->allows('locations.view', 'floors.view')
-            && ($action === 'view' || $permissions->allows('floors.'.$action)), 403);
+        abort_unless(OrganizationAccessRequirements::allows($permissions, 'floors', $action), 403);
 
         return $target;
     }

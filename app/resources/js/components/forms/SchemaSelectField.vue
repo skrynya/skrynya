@@ -37,15 +37,25 @@ const options = computed(() =>
         icon: avatar(option.value)?.icon,
         image: avatar(option.value)?.image,
         flag: avatar(option.value)?.flag,
+        color: avatar(option.value)?.color,
+        foregroundColor: avatar(option.value)?.foregroundColor,
     })),
 );
 const selected = computed(() =>
     options.value.find((option) => option.selected),
 );
 const choices = computed(() =>
-    options.value.filter((option) =>
-        schemaOptionMatches(option, search.value, option.flag),
+    options.value.filter(
+        (option) =>
+            (!configuration.value.optionAvailability || !option.disabled) &&
+            schemaOptionMatches(option, search.value, option.flag),
     ),
+);
+const pickerDisabled = computed(
+    () =>
+        props.disabled ||
+        (configuration.value.disableEmptyOptions === true &&
+            !options.value.some((option) => !option.disabled)),
 );
 </script>
 
@@ -75,7 +85,7 @@ const choices = computed(() =>
             :options="choices"
             :selected-option="selected"
             :fallback="fallback"
-            :disabled="disabled"
+            :disabled="pickerDisabled"
             :error="error"
             :placeholder="field.placeholder"
             single
@@ -84,7 +94,7 @@ const choices = computed(() =>
         <Select
             v-else
             :model-value="String(value ?? '')"
-            :disabled="disabled"
+            :disabled="pickerDisabled"
             @update:model-value="value = String($event)"
         >
             <SelectTrigger
@@ -99,6 +109,12 @@ const choices = computed(() =>
                         :image="selected ? avatar(selected.value)?.image : null"
                         :icon="selected ? avatar(selected.value)?.icon : null"
                         :flag="selected ? avatar(selected.value)?.flag : null"
+                        :color="selected ? avatar(selected.value)?.color : null"
+                        :foreground-color="
+                            selected
+                                ? avatar(selected.value)?.foregroundColor
+                                : null
+                        "
                         :fallback="fallback"
                         size="small"
                         cover
@@ -139,6 +155,10 @@ const choices = computed(() =>
                         :image="avatar(option.value)?.image"
                         :icon="avatar(option.value)?.icon"
                         :flag="avatar(option.value)?.flag"
+                        :color="avatar(option.value)?.color"
+                        :foreground-color="
+                            avatar(option.value)?.foregroundColor
+                        "
                         :fallback="fallback"
                         size="small"
                         cover

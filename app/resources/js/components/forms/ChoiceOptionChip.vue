@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { __ } from '@/composables/useTranslation';
 import type { ChoiceOption } from '@/types/form-schema';
 import { validOptionColor } from './choiceOptionEditor';
+import { filledColorStyle } from '@/composables/useWorkspaceAccent';
 
 defineProps<{
     id: string;
@@ -17,6 +18,7 @@ defineProps<{
     editDisabled?: boolean;
     disabled?: boolean;
     colorError?: string;
+    foregroundError?: string;
 }>();
 defineEmits<{
     update: [patch: Partial<ChoiceOption>];
@@ -62,8 +64,19 @@ function chipStyle(color: string | null) {
             small
             @update:model-value="$emit('update', { color: $event })"
         />
+        <CompactColorPicker
+            :id="id + '-foreground'"
+            :model-value="row.foreground_color ?? null"
+            :label="__('custom_attribute.option_foreground_color')"
+            :disabled="disabled"
+            :error="foregroundError"
+            small
+            foreground
+            @update:model-value="$emit('update', { foreground_color: $event })"
+        />
         <button
             type="button"
+            :style="filledColorStyle(row.color, row.foreground_color)"
             class="min-w-0 rounded px-1 text-left font-medium wrap-anywhere hover:underline focus-visible:ring-2 focus-visible:ring-ring disabled:no-underline"
             :disabled="disabled || editDisabled"
             :title="__('custom_attribute.edit_option')"

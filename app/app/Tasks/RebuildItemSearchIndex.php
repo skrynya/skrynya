@@ -2,6 +2,7 @@
 
 namespace App\Tasks;
 
+use App\Authorization\PermissionNames;
 use App\Services\Items\Search\ItemSearchCandidates;
 use App\Services\Items\Search\ItemSearchIndex;
 use RuntimeException;
@@ -21,9 +22,9 @@ use Skrynya\Laravel\BackgroundTasks\Services\TaskContext;
     cancellable: false,
     timeout: 1800,
     permissions: [
-        'view' => 'settings.view',
-        'run' => 'settings.edit',
-        'retry' => 'settings.edit',
+        'view' => PermissionNames::SETTINGS_VIEW,
+        'run' => PermissionNames::SETTINGS_EDIT,
+        'retry' => PermissionNames::SETTINGS_EDIT,
     ],
 )]
 final readonly class RebuildItemSearchIndex implements Task

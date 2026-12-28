@@ -8,7 +8,8 @@ import {
     isFilterOptionPressed,
 } from './directoryFilterOptions';
 import DynamicIcon from '@/components/DynamicIcon.vue';
-import CountryFlag from '@/components/CountryFlag.vue';
+import WorkspaceAvatar from '@/components/workspace/WorkspaceAvatar.vue';
+import { validAccentColor } from '@/composables/useWorkspaceAccent';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -32,6 +33,15 @@ const { opened, toggle } = useDirectoryFilterDisclosure(
     () => props.groups,
     () => props.values,
 );
+
+function isSwatch(option: DirectoryFilterOption) {
+    return (
+        !option.image &&
+        !option.flag &&
+        validAccentColor(option.color) &&
+        (option.colorMode ?? 'swatch') === 'swatch'
+    );
+}
 
 function pressed(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
     return isFilterOptionPressed(group, option, props.values);
@@ -107,23 +117,27 @@ function select(group: DirectoryFilterGroup, option: DirectoryFilterOption) {
                     @click="select(group, option)"
                 >
                     <span
+                        v-if="isSwatch(option)"
                         class="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-tint/10 text-brand"
                     >
                         <span
-                            v-if="option.color"
                             class="size-4 rounded-full border border-border"
                             :style="{ backgroundColor: option.color }"
                         />
-                        <CountryFlag
-                            v-else-if="option.flag"
-                            :code="option.flag"
-                        />
-                        <DynamicIcon
-                            v-else
-                            :name="option.icon"
-                            class="size-4"
-                        />
                     </span>
+                    <WorkspaceAvatar
+                        v-else
+                        :image="option.image"
+                        :flag="option.flag"
+                        :icon="option.icon"
+                        :color="option.color"
+                        :foreground-color="option.foregroundColor"
+                        :color-mode="
+                            option.colorMode === 'icon' ? 'icon' : 'fill'
+                        "
+                        fallback="circle-help"
+                        size="filter"
+                    />
                     <span
                         class="min-w-0 flex-1 text-left break-words whitespace-normal"
                         >{{ option.label }}</span

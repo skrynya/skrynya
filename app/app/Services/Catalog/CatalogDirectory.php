@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 
 final readonly class CatalogDirectory
 {
@@ -23,7 +25,7 @@ final readonly class CatalogDirectory
     /** @return array{canCreate: bool, canEdit: bool, canDelete: bool} */
     public function capabilities(CatalogKind $kind, PermissionSet $permissions): array
     {
-        return ['canCreate' => $permissions->allows($kind->value.'.create'), 'canEdit' => $permissions->allows($kind->value.'.edit'), 'canDelete' => $permissions->allows($kind->value.'.delete')];
+        return ['canCreate' => $permissions->allows(Permissions::name($kind->value, 'create', PermissionScope::Organization)), 'canEdit' => $permissions->allows(Permissions::name($kind->value, 'edit', PermissionScope::Organization)), 'canDelete' => $permissions->allows(Permissions::name($kind->value, 'delete', PermissionScope::Organization))];
     }
 
     public function record(CatalogKind $kind, Organization $org, int $id): Brand|Category|Tag
@@ -89,7 +91,7 @@ final readonly class CatalogDirectory
                 'key' => $relation, 'label' => __($definition['label']), 'icon' => $definition['icon'],
                 'count' => (int) $row->getAttribute(Str::snake($relation).'_count'),
             ])->values()->all(),
-            ...($permissions->allows($kind->value.'.edit') ? ['edit' => $this->fields->values($kind, $row), 'editTranslations' => $this->fields->translationValues($row)] : []),
+            ...($permissions->allows(Permissions::name($kind->value, 'edit', PermissionScope::Organization)) ? ['edit' => $this->fields->values($kind, $row), 'editTranslations' => $this->fields->translationValues($row)] : []),
         ];
     }
 

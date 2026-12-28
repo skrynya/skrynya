@@ -15,7 +15,7 @@ final class AccessWriter
     {
         return DB::transaction(function () use ($scope, $id, $data): Role|OrganizationRole {
             $scope->lock();
-            $scope->authorize($id ? 'roles.edit' : 'roles.create');
+            $scope->authorize($id ? PermissionNames::ROLES_EDIT : PermissionNames::ROLES_CREATE);
             $role = $id ? $scope->roles()->findOrFail($id) : ($scope->organization ? new OrganizationRole : new Role);
             abort_if($id && ! $scope->canEditRole($role), 403);
             $editingProtected = $id !== null && $scope->protectedRole($role);
@@ -23,7 +23,7 @@ final class AccessWriter
                 if ($data['name'] !== $role->name) {
                     throw ValidationException::withMessages(['name' => __('access.protected_role_name')]);
                 }
-            } elseif (strcasecmp($data['name'], $scope->organization ? 'Owner' : 'administrator') === 0
+            } elseif ($scope->isProtectedRoleName($data['name'])
                 || $scope->roles()->where('name', $data['name'])->when($id, fn ($query) => $query->whereKeyNot($id))->exists()) {
                 throw ValidationException::withMessages(['name' => __('access.role_name_taken')]);
             }
@@ -55,7 +55,7 @@ final class AccessWriter
     {
         DB::transaction(function () use ($scope, $id): void {
             $scope->lock();
-            $scope->authorize('roles.delete');
+            $scope->authorize(PermissionNames::ROLES_DELETE);
             $role = $scope->roles()->findOrFail($id);
             abort_unless(! $scope->protectedRole($role) && $scope->canEditRole($role), 403);
             $used = $scope->organization
@@ -71,7 +71,7 @@ final class AccessWriter
     /** @param array<string, mixed> $data */
     public function createUser(AccessScope $scope, #[\SensitiveParameter] array $data): User
     {
-        $scope->authorize('users.create');
+        $scope->authorize(PermissionNames::USERS_CREATE);
         abort_if($scope->organization !== null, 403);
 
         return User::create(array_intersect_key($data, array_flip(['name', 'email', 'password'])));
@@ -82,7 +82,7 @@ final class AccessWriter
     {
         return DB::transaction(function () use ($scope, $email, $data): User {
             $scope->lock();
-            $scope->authorize('roles.edit');
+            $scope->authorize(PermissionNames::ROLES_EDIT);
             abort_unless($scope->organization !== null, 403);
             $user = User::query()->where('email', $email)->first();
             if (! $user || $scope->users()->whereKey($user->id)->exists()) {

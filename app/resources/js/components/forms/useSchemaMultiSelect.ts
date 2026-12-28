@@ -11,6 +11,8 @@ export type MultiSelectOption = SchemaField['options'][number] & {
     icon?: string | null;
     image?: string | null;
     flag?: string | null;
+    color?: string | null;
+    foregroundColor?: string | null;
 };
 
 export function useSchemaMultiSelect(
@@ -28,6 +30,8 @@ export function useSchemaMultiSelect(
             icon: avatar(option.value)?.icon,
             image: avatar(option.value)?.image,
             flag: avatar(option.value)?.flag,
+            color: avatar(option.value)?.color,
+            foregroundColor: avatar(option.value)?.foregroundColor,
         })),
     );
     const selected = computed(() =>

@@ -108,10 +108,10 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('batch_number', new Components\Input, labelKey: 'item.batch_number', order: 70, group: 'identifiers', props: ['maxlength' => 255])]
 #[FormField('expires_at', new Components\Input, labelKey: 'item.expires_at', order: 80, group: 'identifiers', props: ['type' => 'date'])]
 #[FormField('variant_group_id', new Components\Select, labelKey: 'item.variant_group', order: 85, group: 'taxonomy', props: ['optionAvatarFallback' => 'layers', 'searchable' => true, 'allowClear' => true, 'hideWhenEmpty' => true])]
-#[FormField('brand_id', new Components\Select, labelKey: 'item.brand', order: 90, group: 'taxonomy', props: ['optionAvatarFallback' => 'bookmark', 'allowClear' => true, 'searchable' => true])]
-#[FormField('country_id', new Components\Select, labelKey: 'item.country', order: 100, group: 'taxonomy', props: ['optionAvatarFallback' => 'globe', 'allowClear' => true, 'searchable' => true])]
-#[FormField('category_ids', new Components\MultiSelect, labelKey: 'item.categories', order: 110, group: 'taxonomy', props: ['optionAvatarFallback' => 'folder'])]
-#[FormField('tag_ids', new Components\MultiSelect, labelKey: 'item.tags', order: 120, group: 'taxonomy', props: ['optionAvatarFallback' => 'tag', 'hideWhenEmpty' => true])]
+#[FormField('brand_id', new Components\Select, labelKey: 'item.brand', order: 110, group: 'taxonomy', props: ['optionAvatarFallback' => 'bookmark', 'allowClear' => true, 'searchable' => true])]
+#[FormField('country_id', new Components\Select, labelKey: 'item.country', order: 120, group: 'taxonomy', props: ['optionAvatarFallback' => 'globe', 'allowClear' => true, 'searchable' => true])]
+#[FormField('category_ids', new Components\MultiSelect, labelKey: 'item.categories', order: 90, group: 'taxonomy', props: ['optionAvatarFallback' => 'folder'])]
+#[FormField('tag_ids', new Components\MultiSelect, labelKey: 'item.tags', order: 100, group: 'taxonomy', props: ['optionAvatarFallback' => 'tag', 'hideWhenEmpty' => true])]
 #[FormField('dimension', new DimensionInput, labelKey: 'measurements.dimensions', order: 130, group: 'dimensions', optionsProvider: DimensionUnitOptions::class, props: DimensionFields::EDITOR_PROPS)]
 #[FormField('icon', new Components\IconPicker, labelKey: 'location.fields.icon', order: 140, group: 'appearance', required: true, props: ['fallback' => 'package'])]
 #[FormField('image', new Components\LogoPicker, labelKey: 'location.fields.image', order: 150, group: 'appearance', props: ['cropAspectRatio' => 1])]
@@ -168,7 +168,6 @@ class Item extends Model implements InventoryMediaOwner
         return $this->effective_quantity ?? $this->total_quantity;
     }
 
-
     /** @return BelongsTo<Brand, $this> */
     public function brand(): BelongsTo
     {
@@ -208,7 +207,7 @@ class Item extends Model implements InventoryMediaOwner
     /** @return BelongsToMany<Container, $this, InventoryPivot> */
     public function storageContainers(): BelongsToMany
     {
-        return $this->belongsToMany(Container::class, 'item_container')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+        return $this->belongsToMany(Container::class, 'item_container')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'bundle_instance_id', 'extra', 'translations'])->withTimestamps();
     }
 
     /** @return BelongsToMany<Equipment, $this, InventoryPivot> */

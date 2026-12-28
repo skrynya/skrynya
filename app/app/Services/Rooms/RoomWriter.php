@@ -13,7 +13,6 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
 use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
-use Throwable;
 
 final readonly class RoomWriter
 {
@@ -23,7 +22,7 @@ final readonly class RoomWriter
     {
         $changes = new InventoryMediaChanges($this->media);
         try {
-            $room = DB::transaction(function () use ($organization, $input, $id, $partial, $changes): Room {
+            return $changes->transaction(function () use ($organization, $input, $id, $partial, $changes): Room {
                 $originalInput = $input;
                 $room = $id === null ? (new Room)->organization()->associate($organization)
                     : Room::query()->forOrganization($organization)->findOrFail($id);
@@ -74,22 +73,14 @@ final readonly class RoomWriter
 
                 return $room;
             });
-        } catch (Throwable $exception) {
-            $changes->rollback();
-            if ($exception instanceof UniqueConstraintViolationException) {
-                $field = match (true) {
-                    str_contains($exception->getMessage(), 'rooms_url_unique') => 'url',
-                    str_contains($exception->getMessage(), 'rooms_one_default_per_floor') => 'is_default',
-                    default => 'room_number',
-                };
-                throw ValidationException::withMessages([$field => __('room.duplicate')]);
-            }
-
-            throw $exception;
+        } catch (UniqueConstraintViolationException $exception) {
+            $field = match (true) {
+                str_contains($exception->getMessage(), 'rooms_url_unique') => 'url',
+                str_contains($exception->getMessage(), 'rooms_one_default_per_floor') => 'is_default',
+                default => 'room_number',
+            };
+            throw ValidationException::withMessages([$field => __('room.duplicate')]);
         }
-        $changes->commit();
-
-        return $room;
     }
 
     public function delete(Organization $organization, int $id): void

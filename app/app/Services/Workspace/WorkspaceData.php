@@ -3,6 +3,7 @@
 namespace App\Services\Workspace;
 
 use App\Authorization\EffectivePermissions;
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Location\Location;
 use App\Models\User;
@@ -42,7 +43,7 @@ final readonly class WorkspaceData
             'tasks' => $this->tasks->canView($user, $current) ? ['view'] : [],
         ];
 
-        $canViewLocations = $current !== null && $user->hasVerifiedEmail() && in_array('locations.view', $permissions['organization'], true);
+        $canViewLocations = $current !== null && $user->hasVerifiedEmail() && in_array(PermissionNames::LOCATIONS_VIEW, $permissions['organization'], true);
         $locations = $this->locations->available($user, $current, new PermissionSet($permissions['organization']));
         $location = $this->locations->current($request, $locations);
 
@@ -54,12 +55,12 @@ final readonly class WorkspaceData
             }
         }
 
-        $canViewOrganizations = in_array('organizations.view', $permissions['global'], true);
+        $canViewOrganizations = in_array(PermissionNames::ORGANIZATIONS_VIEW, $permissions['global'], true);
 
         $globalTheme = AppearanceSettings::globalTheme();
         $organizationTheme = AppearanceSettings::organizationTheme($current);
         $globalEffective = Theme::defaults()->overlay($globalTheme);
-        $canEditGlobal = in_array('settings.view', $permissions['global'], true) && in_array('settings.edit', $permissions['global'], true);
+        $canEditGlobal = in_array(PermissionNames::SETTINGS_VIEW, $permissions['global'], true) && in_array(PermissionNames::SETTINGS_EDIT, $permissions['global'], true);
 
         return [
             'accent' => [
@@ -88,7 +89,7 @@ final readonly class WorkspaceData
             'activeLocationId' => $location?->id,
             'canViewLocations' => $canViewLocations,
             'canViewOrganizations' => $canViewOrganizations,
-            'canViewActiveOrganization' => $current !== null && ($canViewOrganizations || in_array('roles.view', $permissions['organization'], true)),
+            'canViewActiveOrganization' => $current !== null && ($canViewOrganizations || in_array(PermissionNames::ROLES_VIEW, $permissions['organization'], true)),
             'version' => config('changelog.current_version'),
         ];
     }

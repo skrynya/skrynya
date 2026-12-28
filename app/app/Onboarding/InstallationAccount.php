@@ -8,5 +8,20 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class InstallationAccount
 {
-    public ?int $userId = null;
+    private ?int $userId = null;
+
+    public function remember(int $userId): void
+    {
+        $this->userId = $userId;
+    }
+
+    public function id(): ?int
+    {
+        return $this->userId;
+    }
+
+    public function clear(): void
+    {
+        $this->userId = null;
+    }
 }

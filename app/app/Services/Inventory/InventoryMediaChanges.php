@@ -3,7 +3,10 @@
 namespace App\Services\Inventory;
 
 use App\Models\Contracts\InventoryMediaOwner;
+use Closure;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /** Tracks file replacements alongside a single database transaction. */
 final class InventoryMediaChanges
@@ -17,6 +20,27 @@ final class InventoryMediaChanges
     private array $replaced = [];
 
     public function __construct(private readonly InventoryMedia $media) {}
+
+    /**
+     * Run one inventory write with compensating file cleanup on database failure.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $callback
+     * @return T
+     */
+    public function transaction(Closure $callback): mixed
+    {
+        try {
+            $result = DB::transaction($callback);
+        } catch (Throwable $error) {
+            $this->rollback();
+            throw $error;
+        }
+        $this->commit();
+
+        return $result;
+    }
 
     public function apply(Model&InventoryMediaOwner $entity, array $values): void
     {

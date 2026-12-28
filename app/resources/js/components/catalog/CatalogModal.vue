@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import SchemaFormDialog from '@/components/forms/SchemaFormDialog.vue';
+import { excludeSchemaOption } from '@/components/forms/schemaOptionAvailability';
 import DeleteConfirmationDialog from '@/components/forms/DeleteConfirmationDialog.vue';
 import { __ } from '@/composables/useTranslation';
 import type { CatalogContext, CatalogRow } from '@/types/catalog';
@@ -13,25 +14,13 @@ const props = defineProps<{
 }>();
 const open = defineModel<boolean>('open', { required: true });
 const mode = computed(() => (props.row ? 'edit' : 'create'));
-const initial = computed(() => props.row?.edit ?? props.context.initialValues);
-const schema = computed(() => {
-    const form = props.context.formSchemas[mode.value];
-    if (!form || !props.row) return form;
-    const id = props.row.id;
-    return {
-        ...form,
-        fields: form.fields.map((field) =>
-            field.key === 'parent_id'
-                ? {
-                      ...field,
-                      options: field.options.filter(
-                          (option) => String(option.value) !== String(id),
-                      ),
-                  }
-                : field,
-        ),
-    };
-});
+const schema = computed(() =>
+    excludeSchemaOption(
+        props.context.formSchemas[mode.value],
+        'parent_id',
+        props.row?.id ?? null,
+    ),
+);
 const url = computed(() => {
     const routes = catalogRoutes(props.context.kind);
     const organization = props.context.organization.id;
@@ -55,7 +44,7 @@ const url = computed(() => {
         v-model:open="open"
         :schema="schema"
         :mode="mode"
-        :initial-values="initial"
+        :initial-values="row?.edit ?? context.initialValues"
         :translation-fields="context.translationFields"
         :initial-translations="row?.editTranslations ?? {}"
         :url="url"

@@ -28,7 +28,12 @@ function field(): SchemaField {
         props: {
             optionAvatarFallback: 'folder',
             optionAvatars: [
-                { value: 1, icon: 'wrench' },
+                {
+                    value: 1,
+                    icon: 'wrench',
+                    color: '#123456',
+                    foregroundColor: '#abcdef',
+                },
                 { value: '2', image: '/category-photo.webp' },
             ],
         },
@@ -83,12 +88,16 @@ describe('schema multi-select', () => {
                 image: '/category-photo.webp',
                 icon: undefined,
                 flag: undefined,
+                color: undefined,
+                foregroundColor: undefined,
                 selected: false,
             },
         ]);
         expect(select.selected.value[0]).toMatchObject({
             value: 1,
             icon: 'wrench',
+            color: '#123456',
+            foregroundColor: '#abcdef',
             selected: true,
         });
         expect(select.fallback.value).toBe('folder');

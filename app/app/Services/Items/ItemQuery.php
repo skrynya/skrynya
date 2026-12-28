@@ -2,6 +2,7 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
@@ -40,7 +41,7 @@ final class ItemQuery
         }
         $attributeKeys = array_filter(array_keys($request->query()), fn ($key) => str_starts_with((string) $key, ItemAttributeValues::PREFIX));
         if ($attributeKeys !== []) {
-            abort_unless($permissions->allows('custom_attributes.view'), 403);
+            abort_unless($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW), 403);
         }
         $definitions ??= $attributeKeys === [] ? new Collection : app(ItemAttributeValues::class)->definitions($org);
         $attributeRules = ItemAttributeFacets::rules($definitions);
@@ -113,13 +114,13 @@ final class ItemQuery
         if ($candidates !== []) {
             $query->orWhereIn('items.id', $candidates);
         }
-        if ($permissions->allows('brands.view')) {
+        if ($permissions->allows(PermissionNames::BRANDS_VIEW)) {
             $query->orWhereHas('brand', fn ($brand) => $brand->forOrganization($org)->whereSearchLiteral($search));
         }
-        if ($permissions->allows('custom_attributes.view')) {
+        if ($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW)) {
             $query->orWhereExists(ItemAttributeSearch::matching($org, $search)->toBase());
         }
-        if ($permissions->allows('serial_numbers.view')) {
+        if ($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW)) {
             $query->orWhereHas('serialNumbers', fn ($serials) => $serials->where('serial_number', 'ilike', SearchPattern::containsLiteral($search)));
         }
     }

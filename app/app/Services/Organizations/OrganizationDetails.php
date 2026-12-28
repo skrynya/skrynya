@@ -2,6 +2,7 @@
 
 namespace App\Services\Organizations;
 
+use App\Authorization\PermissionNames;
 use App\Models\Location\Location;
 use App\Models\User;
 use App\Services\Inventory\InventoryMedia;
@@ -17,8 +18,8 @@ final class OrganizationDetails
     {
         // Global organization administration does not bypass inventory permissions.
         $permissions = $viewer->organizationPermissionSet($organization);
-        $canViewLocations = $permissions->allows('locations.view');
-        $canViewFloors = $includeLocations && $canViewLocations && $permissions->allows('floors.view');
+        $canViewLocations = $permissions->allows(PermissionNames::LOCATIONS_VIEW);
+        $canViewFloors = $includeLocations && $canViewLocations && $permissions->allows(PermissionNames::FLOORS_VIEW);
         $locations = $includeLocations && $canViewLocations
             ? Location::query()->forOrganization($organization)
                 ->when($canViewFloors, fn ($query) => $query->withCount('floors'))->orderBy('name')->orderBy('id')

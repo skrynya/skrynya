@@ -96,6 +96,13 @@
     {
       "name": "Items",
       "description": "Organization inventory items"
+    },
+    {
+      "name": "Containers"
+    },
+    {
+      "name": "Backups",
+      "description": "Private encrypted backups and verified restoration."
     }
   ],
   "paths": {
@@ -380,6 +387,39 @@
     },
     "/organizations/{organization}/items/{item}/bundle/serial-choices": {
       "$ref": "paths/items.json#/bundle_serial_choices"
+    },
+    "/organizations/{organization}/containers": {
+      "$ref": "paths/containers.json#/containers"
+    },
+    "/organizations/{organization}/containers/{container}": {
+      "$ref": "paths/containers.json#/container"
+    },
+    "/organizations/{organization}/containers/{container}/contents": {
+      "$ref": "paths/containers.json#/contents"
+    },
+    "/organizations/{organization}/containers/{container}/contents/{placement}": {
+      "$ref": "paths/containers.json#/placement"
+    },
+    "/organizations/{organization}/containers/{container}/children": {
+      "$ref": "paths/containers.json#/children"
+    },
+    "/organizations/{organization}/containers/{container}/images/{field}": {
+      "$ref": "paths/containers.json#/image"
+    },
+    "/backups": {
+      "$ref": "paths/backups.json#/archives"
+    },
+    "/backups/inspect": {
+      "$ref": "paths/backups.json#/inspect"
+    },
+    "/backups/restore": {
+      "$ref": "paths/backups.json#/restore"
+    },
+    "/backups/{filename}/download": {
+      "$ref": "paths/backups.json#/download"
+    },
+    "/backups/{filename}": {
+      "$ref": "paths/backups.json#/archive"
     }
   },
   "components": {

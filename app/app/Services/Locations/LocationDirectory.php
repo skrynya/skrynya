@@ -2,6 +2,7 @@
 
 namespace App\Services\Locations;
 
+use App\Authorization\PermissionNames;
 use App\Enums\Location\LocationType;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
@@ -33,14 +34,14 @@ final readonly class LocationDirectory
         $permissions = $user->organizationPermissionSet($organization);
 
         return [
-            'canCreate' => $permissions->allows('locations.create'),
-            'canEdit' => $permissions->allows('locations.edit'),
-            'canDelete' => $permissions->allows('locations.delete'),
-            'canViewFloors' => $permissions->allows('floors.view'),
-            'canViewRooms' => $permissions->allows('rooms.view'),
-            'canViewEquipments' => $permissions->allows('equipments.view'),
-            'canViewContainers' => $permissions->allows('containers.view'),
-            'canCreateFloor' => $permissions->allows('floors.view', 'floors.create'),
+            'canCreate' => $permissions->allows(PermissionNames::LOCATIONS_CREATE),
+            'canEdit' => $permissions->allows(PermissionNames::LOCATIONS_EDIT),
+            'canDelete' => $permissions->allows(PermissionNames::LOCATIONS_DELETE),
+            'canViewFloors' => $permissions->allows(PermissionNames::FLOORS_VIEW),
+            'canViewRooms' => $permissions->allows(PermissionNames::ROOMS_VIEW),
+            'canViewEquipments' => $permissions->allows(PermissionNames::EQUIPMENTS_VIEW),
+            'canViewContainers' => $permissions->allows(PermissionNames::CONTAINERS_VIEW),
+            'canCreateFloor' => $permissions->allows(PermissionNames::FLOORS_VIEW, PermissionNames::FLOORS_CREATE),
         ];
     }
 

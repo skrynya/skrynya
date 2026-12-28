@@ -31,6 +31,20 @@ export function accentForeground(color: string): string {
         : '#ffffff';
 }
 
+// A configured foreground overrides automatic contrast; missing colors inherit the surface.
+export function filledColorStyle(
+    background?: string | null,
+    foreground?: string | null,
+) {
+    const fill = validAccentColor(background) ? background : undefined;
+    const text = validAccentColor(foreground)
+        ? foreground
+        : fill
+          ? accentForeground(fill)
+          : undefined;
+    return fill || text ? { backgroundColor: fill, color: text } : undefined;
+}
+
 // Preserve the signature golden ornament whenever it contrasts with the mark.
 export function logoOrnament(color: string): string {
     const gold = '#ffd347';

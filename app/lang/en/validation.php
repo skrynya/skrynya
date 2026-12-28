@@ -12,5 +12,7 @@ return [
         'dimension.length' => 'length',
         'dimension.height' => 'height',
         'dimension.unit' => 'unit of measurement',
+        'options.*.color' => 'option background color',
+        'options.*.foreground_color' => 'option text and icon color',
     ],
 ];

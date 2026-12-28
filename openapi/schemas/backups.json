@@ -1,0 +1,392 @@
+{
+  "Archive": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "bytes": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "modified": {
+        "type": "integer",
+        "description": "Last modified Unix timestamp in seconds."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "name",
+      "bytes",
+      "modified"
+    ]
+  },
+  "Capabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canRestore": {
+        "type": "boolean"
+      },
+      "canDelete": {
+        "type": "boolean"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "canCreate",
+      "canRestore",
+      "canDelete"
+    ]
+  },
+  "ArchivePage": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "backups.json#/Archive"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "has_encryption_key": {
+        "type": "boolean"
+      },
+      "capabilities": {
+        "$ref": "backups.json#/Capabilities"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "data",
+      "pagination",
+      "has_encryption_key",
+      "capabilities"
+    ]
+  },
+  "Run": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "key": {
+        "type": "string",
+        "enum": [
+          "backups.create",
+          "backups.restore"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed",
+          "cancelled"
+        ]
+      },
+      "href": {
+        "type": "string",
+        "description": "Polling endpoint; native restore invalidates existing mobile tokens when committed."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "key",
+      "status",
+      "href"
+    ]
+  },
+  "Queued": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "backups.json#/Run"
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "data"
+    ]
+  },
+  "CreateInput": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 80
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1000
+      },
+      "include_media": {
+        "type": "boolean"
+      },
+      "encryption_key": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 12,
+        "maxLength": 1024,
+        "writeOnly": true
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "include_media"
+    ]
+  },
+  "InspectStoredInput": {
+    "type": "object",
+    "properties": {
+      "filename": {
+        "type": "string",
+        "maxLength": 200
+      },
+      "encryption_key": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1024,
+        "writeOnly": true
+      },
+      "organization_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "maxLength": 16
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Explicit organization for importing a legacy archive; must belong to the current account."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "filename"
+    ]
+  },
+  "InspectUploadInput": {
+    "type": "object",
+    "properties": {
+      "file": {
+        "type": "string",
+        "format": "binary",
+        "description": "Encrypted ZIP, maximum 512 MiB."
+      },
+      "encryption_key": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1024,
+        "writeOnly": true
+      },
+      "organization_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "maxLength": 16
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Explicit organization for importing a legacy archive; must belong to the current account."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "file"
+    ]
+  },
+  "Preview": {
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "string"
+      },
+      "app_version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "created_at": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "includes_media": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      "legacy": {
+        "type": "boolean"
+      },
+      "legacy_organization": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "remote_media_origins": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "private_photos": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "stats": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "version",
+      "app_version",
+      "created_at",
+      "includes_media",
+      "legacy",
+      "legacy_organization",
+      "remote_media_origins",
+      "private_photos",
+      "stats",
+      "note"
+    ]
+  },
+  "Inspected": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "preview": {
+            "$ref": "backups.json#/Preview"
+          },
+          "token": {
+            "type": "string",
+            "description": "Opaque single-use confirmation token, expires after 30 minutes."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "preview",
+          "token"
+        ]
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "data"
+    ]
+  },
+  "RestoreInput": {
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "maxLength": 8192
+      },
+      "password": {
+        "type": "string",
+        "writeOnly": true
+      },
+      "confirm": {
+        "const": true,
+        "description": "Explicitly confirm replacement or legacy import."
+      },
+      "restore_media": {
+        "type": "boolean"
+      },
+      "encryption_key": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 1024,
+        "writeOnly": true
+      },
+      "remote_media_origin": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "organization_id": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "maxLength": 16
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Explicit organization for importing a legacy archive; must belong to the current account."
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "token",
+      "password",
+      "confirm",
+      "restore_media"
+    ]
+  }
+}

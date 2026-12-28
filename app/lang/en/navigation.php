@@ -10,6 +10,7 @@ return [
     ],
     'items' => [
         'system_info' => 'System information',
+        'backups' => 'Backups',
         'background_tasks' => 'Background tasks',
         'dashboard' => 'Dashboard',
         'print_templates' => 'Print templates',

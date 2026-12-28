@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Location;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Http\Responses\EditReturn;
 use App\Services\Floors\FloorWriter;
 use App\Services\Inventory\InventoryMedia;
@@ -22,7 +23,7 @@ final readonly class LocationController
 {
     public function __construct(private LocationAccess $access, private LocationDirectory $directory, private LocationWriter $writer, private InventoryMedia $media) {}
 
-    #[Permission('locations.view', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::LOCATIONS_VIEW, scope: PermissionScope::Organization)]
     public function index(Request $request, ?int $organization = null): Response
     {
         return Inertia::render('locations/Index', $this->directory->index($request, $this->access->resolve($request, $organization)));
@@ -33,7 +34,7 @@ final readonly class LocationController
         return Inertia::render('locations/Show', $this->directory->show($request, $this->access->resolve($request, $organization), $location));
     }
 
-    #[Permission('locations.create', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::LOCATIONS_CREATE, scope: PermissionScope::Organization)]
     public function store(Request $request, int $organization): RedirectResponse
     {
         $target = $this->access->resolve($request, $organization, 'create');
@@ -43,7 +44,7 @@ final readonly class LocationController
         return to_route('locations.organization', $organization);
     }
 
-    #[Permission('locations.edit', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::LOCATIONS_EDIT, scope: PermissionScope::Organization)]
     public function update(Request $request, int $organization, int $location): RedirectResponse
     {
         $target = $this->access->resolve($request, $organization, 'edit');
@@ -56,7 +57,7 @@ final readonly class LocationController
         return EditReturn::to($request, $request->boolean('detail') ? $detail : $index, [$detail, $index, route('locations.index')]);
     }
 
-    #[Permission('locations.delete', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::LOCATIONS_DELETE, scope: PermissionScope::Organization)]
     public function destroy(Request $request, int $organization, int $location): RedirectResponse
     {
         $this->writer->delete($this->access->resolve($request, $organization, 'delete'), $location);

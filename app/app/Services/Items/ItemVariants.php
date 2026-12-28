@@ -2,6 +2,7 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Enums\Items\CustomAttributeType as Type;
 use App\Models\Items\CustomAttribute;
@@ -57,7 +58,7 @@ final readonly class ItemVariants
      */
     public function save(Organization $org, PermissionSet $permissions, int $itemId, array $input): array
     {
-        abort_unless($permissions->allows('items.view', 'items.edit', 'custom_attributes.view'), 403);
+        abort_unless($permissions->allows(PermissionNames::ITEMS_VIEW, PermissionNames::ITEMS_EDIT, PermissionNames::CUSTOM_ATTRIBUTES_VIEW), 403);
         $detach = array_key_exists('group_id', $input) && $input['group_id'] === null && ! array_key_exists('name', $input) && ! array_key_exists('axis_ids', $input);
         $creating = ! $detach && ($input['group_id'] ?? null) === null;
         if (is_string($input['name'] ?? null)) {

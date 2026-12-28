@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Room;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Http\Responses\EditReturn;
 use App\Models\Room\Room;
 use App\Services\Inventory\InventoryMedia;
@@ -23,7 +24,7 @@ final readonly class RoomController
 {
     public function __construct(private RoomAccess $access, private RoomDirectory $directory, private RoomWriter $writer, private InventoryMedia $media) {}
 
-    #[Permission('rooms.view', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROOMS_VIEW, scope: PermissionScope::Organization)]
     public function index(Request $request, ?int $organization = null): Response
     {
         return Inertia::render('rooms/Index', $this->directory->index($request, $this->access->resolve($request, $organization)));
@@ -34,7 +35,7 @@ final readonly class RoomController
         return Inertia::render('rooms/Show', $this->directory->show($request, $this->access->resolve($request, $organization), $room));
     }
 
-    #[Permission('rooms.create', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROOMS_CREATE, scope: PermissionScope::Organization)]
     public function store(Request $request, int $organization): RedirectResponse
     {
         $room = $this->save($request, $organization);
@@ -43,7 +44,7 @@ final readonly class RoomController
         return to_route('rooms.show', [$organization, $room->id]);
     }
 
-    #[Permission('rooms.edit', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROOMS_EDIT, scope: PermissionScope::Organization)]
     public function update(Request $request, int $organization, int $room): RedirectResponse
     {
         $row = $this->save($request, $organization, $room);
@@ -55,7 +56,7 @@ final readonly class RoomController
         return EditReturn::to($request, $request->boolean('detail') ? $detail : $index, [$detail, $index, route('rooms.index')]);
     }
 
-    #[Permission('rooms.delete', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROOMS_DELETE, scope: PermissionScope::Organization)]
     public function destroy(Request $request, int $organization, int $room): RedirectResponse
     {
         $this->writer->delete($this->access->resolve($request, $organization, 'delete'), $room);

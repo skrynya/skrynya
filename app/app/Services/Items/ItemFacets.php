@@ -4,6 +4,7 @@ namespace App\Services\Items;
 
 use App\Authorization\PermissionSet;
 use App\Services\Directories\DirectoryRelationFacets;
+use Illuminate\Support\Arr;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class ItemFacets
@@ -26,7 +27,7 @@ final class ItemFacets
                 if (! isset($counts[$id]) && $filters[$key] !== $id) {
                     continue;
                 }
-                $options[] = ['value' => $id, 'label' => $choice['label'], 'icon' => $choice['icon'], ...(isset($choice['flag']) ? ['flag' => $choice['flag']] : []), 'count' => $counts[$id] ?? 0];
+                $options[] = ['value' => $id, 'label' => $choice['label'], 'icon' => $choice['icon'], ...Arr::only($choice, ['flag', 'image', 'color', 'colorMode', 'foregroundColor']), 'count' => $counts[$id] ?? 0];
             }
             if ($options !== []) {
                 $groups[] = ['key' => $key, 'label' => __('item.filters.'.$key), 'icon' => $icon, 'kind' => 'choice', 'options' => [['value' => null, 'label' => __('location.all'), 'icon' => 'layers', 'count' => null], ...$options]];

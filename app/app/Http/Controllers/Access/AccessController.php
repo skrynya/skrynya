@@ -6,6 +6,7 @@ use App\Authorization\AccessDirectory;
 use App\Authorization\AccessScope;
 use App\Authorization\AccessWriter;
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Access\CreateUserRequest;
 use App\Http\Requests\Access\GrantsRequest;
@@ -17,6 +18,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Skrynya\Laravel\Permissions\Attributes\Permission;
 use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 
 #[PermissionGroup('roles', 'shield-check', scope: PermissionScope::Organization)]
 #[PermissionGroup('users', 'users', scope: PermissionScope::Global)]
@@ -28,33 +30,33 @@ final class AccessController extends Controller
     {
         $scope = $this->scope($request);
         foreach (['users', 'roles', 'permissions'] as $kind) {
-            if ($scope->can($kind.'.view')) {
+            if ($scope->can(Permissions::name($kind, 'view', PermissionScope::Global))) {
                 return to_route($kind.'.index');
             }
         }
         abort(403);
     }
 
-    #[Permission('users.view', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::USERS_VIEW, scope: PermissionScope::Global)]
     public function users(Request $request, AccessDirectory $directory): Response
     {
         return $this->index($request, $directory, 'users');
     }
 
-    #[Permission('roles.view', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ROLES_VIEW, scope: PermissionScope::Global)]
     public function roles(Request $request, AccessDirectory $directory): Response
     {
         return $this->index($request, $directory, 'roles');
     }
 
-    #[Permission('permissions.view', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::PERMISSIONS_VIEW, scope: PermissionScope::Global)]
     public function permissions(Request $request, AccessDirectory $directory): Response
     {
         return $this->index($request, $directory, 'permissions');
     }
 
-    #[Permission('roles.create', scope: PermissionScope::Organization)]
-    #[Permission('roles.create', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ROLES_CREATE, scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROLES_CREATE, scope: PermissionScope::Global)]
     public function storeRole(RoleRequest $request, AccessWriter $writer): RedirectResponse
     {
         $writer->role($this->scope($request), null, $request->validated());
@@ -62,8 +64,8 @@ final class AccessController extends Controller
         return $this->saved($request);
     }
 
-    #[Permission('roles.edit', scope: PermissionScope::Organization)]
-    #[Permission('roles.edit', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ROLES_EDIT, scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROLES_EDIT, scope: PermissionScope::Global)]
     public function updateRole(RoleRequest $request, AccessWriter $writer): RedirectResponse
     {
         $writer->role($this->scope($request), (int) $request->route('role'), $request->validated());
@@ -71,8 +73,8 @@ final class AccessController extends Controller
         return $this->saved($request);
     }
 
-    #[Permission('roles.delete', scope: PermissionScope::Organization)]
-    #[Permission('roles.delete', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ROLES_DELETE, scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROLES_DELETE, scope: PermissionScope::Global)]
     public function destroyRole(Request $request, AccessWriter $writer): RedirectResponse
     {
         $writer->deleteRole($this->scope($request), (int) $request->route('role'));
@@ -80,7 +82,7 @@ final class AccessController extends Controller
         return $this->saved($request);
     }
 
-    #[Permission('users.create', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::USERS_CREATE, scope: PermissionScope::Global)]
     public function storeUser(CreateUserRequest $request, AccessWriter $writer): RedirectResponse
     {
         $writer->createUser($this->scope($request), $request->validated());
@@ -95,7 +97,7 @@ final class AccessController extends Controller
         return $this->saved($request);
     }
 
-    #[Permission('users.edit', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::USERS_EDIT, scope: PermissionScope::Global)]
     public function updateGrants(GrantsRequest $request, AccessWriter $writer): RedirectResponse
     {
         $writer->user($this->scope($request), (int) $request->route('user'), $request->validated());
@@ -107,7 +109,7 @@ final class AccessController extends Controller
     private function index(Request $request, AccessDirectory $directory, string $kind): Response
     {
         $scope = $this->scope($request);
-        $scope->authorize($scope->organization ? 'roles.view' : $kind.'.view');
+        $scope->authorize($scope->organization ? PermissionNames::ROLES_VIEW : Permissions::name($kind, 'view', PermissionScope::Global));
         $data = $request->validate(['search' => ['nullable', 'string', 'max:100']]);
 
         return Inertia::render('access/Index', $directory->read($scope, $kind, (string) ($data['search'] ?? ''), withPresentation: true));

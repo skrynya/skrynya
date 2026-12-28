@@ -20,7 +20,11 @@ export function useChoiceOptionEditor(
             !!draft.value.value.trim() &&
             !validOptionValue(rows.value, draft.value.value, editing.value),
     );
-    const invalidColor = computed(() => !validOptionColor(draft.value.color));
+    const invalidColor = computed(
+        () =>
+            !validOptionColor(draft.value.color) ||
+            !validOptionColor(draft.value.foreground_color),
+    );
     const canApply = computed(
         () =>
             !toValue(disabled) &&

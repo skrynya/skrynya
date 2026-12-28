@@ -2,6 +2,7 @@
 
 namespace App\Services\CustomAttributes;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
@@ -13,9 +14,9 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 final class AttributeScopes
 {
     public const RELATIONS = [
-        'category_ids' => [Category::class, 'categories', 'categories.view'],
-        'tag_ids' => [Tag::class, 'tags', 'tags.view'],
-        'item_type_ids' => [ItemType::class, 'applicableItemTypes', 'item_types.view'],
+        'category_ids' => [Category::class, 'categories', PermissionNames::CATEGORIES_VIEW],
+        'tag_ids' => [Tag::class, 'tags', PermissionNames::TAGS_VIEW],
+        'item_type_ids' => [ItemType::class, 'applicableItemTypes', PermissionNames::ITEM_TYPES_VIEW],
     ];
 
     public static function authorized(PermissionSet $permissions): array

@@ -1,7 +1,13 @@
 import type { ChoiceOption } from '@/types/form-schema';
 
 export function emptyChoiceOption(): ChoiceOption {
-    return { value: '', icon: null, color: null, translations: {} };
+    return {
+        value: '',
+        icon: null,
+        color: null,
+        foreground_color: null,
+        translations: {},
+    };
 }
 
 export function validOptionValue(
@@ -19,7 +25,7 @@ export function validOptionValue(
     );
 }
 
-export function validOptionColor(color: string | null): boolean {
+export function validOptionColor(color: string | null | undefined): boolean {
     return !color || /^#[0-9a-fA-F]{6}$/.test(color);
 }
 
@@ -30,7 +36,8 @@ export function putChoiceOption(
 ): ChoiceOption[] | null {
     if (
         !validOptionValue(rows, option.value, index) ||
-        !validOptionColor(option.color)
+        !validOptionColor(option.color) ||
+        !validOptionColor(option.foreground_color)
     )
         return null;
     if (index === null && rows.length >= 200) return null;

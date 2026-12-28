@@ -7,11 +7,14 @@ use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Models\Items\ItemType;
+use App\Models\Items\SerialNumber;
 use App\Models\Items\Tag;
 use App\Models\Location\Location;
 use App\Models\Room\Room;
+use App\Models\Storage\Container;
 use App\Models\User;
 use App\Services\Items\ItemAttributeValues;
+use App\Services\Items\ItemStock;
 use App\Services\Organizations\OrganizationWriter;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -38,6 +41,7 @@ it('creates and edits inventory items with localized search, GTIN, dimensions an
     $this->actingAs($user);
     $brand = Brand::forceCreate(['organization_id' => $org->id, 'name' => 'Acme']);
     $category = Category::forceCreate(['organization_id' => $org->id, 'name' => 'Tools']);
+    $brand->categories()->syncWithPivotValues([$category->id], ['organization_id' => $org->id]);
     CustomAttribute::forceCreate(['organization_id' => $org->id, 'name' => 'Weight', 'code' => 'weight', 'type' => 'number', 'is_active' => true, 'is_searchable' => true]);
     $base = '/items/'.$org->id;
     $this->post($base, ['name' => 'Hammer', 'brand_id' => $brand->id, 'category_ids' => [$category->id], 'ean' => '4006381333931', 'total_quantity' => '2.5000', 'dimension' => ['width' => 10, 'unit' => 'cm'], 'attribute__weight' => '2.5', 'translations' => ['uk' => ['name' => 'Молоток']]])->assertSessionHasNoErrors();
@@ -62,17 +66,22 @@ it('provides the authorized brand icon, color and private logo on item cards and
         ->where('record.brandAvatar.color', '#445566')->where('record.brandAvatar.image', null));
     $this->get('/items/'.$org->id)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('records.data.0.brand', 'Acme')->where('records.data.0.brandAvatar.icon', 'award')
-        ->where('records.data.0.brandAvatar.color', '#445566')->where('records.data.0.brandAvatar.image', null));
+        ->where('records.data.0.brandAvatar.color', '#445566')->where('records.data.0.brandAvatar.image', null)
+        ->where('filterGroups', fn ($groups) => collect($groups)->firstWhere('key', 'brand_id')['options'][1]['colorMode'] === 'icon'
+            && collect($groups)->firstWhere('key', 'brand_id')['options'][1]['color'] === '#445566'
+            && collect($groups)->firstWhere('key', 'brand_id')['options'][1]['image'] === null));
     $brand->update(['image' => 'inventory/brands/'.$org->id.'/'.$brand->id.'/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.webp']);
     $this->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('record.brandAvatar.image', fn ($image) => str_starts_with($image, '/brands/'.$org->id.'/'.$brand->id.'/images/image')));
     $this->get('/items/'.$org->id)->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('records.data.0.brandAvatar.image', fn ($image) => str_starts_with($image, '/brands/'.$org->id.'/'.$brand->id.'/images/image')));
+        ->where('records.data.0.brandAvatar.image', fn ($image) => str_starts_with($image, '/brands/'.$org->id.'/'.$brand->id.'/images/image'))
+        ->where('filterGroups', fn ($groups) => str_starts_with(collect($groups)->firstWhere('key', 'brand_id')['options'][1]['image'], '/brands/'.$org->id.'/'.$brand->id.'/images/image')));
     $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::where('name', 'items.view')->pluck('id'));
     $this->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('record.brand', null)->where('record.brandAvatar', null));
     $this->get('/items/'.$org->id)->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('records.data.0.brand', null)->where('records.data.0.brandAvatar', null));
+        ->where('records.data.0.brand', null)->where('records.data.0.brandAvatar', null)
+        ->where('filterGroups', fn ($groups) => ! collect($groups)->contains('key', 'brand_id')));
 });
 
 it('passes country flag codes for item classification and country attributes', function () {
@@ -498,15 +507,24 @@ it('uploads multiple gallery images atomically, preserves legacy upload and enfo
 
 it('only offers contextual custom attribute values that have results and preserves a selected zero-count value', function () {
     [$user,$org] = itemOwner();
-    CustomAttribute::forceCreate(['organization_id' => $org->id, 'name' => 'Material', 'code' => 'material', 'type' => 'select', 'options' => ['Steel', 'Cotton', 'Wood'], 'is_filterable' => true]);
+    CustomAttribute::forceCreate(['organization_id' => $org->id, 'name' => 'Material', 'code' => 'material', 'type' => 'select', 'options' => ['Steel', 'Cotton', 'Wood'], 'is_filterable' => true, 'extra' => ['option_icons' => ['Steel' => 'hammer'], 'option_colors' => ['Steel' => '#123456'], 'option_foreground_colors' => ['Steel' => '#abcdef']]]);
     CustomAttribute::forceCreate(['organization_id' => $org->id, 'name' => 'Features', 'code' => 'features', 'type' => 'multi_select', 'options' => ['Light', 'Strong'], 'is_filterable' => true]);
-    Item::forceCreate(['organization_id' => $org->id, 'name' => 'Hammer', 'extra' => ['material' => 'Steel', 'features' => ['Strong']]]);
+    $hammer = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Hammer', 'extra' => ['material' => 'Steel', 'features' => ['Strong']]]);
     Item::forceCreate(['organization_id' => $org->id, 'name' => 'Shirt', 'extra' => ['material' => 'Cotton', 'features' => ['Light']]]);
     $this->actingAs($user);
     $base = '/items/'.$org->id;
     $this->get($base.'?attribute__features=Strong')->assertOk()->assertInertia(fn (Assert $page) => $page->where('records.total', 1)->where('filterGroups', fn ($groups) => collect(collect($groups)->firstWhere('key', 'attribute__material')['options'])->pluck('value')->filter()->values()->all() === ['Steel']));
     $this->get($base.'?attribute__material=Wood')->assertOk()->assertInertia(fn (Assert $page) => $page->where('records.total', 0)->where('filterGroups', fn ($groups) => collect(collect($groups)->firstWhere('key', 'attribute__material')['options'])->firstWhere('value', 'Wood')['count'] === 0));
     $this->getJson($base.'?attribute__unknown=test')->assertUnprocessable();
+    $this->get($base.'/'.$hammer->id)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('record.attributes', fn ($attributes) => collect($attributes)->firstWhere('code', 'material')['displayOptions'][0] === [
+            'value' => 'Steel', 'label' => 'Steel', 'icon' => 'hammer', 'color' => '#123456', 'foregroundColor' => '#abcdef',
+        ])
+        ->where('formSchemas.edit.fields', function ($fields) {
+            $material = collect($fields)->firstWhere('key', 'attribute__material');
+
+            return collect($material['props']['optionAvatars'])->firstWhere('value', 'Steel')['foregroundColor'] === '#abcdef';
+        }));
 });
 
 it('searches the current localized brand only with brand viewing permission on web and API', function (): void {
@@ -532,4 +550,137 @@ it('searches the current localized brand only with brand viewing permission on w
     $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::where('name', 'items.view')->pluck('id'));
     $this->getJson($api.'?search=apple')->assertOk()->assertJsonPath('pagination.total', 0);
     $this->actingAs($user, 'web')->withoutToken()->get('http://localhost'.$base.'?search=apple')->assertOk()->assertInertia(fn (Assert $page) => $page->where('records.total', 0));
+});
+
+it('limits selectable brands to selected categories and their ancestors without changing legacy records', function () {
+    [$user, $org] = itemOwner();
+    $this->actingAs($user);
+    $root = Category::forceCreate(['organization_id' => $org->id, 'name' => 'Tools']);
+    $child = Category::forceCreate(['organization_id' => $org->id, 'name' => 'Power tools', 'parent_id' => $root->id]);
+    $leaf = Category::forceCreate(['organization_id' => $org->id, 'name' => 'Drills', 'parent_id' => $child->id]);
+    $other = Category::forceCreate(['organization_id' => $org->id, 'name' => 'Clothes']);
+    $brand = Brand::forceCreate(['organization_id' => $org->id, 'name' => 'Root brand']);
+    $childBrand = Brand::forceCreate(['organization_id' => $org->id, 'name' => 'Child brand']);
+    $otherBrand = Brand::forceCreate(['organization_id' => $org->id, 'name' => 'Other brand']);
+    $free = Brand::forceCreate(['organization_id' => $org->id, 'name' => 'Unlinked brand']);
+    $brand->categories()->syncWithPivotValues([$root->id], ['organization_id' => $org->id]);
+    $childBrand->categories()->syncWithPivotValues([$child->id], ['organization_id' => $org->id]);
+    $otherBrand->categories()->syncWithPivotValues([$other->id], ['organization_id' => $org->id]);
+    $base = '/items/'.$org->id;
+    $tag = Tag::forceCreate(['organization_id' => $org->id, 'name' => 'Tag']);
+    $this->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('formSchemas.create.fields', function ($fields) use ($root, $leaf, $brand, $childBrand, $other, $otherBrand) {
+            $rule = collect($fields)->firstWhere('key', 'brand_id')['props']['optionAvailability'];
+            $map = collect($rule['byValue']);
+
+            return $rule['field'] === 'category_ids'
+                && collect($map[$root->id])->sort()->values()->all() === [$brand->id]
+                && collect($map[$leaf->id])->sort()->values()->all() === collect([$brand->id, $childBrand->id])->sort()->values()->all()
+                && $map[$other->id] === [$otherBrand->id];
+        })
+        ->where('formSchemas.edit.fields', fn ($fields) => collect($fields)->firstWhere('key', 'brand_id')['props']['optionAvailability']['field'] === 'category_ids'));
+    $this->postJson($base, ['name' => 'Missing category', 'brand_id' => $brand->id])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+    $this->postJson($base, ['name' => 'Wrong brand', 'category_ids' => [$other->id], 'brand_id' => $brand->id, 'tag_ids' => [$tag->id]])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+    $this->postJson($base, ['name' => 'Unlinked', 'category_ids' => [$leaf->id], 'brand_id' => $free->id])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+    $this->postJson($base, ['name' => 'Child only brand', 'category_ids' => [$root->id], 'brand_id' => $childBrand->id])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+    $this->post($base, ['name' => 'Drill', 'category_ids' => [$leaf->id], 'brand_id' => (string) $brand->id])->assertSessionHasNoErrors();
+    $item = Item::query()->sole();
+    $url = $base.'/'.$item->id;
+    $this->patchJson($url, ['category_ids' => [$other->id]])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+    expect($item->fresh()->brand_id)->toBe($brand->id)
+        ->and($item->categories()->pluck('categories.id')->all())->toBe([$leaf->id]);
+    $this->patch($url, ['category_ids' => [$leaf->id, $other->id], 'brand_id' => (string) $childBrand->id])->assertSessionHasNoErrors();
+    $this->patch($url, ['category_ids' => [$other->id], 'brand_id' => $otherBrand->id])->assertSessionHasNoErrors();
+    $this->patch($url, ['category_ids' => [], 'brand_id' => null])->assertSessionHasNoErrors();
+    expect($item->fresh()->brand_id)->toBeNull();
+
+    $legacy = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Old item', 'brand_id' => $free->id]);
+    $this->patch($base.'/'.$legacy->id, ['name' => 'Renamed', 'category_ids' => [], 'brand_id' => (string) $free->id])->assertSessionHasNoErrors();
+    expect($legacy->fresh()->brand_id)->toBe($free->id);
+    $this->patchJson($base.'/'.$legacy->id, ['category_ids' => [$leaf->id]])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+
+    $token = $user->createToken('phone', ['mobile'], now()->addHour())->plainTextToken;
+    $api = 'http://api.skrynya.test/api/v1/organizations/'.$org->id.'/items';
+    $this->withToken($token)->postJson($api, ['name' => 'Wrong API brand', 'category_ids' => [$other->id], 'brand_id' => $brand->id])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+    $created = $this->postJson($api, ['name' => 'Valid API brand', 'category_ids' => [$leaf->id], 'brand_id' => $brand->id])->assertCreated();
+    $this->patchJson($api.'/'.$created->json('data.id'), ['category_ids' => [$other->id]])->assertUnprocessable()->assertJsonValidationErrors('brand_id');
+});
+
+it('does not disclose category-brand associations or allow brand changes without category access', function () {
+    [$user, $org] = itemOwner();
+    $brand = Brand::forceCreate(['organization_id' => $org->id, 'name' => 'Brand']);
+    $category = Category::forceCreate(['organization_id' => $org->id, 'name' => 'Private']);
+    $brand->categories()->syncWithPivotValues([$category->id], ['organization_id' => $org->id]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Item']);
+    $item->categories()->syncWithPivotValues([$category->id], ['organization_id' => $org->id]);
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['items.view', 'items.edit', 'items.create', 'brands.view'])->pluck('id'));
+    $base = '/items/'.$org->id;
+    $this->actingAs($user)->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('formSchemas.edit.fields', function ($fields) {
+            $brand = collect($fields)->firstWhere('key', 'brand_id');
+
+            return $brand['readOnly'] && ! isset($brand['props']['optionAvailability']);
+        }));
+    $this->patchJson($base.'/'.$item->id, ['brand_id' => $brand->id])->assertForbidden();
+});
+
+it('places a single card item directly in a container or room without changing the persistent draft or total stock', function () {
+    [$user, $org] = itemOwner();
+    [, $foreign] = itemOwner();
+    foreach (['locations.view', 'floors.view', 'rooms.view', 'rooms.edit', 'containers.view', 'containers.edit'] as $name) {
+        $permission = OrganizationPermission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        $org->roles()->firstOrFail()->permissions()->syncWithoutDetaching([$permission->id]);
+    }
+    $location = Location::forceCreate(['organization_id' => $org->id, 'name' => 'Warehouse', 'code' => 'warehouse', 'type' => 'internal', 'icon' => 'map-pin']);
+    $floor = Floor::forceCreate(['organization_id' => $org->id, 'location_id' => $location->id, 'floor_number' => 1]);
+    $room = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'friendly_name' => 'Room', 'url' => 'quick-room', 'icon' => 'house']);
+    Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Inactive', 'code' => 'INACTIVE', 'is_active' => false]);
+    $box = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Box', 'code' => 'BOX-1']);
+    $other = Container::forceCreate(['organization_id' => $foreign->id, 'friendly_name' => 'Foreign', 'code' => 'FOREIGN']);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Tool', 'total_quantity' => '5']);
+    $this->actingAs($user);
+    $base = '/items/'.$org->id;
+    $url = $base.'/'.$item->id;
+    $source = url($base.'?search=Tool');
+    $this->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('quickPlacement.room', true)->where('quickPlacement.container', true)->where('canPrepareContainer', false)->where('records.data.0.canQuickPlace', true));
+    $this->getJson($url.'/placement-options?destination=container')->assertOk()
+        ->assertJsonPath('data.item.available', '5.0000')->assertJsonPath('data.item.eligible', true)
+        ->assertJsonCount(1, 'data.destinations')->assertJsonPath('data.destinations.0.value', $box->id)->assertJsonMissingPath('data.item.card');
+    $this->getJson($url.'/placement-options?destination=room')->assertOk()->assertJsonPath('data.destinations.0.value', $room->id);
+    $this->from($source)->post($url.'/placement', ['destination' => 'container', 'destination_id' => $box->id, 'quantity' => '2'])->assertSessionHasNoErrors()->assertRedirect($source);
+    $this->from($source)->post($url.'/placement', ['destination' => 'room', 'destination_id' => $room->id, 'quantity' => '1'])->assertSessionHasNoErrors()->assertRedirect($source);
+    $this->post($url.'/placement', ['destination' => 'room', 'destination_id' => $room->id, 'quantity' => '1'])->assertSessionHasNoErrors();
+    expect($item->rooms()->firstOrFail()->pivot->quantity)->toEqual('2.0000')
+        ->and(ItemStock::allocated($item))->toBe('4.0000')->and($item->fresh()->total_quantity)->toBe('5.0000');
+    $this->getJson($url.'/placement-options?destination=room')->assertOk()->assertJsonPath('data.item.available', '1.0000');
+    $this->postJson($url.'/placement', ['destination' => 'room', 'destination_id' => $room->id, 'quantity' => '2'])->assertUnprocessable()->assertJsonValidationErrors('quantity');
+    $this->postJson($url.'/placement', ['destination' => 'container', 'destination_id' => $other->id, 'quantity' => 1])->assertNotFound();
+    expect(ItemStock::allocated($item))->toBe('4.0000');
+    $this->get($source)->assertOk()->assertInertia(fn (Assert $page) => $page->where('records.data.0.canQuickPlace', true));
+    $this->post($url.'/placement', ['destination' => 'container', 'destination_id' => $box->id, 'quantity' => 1])->assertSessionHasNoErrors();
+    expect(ItemStock::allocated($item))->toBe('5.0000');
+    $this->get($source)->assertOk()->assertInertia(fn (Assert $page) => $page->where('records.data.0.canQuickPlace', false));
+    $this->getJson($url.'/placement-options?destination=container')->assertOk()->assertJsonPath('data.item.eligible', false);
+    $digitalType = ItemType::forceCreate(['organization_id' => $org->id, 'name' => 'Digital', 'code' => 'digital', 'extra' => ['is_physical' => false]]);
+    Item::forceCreate(['organization_id' => $org->id, 'name' => 'Digital item', 'item_type_id' => $digitalType->id, 'total_quantity' => 4]);
+    $this->get($base.'?search=Digital')->assertOk()->assertInertia(fn (Assert $page) => $page->where('records.data.0.canQuickPlace', false));
+
+    // A tracked identity must be explicit, and it must not be allocated twice.
+    $serialType = ItemType::forceCreate(['organization_id' => $org->id, 'name' => 'Serial', 'code' => 'serial', 'extra' => ['requires_serial_number' => true]]);
+    $serialItem = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Serial item', 'item_type_id' => $serialType->id, 'total_quantity' => '1']);
+    $serial = SerialNumber::forceCreate(['organization_id' => $org->id, 'item_id' => $serialItem->id, 'serial_number' => 'QUICK-1']);
+    $serialUrl = $base.'/'.$serialItem->id;
+    $this->getJson($serialUrl.'/placement-options?destination=container')->assertOk()->assertJsonPath('data.item.choices.0.id', $serial->id);
+    $this->postJson($serialUrl.'/placement', ['destination' => 'container', 'destination_id' => $box->id, 'quantity' => 1])->assertUnprocessable();
+    $this->post($serialUrl.'/placement', ['destination' => 'container', 'destination_id' => $box->id, 'quantity' => 1, 'serial_number_id' => $serial->id])->assertSessionHasNoErrors();
+    expect($serial->fresh()->location_id)->toBe($box->id);
+    $this->postJson($serialUrl.'/placement', ['destination' => 'room', 'destination_id' => $room->id, 'quantity' => 1, 'serial_number_id' => $serial->id])->assertUnprocessable()->assertJsonValidationErrors('serial_number_id');
+    $this->getJson($serialUrl.'/placement-options?destination=room')->assertOk()->assertJsonPath('data.item.eligible', false);
+    // Permission revocation applies to both the menu and direct requests.
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['items.view', 'items.edit', 'containers.view'])->pluck('id'));
+    $this->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page->where('quickPlacement.room', false)->where('quickPlacement.container', false));
+    $this->getJson($url.'/placement-options?destination=container')->assertForbidden();
+    $this->postJson($url.'/placement', ['destination' => 'container', 'destination_id' => $box->id, 'quantity' => 1])->assertForbidden();
+    $this->postJson($url.'/placement', ['destination' => 'room', 'destination_id' => $room->id, 'quantity' => 1])->assertForbidden();
 });

@@ -2,6 +2,7 @@
 
 namespace App\Services\Catalog;
 
+use App\Authorization\PermissionNames;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
@@ -60,12 +61,12 @@ enum CatalogKind: string
     public function associations(): array
     {
         return match ($this) {
-            self::Brands => ['category_ids' => [Category::class, 'categories', 'categories.view', null]],
+            self::Brands => ['category_ids' => [Category::class, 'categories', PermissionNames::CATEGORIES_VIEW, null]],
             self::Categories => [
-                'brand_ids' => [Brand::class, 'brands', 'brands.view', null],
-                'custom_attribute_ids' => [CustomAttribute::class, 'customAttributes', 'custom_attributes.view', 'custom_attributes.edit'],
+                'brand_ids' => [Brand::class, 'brands', PermissionNames::BRANDS_VIEW, null],
+                'custom_attribute_ids' => [CustomAttribute::class, 'customAttributes', PermissionNames::CUSTOM_ATTRIBUTES_VIEW, PermissionNames::CUSTOM_ATTRIBUTES_EDIT],
             ],
-            self::Tags => ['custom_attribute_ids' => [CustomAttribute::class, 'customAttributes', 'custom_attributes.view', 'custom_attributes.edit']],
+            self::Tags => ['custom_attribute_ids' => [CustomAttribute::class, 'customAttributes', PermissionNames::CUSTOM_ATTRIBUTES_VIEW, PermissionNames::CUSTOM_ATTRIBUTES_EDIT]],
         };
     }
 }

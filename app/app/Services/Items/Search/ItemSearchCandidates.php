@@ -2,6 +2,7 @@
 
 namespace App\Services\Items\Search;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\IndexedItem;
 use App\Models\Items\Item;
@@ -32,8 +33,8 @@ final class ItemSearchCandidates
         if (! self::enabled() || ! preg_match('/\p{L}/u', $term) || strpbrk($term, '%_\\') !== false) {
             return [];
         }
-        $allow = $permissions->allows('custom_attributes.view');
-        $allowBrand = $permissions->allows('brands.view');
+        $allow = $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW);
+        $allowBrand = $permissions->allows(PermissionNames::BRANDS_VIEW);
         $key = $org->id.':'.(int) $allow.':'.(int) $allowBrand.':'.$term;
         if (array_key_exists($key, $this->memo)) {
             return $this->memo[$key];

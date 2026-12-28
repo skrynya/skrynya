@@ -83,3 +83,26 @@ export type EntityDetailsConfig = {
     actions?: { canEdit: boolean; canDelete: boolean };
     sections?: EntityDetailsSections;
 };
+
+export type EntityInformationFieldData = {
+    label: string;
+    value: string | null | undefined;
+    icon: string;
+    flag?: string | null;
+    options?: {
+        value: string;
+        label: string;
+        icon: string | null;
+        color: string | null;
+        foregroundColor: string | null;
+    }[];
+    avatar?: {
+        image: string | null;
+        icon: string | null;
+        color: string | null;
+    } | null;
+};
+
+export type EntityInformationEntry = EntityInformationFieldData & {
+    key: string;
+};

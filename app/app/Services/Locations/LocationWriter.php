@@ -9,7 +9,6 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
-use Throwable;
 
 final readonly class LocationWriter
 {
@@ -19,7 +18,7 @@ final readonly class LocationWriter
     {
         $mediaChanges = new InventoryMediaChanges($this->media);
         try {
-            $location = DB::transaction(function () use ($organization, $input, $id, $partial, $mediaChanges): Location {
+            return $mediaChanges->transaction(function () use ($organization, $input, $id, $partial, $mediaChanges): Location {
                 $location = $id === null
                     ? (new Location)->organization()->associate($organization)
                     : Location::query()->forOrganization($organization)->lockForUpdate()->findOrFail($id);
@@ -34,16 +33,9 @@ final readonly class LocationWriter
 
                 return $location;
             });
-        } catch (Throwable $exception) {
-            $mediaChanges->rollback();
-            if ($exception instanceof UniqueConstraintViolationException) {
-                throw ValidationException::withMessages(['values.code' => __('location.duplicate')]);
-            }
-            throw $exception;
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages(['values.code' => __('location.duplicate')]);
         }
-        $mediaChanges->commit();
-
-        return $location;
     }
 
     public function delete(Organization $organization, int $id): void

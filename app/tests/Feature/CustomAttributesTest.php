@@ -43,7 +43,7 @@ it('creates and edits translated custom attribute choices and scoped association
     $payload = [
         'name' => 'Color', 'code' => 'color', 'type' => 'select', 'default_value' => 'Red',
         'options' => [
-            ['value' => 'Red', 'icon' => 'palette', 'color' => '#ff0000', 'translations' => ['uk' => 'Червоний', 'en' => 'Red']],
+            ['value' => 'Red', 'icon' => 'palette', 'color' => '#ff0000', 'foreground_color' => '#ddeeff', 'translations' => ['uk' => 'Червоний', 'en' => 'Red']],
             ['value' => 'Blue', 'translations' => ['uk' => 'Синій']],
         ],
         'category_ids' => [$category->id], 'tag_ids' => [$tag->id], 'item_type_ids' => [$type->id],
@@ -54,6 +54,7 @@ it('creates and edits translated custom attribute choices and scoped association
     expect($row->options)->toBe(['Red', 'Blue'])
         ->and($row->option_icons['Red'])->toBe('palette')
         ->and($row->option_colors['Red'])->toBe('#ff0000')
+        ->and($row->option_foreground_colors['Red'])->toBe('#ddeeff')
         ->and($row->getTranslation('options', 'uk')['Red'])->toBe('Червоний')
         ->and($row->item_types)->toBe(['common'])
         ->and($row->categories()->count())->toBe(1)
@@ -63,6 +64,7 @@ it('creates and edits translated custom attribute choices and scoped association
         ->component('custom-attributes/Index')->where('attributes.total', 1)
         ->where('attributes.data.0.name', 'Колір')->where('attributes.data.0.isGlobal', false)
         ->where('attributes.data.0.edit.options.0.translations.uk', 'Червоний')
+        ->where('attributes.data.0.edit.options.0.foreground_color', '#ddeeff')
         ->where('attributes.data.0.edit.category_ids.0', $category->id)
         ->where('attributes.data.0.editTranslations.uk.name', 'Колір')
         ->where('formSchemas.create.fields.0.key', 'name')
@@ -77,7 +79,11 @@ it('creates and edits translated custom attribute choices and scoped association
     $row->refresh();
     expect($row->getTranslation('options', 'en')['Red'])->toBe('Red')
         ->and($row->getTranslation('options', 'uk'))->toBe(['Red' => 'Червона'])
-        ->and($row->isGlobal())->toBeTrue();
+        ->and($row->isGlobal())->toBeTrue()
+        ->and($row->option_foreground_colors['Red'])->toBe('#ddeeff');
+    $this->patchJson($base.'/'.$row->id, ['options' => [['value' => 'Red', 'foreground_color' => 'white']]])->assertUnprocessable()->assertJsonValidationErrors('options.0.foreground_color');
+    $this->patch($base.'/'.$row->id, ['options' => [['value' => 'Red', 'foreground_color' => null]]])->assertSessionHasNoErrors();
+    expect($row->fresh()->option_foreground_colors)->toBeNull();
     $this->get($base.'?scope=global')->assertInertia(fn (Assert $page) => $page->where('attributes.total', 1)->where('attributes.data.0.isGlobal', true));
     $this->delete($base.'/'.$row->id)->assertSessionHasNoErrors();
     $this->assertModelMissing($row);
@@ -108,12 +114,12 @@ it('exposes compact paginated API, a separate detail, and protects scope permiss
     $base = 'http://api.skrynya.test/api/v1/organizations/'.$org->id.'/custom-attributes';
     $path = '/organizations/{organization}/custom-attributes';
     $this->withToken($user->createToken('phone', ['mobile'], now()->addHour())->plainTextToken);
-    $created = $this->postJson($base, ['name' => 'Size', 'type' => 'select', 'options' => [['value' => 'Small', 'translations' => ['uk' => 'Малий']]], 'category_ids' => [$category->id]])->assertCreated();
+    $created = $this->postJson($base, ['name' => 'Size', 'type' => 'select', 'options' => [['value' => 'Small', 'color' => '#abcdef', 'foreground_color' => '#123456', 'translations' => ['uk' => 'Малий']]], 'category_ids' => [$category->id]])->assertCreated();
     ApiContractShape::assert($created, $path, 'post');
     $id = $created->json('data.id');
     $list = $this->getJson($base.'?category_id='.$category->id)->assertOk()->assertJsonPath('pagination.total', 1)->assertJsonMissingPath('data.0.options');
     ApiContractShape::assert($list, $path);
-    ApiContractShape::assert($this->getJson($base.'/'.$id)->assertOk()->assertJsonPath('data.options.0.value', 'Small'), $path.'/{attribute}');
+    ApiContractShape::assert($this->getJson($base.'/'.$id)->assertOk()->assertJsonPath('data.options.0.value', 'Small')->assertJsonPath('data.options.0.foreground_color', '#123456'), $path.'/{attribute}');
     $update = $this->patchJson($base.'/'.$id, ['is_active' => false])->assertOk()->assertJsonPath('data.options.0.value', 'Small')->assertJsonPath('data.is_active', false);
     ApiContractShape::assert($update, $path.'/{attribute}', 'patch');
     $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['custom_attributes.view', 'custom_attributes.edit'])->pluck('id'));

@@ -2,6 +2,7 @@
 
 namespace App\Services\Organizations;
 
+use App\Authorization\RoleNames;
 use App\Models\User;
 use App\Settings\AppearanceSettings;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,7 @@ final class OrganizationWriter
             $this->update($organization, $data);
 
             $organization->users()->attach($owner->id);
-            $role = $organization->roles()->create(['name' => 'Owner', 'guard_name' => 'web']);
+            $role = $organization->roles()->create(['name' => RoleNames::OWNER, 'guard_name' => 'web']);
             $connection->table('organization_role_user')->insert([
                 'organization_id' => $organization->id,
                 'user_id' => $owner->id,

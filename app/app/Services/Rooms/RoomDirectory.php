@@ -2,6 +2,7 @@
 
 namespace App\Services\Rooms;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
@@ -13,6 +14,7 @@ use App\Models\User;
 use App\Services\Directories\DirectoryFilterCounts;
 use App\Services\Directories\DirectoryFilterSchema;
 use App\Services\Directories\EntitySectionDirectory;
+use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
 use App\Services\Measurements\DimensionFields;
@@ -41,13 +43,13 @@ final readonly class RoomDirectory
     public function capabilitiesFor(PermissionSet $permissions): array
     {
         return [
-            'canCreate' => $permissions->allows('rooms.create'),
-            'canEdit' => $permissions->allows('rooms.edit'),
-            'canDelete' => $permissions->allows('rooms.delete'),
-            'canViewEquipments' => $permissions->allows('equipments.view'),
-            'canViewContainers' => $permissions->allows('containers.view'),
-            'canViewItems' => $permissions->allows('items.view'),
-            'canViewVehicles' => $permissions->allows('vehicles.view'),
+            'canCreate' => $permissions->allows(PermissionNames::ROOMS_CREATE),
+            'canEdit' => $permissions->allows(PermissionNames::ROOMS_EDIT),
+            'canDelete' => $permissions->allows(PermissionNames::ROOMS_DELETE),
+            'canViewEquipments' => $permissions->allows(PermissionNames::EQUIPMENTS_VIEW),
+            'canViewContainers' => $permissions->allows(PermissionNames::CONTAINERS_VIEW),
+            'canViewItems' => $permissions->allows(PermissionNames::ITEMS_VIEW),
+            'canViewVehicles' => $permissions->allows(PermissionNames::VEHICLES_VIEW),
         ];
     }
 
@@ -154,7 +156,7 @@ final readonly class RoomDirectory
                 $key = 'floor_'.$option['id'];
                 $counts[$key] = $count;
                 $counts['all_floors'] += $count;
-                $dynamic['floors'][] = ['value' => $option['id'], 'labelText' => $option['label'], 'icon' => 'layers', 'count' => $key];
+                $dynamic['floors'][] = ['value' => $option['id'], 'labelText' => $option['label'], 'icon' => InventoryIcons::for('floor'), 'count' => $key];
             }
         }
         if ($selected === null) {

@@ -16,12 +16,25 @@ use App\Models\Storage\EquipmentType;
 use LogicException;
 use Skrynya\Laravel\Onboarding\Support\SelectedModelPreset;
 use Skrynya\Laravel\Onboarding\Support\SetupContext;
+use Skrynya\Laravel\Userstamps\Actors\ActorContext;
 
 final readonly class CatalogPresetWriter
 {
-    public function __construct(private CustomAttributePresetWriter $customAttributes) {}
+    public function __construct(private CustomAttributePresetWriter $customAttributes, private ActorContext $actors) {}
 
     public function apply(SelectedModelPreset $preset, SetupContext $context): void
+    {
+        $actor = $context->get('user_id');
+        if (! is_int($actor) || $actor <= 0) {
+            throw new LogicException('The installation account must be created before its catalog.');
+        }
+
+        // Attribution belongs to the account created in this transaction, not
+        // an ambient session which may point to a deleted installation.
+        $this->actors->runAs($actor, fn () => $this->applyRecords($preset, $context));
+    }
+
+    private function applyRecords(SelectedModelPreset $preset, SetupContext $context): void
     {
         $connection = $context->connection->getName();
 

@@ -59,7 +59,8 @@ services:
   swagger:
     image: swaggerapi/swagger-ui:v5.36.0
     environment:
-      SWAGGER_JSON_URL: /openapi/openapi.json
+      SWAGGER_JSON_URL: http://localhost:${SKRYNYA_HTTP_PORT:-8087}/_openapi/modules/auth.json
+      CONFIG_URL: http://localhost:${SKRYNYA_HTTP_PORT:-8087}/_openapi/config.json
       VALIDATOR_URL: none
       PERSIST_AUTHORIZATION: "false"
     ports:

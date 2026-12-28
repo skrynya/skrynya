@@ -3,11 +3,9 @@
 namespace App\Services\Catalog;
 
 use App\Models\Items\Category;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\Inventory\RootedHierarchy;
 use Illuminate\Validation\ValidationException;
-use LogicException;
 use Skrynya\Laravel\Organizations\Models\Organization;
-use Tpetry\PostgresqlEnhanced\Query\Builder as PostgresBuilder;
 
 final class CategoryHierarchy
 {
@@ -23,23 +21,12 @@ final class CategoryHierarchy
             throw ValidationException::withMessages(['parent_id' => __('catalog.invalid_parent')]);
         }
 
-        $columns = ['categories.id', 'categories.parent_id'];
-        $ancestors = Category::query()->forOrganization($org)->whereKey($parentId)->select($columns);
-        $parents = Category::query()->forOrganization($org)->select($columns)
-            ->join('ancestors', 'ancestors.parent_id', '=', 'categories.id')
-            ->when($category->getKey() !== null, fn (Builder $query) => $query->whereKeyNot($category->getKey()));
-
-        // UNION (not UNION ALL) terminates even on malformed legacy cycles.
-        // A chain is valid only when it reaches a root without traversing the edited category.
-        $ancestors->union($parents->toBase());
-        $query = Category::query()->forOrganization($org)->whereKey($parentId);
-        $postgres = $query->getQuery();
-        if (! $postgres instanceof PostgresBuilder) {
-            throw new LogicException('Category hierarchy requires the PostgreSQL Enhanced query builder.');
-        }
-        $postgres->withExpression('ancestors', $ancestors->toBase(), ['recursive' => true]);
-        $parent = $query->whereExists(fn ($query) => $query->from('ancestors')->whereNull('parent_id'))
-            ->first();
+        $parent = RootedHierarchy::query(
+            Category::query()->forOrganization($org),
+            'parent_id',
+            $parentId,
+            $category->getKey(),
+        )->first();
 
         return $parent ?? throw ValidationException::withMessages(['parent_id' => __('catalog.invalid_parent')]);
     }

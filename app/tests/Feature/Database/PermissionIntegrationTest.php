@@ -1,8 +1,13 @@
 <?php
 
+use App\Authorization\AccessScope;
 use App\Authorization\GlobalPermissions;
+use App\Authorization\OrganizationAccessRequirements;
 use App\Authorization\OrganizationPermissions;
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionPresentation;
+use App\Authorization\PermissionSet;
+use App\Authorization\RoleNames;
 use App\Http\Controllers\Access\AccessController;
 use App\Http\Controllers\Api\V1\RoomController as ApiRoomController;
 use App\Http\Controllers\Room\RoomController;
@@ -13,11 +18,14 @@ use App\Models\Room\Room;
 use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Organizations\Models\OrganizationPermission;
 use Skrynya\Laravel\Permissions\Attributes\Permission as PermissionAttribute;
 use Skrynya\Laravel\Permissions\Discovery\PermissionDiscovery;
 use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 use Skrynya\Laravel\Permissions\Jobs\SyncPermissionsJob;
 use Skrynya\Laravel\Permissions\Services\PermissionSynchronizer;
 
@@ -112,4 +120,65 @@ it('reads permission group icons from controllers and pending registries without
         ->and($presentation->for('countries.create', PermissionScope::Global)['groupIcon'])->toBe('flag')
         ->and($presentation->for('items.view', PermissionScope::Organization)['groupIcon'])->toBe('package')
         ->and($presentation->for('backups.restore', PermissionScope::Global)['groupIcon'])->toBe('database');
+});
+
+it('uses a single application permission name catalog without changing discovered scopes', function (): void {
+    $declared = collect(app(PermissionDiscovery::class)->discover())->pluck('name')->unique()->sort()->values()->all();
+    $constants = array_values((new ReflectionClass(PermissionNames::class))->getConstants());
+    sort($constants, SORT_STRING);
+
+    expect($constants)->toBe($declared)
+        ->and(Permissions::name('locations', 'view'))->toBe('locations.view')
+        ->and(Permissions::name('equipments', 'layout-edit'))->toBe('equipments.layout-edit')
+        ->and(PermissionNames::ROLES_VIEW)->toBe('roles.view');
+    expect(fn () => Permissions::name('vehicles', 'delete'))->toThrow(InvalidArgumentException::class);
+    expect(fn () => Permissions::name('LOCATIONS', 'view'))->toThrow(InvalidArgumentException::class);
+});
+
+it('caches package permission definitions but not effective organization grants', function (): void {
+    config(['permissions.catalog_cache.store' => 'array']);
+    Permissions::clear();
+    expect(config('permissions.catalog_cache.enabled'))->toBeTrue();
+    expect(Permissions::name('locations', 'view', PermissionScope::Organization))->toBe(PermissionNames::LOCATIONS_VIEW);
+    $cached = Cache::store('array')->get(config('permissions.catalog_cache.key'));
+    expect($cached)->toBeArray()->toHaveCount(count(Permissions::definitions()))
+        ->and(collect($cached)->firstWhere('name', 'locations.view'))->toMatchArray(['scope' => 'organization', 'guard' => 'web']);
+    expect(fn () => Permissions::name('locations', 'view', PermissionScope::Global))->toThrow(InvalidArgumentException::class);
+
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    $user->organizations()->attach($organization->id);
+    $permission = OrganizationPermission::firstOrCreate(['name' => PermissionNames::LOCATIONS_VIEW, 'guard_name' => 'web']);
+    expect($user->hasOrganizationPermission($organization, Permissions::name('locations', 'view', PermissionScope::Organization)))->toBeFalse();
+    $grant = ['organization_id' => $organization->id, 'user_id' => $user->id, 'permission_id' => $permission->id];
+    DB::table('organization_permission_user')->insert($grant);
+    expect($user->hasOrganizationPermission($organization, Permissions::name('locations', 'view', PermissionScope::Organization)))->toBeTrue();
+    DB::table('organization_permission_user')->where($grant)->delete();
+    expect($user->hasOrganizationPermission($organization, Permissions::name('locations', 'view', PermissionScope::Organization)))->toBeFalse();
+    expect(Cache::store('array')->get(config('permissions.catalog_cache.key')))->toBe($cached);
+});
+
+it('reuses organization permission prerequisites without widening access', function (): void {
+    expect(OrganizationAccessRequirements::for('locations'))->toBe(['locations.view'])
+        ->and(OrganizationAccessRequirements::for('floors', 'edit'))->toBe(['locations.view', 'floors.view', 'floors.edit'])
+        ->and(OrganizationAccessRequirements::for('rooms', 'edit'))->toBe(['locations.view', 'floors.view', 'rooms.view', 'rooms.edit'])
+        ->and(OrganizationAccessRequirements::for('items', 'create'))->toBe(['items.view', 'items.create'])
+        ->and(OrganizationAccessRequirements::allows(new PermissionSet(['rooms.view', 'rooms.edit']), 'rooms', 'edit'))->toBeFalse()
+        ->and(OrganizationAccessRequirements::allows(new PermissionSet(['locations.view', 'floors.view', 'rooms.view']), 'rooms', 'edit'))->toBeFalse()
+        ->and(OrganizationAccessRequirements::allows(new PermissionSet(['locations.view', 'floors.view', 'rooms.view', 'rooms.edit']), 'rooms', 'edit'))->toBeTrue();
+});
+
+it('keeps built-in role names scope-specific and protected case-insensitively', function (): void {
+    $user = User::factory()->create();
+    $organization = Organization::factory()->create();
+    $global = new AccessScope($user);
+    $local = new AccessScope($user, $organization);
+
+    expect(RoleNames::protectedFor(false))->toBe('administrator')
+        ->and(RoleNames::protectedFor(true))->toBe('Owner')
+        ->and($global->isProtectedRoleName('ADMINISTRATOR'))->toBeTrue()
+        ->and($global->isProtectedRoleName('Owner'))->toBeFalse()
+        ->and($local->isProtectedRoleName('owner'))->toBeTrue()
+        ->and($local->isProtectedRoleName('administrator'))->toBeFalse()
+        ->and($local->isProtectedRoleName('Custom role'))->toBeFalse();
 });

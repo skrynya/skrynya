@@ -6,6 +6,8 @@ type OptionAvatar = {
     icon?: string | null;
     image?: string | null;
     flag?: string | null;
+    color?: string | null;
+    foregroundColor?: string | null;
 };
 
 export function schemaOptionMatches(
@@ -44,7 +46,12 @@ export function useSchemaOptionAvatars(field: MaybeRefOrGetter<SchemaField>) {
                             typeof entry.icon === 'string') &&
                         (entry.image == null ||
                             typeof entry.image === 'string') &&
-                        (entry.flag == null || typeof entry.flag === 'string'),
+                        (entry.flag == null ||
+                            typeof entry.flag === 'string') &&
+                        (entry.color == null ||
+                            typeof entry.color === 'string') &&
+                        (entry.foregroundColor == null ||
+                            typeof entry.foregroundColor === 'string'),
                 )
                 .map((entry) => [String(entry.value), entry]),
         );

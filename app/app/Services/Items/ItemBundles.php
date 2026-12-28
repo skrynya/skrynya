@@ -2,6 +2,7 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\Item;
 use App\Models\Items\ItemBundleComponent;
@@ -68,7 +69,7 @@ final class ItemBundles
     /** @param array<string,mixed> $input */
     public function save(Organization $org, PermissionSet $permissions, int $bundleId, array $input): void
     {
-        abort_unless($permissions->allows('items.view', 'items.edit'), 403);
+        abort_unless($permissions->allows(PermissionNames::ITEMS_VIEW, PermissionNames::ITEMS_EDIT), 403);
         $data = Validator::make($input, [
             'mode' => ['sometimes', 'required', 'in:virtual,physical'],
             'components' => ['present', 'array', 'list', 'max:100'],
@@ -100,7 +101,7 @@ final class ItemBundles
                 }
                 ItemBundleInventory::checkQuantity($part, $quantity, physical: $mode === 'physical');
                 if ($mode === 'physical' && $part->itemType?->requires_serial_number) {
-                    abort_unless($permissions->allows('serial_numbers.view', 'serial_numbers.edit'), 403);
+                    abort_unless($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT), 403);
                     $serialCount += (int) $quantity;
                 }
             }
@@ -140,7 +141,7 @@ final class ItemBundles
     /** @param array<string,mixed> $input */
     private function move(Organization $org, PermissionSet $permissions, int $bundleId, array $input, bool $assembling): void
     {
-        abort_unless($permissions->allows('items.view', 'items.edit'), 403);
+        abort_unless($permissions->allows(PermissionNames::ITEMS_VIEW, PermissionNames::ITEMS_EDIT), 403);
         $data = Validator::make($input, [
             'quantity' => ['bail', 'required', 'integer', 'regex:/\A[1-9][0-9]{0,7}\z/D'],
             'serial_ids' => ['sometimes', 'array', 'list', 'max:'.ItemBundleInstances::MAX_SERIALS],
@@ -183,7 +184,7 @@ final class ItemBundles
             }
             $instances = ItemBundleInstances::query($org, $bundle)->count();
             if ($required !== [] || $instances > 0) {
-                abort_unless($permissions->allows('serial_numbers.view', 'serial_numbers.edit'), 403);
+                abort_unless($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT), 403);
                 if ($required === [] || ItemBundleInstances::legacyPlacement($bundle) || $instances !== (int) $bundle->total_quantity) {
                     $this->invalid('quantity', 'bundle_legacy_placement');
                 }

@@ -5,6 +5,7 @@ export type ChoiceOption = {
     value: string;
     icon: string | null;
     color: string | null;
+    foreground_color?: string | null;
     translations: Record<string, string | null>;
 };
 

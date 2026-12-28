@@ -364,3 +364,31 @@ it('rejects tag names outside the seeded catalog', function (): void {
     $this->postJson('/onboarding/steps/item_catalog/validate', ['data' => ['presets' => ['tags' => ['not-shipped']]]])->assertUnprocessable();
     expect(Tag::count())->toBe(0);
 });
+
+it('finishes installation even when the browser retains a deleted account session', function (): void {
+    $staleId = 1000000000000001;
+    $guard = Auth::guard('web');
+    $this->withSession([$guard->getName() => $staleId]);
+    expect($guard->user())->toBeNull()->and($guard->id())->toBe($staleId);
+
+    $status = $this->getJson('/onboarding/status')->assertOk();
+    $sessionCookie = config('session.cookie');
+    $this->withCredentials()->withCookie($sessionCookie, $status->getCookie($sessionCookie)->getValue());
+    $revision = $status->json('revision');
+    $steps = [
+        'account' => ['name' => 'Fresh Owner', 'email' => 'fresh@example.test', 'password' => 'synthetic-test-password', 'password_confirmation' => 'synthetic-test-password'],
+        'catalog' => ['presets' => ['unit_types' => ['weight'], 'units' => ['kg']]],
+        'organization' => ['name' => 'Fresh Organization', 'locale' => 'uk'],
+        'storage_catalog' => ['presets' => ['container_types' => ['box']]],
+        'item_catalog' => ['presets' => ['brands' => ['Bosch']]],
+    ];
+    $preview = $this->postJson('/onboarding/preview', ['revision' => $revision, 'steps' => $steps])->assertOk();
+    $this->postJson('/onboarding/complete', ['revision' => $revision, 'steps' => $steps, 'proof' => $preview->json('proof')])
+        ->assertOk()->assertJsonPath('status', 'completed');
+    $owner = User::sole();
+    $this->assertAuthenticatedAs($owner);
+    foreach ([UnitOfMeasurementType::sole(), UnitOfMeasurement::sole(), ContainerType::sole(), Brand::sole()] as $record) {
+        expect($record->getAttribute('created_by_id'))->toBe($owner->id)
+            ->and($record->getAttribute('updated_by_id'))->toBe($owner->id);
+    }
+});

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Access;
 
+use App\Authorization\PermissionNames;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
@@ -13,7 +14,7 @@ final class CreateUserRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return $this->user() instanceof User && $this->user()->hasGlobalPermission('users.create');
+        return $this->user() instanceof User && $this->user()->hasGlobalPermission(PermissionNames::USERS_CREATE);
     }
 
     /** @return array<string, mixed> */

@@ -168,3 +168,90 @@ it('renders a localized country option with its flag and retains the selected co
     expect(html).toContain('Ізраїль');
     expect(html).toContain('aria-pressed="true"');
 });
+
+it('renders an explicit option icon on its colored fill and preserves color-only swatches', async () => {
+    const html = await renderToString(
+        createSSRApp({
+            render: () =>
+                h(DirectoryFilterGroups, {
+                    groups: [
+                        {
+                            key: 'attribute__platform',
+                            label: 'Platform',
+                            icon: 'layers',
+                            kind: 'choice',
+                            options: [
+                                {
+                                    value: 'console',
+                                    label: 'Console',
+                                    icon: 'gamepad-2',
+                                    color: '#123456',
+                                    foregroundColor: '#abcdef',
+                                    colorMode: 'fill',
+                                    count: 16,
+                                },
+                                {
+                                    value: 'blue',
+                                    label: 'Blue',
+                                    icon: 'palette',
+                                    color: '#0000ff',
+                                    count: 4,
+                                },
+                            ],
+                        },
+                    ],
+                    values: { attribute__platform: 'console' },
+                }),
+        }),
+    );
+    expect(html).toContain('background-color:#123456;color:#abcdef');
+    expect(html).toContain('lucide-gamepad-2');
+    expect(html).toContain(
+        'rounded-full border border-border" style="background-color:#0000ff;',
+    );
+});
+
+it('renders a brand logo instead of its fallback icon, and uses the brand color for icon-only options', async () => {
+    const html = await renderToString(
+        createSSRApp({
+            render: () =>
+                h(DirectoryFilterGroups, {
+                    groups: [
+                        {
+                            key: 'brand_id',
+                            label: 'Brands',
+                            icon: 'bookmark',
+                            kind: 'choice',
+                            options: [
+                                {
+                                    value: 1,
+                                    label: 'Brand with logo',
+                                    icon: 'award',
+                                    image: '/brands/1/images/image',
+                                    color: '#ff0000',
+                                    colorMode: 'icon',
+                                    count: 12,
+                                },
+                                {
+                                    value: 2,
+                                    label: 'Brand with icon',
+                                    icon: 'gamepad-2',
+                                    color: '#123456',
+                                    colorMode: 'icon',
+                                    count: 2,
+                                },
+                            ],
+                        },
+                    ],
+                    values: { brand_id: 1 },
+                }),
+        }),
+    );
+    expect(html).toContain('src="/brands/1/images/image"');
+    expect(html).toContain('object-contain');
+    expect(html).not.toContain('lucide-award');
+    expect(html).toContain('lucide-gamepad-2');
+    expect(html).toContain('bg-transparent');
+    expect(html).toContain('style="color:#123456;"');
+    expect(html).not.toContain('background-color:#123456');
+});

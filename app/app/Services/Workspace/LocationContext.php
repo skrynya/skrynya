@@ -2,6 +2,7 @@
 
 namespace App\Services\Workspace;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Location\Location;
 use App\Models\User;
@@ -16,7 +17,7 @@ final class LocationContext
     /** @return Collection<int, Location> */
     public function available(User $user, ?Organization $organization, ?PermissionSet $permissions = null): Collection
     {
-        if ($organization === null || ! $user->hasVerifiedEmail() || ! ($permissions?->allows('locations.view') ?? $user->hasOrganizationPermission($organization, 'locations.view'))) {
+        if ($organization === null || ! $user->hasVerifiedEmail() || ! ($permissions?->allows(PermissionNames::LOCATIONS_VIEW) ?? $user->hasOrganizationPermission($organization, PermissionNames::LOCATIONS_VIEW))) {
             return new Collection;
         }
 
@@ -40,7 +41,7 @@ final class LocationContext
     public function selected(Request $request, User $user, Organization $organization): ?Location
     {
         $id = $request->session()->get(self::SESSION_KEY);
-        $location = is_int($id) && $user->hasVerifiedEmail() && $user->hasOrganizationPermission($organization, 'locations.view')
+        $location = is_int($id) && $user->hasVerifiedEmail() && $user->hasOrganizationPermission($organization, PermissionNames::LOCATIONS_VIEW)
             ? Location::query()->forOrganization($organization)->active()->find($id)
             : null;
         if ($location === null) {
@@ -52,7 +53,7 @@ final class LocationContext
 
     public function select(Request $request, User $user, Organization $organization, ?int $id): void
     {
-        abort_unless($user->hasOrganizationPermission($organization, 'locations.view'), 403);
+        abort_unless($user->hasOrganizationPermission($organization, PermissionNames::LOCATIONS_VIEW), 403);
         if ($id === null) {
             $request->session()->forget(self::SESSION_KEY);
 

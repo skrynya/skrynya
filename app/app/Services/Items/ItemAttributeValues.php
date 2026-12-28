@@ -2,11 +2,13 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Enums\Items\CustomAttributeType as Type;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Models\Items\ItemType;
+use App\Services\CustomAttributes\AttributeOptionDecorations;
 use App\Services\Measurements\DimensionFields;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
@@ -113,6 +115,7 @@ final class ItemAttributeValues
                 'attributeId' => $manual ? $attribute->id : null,
                 'attributeIcon' => $manual ? $attribute->icon : null,
                 ...($attribute->type === Type::DIMENSION ? DimensionFields::EDITOR_PROPS : []),
+                ...($attribute->type->hasOptions() ? $this->optionAvatarProps($attribute) : []),
                 ...($attribute->type === Type::COUNTRY ? ['optionAvatarFallback' => 'globe', 'searchable' => true, 'optionAvatars' => array_map(fn ($option) => ['value' => $option['value'], 'flag' => $option['value']], $options)] : []),
             ], fn ($value) => $value !== null);
             $fields[] = [
@@ -159,7 +162,7 @@ final class ItemAttributeValues
         $submitted = $input['attributes'] ?? [];
         $requested = array_values(array_map('intval', $input['manual_attribute_ids'] ?? []));
         if ($submitted !== [] || $requested !== []) {
-            abort_unless($permissions->allows('custom_attributes.view'), 403);
+            abort_unless($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW), 403);
         }
         $eligible = $definitions->filter(fn ($attribute) => $attribute->organization_id === $item->organization_id
             && $attribute->isUsableItemAttribute());
@@ -257,6 +260,24 @@ final class ItemAttributeValues
             $extra[self::MANUAL_KEY] = $manual;
         }
         $item->replaceExtra($extra);
+    }
+
+    private function optionAvatarProps(CustomAttribute $attribute): array
+    {
+        $decorations = AttributeOptionDecorations::for($attribute);
+        if (! array_filter($decorations)) {
+            return [];
+        }
+
+        return [
+            'optionAvatarFallback' => $attribute->icon,
+            'optionAvatars' => array_map(fn ($value) => [
+                'value' => $value,
+                'icon' => $decorations['option_icons'][$value] ?? null,
+                'color' => $decorations['option_colors'][$value] ?? null,
+                'foregroundColor' => $decorations['option_foreground_colors'][$value] ?? null,
+            ], $attribute->options ?? []),
+        ];
     }
 
     /** @return list<array{value:string,label:string,disabled:bool}> */

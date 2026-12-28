@@ -2,6 +2,7 @@
 
 namespace App\Services\Rooms;
 
+use App\Authorization\OrganizationAccessRequirements;
 use App\Authorization\PermissionSet;
 use App\Models\Room\Room;
 use App\Models\User;
@@ -46,7 +47,7 @@ final readonly class RoomAccess
     private function authorize(User $user, Organization $organization, string $action = 'view'): PermissionSet
     {
         $permissions = $user->organizationPermissionSet($organization);
-        abort_unless($permissions->allows('locations.view', 'floors.view', 'rooms.view') && ($action === 'view' || $permissions->allows('rooms.'.$action)), 403);
+        abort_unless(OrganizationAccessRequirements::allows($permissions, 'rooms', $action), 403);
 
         return $permissions;
     }

@@ -15,7 +15,7 @@ use Skrynya\Laravel\Organizations\Models\OrganizationRole;
 
 final class AccessScope
 {
-    private const array PROTECTED_ROLE_REQUIRED_PERMISSIONS = ['roles.view', 'roles.edit'];
+    private const array PROTECTED_ROLE_REQUIRED_PERMISSIONS = [PermissionNames::ROLES_VIEW, PermissionNames::ROLES_EDIT];
 
     /** @var list<string>|null */
     private ?array $actorPermissions = null;
@@ -111,14 +111,19 @@ final class AccessScope
 
     public function protectedRole(Role|OrganizationRole $role): bool
     {
-        return strcasecmp((string) $role->getAttribute('name'), $this->organization ? 'Owner' : 'administrator') === 0;
+        return $this->isProtectedRoleName((string) $role->getAttribute('name'));
+    }
+
+    public function isProtectedRoleName(string $name): bool
+    {
+        return RoleNames::isProtected($name, $this->organization !== null);
     }
 
     public function isOwnerRole(Role|OrganizationRole $role): bool
     {
         return $this->organization !== null
             && $role instanceof OrganizationRole
-            && (int) $role->organization_id === (int) $this->organization->id
+            && (int) $role->getAttribute('organization_id') === (int) $this->organization->id
             && $this->protectedRole($role);
     }
 
@@ -135,8 +140,8 @@ final class AccessScope
 
         return $sameScope
             && $this->protectedRole($role)
-            && $this->can('roles.edit')
-            && $this->can('roles.view')
+            && $this->can(PermissionNames::ROLES_EDIT)
+            && $this->can(PermissionNames::ROLES_VIEW)
             && $assigned();
     }
 
@@ -162,13 +167,13 @@ final class AccessScope
             return $this->canEditProtectedRoleUsing($role, $assigned);
         }
 
-        return $this->can('roles.edit') && ! $assigned() && $this->canGrant($permissionNames());
+        return $this->can(PermissionNames::ROLES_EDIT) && ! $assigned() && $this->canGrant($permissionNames());
     }
 
     public function canEditUser(User $user): bool
     {
         return $this->canEditUserUsing($user,
-            fn () => $this->roles()->whereIn('id', $this->roleIds($user))->where('name', 'ilike', $this->organization ? 'Owner' : 'administrator')->exists(),
+            fn () => $this->roles()->whereIn('id', $this->roleIds($user))->where('name', 'ilike', RoleNames::protectedFor($this->organization !== null))->exists(),
             fn () => $this->effective($user),
         );
     }
@@ -176,8 +181,8 @@ final class AccessScope
     /** Shared rule for fresh write checks and bulk read projections. */
     public function canEditUserUsing(User $user, Closure $protected, Closure $effective): bool
     {
-        return $this->can('roles.edit')
-            && ($this->organization || $this->can('users.edit'))
+        return $this->can(PermissionNames::ROLES_EDIT)
+            && ($this->organization || $this->can(PermissionNames::USERS_EDIT))
             && $this->actor->id !== $user->id
             && ! $protected()
             && $this->canGrant($effective());

@@ -2,6 +2,7 @@
 
 namespace App\Services\CustomAttributes;
 
+use App\Authorization\OrganizationAccessRequirements;
 use App\Authorization\PermissionSet;
 use App\Models\User;
 use App\Services\Workspace\OrganizationContext;
@@ -23,7 +24,7 @@ final readonly class AttributeAccess
             : $user->organizations()->whereKey($id)->first();
         abort_unless($org instanceof Organization, $id === null ? 403 : 404);
         $permissions = $user->organizationPermissionSet($org);
-        abort_unless($permissions->allows('custom_attributes.view', 'custom_attributes.'.$action), 403);
+        abort_unless(OrganizationAccessRequirements::allows($permissions, 'custom_attributes', $action), 403);
         if ($action !== 'view' && $request->has('organization_id')) {
             $data = $request->validate(['organization_id' => ['required', new ShortflakeId]]);
             abort_unless((int) $data['organization_id'] === $org->id, 409);

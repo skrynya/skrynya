@@ -3,6 +3,7 @@
 namespace App\Models\Items;
 
 use App\Models\Room\Room;
+use App\Models\Storage\Container;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,12 @@ class ItemBundleInstance extends Model
     public function rooms(): BelongsToMany
     {
         return $this->belongsToMany(Room::class, 'item_room', 'bundle_instance_id', 'room_id');
+    }
+
+    /** @return BelongsToMany<Container, $this> */
+    public function containers(): BelongsToMany
+    {
+        return $this->belongsToMany(Container::class, 'item_container', 'bundle_instance_id', 'container_id');
     }
 
     /** @return HasMany<SerialNumber, $this> */

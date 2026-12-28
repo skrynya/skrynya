@@ -2,6 +2,7 @@
 
 namespace App\Services\Catalog;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Services\Directories\DirectoryFilterSchema;
 use App\Services\Directories\DirectoryRelationFacets;
@@ -20,7 +21,7 @@ final readonly class CatalogFacets
     public function groups(CatalogKind $kind, Organization $org, PermissionSet $permissions, array $filters, array $choices): array
     {
         $facets = [];
-        $filterCaps = ['usage' => $permissions->allows('items.view')];
+        $filterCaps = ['usage' => $permissions->allows(PermissionNames::ITEMS_VIEW)];
 
         if ($kind->hasColor()) {
             $families = CatalogQuery::matching($kind, $org, $filters, 'color_family')

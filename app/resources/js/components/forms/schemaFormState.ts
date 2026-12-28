@@ -1,11 +1,16 @@
 import type {
     FormSchema,
     SchemaField,
+    SchemaValue,
     SchemaValues,
 } from '@/types/form-schema';
 import { supportsSchemaField } from '@/types/form-schema';
 import { dimensionKeys } from '@/types/measurements';
 import { validateDimension } from './dimensionEditor';
+import {
+    resolveDependentOptions,
+    resetUnavailableSelection,
+} from './schemaOptionAvailability';
 import type { TranslationField, TranslationValues } from '@/types/translations';
 
 export type SchemaPayloadMode = 'flat' | 'nested';
@@ -149,9 +154,34 @@ export function visibleSchema(
                 );
             })
             .map((field) =>
-                resolveFieldOptions(resolveFieldStep(field, values), values),
+                resolveFieldOptions(
+                    resolveDependentOptions(
+                        resolveFieldStep(field, values),
+                        values,
+                    ),
+                    values,
+                ),
             ),
     };
+}
+
+export function updateSchemaField(
+    schema: FormSchema | null,
+    values: SchemaValues,
+    key: string,
+    value: SchemaValue,
+): SchemaValues {
+    const next = { ...values, [key]: value };
+    for (const field of schema?.fields ?? []) {
+        if (
+            (value !== values[key] &&
+                !Array.isArray(field.props) &&
+                field.props.resetOnChange === key) ||
+            resetUnavailableSelection(field, values, next, key)
+        )
+            next[field.key] = null;
+    }
+    return next;
 }
 
 export function schemaValues(

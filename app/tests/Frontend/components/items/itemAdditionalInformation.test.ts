@@ -112,3 +112,37 @@ it('hides the action when no applicable missing information exists', () => {
         }),
     ).toBeNull();
 });
+
+it('retains brands filtered by the existing categories in the additional information dialog', () => {
+    const schema: FormSchema = {
+        version: 1,
+        mode: 'edit',
+        fields: [
+            field('category_ids', { component: 'multi-select' }),
+            field('brand_id', {
+                component: 'select',
+                options: [1, 2].map((value) => ({
+                    value,
+                    label: String(value),
+                    disabled: false,
+                })),
+                props: {
+                    optionAvailability: {
+                        field: 'category_ids',
+                        byValue: { 55: [2] },
+                    },
+                },
+            }),
+        ],
+    };
+    const projected = additionalInformationSchema(schema, {
+        category_ids: [55],
+        brand_id: null,
+    });
+    expect(projected?.fields).toHaveLength(1);
+    expect(
+        visibleSchema(projected, { brand_id: null })?.fields[0]?.options.map(
+            ({ value }) => value,
+        ),
+    ).toEqual([2]);
+});

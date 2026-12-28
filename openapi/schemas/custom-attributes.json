@@ -116,6 +116,14 @@
                 "null"
               ]
             },
+            "foreground_color": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Optional text and icon color; null uses automatic contrast."
+            },
             "translations": {
               "type": "object",
               "additionalProperties": {
@@ -391,6 +399,14 @@
                 "string",
                 "null"
               ]
+            },
+            "foreground_color": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Optional text and icon color; null uses automatic contrast."
             },
             "translations": {
               "type": "object",

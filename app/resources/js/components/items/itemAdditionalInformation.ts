@@ -55,6 +55,7 @@ export function additionalInformationSchema(
             delete props.visibleWhenAny;
             delete props.hiddenWhenAny;
             delete props.stepOverrides;
+            delete props.optionAvailability;
             return { ...field, group: 'general', props };
         });
     return fields.length ? { ...schema, fields } : null;

@@ -4,6 +4,7 @@ namespace App\Services\Organizations;
 
 use App\Authorization\AccessDirectory;
 use App\Authorization\AccessScope;
+use App\Authorization\PermissionNames;
 use App\Enums\Organizations\OrganizationTab;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,7 @@ final readonly class OrganizationPage
     public function read(Organization $organization, User $viewer, OrganizationTab $tab, string $search): array
     {
         $scope = new AccessScope($viewer, $organization);
-        $canManageAccess = $scope->can('roles.view');
+        $canManageAccess = $scope->can(PermissionNames::ROLES_VIEW);
         $kind = $tab->accessKind();
         abort_if($kind !== null && ! $canManageAccess, 403);
 

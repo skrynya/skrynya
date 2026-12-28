@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Authorization\AccessScope;
 use App\Authorization\AccessWriter;
 use App\Authorization\ApiAccessDirectory;
+use App\Authorization\PermissionNames;
 use App\Http\Requests\Access\CreateUserRequest;
 use App\Http\Requests\Access\GrantsRequest;
 use App\Http\Requests\Access\RoleRequest;
@@ -13,6 +14,8 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 
 final class AccessController
 {
@@ -124,7 +127,7 @@ final class AccessController
         $id = $request->route('organization');
         $organization = $id === null ? null : $user->organizations()->whereKey($id)->firstOrFail();
         $scope = new AccessScope($user, $organization);
-        $scope->authorize($organization ? 'roles.view' : $kind.'.view');
+        $scope->authorize($organization ? PermissionNames::ROLES_VIEW : Permissions::name($kind, 'view', PermissionScope::Global));
 
         return $scope;
     }

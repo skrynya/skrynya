@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Floor;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Http\Responses\EditReturn;
 use App\Models\Floor\Floor;
 use App\Services\Floors\FloorAccess;
@@ -22,7 +23,7 @@ final readonly class FloorController
 {
     public function __construct(private FloorAccess $access, private FloorDirectory $directory, private FloorWriter $writer, private InventoryMedia $media) {}
 
-    #[Permission('floors.view', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::FLOORS_VIEW, scope: PermissionScope::Organization)]
     public function index(Request $request, ?int $organization = null): Response
     {
         return Inertia::render('floors/Index', $this->directory->index($request, $this->access->resolve($request, $organization)));
@@ -33,7 +34,7 @@ final readonly class FloorController
         return Inertia::render('floors/Show', $this->directory->show($request, $this->access->resolve($request, $organization), $floor));
     }
 
-    #[Permission('floors.create', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::FLOORS_CREATE, scope: PermissionScope::Organization)]
     public function store(Request $request, int $organization): RedirectResponse
     {
         $floor = $this->writer->save($this->access->resolve($request, $organization, 'create'), $request->only(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations']));
@@ -42,7 +43,7 @@ final readonly class FloorController
         return to_route('floors.show', [$organization, $floor->id]);
     }
 
-    #[Permission('floors.edit', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::FLOORS_EDIT, scope: PermissionScope::Organization)]
     public function update(Request $request, int $organization, int $floor): RedirectResponse
     {
         $row = $this->writer->save($this->access->resolve($request, $organization, 'edit'), $request->only(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations']), $floor);
@@ -54,7 +55,7 @@ final readonly class FloorController
         return EditReturn::to($request, $request->boolean('detail') ? $detail : $index, [$detail, $index, route('floors.index')]);
     }
 
-    #[Permission('floors.delete', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::FLOORS_DELETE, scope: PermissionScope::Organization)]
     public function destroy(Request $request, int $organization, int $floor): RedirectResponse
     {
         $this->writer->delete($this->access->resolve($request, $organization, 'delete'), $floor);

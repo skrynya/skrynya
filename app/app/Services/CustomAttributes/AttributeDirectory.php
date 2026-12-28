@@ -2,6 +2,7 @@
 
 namespace App\Services\CustomAttributes;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Enums\Items\CustomAttributeType;
 use App\Forms\Attributes\DeleteConfirmation;
@@ -27,7 +28,7 @@ final readonly class AttributeDirectory
 
     public function capabilities(PermissionSet $permissions): array
     {
-        return ['canCreate' => $permissions->allows('custom_attributes.create'), 'canEdit' => $permissions->allows('custom_attributes.edit'), 'canDelete' => $permissions->allows('custom_attributes.delete')];
+        return ['canCreate' => $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_CREATE), 'canEdit' => $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_EDIT), 'canDelete' => $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_DELETE)];
     }
 
     private function base(Organization $org, PermissionSet $permissions, bool $detail): Builder

@@ -1,0 +1,323 @@
+{
+  "archives": {
+    "get": {
+      "operationId": "list_backup_archives",
+      "summary": "List encrypted backup archives",
+      "description": "Requires backups.view. Returns metadata only, in reverse chronological order.",
+      "tags": [
+        "Backups"
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/backups.json#/ArchivePage"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ]
+    },
+    "post": {
+      "operationId": "create_backup_archive",
+      "summary": "Queue a backup",
+      "description": "Requires backups.view and backups.create. Uses the configured archive key if omitted; polls the returned background task URL.",
+      "tags": [
+        "Backups"
+      ],
+      "responses": {
+        "202": {
+          "description": "Accepted for background execution.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/backups.json#/Queued"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/backups.json#/CreateInput"
+            }
+          }
+        }
+      }
+    }
+  },
+  "inspect": {
+    "post": {
+      "operationId": "inspect_backup_archive",
+      "summary": "Inspect stored or uploaded archive",
+      "description": "Requires backups.view and backups.restore. Validates the entire archive and issues a single-use token bound to account, archive hash and (legacy only) selected organization. Legacy imports require explicit organization_id.",
+      "tags": [
+        "Backups"
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/backups.json#/Inspected"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/backups.json#/InspectStoredInput"
+            }
+          },
+          "multipart/form-data": {
+            "schema": {
+              "$ref": "../schemas/backups.json#/InspectUploadInput"
+            }
+          }
+        }
+      }
+    }
+  },
+  "restore": {
+    "post": {
+      "operationId": "restore_backup_archive",
+      "summary": "Queue confirmed restore",
+      "description": "Requires backups.view and backups.restore, the current password, confirmation and an unexpired inspection token. Native restore replaces the database and invalidates mobile tokens after commit; legacy restore imports into the exact selected organization. Remote media origin must be one of the approved preview origins.",
+      "tags": [
+        "Backups"
+      ],
+      "responses": {
+        "202": {
+          "description": "Accepted for background execution.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/backups.json#/Queued"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/backups.json#/RestoreInput"
+            }
+          }
+        }
+      }
+    }
+  },
+  "download": {
+    "get": {
+      "operationId": "download_backup_archive",
+      "summary": "Download encrypted ZIP",
+      "description": "Requires backups.view. Downloads private encrypted archive without caching.",
+      "tags": [
+        "Backups"
+      ],
+      "responses": {
+        "200": {
+          "description": "Encrypted ZIP content.",
+          "content": {
+            "application/zip": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "filename",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{2,190}\\.zip$"
+          }
+        }
+      ]
+    }
+  },
+  "archive": {
+    "delete": {
+      "operationId": "delete_backup_archive",
+      "summary": "Delete backup archive",
+      "description": "Requires backups.view and backups.delete. Conflicts with active backup or restore operations.",
+      "tags": [
+        "Backups"
+      ],
+      "responses": {
+        "204": {
+          "description": "Archive deleted."
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "parameters": [
+        {
+          "name": "filename",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{2,190}\\.zip$"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\SystemSettings;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -19,7 +20,7 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[PermissionGroup('settings', 'settings', scope: PermissionScope::Global)]
 final class SystemSettingsController extends Controller
 {
-    #[Permission('settings.view', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::SETTINGS_VIEW, scope: PermissionScope::Global)]
     public function index(Request $request, SystemSettingsNavigation $navigation): Response|RedirectResponse
     {
         $user = $request->user();
@@ -37,7 +38,7 @@ final class SystemSettingsController extends Controller
     public function updateTheme(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $user->hasGlobalPermission('settings.view') && $user->hasGlobalPermission('settings.edit'), 403);
+        abort_unless($user instanceof User && $user->hasGlobalPermission(PermissionNames::SETTINGS_VIEW) && $user->hasGlobalPermission(PermissionNames::SETTINGS_EDIT), 403);
         $data = $request->validate(Theme::rules(required: true));
         AppearanceSettings::setGlobalTheme($data['theme']);
         Inertia::flash('toast', ['type' => 'success', 'message' => __('system_settings.saved')]);
@@ -45,11 +46,11 @@ final class SystemSettingsController extends Controller
         return to_route('system-settings.index');
     }
 
-    #[Permission('settings.edit', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::SETTINGS_EDIT, scope: PermissionScope::Global)]
     public function updateAccent(Request $request): RedirectResponse
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $user->hasGlobalPermission('settings.view') && $user->hasGlobalPermission('settings.edit'), 403);
+        abort_unless($user instanceof User && $user->hasGlobalPermission(PermissionNames::SETTINGS_VIEW) && $user->hasGlobalPermission(PermissionNames::SETTINGS_EDIT), 403);
 
         $data = $request->validate(['accent_color' => ['present', ...AppearanceSettings::ACCENT_RULES]]);
         $color = AppearanceSettings::accent($data['accent_color']);

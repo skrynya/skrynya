@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Skrynya\Laravel\Organizations\Models\OrganizationRole;
 use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 
 final class AccessDirectory
 {
@@ -18,7 +19,7 @@ final class AccessDirectory
     {
         $counts = [];
         foreach (['users', 'roles', 'permissions'] as $kind) {
-            if (! $scope->can($scope->organization ? 'roles.view' : $kind.'.view')) {
+            if (! $scope->can($scope->organization ? PermissionNames::ROLES_VIEW : Permissions::name($kind, 'view', PermissionScope::Global))) {
                 continue;
             }
             $counts[$kind] = match ($kind) {
@@ -106,7 +107,7 @@ final class AccessDirectory
                     'permissionsCount' => $rolePermissions->count(),
                     'usersCount' => $usersCount,
                     'editable' => $editable,
-                    'deletable' => ! $scope->protectedRole($row) && $scope->can('roles.delete') && $editable && $usersCount === 0,
+                    'deletable' => ! $scope->protectedRole($row) && $scope->can(PermissionNames::ROLES_DELETE) && $editable && $usersCount === 0,
                 ];
             }
 
@@ -125,13 +126,13 @@ final class AccessDirectory
             'counts' => $counts,
             'iconCopy' => __('onboarding_preview.icon_picker'),
             // Global and organization roles share the same presentation contract.
-            'deleteDialog' => $kind === 'roles' && $scope->can('roles.delete') ? DeleteConfirmation::forModel(Role::class)?->toArray() : null,
+            'deleteDialog' => $kind === 'roles' && $scope->can(PermissionNames::ROLES_DELETE) ? DeleteConfirmation::forModel(Role::class)?->toArray() : null,
             'organization' => $scope->organization ? ['id' => $scope->organization->id, 'name' => $scope->organization->name] : null,
             'rows' => $page,
             'roles' => $kind === 'users' ? $roleOptions : [],
             'permissions' => $kind !== 'permissions' ? $permissionOptions : [],
             'search' => $search,
-            'canCreate' => $kind === 'roles' ? $scope->can('roles.create') : ($kind === 'users' && ($scope->organization ? $scope->can('roles.edit') : $scope->can('users.create'))),
+            'canCreate' => $kind === 'roles' ? $scope->can(PermissionNames::ROLES_CREATE) : ($kind === 'users' && ($scope->organization ? $scope->can(PermissionNames::ROLES_EDIT) : $scope->can(PermissionNames::USERS_CREATE))),
         ];
     }
 }

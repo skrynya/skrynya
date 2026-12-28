@@ -17,6 +17,8 @@ use Skrynya\Laravel\FormSchema\FormSchemaBuilder;
 use Skrynya\Laravel\LocalizationData\Models\Country;
 use Skrynya\Laravel\LocalizationData\Models\Currency;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class AttributeFields
@@ -36,7 +38,7 @@ final readonly class AttributeFields
             ->map(fn ($currency) => ['value' => $currency->code, 'label' => $currency->translated_name.' ('.$currency->code.($currency->sign ? ' · '.$currency->sign : '').')', 'disabled' => false])->all();
         $schemas = [];
         foreach (FormMode::cases() as $mode) {
-            if (! $permissions->allows('custom_attributes.'.($mode === FormMode::Create ? 'create' : 'edit'))) {
+            if (! $permissions->allows(Permissions::name('custom_attributes', $mode === FormMode::Create ? 'create' : 'edit', PermissionScope::Organization))) {
                 $schemas[$mode->value] = null;
 
                 continue;
@@ -120,10 +122,11 @@ final readonly class AttributeFields
             'step' => ['nullable', 'numeric', 'gt:0', 'max:1000000000000'],
             'sort_order' => ['required', 'integer', 'between:0,1000000'],
             'options' => ['sometimes', 'array', 'list', 'max:200'],
-            'options.*' => ['required', 'array:value,icon,color,translations'],
+            'options.*' => ['required', 'array:value,icon,color,foreground_color,translations'],
             'options.*.value' => ['required', 'string', 'max:255', 'distinct:strict'],
             'options.*.icon' => ['nullable', 'string', 'max:128', self::ICON],
             'options.*.color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/D'],
+            'options.*.foreground_color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/D'],
             'options.*.translations' => ['sometimes', 'array:'.implode(',', $this->locales->codes())],
             'translations' => ['sometimes', 'array:'.implode(',', $this->locales->codes())],
         ];

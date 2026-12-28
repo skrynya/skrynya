@@ -2,6 +2,7 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Enums\Items\SerialNumberStatus;
 use App\Models\Items\Item;
@@ -19,7 +20,7 @@ final class ItemSerialNumbers
      */
     public function add(Organization $org, PermissionSet $permissions, int $itemId, array $input): SerialNumber
     {
-        abort_unless($permissions->allows('items.edit', 'serial_numbers.view', 'serial_numbers.create'), 403);
+        abort_unless($permissions->allows(PermissionNames::ITEMS_EDIT, PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_CREATE), 403);
 
         return DB::transaction(function () use ($org, $itemId, $input): SerialNumber {
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
@@ -40,7 +41,7 @@ final class ItemSerialNumbers
 
     public function delete(Organization $org, PermissionSet $permissions, int $itemId, int $serialId): void
     {
-        abort_unless($permissions->allows('items.edit', 'serial_numbers.view', 'serial_numbers.delete'), 403);
+        abort_unless($permissions->allows(PermissionNames::ITEMS_EDIT, PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_DELETE), 403);
         DB::transaction(function () use ($org, $itemId, $serialId): void {
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
             $item = Item::query()->forOrganization($org)->lockForUpdate()->findOrFail($itemId);

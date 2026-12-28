@@ -2,6 +2,8 @@
 
 namespace App\Http\Responses;
 
+use App\Authorization\OrganizationAccessRequirements;
+use App\Authorization\PermissionNames;
 use App\Models\User;
 use App\Services\BackgroundTasks\BackgroundTaskPage;
 use Illuminate\Http\RedirectResponse;
@@ -14,13 +16,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class WorkspaceReturn
 {
     private const DIRECTORIES = [
-        'locations' => ['locations.view'],
-        'floors' => ['locations.view', 'floors.view'],
-        'custom-attributes' => ['custom_attributes.view'],
-        'brands' => ['brands.view'],
-        'categories' => ['categories.view'],
-        'tags' => ['tags.view'],
-        'rooms' => ['locations.view', 'floors.view', 'rooms.view'],
+        'locations' => [PermissionNames::LOCATIONS_VIEW],
+        'floors' => OrganizationAccessRequirements::FLOORS_VIEW,
+        'custom-attributes' => [PermissionNames::CUSTOM_ATTRIBUTES_VIEW],
+        'brands' => [PermissionNames::BRANDS_VIEW],
+        'categories' => [PermissionNames::CATEGORIES_VIEW],
+        'tags' => [PermissionNames::TAGS_VIEW],
+        'rooms' => OrganizationAccessRequirements::ROOMS_VIEW,
     ];
 
     public function __construct(private BackgroundTaskPage $tasks) {}

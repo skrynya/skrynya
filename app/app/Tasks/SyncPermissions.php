@@ -2,6 +2,7 @@
 
 namespace App\Tasks;
 
+use App\Authorization\PermissionNames;
 use Skrynya\Laravel\BackgroundTasks\Attributes\BackgroundTask;
 use Skrynya\Laravel\BackgroundTasks\Contracts\Task;
 use Skrynya\Laravel\BackgroundTasks\Data\TaskResult;
@@ -20,9 +21,9 @@ use Skrynya\Laravel\Permissions\Services\PermissionSynchronizer;
     cancellable: false,
     timeout: 60,
     permissions: [
-        'view' => 'permissions.view',
-        'run' => 'permissions.create',
-        'retry' => 'permissions.create',
+        'view' => PermissionNames::PERMISSIONS_VIEW,
+        'run' => PermissionNames::PERMISSIONS_CREATE,
+        'retry' => PermissionNames::PERMISSIONS_CREATE,
     ],
 )]
 final readonly class SyncPermissions implements Task

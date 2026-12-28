@@ -1,6 +1,20 @@
 <?php
 
 return [
+    'quick_add_to_container' => 'Add to container',
+    'quick_add_to_room' => 'Place in room',
+    'quick_placement_success' => 'The item was placed successfully.',
+    'quick_placement_loading' => 'Checking available locations and stock…',
+    'quick_placement_error' => 'Could not load placement information.',
+    'quick_no_destinations' => 'There are no available placement destinations.',
+    'select_named' => 'Select :name',
+    'deselect_named' => 'Deselect :name',
+    'select_page' => 'Select page (:count)',
+    'deselect_page' => 'Deselect page (:count)',
+    'selection_hidden' => ':count selected on other pages',
+    'selection_label' => 'Item selection',
+    'view_selection' => 'Selection (:count)',
+
     'add_attribute' => 'Add attribute',
     'add_information' => 'Add information',
     'choose_photos' => 'Choose photos',
@@ -83,6 +97,12 @@ return [
     'delete_title' => 'Delete item', 'delete_confirm' => 'Are you sure you want to delete this item?', 'delete_notice' => 'An item with storage placements cannot be deleted.',
     'name' => 'Name', 'description' => 'Description', 'type' => 'Item type', 'unit' => 'Unit of measurement', 'quantity' => 'Total quantity',
     'serial_number' => 'Serial number', 'serial_numbers' => 'Serial numbers', 'ean' => 'Barcode (GTIN)', 'batch_number' => 'Batch number', 'expires_at' => 'Expiration date',
+    'brand_select_category_first' => 'Select a category first',
+    'brand_no_matching_categories' => 'No brands for the selected categories',
+    'brand_category_incompatible' => 'The brand must be linked to a selected category or one of its ancestors.',
+    'brand_existing_category_conflict' => 'The current brand does not match the categories. You can change or clear it.',
+    'brand_category_permission' => 'Category access is required to change the brand.',
+    'category_brand_conflict' => 'The category change is incompatible with the current brand. Brand access is required to fix the association.',
     'brand' => 'Brand', 'country' => 'Country', 'categories' => 'Categories', 'tags' => 'Tags', 'attributes' => 'Custom attributes', 'rooms' => 'Rooms',
     'created' => 'Item created.', 'updated' => 'Item updated.', 'deleted' => 'Item deleted.',
     'invalid_reference' => 'The selected reference is unavailable in this organization.', 'invalid_attribute' => 'This attribute is not applicable to the item.',

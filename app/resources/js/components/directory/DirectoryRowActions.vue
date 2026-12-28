@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button, type ButtonVariants } from '@/components/ui/button';
 import { __ } from '@/composables/useTranslation';
+import type { DirectoryRowAction } from '@/types/ui';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -16,8 +17,9 @@ const props = defineProps<{
     deletable?: boolean;
     compact?: boolean;
     responsive?: boolean;
+    additionalActions?: DirectoryRowAction[];
 }>();
-const emit = defineEmits<{ edit: []; remove: [] }>();
+const emit = defineEmits<{ edit: []; remove: []; action: [key: string] }>();
 type Action = {
     key: string;
     label: string;
@@ -36,6 +38,12 @@ const actions = computed(() => {
             visible: !!props.editable,
             execute: () => emit('edit'),
         },
+        ...(props.additionalActions ?? []).map((action): Action => ({
+            ...action,
+            variant: 'ghost',
+            visible: true,
+            execute: () => emit('action', action.key),
+        })),
         {
             key: 'delete',
             label: __('access.delete'),
@@ -51,7 +59,12 @@ const actions = computed(() => {
 
 <template>
     <div v-if="actions.length" class="flex shrink-0">
-        <div v-if="responsive" class="@min-[36rem]:hidden">
+        <div
+            v-if="responsive || additionalActions?.length"
+            :class="
+                additionalActions?.length ? undefined : '@min-[36rem]:hidden'
+            "
+        >
             <DropdownMenu>
                 <DropdownMenuTrigger as-child>
                     <Button
@@ -88,6 +101,7 @@ const actions = computed(() => {
             </DropdownMenu>
         </div>
         <div
+            v-if="!additionalActions?.length"
             :class="
                 responsive ? 'hidden gap-1 @min-[36rem]:flex' : 'flex gap-1'
             "

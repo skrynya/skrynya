@@ -209,13 +209,24 @@ it('fails closed on incorrectly selected identities, legacy placements and insta
     $this->kit->rooms()->detach($room->id);
     $this->svc->disassemble($this->org, $grants, $this->kit->id, ['quantity' => 1, 'instance_id' => $instance]);
     $migration->down();
-    expect(Schema::hasTable('item_bundle_instances'))->toBeFalse();
-    Schema::table('serial_numbers', fn (Blueprint $table) => $table->dropColumn('bundle_instance_id'));
-    Schema::table('item_room', fn (Blueprint $table) => $table->dropColumn('bundle_instance_id'));
+    expect(Schema::hasTable('item_bundle_instances'))->toBeFalse()
+        ->and(Schema::hasColumn('item_container', 'bundle_instance_id'))->toBeTrue();
+    foreach (['serial_numbers', 'item_room', 'item_container'] as $tableName) {
+        Schema::table($tableName, fn (Blueprint $table) => $table->dropColumn('bundle_instance_id'));
+    }
     $migration->up();
     expect(Schema::hasTable('item_bundle_instances'))->toBeTrue()
-        ->and(Schema::hasColumn('serial_numbers', 'bundle_instance_id'))->toBeTrue()
-        ->and(Schema::hasColumn('item_room', 'bundle_instance_id'))->toBeTrue();
+        ->and(Schema::hasColumn('serial_numbers', 'bundle_instance_id'))->toBeTrue();
+    foreach (['item_room', 'item_container'] as $placement) {
+        expect(Schema::hasColumn($placement, 'bundle_instance_id'))->toBeTrue()
+            ->and(Schema::hasIndex($placement, $placement.'_bundle_instance_unique', 'unique'))->toBeTrue();
+        $foreign = collect(Schema::getForeignKeys($placement))->firstWhere('name', $placement.'_bundle_instance_fk');
+        expect($foreign)->not->toBeNull()
+            ->and($foreign['columns'])->toBe(['bundle_instance_id', 'item_id', 'organization_id'])
+            ->and($foreign['foreign_table'])->toBe('item_bundle_instances')
+            ->and($foreign['foreign_columns'])->toBe(['id', 'bundle_item_id', 'organization_id']);
+    }
+
 });
 
 it('loads physical kit stock in a bounded query batch and omits allocation projections for virtual kits', function () {

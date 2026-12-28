@@ -22,6 +22,7 @@ const value = defineModel<SchemaValue>({ required: true });
 const type = computed(() => props.values.type);
 const selectField = computed<SchemaField | null>(() => {
     let options: SchemaField['options'];
+    let choiceRows: ChoiceOption[] = [];
     if (type.value === 'country') options = props.field.options;
     else if (type.value === 'currency') {
         const entries = Array.isArray(props.field.props)
@@ -42,17 +43,16 @@ const selectField = computed<SchemaField | null>(() => {
             { value: '0', label: __('custom_attribute.no'), disabled: false },
         ];
     else if (type.value === 'select' || type.value === 'multi_select') {
-        options = (
+        choiceRows = (
             Array.isArray(props.values.options)
                 ? (props.values.options as ChoiceOption[])
                 : []
-        )
-            .filter((row) => typeof row === 'object' && !!row.value)
-            .map((row) => ({
-                value: row.value,
-                label: row.value,
-                disabled: false,
-            }));
+        ).filter((row) => typeof row === 'object' && !!row.value);
+        options = choiceRows.map((row) => ({
+            value: row.value,
+            label: row.value,
+            disabled: false,
+        }));
     } else return null;
     return {
         ...props.field,
@@ -69,7 +69,19 @@ const selectField = computed<SchemaField | null>(() => {
                           flag: String(value),
                       })),
                   }
-                : {}),
+                : choiceRows.some(
+                        (row) => row.icon || row.color || row.foreground_color,
+                    )
+                  ? {
+                        optionAvatarFallback: 'tag',
+                        optionAvatars: choiceRows.map((row) => ({
+                            value: row.value,
+                            icon: row.icon,
+                            color: row.color,
+                            foregroundColor: row.foreground_color,
+                        })),
+                    }
+                  : {}),
         },
     };
 });

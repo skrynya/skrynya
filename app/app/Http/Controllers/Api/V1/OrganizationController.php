@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Authorization\PermissionNames;
 use App\Http\Requests\Organizations\StoreOrganizationRequest;
 use App\Http\Requests\Organizations\UpdateOrganizationRequest;
 use App\Http\Resources\Api\V1\EntityResource;
@@ -81,9 +82,9 @@ final class OrganizationController
         $permissions = $user->organizationPermissionSet($organization);
 
         return response()->json(['data' => EntityResource::present($organization, detail: true, resourceClass: OrganizationResource::class), 'capabilities' => [
-            'canViewLocations' => $permissions->allows('locations.view'),
+            'canViewLocations' => $permissions->allows(PermissionNames::LOCATIONS_VIEW),
             'canEdit' => Gate::allows('update', $organization),
-            'canManageAccess' => $permissions->allows('roles.view'),
+            'canManageAccess' => $permissions->allows(PermissionNames::ROLES_VIEW),
         ]], $status);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Items;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Http\Responses\EditReturn;
 use App\Services\Inventory\InventoryMedia;
@@ -11,6 +12,7 @@ use App\Services\Items\ItemAttributeValues;
 use App\Services\Items\ItemBundles;
 use App\Services\Items\ItemDirectory;
 use App\Services\Items\ItemGallery;
+use App\Services\Items\ItemQuickPlacement;
 use App\Services\Items\ItemRoomPlacement;
 use App\Services\Items\ItemSerialNumbers;
 use App\Services\Items\ItemVariants;
@@ -28,10 +30,10 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 #[PermissionGroup('items', 'package', scope: PermissionScope::Organization)]
-#[Permission('items.view', scope: PermissionScope::Organization)]
-#[Permission('items.create', scope: PermissionScope::Organization)]
-#[Permission('items.edit', scope: PermissionScope::Organization)]
-#[Permission('items.delete', scope: PermissionScope::Organization)]
+#[Permission(PermissionNames::ITEMS_VIEW, scope: PermissionScope::Organization)]
+#[Permission(PermissionNames::ITEMS_CREATE, scope: PermissionScope::Organization)]
+#[Permission(PermissionNames::ITEMS_EDIT, scope: PermissionScope::Organization)]
+#[Permission(PermissionNames::ITEMS_DELETE, scope: PermissionScope::Organization)]
 final readonly class ItemController
 {
     public function __construct(private ItemAccess $access, private ItemDirectory $directory, private ItemWriter $writer, private InventoryMedia $media) {}
@@ -107,13 +109,13 @@ final readonly class ItemController
         $item = $this->directory->record($org, (int) $request->route('item'));
         abort_unless($item->bundle_mode !== null, 404);
 
-        return response()->json(['data' => $bundles->choices($org, $item, $data['search'] ?? null, $data['mode'] ?? null, $permissions->allows('serial_numbers.view', 'serial_numbers.edit'))]);
+        return response()->json(['data' => $bundles->choices($org, $item, $data['search'] ?? null, $data['mode'] ?? null, $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT))]);
     }
 
     public function bundleSerialChoices(Request $request, ItemBundles $bundles): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request, 'edit');
-        abort_unless($permissions->allows('serial_numbers.view', 'serial_numbers.edit'), 403);
+        abort_unless($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT), 403);
         $data = $request->validate(['component_id' => ['required', new ShortflakeId], 'search' => ['nullable', 'string', 'max:100']]);
         $item = $this->directory->record($org, (int) $request->route('item'));
         abort_unless($item->bundle_mode === 'physical', 404);
@@ -146,6 +148,23 @@ final readonly class ItemController
         $bundles->disassemble($org, $permissions, $id, $request->all());
 
         return EditReturn::to($request, route('items.show', ['organization' => $org->id, 'item' => $id]));
+    }
+
+    public function quickPlacementOptions(Request $request, ItemQuickPlacement $placement): JsonResponse
+    {
+        [$org, $permissions] = $this->access->resolve($request, 'edit');
+        $data = $request->validate(['destination' => ['required', 'in:room,container']]);
+
+        return response()->json(['data' => $placement->options($org, $permissions, (int) $request->route('item'), $data['destination'])]);
+    }
+
+    public function quickPlace(Request $request, ItemQuickPlacement $placement): RedirectResponse
+    {
+        [$org, $permissions] = $this->access->resolve($request, 'edit');
+        $placement->save($org, $permissions, (int) $request->route('item'), $request->all());
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('item.quick_placement_success')]);
+
+        return EditReturn::to($request, route('items.organization', $org->id), [route('items.index')]);
     }
 
     public function place(Request $request, ItemRoomPlacement $placements): RedirectResponse

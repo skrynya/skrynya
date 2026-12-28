@@ -13,7 +13,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
 use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
-use Throwable;
 
 final readonly class FloorWriter
 {
@@ -28,7 +27,7 @@ final readonly class FloorWriter
     {
         $mediaChanges = new InventoryMediaChanges($this->media);
         try {
-            $floor = DB::transaction(function () use ($organization, $input, $id, $partial, $mediaChanges): Floor {
+            return $mediaChanges->transaction(function () use ($organization, $input, $id, $partial, $mediaChanges): Floor {
                 $floor = $id === null ? (new Floor)->organization()->associate($organization)
                     : Floor::query()->forOrganization($organization)->lockForUpdate()->findOrFail($id);
                 if ($partial && $floor->exists) {
@@ -55,17 +54,9 @@ final readonly class FloorWriter
 
                 return $floor;
             });
-        } catch (Throwable $exception) {
-            $mediaChanges->rollback();
-            if ($exception instanceof UniqueConstraintViolationException) {
-                throw ValidationException::withMessages(['floor_number' => __('location.floor_duplicate')]);
-            }
-
-            throw $exception;
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages(['floor_number' => __('location.floor_duplicate')]);
         }
-        $mediaChanges->commit();
-
-        return $floor;
     }
 
     public function delete(Organization $organization, int $id): void

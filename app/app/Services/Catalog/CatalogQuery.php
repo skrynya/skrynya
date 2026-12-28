@@ -2,6 +2,7 @@
 
 namespace App\Services\Catalog;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
@@ -49,7 +50,7 @@ final class CatalogQuery
         $filters['search'] = trim($filters['search'] ?? '');
         $filters['sort'] ??= 'name-asc';
 
-        abort_if($filters['usage'] !== null && ! $permissions->allows('items.view'), 403);
+        abort_if($filters['usage'] !== null && ! $permissions->allows(PermissionNames::ITEMS_VIEW), 403);
 
         if ($kind->hasColor() && $filters['color'] !== null) {
             $filters['color'] = strtolower($filters['color']);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Organizations;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Organizations\ShowOrganizationRequest;
 use App\Http\Requests\Organizations\StoreOrganizationRequest;
@@ -26,14 +27,14 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[PermissionGroup('organizations', 'building-2', scope: PermissionScope::Global)]
 final class OrganizationController extends Controller
 {
-    #[Permission('organizations.view', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ORGANIZATIONS_VIEW, scope: PermissionScope::Global)]
     public function index(Request $request, OrganizationDirectory $directory, OrganizationForm $form): Response
     {
         Gate::authorize('viewAny', Organization::class);
         $data = $request->validate(['search' => ['nullable', 'string', 'max:100']]);
 
         $canCreate = Gate::allows('create', Organization::class);
-        $canEdit = $request->user()?->hasGlobalPermission('organizations.edit') ?? false;
+        $canEdit = $request->user()?->hasGlobalPermission(PermissionNames::ORGANIZATIONS_EDIT) ?? false;
 
         return Inertia::render('organizations/Index', [
             'organizations' => $directory->paginate((string) ($data['search'] ?? '')),
@@ -49,7 +50,7 @@ final class OrganizationController extends Controller
         ]);
     }
 
-    #[Permission('roles.view', scope: PermissionScope::Organization)]
+    #[Permission(PermissionNames::ROLES_VIEW, scope: PermissionScope::Organization)]
     public function show(ShowOrganizationRequest $request, Organization $organization, OrganizationPage $page, OrganizationForm $form): Response
     {
         $data = $page->read($organization, $request->viewer(), $request->tab(), $request->search());
@@ -65,7 +66,7 @@ final class OrganizationController extends Controller
         ]);
     }
 
-    #[Permission('organizations.create', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ORGANIZATIONS_CREATE, scope: PermissionScope::Global)]
     public function store(StoreOrganizationRequest $request, OrganizationWriter $writer): RedirectResponse
     {
         $user = $request->user();
@@ -76,7 +77,7 @@ final class OrganizationController extends Controller
         return to_route('organizations.index');
     }
 
-    #[Permission('organizations.edit', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ORGANIZATIONS_EDIT, scope: PermissionScope::Global)]
     public function update(UpdateOrganizationRequest $request, Organization $organization, OrganizationWriter $writer): RedirectResponse
     {
         $writer->update($organization, $request->validated());

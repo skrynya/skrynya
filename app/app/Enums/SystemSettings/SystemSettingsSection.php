@@ -2,12 +2,15 @@
 
 namespace App\Enums\SystemSettings;
 
+use App\Authorization\PermissionNames;
 use App\Models\General\Country;
 use App\Models\General\Currency;
 use App\Models\General\Icon;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\General\UnitOfMeasurementType;
 use Illuminate\Database\Eloquent\Model;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 
 enum SystemSettingsSection: string
 {
@@ -20,14 +23,16 @@ enum SystemSettingsSection: string
 
     public function permission(string $action = 'view'): string
     {
-        return match ($this) {
+        $resource = match ($this) {
             self::Appearance => 'settings',
             self::Countries => 'countries',
             self::Currencies => 'currencies',
             self::UnitTypes => 'unit_of_measurement_types',
             self::Units => 'units_of_measurement',
             self::Icons => 'icons',
-        }.'.'.$action;
+        };
+
+        return Permissions::name($resource, $action, PermissionScope::Global);
     }
 
     public function isReference(): bool
@@ -71,6 +76,8 @@ enum SystemSettingsSection: string
     /** @return list<string> */
     public static function permissions(): array
     {
-        return array_map(fn (self $section) => $section->permission(), self::cases());
+        // Navigation configuration is loaded before Laravel facades are available.
+        return [PermissionNames::SETTINGS_VIEW, PermissionNames::COUNTRIES_VIEW, PermissionNames::CURRENCIES_VIEW,
+            PermissionNames::UNITS_OF_MEASUREMENT_VIEW, PermissionNames::UNIT_OF_MEASUREMENT_TYPES_VIEW, PermissionNames::ICONS_VIEW];
     }
 }

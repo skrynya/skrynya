@@ -1,7 +1,9 @@
 <?php
 
 use App\Authorization\BackgroundTaskAuthorizer;
+use App\Tasks\CreateBackup;
 use App\Tasks\RebuildItemSearchIndex;
+use App\Tasks\RestoreBackup;
 use App\Tasks\SyncPermissions;
 use Skrynya\Laravel\Permissions\Contracts\PermissionSource;
 use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
@@ -11,7 +13,7 @@ $itemSearchEnabled = env('ITEM_SEARCH_DRIVER', 'database') === 'meilisearch' && 
 return [
     'table' => 'background_task_runs',
     'id_generator' => ShortflakeIdGenerator::class,
-    'tasks' => [SyncPermissions::class, ...($itemSearchEnabled ? [RebuildItemSearchIndex::class] : [])],
+    'tasks' => [SyncPermissions::class, CreateBackup::class, RestoreBackup::class, ...($itemSearchEnabled ? [RebuildItemSearchIndex::class] : [])],
     'queue' => [
         'connection' => env('QUEUE_CONNECTION', 'database') === 'database' ? 'background-tasks' : null,
         'name' => env('QUEUE_CONNECTION', 'database') === 'database' ? 'background-tasks' : null,

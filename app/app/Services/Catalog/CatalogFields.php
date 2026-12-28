@@ -15,6 +15,8 @@ use Illuminate\Validation\Rule;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\FormSchema\FormSchemaBuilder;
 use Skrynya\Laravel\Organizations\Models\Organization;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class CatalogFields
@@ -82,7 +84,7 @@ final readonly class CatalogFields
         $allowed = array_values(array_unique([...$this->editableAttributes(new $model), ...array_keys($choices)]));
         $schemas = [];
         foreach (FormMode::cases() as $mode) {
-            if (! $permissions->allows($kind->value.'.'.($mode === FormMode::Create ? 'create' : 'edit'))) {
+            if (! $permissions->allows(Permissions::name($kind->value, $mode === FormMode::Create ? 'create' : 'edit', PermissionScope::Organization))) {
                 $schemas[$mode->value] = null;
 
                 continue;

@@ -25,6 +25,8 @@ export type SectionNavigationOption = {
 
 export type NavigationEntry = SectionNavigationOption & { href: string };
 
+export type DirectoryRowAction = { key: string; label: string; icon: string };
+
 export type DirectorySortOption = {
     value: string;
     label: string;

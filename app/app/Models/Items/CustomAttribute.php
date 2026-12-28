@@ -59,6 +59,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property float|null $step
  * @property array<string, string>|null $option_icons
  * @property array<string, string>|null $option_colors
+ * @property array<string, string>|null $option_foreground_colors
  * @property array<string, mixed>|null $translations
  * @property array<string, mixed>|null $extra
  * @property int|null $created_by_id
@@ -106,6 +107,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[ExtraField('step', cast: 'float')]
 #[ExtraField('option_icons', cast: 'array')]
 #[ExtraField('option_colors', cast: 'array')]
+#[ExtraField('option_foreground_colors', cast: 'array')]
 #[OnboardingPreset(step: ItemCatalogStep::POSITION, file: 'data/custom_attributes.json', key: 'code', group: 'custom_attributes', after: [ItemType::class, Category::class, Tag::class], icon: 'sliders-horizontal')]
 class CustomAttribute extends Model
 {

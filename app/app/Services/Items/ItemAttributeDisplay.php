@@ -4,10 +4,38 @@ namespace App\Services\Items;
 
 use App\Enums\Items\CustomAttributeType as Type;
 use App\Models\Items\CustomAttribute;
+use App\Services\CustomAttributes\AttributeOptionDecorations;
 use Illuminate\Support\Facades\Lang;
 
 final class ItemAttributeDisplay
 {
+    /** @return list<array{value: string, label: string, icon: ?string, color: ?string, foregroundColor: ?string}> */
+    public static function decoratedChoices(CustomAttribute $attribute, mixed $value): array
+    {
+        if (! $attribute->type->hasOptions()) {
+            return [];
+        }
+        $values = is_string($value) ? [$value] : (is_array($value) && $attribute->type === Type::MULTI_SELECT ? array_values(array_filter($value, 'is_string')) : []);
+        $decorations = AttributeOptionDecorations::for($attribute);
+        $labels = array_filter($attribute->translated_options, 'is_string');
+        $rows = array_map(fn (string $option) => [
+            'value' => $option,
+            'label' => $labels[$option] ?? $option,
+            'icon' => $decorations['option_icons'][$option] ?? null,
+            'color' => $decorations['option_colors'][$option] ?? null,
+            'foregroundColor' => $decorations['option_foreground_colors'][$option] ?? null,
+        ], $values);
+
+        // Keep the normal textual rendering for entirely undecorated options.
+        foreach ($rows as $row) {
+            if ($row['icon'] !== null || $row['color'] !== null || $row['foregroundColor'] !== null) {
+                return $rows;
+            }
+        }
+
+        return [];
+    }
+
     /** @param array<string,string> $countries
      * @param  array<string,string>  $currencies
      */

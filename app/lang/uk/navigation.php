@@ -10,6 +10,7 @@ return [
     ],
     'items' => [
         'system_info' => 'Інформація про систему',
+        'backups' => 'Резервні копії',
         'background_tasks' => 'Фонові задачі',
         'dashboard' => 'Дашборд',
         'print_templates' => 'Шаблони друку',

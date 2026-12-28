@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vite-plus/test';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import ItemInformationField from '@/components/items/ItemInformationField.vue';
+import ItemInformationField from '@/components/directory/EntityInformationField.vue';
 vi.mock('@/components/CountryFlag.vue', () => ({
     default: {
         props: ['code'],
@@ -42,4 +42,33 @@ it('uses the same field geometry with brand icon or localized country flag', asy
         avatar: { icon: 'apple', color: '#445566', image: '/brands/logo' },
     });
     expect(logo).toContain('src="/brands/logo"');
+});
+
+it('uses configured foreground for decorated choice text and icon, and automatic contrast otherwise', async () => {
+    const html = await render({
+        label: 'Platform',
+        value: 'Console, Mobile',
+        icon: 'layers',
+        options: [
+            {
+                value: 'console',
+                label: 'Console',
+                icon: 'gamepad-2',
+                color: '#123456',
+                foregroundColor: '#abcdef',
+            },
+            {
+                value: 'mobile',
+                label: 'Mobile',
+                icon: 'smartphone',
+                color: '#ffffff',
+                foregroundColor: null,
+            },
+        ],
+    });
+    expect(html).toContain('background-color:#123456;color:#abcdef');
+    expect(html).toContain('background-color:#ffffff;color:#000000');
+    expect(html).toContain('lucide-gamepad-2');
+    expect(html).toContain('Console');
+    expect(html).toContain('Mobile');
 });

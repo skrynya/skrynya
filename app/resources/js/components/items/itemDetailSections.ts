@@ -8,6 +8,7 @@ type NavigationData = Pick<
     | 'canViewRooms'
     | 'canPlace'
     | 'rooms'
+    | 'containers'
     | 'canViewSerialNumbers'
     | 'canAddSerial'
     | 'serials'
@@ -76,6 +77,8 @@ export function itemDetailNavigation(
             props.rooms.length,
             props.canPlace ? 'item.place' : undefined,
         );
+    if (props.containers?.length)
+        add('containers', 'container.title', 'box', props.containers.length);
     if (props.canViewSerialNumbers && props.record.bundleMode === null)
         add(
             'serials',

@@ -12,7 +12,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
-use Throwable;
 
 final readonly class CatalogWriter
 {
@@ -22,7 +21,7 @@ final readonly class CatalogWriter
     {
         $changes = new InventoryMediaChanges($this->media);
         try {
-            $row = DB::transaction(function () use ($kind, $org, $permissions, $input, $id, $changes): Model {
+            return $changes->transaction(function () use ($kind, $org, $permissions, $input, $id, $changes): Model {
                 // Serialize graph and reciprocal association updates per organization.
                 $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
                 $model = $kind->model();
@@ -45,16 +44,9 @@ final readonly class CatalogWriter
 
                 return $row;
             });
-        } catch (Throwable $error) {
-            $changes->rollback();
-            if ($error instanceof UniqueConstraintViolationException) {
-                throw ValidationException::withMessages(['name' => __('validation.unique', ['attribute' => __('catalog.fields.name')])]);
-            }
-            throw $error;
+        } catch (UniqueConstraintViolationException $error) {
+            throw ValidationException::withMessages(['name' => __('validation.unique', ['attribute' => __('catalog.fields.name')])]);
         }
-        $changes->commit();
-
-        return $row;
     }
 
     public function delete(CatalogKind $kind, Organization $org, int $id): void

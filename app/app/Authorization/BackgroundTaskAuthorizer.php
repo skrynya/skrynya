@@ -21,6 +21,11 @@ final readonly class BackgroundTaskAuthorizer implements TaskAuthorizer
             return false;
         }
 
+        // Backup operations require the dedicated controller (including password confirmation).
+        if (in_array($task->metadata->key, ['backups.create', 'backups.restore'], true) && $action !== TaskAction::View) {
+            return false;
+        }
+
         $permission = $task->permissionFor($action);
 
         if ($scope->type === TaskScopeType::Global) {

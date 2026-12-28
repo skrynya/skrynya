@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\SystemSettings;
 
 use App\Authorization\Attributes\PermissionGroup;
+use App\Authorization\PermissionNames;
 use App\Enums\SystemSettings\ReferenceSort;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Forms\Attributes\DeleteConfirmation;
@@ -29,11 +30,11 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[PermissionGroup('icons', 'image', scope: PermissionScope::Global)]
 final class ReferenceController extends Controller
 {
-    #[Permission('countries.view', scope: PermissionScope::Global)]
-    #[Permission('currencies.view', scope: PermissionScope::Global)]
-    #[Permission('units_of_measurement.view', scope: PermissionScope::Global)]
-    #[Permission('unit_of_measurement_types.view', scope: PermissionScope::Global)]
-    #[Permission('icons.view', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::COUNTRIES_VIEW, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::CURRENCIES_VIEW, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::UNITS_OF_MEASUREMENT_VIEW, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::UNIT_OF_MEASUREMENT_TYPES_VIEW, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ICONS_VIEW, scope: PermissionScope::Global)]
     public function index(Request $request, SystemSettingsSection $section, ReferenceDirectory $directory, SystemSettingsNavigation $navigation, ReferenceFields $fields): Response
     {
         $user = $this->authorizeSection($request, $section);
@@ -60,7 +61,7 @@ final class ReferenceController extends Controller
         ]);
     }
 
-    #[Permission('icons.create', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ICONS_CREATE, scope: PermissionScope::Global)]
     public function storeIcon(Request $request, ReferenceWriter $writer): RedirectResponse
     {
         $section = SystemSettingsSection::Icons;
@@ -72,11 +73,11 @@ final class ReferenceController extends Controller
         return to_route('system-settings.catalog', ['section' => $section->value, ...$filters]);
     }
 
-    #[Permission('countries.edit', scope: PermissionScope::Global)]
-    #[Permission('currencies.edit', scope: PermissionScope::Global)]
-    #[Permission('units_of_measurement.edit', scope: PermissionScope::Global)]
-    #[Permission('unit_of_measurement_types.edit', scope: PermissionScope::Global)]
-    #[Permission('icons.edit', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::COUNTRIES_EDIT, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::CURRENCIES_EDIT, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::UNITS_OF_MEASUREMENT_EDIT, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::UNIT_OF_MEASUREMENT_TYPES_EDIT, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ICONS_EDIT, scope: PermissionScope::Global)]
     public function update(Request $request, SystemSettingsSection $section, int $record, ReferenceWriter $writer): RedirectResponse
     {
         $user = $this->authorizeSection($request, $section, 'edit');
@@ -87,11 +88,11 @@ final class ReferenceController extends Controller
         return EditReturn::to($request, route('system-settings.catalog', ['section' => $section->value, ...$filters]));
     }
 
-    #[Permission('countries.delete', scope: PermissionScope::Global)]
-    #[Permission('currencies.delete', scope: PermissionScope::Global)]
-    #[Permission('units_of_measurement.delete', scope: PermissionScope::Global)]
-    #[Permission('unit_of_measurement_types.delete', scope: PermissionScope::Global)]
-    #[Permission('icons.delete', scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::COUNTRIES_DELETE, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::CURRENCIES_DELETE, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::UNITS_OF_MEASUREMENT_DELETE, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::UNIT_OF_MEASUREMENT_TYPES_DELETE, scope: PermissionScope::Global)]
+    #[Permission(PermissionNames::ICONS_DELETE, scope: PermissionScope::Global)]
     public function destroy(Request $request, SystemSettingsSection $section, int $record, ReferenceWriter $writer): RedirectResponse
     {
         $this->authorizeSection($request, $section, 'delete');

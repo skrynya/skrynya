@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { __ } from '@/composables/useTranslation';
 import { place, unplace } from '@/routes/items';
 import type { ItemDetailProps } from '@/types/items';
-import type { SchemaField, SchemaValue } from '@/types/form-schema';
+import { selectSchemaField } from '@/components/forms/selectSchemaField';
+import type { SchemaValue } from '@/types/form-schema';
 
 const props = defineProps<
     Pick<
@@ -40,35 +41,18 @@ const form = useForm<{
     serial_number_id: null,
     bundle_instance_id: null,
 });
-function selector(
-    key: string,
-    label: string,
-    options: ItemDetailProps['roomOptions'],
-): SchemaField {
-    return {
-        key,
-        label,
-        options,
-        component: 'select',
-        order: 0,
-        required: true,
-        readOnly: false,
-        disabled: false,
-        translatable: false,
-        group: 'general',
-        placeholder: null,
-        description: null,
-        props: {},
-    };
-}
 const roomField = computed(() =>
-    selector('room_id', __('item.room'), props.roomOptions),
+    selectSchemaField('room_id', __('item.room'), props.roomOptions),
 );
 const serialField = computed(() =>
-    selector('serial_number_id', __('item.serial_number'), props.serialOptions),
+    selectSchemaField(
+        'serial_number_id',
+        __('item.serial_number'),
+        props.serialOptions,
+    ),
 );
 const instanceField = computed(() =>
-    selector(
+    selectSchemaField(
         'bundle_instance_id',
         __('item.bundle_instance'),
         props.bundleInstanceOptions,

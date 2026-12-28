@@ -29,7 +29,7 @@ defineExpose({ focus: () => input.value?.$el?.focus() });
 </script>
 
 <template>
-    <div class="flex min-w-0 items-center gap-2">
+    <div class="flex min-w-0 flex-wrap items-center gap-2">
         <IconPicker
             v-if="iconCopy && !editing"
             :model-value="draft.icon ?? ''"
@@ -49,52 +49,66 @@ defineExpose({ focus: () => input.value?.$el?.focus() });
             :label="__('custom_attribute.option_color')"
             :disabled="disabled"
         />
-        <Input
-            :id="id"
-            ref="input"
-            :model-value="draft.value"
-            @update:model-value="update({ value: String($event) })"
-            :aria-label="__('custom_attribute.option_value')"
-            :placeholder="__('custom_attribute.option_value')"
-            :aria-invalid="duplicate"
+        <CompactColorPicker
+            v-if="!editing"
+            :id="id + '-draft-foreground'"
+            :model-value="draft.foreground_color ?? null"
+            @update:model-value="update({ foreground_color: $event })"
+            :label="__('custom_attribute.option_foreground_color')"
             :disabled="disabled"
-            maxlength="255"
-            class="min-w-0 flex-1"
-            @keydown.enter.prevent="$emit('apply')"
+            foreground
         />
-        <Button
-            type="button"
-            size="icon"
-            :disabled="!canApply"
-            :aria-label="
-                __(
-                    !editing
-                        ? 'custom_attribute.add_option'
-                        : 'custom_attribute.save_option',
-                )
-            "
-            :title="
-                __(
-                    !editing
-                        ? 'custom_attribute.add_option'
-                        : 'custom_attribute.save_option',
-                )
-            "
-            @click="$emit('apply')"
-        >
-            <DynamicIcon :name="!editing ? 'plus' : 'check'" class="size-4" />
-        </Button>
-        <Button
-            v-if="editing"
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            :aria-label="__('custom_attribute.cancel_option_edit')"
-            :disabled="disabled"
-            @click="$emit('cancel')"
-        >
-            <DynamicIcon name="x" class="size-4" />
-        </Button>
+        <div class="flex min-w-36 flex-1 items-center gap-2">
+            <Input
+                :id="id"
+                ref="input"
+                :model-value="draft.value"
+                @update:model-value="update({ value: String($event) })"
+                :aria-label="__('custom_attribute.option_value')"
+                :placeholder="__('custom_attribute.option_value')"
+                :aria-invalid="duplicate"
+                :disabled="disabled"
+                maxlength="255"
+                class="min-w-24 flex-1"
+                @keydown.enter.prevent="$emit('apply')"
+            />
+            <Button
+                type="button"
+                size="icon"
+                :disabled="!canApply"
+                :aria-label="
+                    __(
+                        !editing
+                            ? 'custom_attribute.add_option'
+                            : 'custom_attribute.save_option',
+                    )
+                "
+                :title="
+                    __(
+                        !editing
+                            ? 'custom_attribute.add_option'
+                            : 'custom_attribute.save_option',
+                    )
+                "
+                @click="$emit('apply')"
+            >
+                <DynamicIcon
+                    :name="!editing ? 'plus' : 'check'"
+                    class="size-4"
+                />
+            </Button>
+            <Button
+                v-if="editing"
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                :aria-label="__('custom_attribute.cancel_option_edit')"
+                :disabled="disabled"
+                @click="$emit('cancel')"
+            >
+                <DynamicIcon name="x" class="size-4" />
+            </Button>
+        </div>
     </div>
     <InputError
         v-if="duplicate"

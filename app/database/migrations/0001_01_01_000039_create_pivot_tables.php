@@ -141,6 +141,9 @@ return new class extends Migration
                 ->references(['id', 'item_id', 'organization_id'])->on('serial_numbers')
                 ->onDelete('set null (serial_number_id)');
             $table->decimal('quantity', 8, 4);
+            $table->foreignId('bundle_instance_id')->nullable();
+            $table->unique('bundle_instance_id', 'item_container_bundle_instance_unique');
+            $table->check('bundle_instance_id IS NULL OR (quantity = 1 AND serial_number_id IS NULL)', 'item_container_bundle_unit_check');
             $table->jsonExtra();
             $table->userstamps();
             $table->timestamps();

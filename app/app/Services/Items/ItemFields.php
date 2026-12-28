@@ -2,6 +2,7 @@
 
 namespace App\Services\Items;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\Item;
 use App\Services\Inventory\InventoryMedia;
@@ -13,6 +14,8 @@ use Illuminate\Validation\Rule;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
 use Skrynya\Laravel\FormSchema\FormSchemaBuilder;
 use Skrynya\Laravel\Gtin\Rules\GtinRule;
+use Skrynya\Laravel\Permissions\Enums\PermissionScope;
+use Skrynya\Laravel\Permissions\Facades\Permissions;
 use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class ItemFields
@@ -60,7 +63,7 @@ final readonly class ItemFields
         $result = [];
         foreach (FormMode::cases() as $mode) {
             $operation = $mode === FormMode::Create ? 'create' : 'edit';
-            if (! $permissions->allows('items.'.$operation)) {
+            if (! $permissions->allows(Permissions::name('items', $operation, PermissionScope::Organization))) {
                 $result[$mode->value] = null;
 
                 continue;
@@ -68,7 +71,7 @@ final readonly class ItemFields
             $schema = $this->builder->build(Item::class, $mode)->toArray();
             $schema['fields'] = array_values(array_filter($schema['fields'], fn ($field) => (! isset(ItemReferences::FIELDS[$field['key']]) || isset($choices[$field['key']]))
                 && (! ($field['props']['hideWhenEmpty'] ?? false) || ! empty($choices[$field['key']]))
-                && ($field['key'] !== 'serial_number' || $mode === FormMode::Create && $permissions->allows('serial_numbers.create'))
+                && ($field['key'] !== 'serial_number' || $mode === FormMode::Create && $permissions->allows(PermissionNames::SERIAL_NUMBERS_CREATE))
                 && ($field['key'] !== 'bundle_mode' || $mode === FormMode::Create)));
             foreach ($schema['fields'] as &$field) {
                 $bundleTypes = array_column(array_filter($choices['item_type_id'] ?? [], fn ($option) => $option['supportsBundle'] ?? false), 'value');
@@ -94,6 +97,20 @@ final readonly class ItemFields
                 }
                 if ($field['key'] === 'serial_number') {
                     $field['props']['visibleWhen'] = ['field' => 'item_type_id', 'values' => array_column(array_filter($choices['item_type_id'] ?? [], fn ($option) => $option['requiresSerial'] ?? false), 'value')];
+                }
+                if ($field['key'] === 'brand_id') {
+                    if (isset($choices['brandAvailability'])) {
+                        $field['props']['optionAvailability'] = [
+                            'field' => 'category_ids',
+                            'byValue' => $choices['brandAvailability'],
+                            'emptyPlaceholder' => __('item.brand_select_category_first'),
+                            'unavailablePlaceholder' => __('item.brand_no_matching_categories'),
+                            'invalidDescription' => __('item.brand_existing_category_conflict'),
+                        ];
+                    } else {
+                        $field['readOnly'] = true;
+                        $field['description'] = __('item.brand_category_permission');
+                    }
                 }
                 if (isset($choices[$field['key']])) {
                     $options = $choices[$field['key']];
@@ -129,7 +146,7 @@ final readonly class ItemFields
             $values[$field] = $item->getAttribute($field) ? 'keep' : null;
         }
 
-        return [...$values, ...($permissions->allows('custom_attributes.view') ? ['variant_group_id' => $item->variant_group_id] : []), ...ItemReferences::ids($item), 'ean' => $item->ean?->__toString(), 'dimension' => DimensionFields::values($item->dimension), 'expires_at' => $item->expires_at, 'batch_number' => $item->batch_number];
+        return [...$values, ...($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW) ? ['variant_group_id' => $item->variant_group_id] : []), ...ItemReferences::ids($item), 'ean' => $item->ean?->__toString(), 'dimension' => DimensionFields::values($item->dimension), 'expires_at' => $item->expires_at, 'batch_number' => $item->batch_number];
     }
 
     /**

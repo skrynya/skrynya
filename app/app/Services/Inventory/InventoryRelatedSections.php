@@ -7,15 +7,16 @@ use App\Models\Items\Item;
 use App\Models\Location\Location;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
+use App\Services\Containers\ContainerLink;
 use App\Services\Directories\EntitySectionSource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Str;
+use LogicException;
 
 final class InventoryRelatedSections
 {
     private const CAPABILITIES = ['rooms' => 'canViewRooms', 'equipments' => 'canViewEquipments', 'containers' => 'canViewContainers', 'items' => 'canViewItems', 'vehicles' => 'canViewVehicles'];
-
-    private const ICONS = ['rooms' => Room::DEFAULT_ICON, 'equipments' => 'archive', 'containers' => 'box', 'items' => 'package', 'vehicles' => 'car'];
 
     public function __construct(private readonly InventoryMedia $media) {}
 
@@ -28,8 +29,9 @@ final class InventoryRelatedSections
                 $sources[$relation] = new EntitySectionSource(
                     fn () => $this->query($entity, $relation)->when(! $api && $relation === 'rooms', fn ($query) => $query->withCount($this->visibleStats($caps, ['equipments', 'containers']))),
                     fn (Model $row) => [
-                        'id' => $row->id, 'name' => in_array($relation, ['items', 'vehicles'], true) ? $row->translated_name : $row->translated_friendly_name, 'icon' => $relation === 'containers' ? null : $row->icon,
+                        'id' => $row->getKey(), 'name' => $row->getAttribute(in_array($relation, ['items', 'vehicles'], true) ? 'translated_name' : 'translated_friendly_name'), 'icon' => $relation === 'containers' ? null : $row->getAttribute('icon'),
                         ...(! $api && ($row instanceof Room || $row instanceof Container) ? ['isActive' => $row->is_active] : []),
+                        ...(! $api && $row instanceof Container ? ['image' => $this->media->url($row, 'image'), 'href' => ContainerLink::href($row)] : []),
                         ...(! $api && $row instanceof Item ? ['image' => $this->media->url($row, 'image'), 'href' => route('items.show', ['organization' => $row->organization_id, 'item' => $row->id], absolute: false)] : []),
                         ...(! $api && $row instanceof Room ? [
                             'image' => ($entity instanceof Floor || ($caps['canViewFloors'] ?? false)) ? $this->media->url($row, 'image') : null,
@@ -43,14 +45,20 @@ final class InventoryRelatedSections
         if ($entity instanceof Location && ($caps['canViewFloors'] ?? false)) {
             $sources['floors'] = new EntitySectionSource(
                 fn () => $this->query($entity, 'floors')->withCount($this->visibleStats($caps, $api ? ['rooms'] : ['rooms', 'equipments', 'containers'])),
-                fn (Floor $floor) => [
-                    'id' => $floor->id, 'name' => $floor->name, 'number' => $floor->floor_number,
-                    'roomsCount' => $caps['canViewRooms'] ? $floor->rooms_count : null,
-                    'icon' => 'layers',
-                    'subtitle' => $caps['canViewRooms'] ? __('floor.rooms').': '.$floor->rooms_count : null,
-                    ...(! $api ? ['image' => $this->media->url($floor, 'image'), 'stats' => $this->stats($floor, $caps, ['rooms', 'equipments', 'containers'])] : []),
-                    'href' => route(($api ? 'api.v1.' : '').'floors.show', ['organization' => $entity->organization_id, 'floor' => $floor->id], absolute: false),
-                ],
+                function (Model $floor) use ($entity, $caps, $api): array {
+                    if (! $floor instanceof Floor) {
+                        throw new LogicException('Floor section must contain floor records.');
+                    }
+
+                    return [
+                        'id' => $floor->id, 'name' => $floor->name, 'number' => $floor->floor_number,
+                        'roomsCount' => $caps['canViewRooms'] ? $floor->rooms_count : null,
+                        'icon' => InventoryIcons::for('floor'),
+                        'subtitle' => $caps['canViewRooms'] ? __('floor.rooms').': '.$floor->rooms_count : null,
+                        ...(! $api ? ['image' => $this->media->url($floor, 'image'), 'stats' => $this->stats($floor, $caps, ['rooms', 'equipments', 'containers'])] : []),
+                        'href' => route(($api ? 'api.v1.' : '').'floors.show', ['organization' => $entity->organization_id, 'floor' => $floor->id], absolute: false),
+                    ];
+                },
             );
         }
 
@@ -67,7 +75,7 @@ final class InventoryRelatedSections
     {
         return array_map(fn (string $relation) => [
             'key' => $relation,
-            'icon' => self::ICONS[$relation],
+            'icon' => InventoryIcons::for(Str::singular($relation)),
             'label' => __('floor.'.$relation),
             'count' => (int) $row->getAttribute($relation.'_count'),
         ], $this->visibleStats($caps, $relations));

@@ -2,6 +2,7 @@
 
 namespace App\Onboarding;
 
+use App\Authorization\RoleNames;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\Role;
@@ -51,10 +52,10 @@ final class AccountStep implements OnboardingStep
         $db = $context->connection;
         // Synchronize both catalogs inside the installation transaction before granting permissions.
         Bus::dispatchNow(new SyncPermissionsJob($db->getName()));
-        $role = Role::on($db->getName())->firstOrCreate(['name' => 'administrator', 'guard_name' => 'web']);
+        $role = Role::on($db->getName())->firstOrCreate(['name' => RoleNames::ADMINISTRATOR, 'guard_name' => 'web']);
         $user->roles()->attach($role->id);
         $role->permissions()->syncWithoutDetaching($db->table('permissions')->where('guard_name', 'web')->pluck('id')->all());
         $context->put('user_id', $user->id);
-        $this->installationAccount->userId = $user->id;
+        $this->installationAccount->remember($user->id);
     }
 }

@@ -30,7 +30,7 @@ final readonly class ApiAccessDirectory
 
     public function canCreate(AccessScope $scope, string $kind): bool
     {
-        return $kind === 'roles' ? $scope->can('roles.create') : ($kind === 'users' && ($scope->organization ? $scope->can('roles.edit') : $scope->can('users.create')));
+        return $kind === 'roles' ? $scope->can(PermissionNames::ROLES_CREATE) : ($kind === 'users' && ($scope->organization ? $scope->can(PermissionNames::ROLES_EDIT) : $scope->can(PermissionNames::USERS_CREATE)));
     }
 
     public function grants(AccessScope $scope, string $kind, Collection $rows): ?AccessReadGrants
@@ -63,13 +63,13 @@ final readonly class ApiAccessDirectory
             $used = $grants->usersCount($row) > 0;
 
             return [...$base, 'icon' => $row->getExtraKey('icon'), 'owner' => $scope->isOwnerRole($row), 'protected' => $protected,
-                'capabilities' => ['canEdit' => $editable, 'canDelete' => ! $protected && $scope->can('roles.delete') && $editable && ! $used,
-                    'canAssign' => ! $protected && $scope->can('roles.edit') && $scope->canGrant($row->permissions->pluck('name')->all())],
+                'capabilities' => ['canEdit' => $editable, 'canDelete' => ! $protected && $scope->can(PermissionNames::ROLES_DELETE) && $editable && ! $used,
+                    'canAssign' => ! $protected && $scope->can(PermissionNames::ROLES_EDIT) && $scope->canGrant($row->permissions->pluck('name')->all())],
                 ...($detail ? ['permission_ids' => $permissions->pluck('id')->values()->all(), 'required_permission_ids' => $protected ? $scope->requiredProtectedPermissionIds() : []] : [])];
         }
 
         $icon = $this->presentation->for($row->name, $scope->organization ? PermissionScope::Organization : PermissionScope::Global);
 
-        return [...$base, 'icon' => $icon['icon'], 'group_icon' => $icon['groupIcon'], 'capabilities' => ['canAssign' => ($scope->can('roles.edit') || $scope->can('roles.create')) && $scope->canGrant([$row->name])]];
+        return [...$base, 'icon' => $icon['icon'], 'group_icon' => $icon['groupIcon'], 'capabilities' => ['canAssign' => ($scope->can(PermissionNames::ROLES_EDIT) || $scope->can(PermissionNames::ROLES_CREATE)) && $scope->canGrant([$row->name])]];
     }
 }

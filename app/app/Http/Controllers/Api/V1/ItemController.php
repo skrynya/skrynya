@@ -2,19 +2,22 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Authorization\OrganizationAccessRequirements;
+use App\Authorization\PermissionNames;
 use App\Http\Responses\ApiPagination;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Items\ItemAccess;
 use App\Services\Items\ItemBundles;
-use App\Services\Items\ItemVariants;
 use App\Services\Items\ItemDirectory;
 use App\Services\Items\ItemGallery;
 use App\Services\Items\ItemRoomPlacement;
 use App\Services\Items\ItemSerialNumbers;
+use App\Services\Items\ItemVariants;
 use App\Services\Items\ItemWriter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final readonly class ItemController
@@ -62,7 +65,7 @@ final readonly class ItemController
     public function variantGroup(Request $request, ItemVariants $variants): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request);
-        abort_unless($permissions->allows('custom_attributes.view'), 403);
+        abort_unless($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW), 403);
 
         return response()->json(['data' => $variants->detail($org, $this->directory->record($org, (int) $request->route('item')))]);
     }
@@ -70,7 +73,7 @@ final readonly class ItemController
     public function variantOptions(Request $request, ItemVariants $variants): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request, 'edit');
-        abort_unless($permissions->allows('custom_attributes.view'), 403);
+        abort_unless($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW), 403);
         $this->directory->record($org, (int) $request->route('item'));
 
         return response()->json(['groups' => $variants->groups($org), 'axes' => $variants->axes($org)]);
@@ -88,7 +91,7 @@ final readonly class ItemController
     {
         [$org, $permissions] = $this->access->resolve($request);
 
-        return response()->json(['data' => $bundles->detail($org, $this->directory->record($org, (int) $request->route('item')), $permissions->allows('serial_numbers.view'))]);
+        return response()->json(['data' => $bundles->detail($org, $this->directory->record($org, (int) $request->route('item')), $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW))]);
     }
 
     public function bundleChoices(Request $request, ItemBundles $bundles): JsonResponse
@@ -98,14 +101,14 @@ final readonly class ItemController
         $item = $this->directory->record($org, (int) $request->route('item'));
         abort_unless($item->bundle_mode !== null, 404);
 
-        return response()->json(['data' => $bundles->choices($org, $item, $data['search'] ?? null, $data['mode'] ?? null, $permissions->allows('serial_numbers.view', 'serial_numbers.edit'))]);
+        return response()->json(['data' => $bundles->choices($org, $item, $data['search'] ?? null, $data['mode'] ?? null, $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT))]);
     }
 
     public function bundleSerialChoices(Request $request, ItemBundles $bundles): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request, 'edit');
-        abort_unless($permissions->allows('serial_numbers.view', 'serial_numbers.edit'), 403);
-        $data = $request->validate(['component_id' => ['required', new \Skrynya\Laravel\Shortflake\Rules\ShortflakeId], 'search' => ['nullable', 'string', 'max:100']]);
+        abort_unless($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT), 403);
+        $data = $request->validate(['component_id' => ['required', new ShortflakeId], 'search' => ['nullable', 'string', 'max:100']]);
         $item = $this->directory->record($org, (int) $request->route('item'));
         abort_unless($item->bundle_mode === 'physical', 404);
 
@@ -139,11 +142,11 @@ final readonly class ItemController
     public function rooms(Request $request): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request);
-        abort_unless($permissions->allows('locations.view', 'floors.view', 'rooms.view'), 403);
+        abort_unless(OrganizationAccessRequirements::allows($permissions, 'rooms'), 403);
         $item = $this->directory->record($org, (int) $request->route('item'));
         $page = $item->rooms()->newPivotQuery()->orderBy('id')->paginate(ApiPagination::perPage())->withQueryString()->through(fn ($room) => [
             'id' => $room->id, 'room_id' => $room->room_id, 'quantity' => (string) $room->quantity,
-            ...($permissions->allows('serial_numbers.view') ? ['serial_number_id' => $room->serial_number_id, 'bundle_instance_id' => $room->bundle_instance_id] : []),
+            ...($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW) ? ['serial_number_id' => $room->serial_number_id, 'bundle_instance_id' => $room->bundle_instance_id] : []),
         ]);
 
         return response()->json(ApiPagination::format($page));
@@ -168,7 +171,7 @@ final readonly class ItemController
     public function serials(Request $request): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request);
-        abort_unless($permissions->allows('serial_numbers.view'), 403);
+        abort_unless($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW), 403);
         $item = $this->directory->record($org, (int) $request->route('item'));
         $page = $item->serialNumbers()->orderBy('serial_number')->orderBy('id')->with('bundleInstance:id,bundle_item_id')->paginate(ApiPagination::perPage(), ['id', 'serial_number', 'status', 'bundle_instance_id'])->withQueryString()->through(fn ($number) => [
             'id' => $number->id, 'serial_number' => $number->serial_number, 'status' => $number->status->value, 'bundle_instance_id' => $number->bundle_instance_id, 'bundle_item_id' => $number->bundleInstance?->bundle_item_id,

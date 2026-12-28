@@ -1,6 +1,20 @@
 <?php
 
 return [
+    'quick_add_to_container' => 'Додати до контейнера',
+    'quick_add_to_room' => 'Розмістити в кімнаті',
+    'quick_placement_success' => 'Предмет успішно розміщено.',
+    'quick_placement_loading' => 'Перевіряємо доступні місця та залишок…',
+    'quick_placement_error' => 'Не вдалося завантажити дані для розміщення.',
+    'quick_no_destinations' => 'Немає доступних місць для розміщення.',
+    'select_named' => 'Обрати :name',
+    'deselect_named' => 'Зняти вибір: :name',
+    'select_page' => 'Обрати сторінку (:count)',
+    'deselect_page' => 'Зняти вибір зі сторінки (:count)',
+    'selection_hidden' => ':count обрано поза сторінкою',
+    'selection_label' => 'Вибір предметів',
+    'view_selection' => 'Обрано (:count)',
+
     'add_attribute' => 'Додати атрибут',
     'add_information' => 'Додати інформацію',
     'choose_photos' => 'Обрати фото',
@@ -83,6 +97,12 @@ return [
     'delete_title' => 'Видалення предмета', 'delete_confirm' => 'Ви впевнені, що хочете видалити цей предмет?', 'delete_notice' => 'Неможливо видалити предмет, який має розміщення на складі.',
     'name' => 'Назва', 'description' => 'Опис', 'type' => 'Тип предмета', 'unit' => 'Одиниця вимірювання', 'quantity' => 'Загальна кількість',
     'serial_number' => 'Серійний номер', 'serial_numbers' => 'Серійні номери', 'ean' => 'Штрихкод (GTIN)', 'batch_number' => 'Номер партії', 'expires_at' => 'Термін придатності',
+    'brand_select_category_first' => 'Спочатку оберіть категорію',
+    'brand_no_matching_categories' => 'Немає брендів для вибраних категорій',
+    'brand_category_incompatible' => 'Бренд має бути прив’язаний до однієї з вибраних категорій або її батьківської категорії.',
+    'brand_existing_category_conflict' => 'Поточний бренд не відповідає категоріям. Можна змінити або очистити його.',
+    'brand_category_permission' => 'Для зміни бренду потрібен доступ до категорій.',
+    'category_brand_conflict' => 'Зміна категорій несумісна з поточним брендом. Потрібен доступ до брендів, щоб виправити зв’язок.',
     'brand' => 'Бренд', 'country' => 'Країна', 'categories' => 'Категорії', 'tags' => 'Теги', 'attributes' => 'Кастомні атрибути', 'rooms' => 'Кімнати',
     'created' => 'Предмет додано.', 'updated' => 'Предмет оновлено.', 'deleted' => 'Предмет видалено.',
     'invalid_reference' => 'Обране значення недоступне в цій організації.', 'invalid_attribute' => 'Цей атрибут не застосовується до предмета.',

@@ -13,6 +13,13 @@ return [
             'App\\Tasks' => app_path('Tasks'),
         ],
     ],
+    // Definition metadata only. Effective role and user grants remain uncached.
+    'catalog_cache' => [
+        'enabled' => env('PERMISSIONS_CATALOG_CACHE_ENABLED', true),
+        'store' => env('PERMISSIONS_CATALOG_CACHE_STORE'), // Redis via CACHE_STORE in Docker.
+        'key' => 'skrynya:permissions:catalog:v1',
+        'ttl' => (int) env('PERMISSIONS_CATALOG_CACHE_TTL', 900),
+    ],
     'store' => DatabasePermissionStore::class,
     'connection' => null,
     'stores' => [

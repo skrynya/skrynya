@@ -16,6 +16,8 @@ Route::middleware(['auth', 'verified'])->prefix('items')->name('items.')->group(
     Route::patch('{organization}/{item}/bundle', [ItemController::class, 'saveBundle'])->whereNumber(['organization', 'item'])->name('save-bundle');
     Route::post('{organization}/{item}/bundle/assemble', [ItemController::class, 'assembleBundle'])->whereNumber(['organization', 'item'])->name('assemble-bundle');
     Route::post('{organization}/{item}/bundle/disassemble', [ItemController::class, 'disassembleBundle'])->whereNumber(['organization', 'item'])->name('disassemble-bundle');
+    Route::get('{organization}/{item}/placement-options', [ItemController::class, 'quickPlacementOptions'])->whereNumber(['organization', 'item'])->name('quick-placement-options');
+    Route::post('{organization}/{item}/placement', [ItemController::class, 'quickPlace'])->whereNumber(['organization', 'item'])->name('quick-place');
     Route::post('{organization}/{item}/rooms', [ItemController::class, 'place'])->whereNumber(['organization', 'item'])->name('place');
     Route::delete('{organization}/{item}/rooms/{placement}', [ItemController::class, 'unplace'])->whereNumber(['organization', 'item', 'placement'])->name('unplace');
     Route::post('{organization}/{item}/serials', [ItemController::class, 'addSerial'])->whereNumber(['organization', 'item'])->name('add-serial');

@@ -2,6 +2,7 @@
 
 namespace App\Services\Catalog;
 
+use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\Item;
 use App\Services\Inventory\InventoryMedia;
@@ -16,13 +17,13 @@ final readonly class CatalogRelated
 
     public function definitions(CatalogKind $kind, PermissionSet $permissions): array
     {
-        $items = ['label' => 'catalog.items', 'icon' => 'box', 'kind' => null, 'permission' => 'items.view'];
-        $attributes = ['label' => 'catalog.custom_attributes', 'icon' => 'sliders-horizontal', 'kind' => null, 'permission' => 'custom_attributes.view'];
+        $items = ['label' => 'catalog.items', 'icon' => 'box', 'kind' => null, 'permission' => PermissionNames::ITEMS_VIEW];
+        $attributes = ['label' => 'catalog.custom_attributes', 'icon' => 'sliders-horizontal', 'kind' => null, 'permission' => PermissionNames::CUSTOM_ATTRIBUTES_VIEW];
         $related = match ($kind) {
-            CatalogKind::Brands => ['categories' => ['label' => 'catalog.category.title', 'icon' => 'folder', 'kind' => CatalogKind::Categories, 'permission' => 'categories.view']],
+            CatalogKind::Brands => ['categories' => ['label' => 'catalog.category.title', 'icon' => 'folder', 'kind' => CatalogKind::Categories, 'permission' => PermissionNames::CATEGORIES_VIEW]],
             CatalogKind::Categories => [
-                'children' => ['label' => 'catalog.children', 'icon' => 'folder-tree', 'kind' => CatalogKind::Categories, 'permission' => 'categories.view'],
-                'brands' => ['label' => 'catalog.brand.title', 'icon' => 'award', 'kind' => CatalogKind::Brands, 'permission' => 'brands.view'],
+                'children' => ['label' => 'catalog.children', 'icon' => 'folder-tree', 'kind' => CatalogKind::Categories, 'permission' => PermissionNames::CATEGORIES_VIEW],
+                'brands' => ['label' => 'catalog.brand.title', 'icon' => 'award', 'kind' => CatalogKind::Brands, 'permission' => PermissionNames::BRANDS_VIEW],
                 'customAttributes' => $attributes,
             ],
             CatalogKind::Tags => ['customAttributes' => $attributes],

@@ -15,6 +15,11 @@ it('aggregates contextual facets on the database preserving literal dynamic keys
         'organization_id' => $org->id, 'name' => $code, 'code' => $code, 'type' => $type, 'options' => $options,
     ]);
     $material = $attribute('material', 'select', ['Steel', 'Wood', 'Cotton']);
+    $material->forceFill(['extra' => [
+        'option_icons' => ['Steel' => 'hammer'],
+        'option_colors' => ['Steel' => '#123456', 'Cotton' => '#ffffff'],
+        'option_foreground_colors' => ['Steel' => '#abcdef'],
+    ]])->save();
     $hyphen = $attribute('finish-code', 'select', ['Gloss']);
     $numeric = $attribute('123', 'select', ['Medium']);
     $flag = $attribute('waterproof', 'boolean');
@@ -54,6 +59,11 @@ it('aggregates contextual facets on the database preserving literal dynamic keys
         ->and($counts($all, 'waterproof'))->toBe(['true' => 1, 'false' => 2])
         ->and($counts($all, 'features'))->toBe(['Light' => 2, 'Strong' => 2])
         ->and($counts($all, 'private'))->toBe([]);
+
+    $materialOptions = collect(collect($all)->firstWhere('key', 'attribute__material')['options'])->keyBy('value');
+    expect($materialOptions['Steel'])->toMatchArray(['icon' => 'hammer', 'color' => '#123456', 'foregroundColor' => '#abcdef', 'colorMode' => 'fill'])
+        ->and($materialOptions['Cotton']['color'])->toBe('#ffffff')
+        ->and($materialOptions['Cotton'])->not->toHaveKey('colorMode');
 
     $matching = $facets->groups($org, $rights, $definitions, [...$filters, 'attribute__features' => 'Strong', 'attribute__material' => 'Wood']);
     expect($counts($matching, 'material'))->toBe(['Steel' => 2, 'Wood' => 0])

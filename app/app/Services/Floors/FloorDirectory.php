@@ -2,6 +2,7 @@
 
 namespace App\Services\Floors;
 
+use App\Authorization\PermissionNames;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
 use App\Http\Responses\ApiPagination;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Services\Directories\DirectoryFilterCounts;
 use App\Services\Directories\DirectoryFilterSchema;
 use App\Services\Directories\EntitySectionDirectory;
+use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
 use App\Services\Rooms\RoomDirectory;
@@ -35,12 +37,12 @@ final readonly class FloorDirectory
         $permissions = $user->organizationPermissionSet($organization);
 
         return [
-            'canCreate' => $permissions->allows('floors.create'),
-            'canEdit' => $permissions->allows('floors.edit'),
-            'canDelete' => $permissions->allows('floors.delete'),
-            'canViewRooms' => $permissions->allows('rooms.view'),
-            'canViewEquipments' => $permissions->allows('equipments.view'),
-            'canViewContainers' => $permissions->allows('containers.view'),
+            'canCreate' => $permissions->allows(PermissionNames::FLOORS_CREATE),
+            'canEdit' => $permissions->allows(PermissionNames::FLOORS_EDIT),
+            'canDelete' => $permissions->allows(PermissionNames::FLOORS_DELETE),
+            'canViewRooms' => $permissions->allows(PermissionNames::ROOMS_VIEW),
+            'canViewEquipments' => $permissions->allows(PermissionNames::EQUIPMENTS_VIEW),
+            'canViewContainers' => $permissions->allows(PermissionNames::CONTAINERS_VIEW),
         ];
     }
 
@@ -125,7 +127,7 @@ final readonly class FloorDirectory
                 $key = 'location_'.$location['id'];
                 $counts[$key] = (int) ($locationCounts[$location['id']] ?? 0);
 
-                return ['value' => $location['id'], 'labelText' => $location['name'], 'icon' => $location['icon'] ?: 'map-pin', 'count' => $key];
+                return ['value' => $location['id'], 'labelText' => $location['name'], 'icon' => $location['icon'] ?: InventoryIcons::for('location'), 'count' => $key];
             }, $common['locationOptions']);
         }
 

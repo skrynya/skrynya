@@ -3,6 +3,7 @@ import type { FormSchema, SchemaField } from '@/types/form-schema';
 import {
     validFormSchema,
     schemaValues,
+    updateSchemaField,
     schemaFormGroups,
     writableSchemaValues,
     schemaFormPayload,
@@ -340,4 +341,74 @@ it('submits only visible type-specific fields and routes choice translations to 
         'translations.uk.options.0': 'Invalid translation',
         'options.0.value': 'Invalid option',
     });
+});
+
+it('filters brands by category dependencies, preserves legacy assignments on opening and clears only incompatible changes', () => {
+    const definition = schema(
+        field('category_ids', 'multi-select'),
+        field('brand_id', 'select', {
+            options: [10, 20, 30, 40].map((value) => ({
+                value,
+                label: String(value),
+                disabled: false,
+            })),
+            props: {
+                optionAvailability: {
+                    field: 'category_ids',
+                    byValue: { 1: [10, 20], 2: [20, 30], 3: [] },
+                    emptyPlaceholder: 'Choose a category',
+                    unavailablePlaceholder: 'No matches',
+                    invalidDescription: 'Legacy',
+                },
+            },
+        }),
+        field('tag_ids', 'multi-select'),
+    );
+    function options(values: Parameters<typeof visibleSchema>[1]) {
+        return visibleSchema(definition, values)!.fields[1]!;
+    }
+    expect(options({ category_ids: [], brand_id: null }).options).toEqual([]);
+    expect(options({ category_ids: [], brand_id: null }).placeholder).toBe(
+        'Choose a category',
+    );
+    expect(options({ category_ids: [3], brand_id: null }).placeholder).toBe(
+        'No matches',
+    );
+    expect(
+        options({ category_ids: ['1', 2], brand_id: null }).options.map(
+            ({ value }) => value,
+        ),
+    ).toEqual([10, 20, 30]);
+    const legacy = { category_ids: [1], brand_id: 40 };
+    expect(options(legacy).options.at(-1)).toMatchObject({
+        value: 40,
+        disabled: true,
+    });
+    expect(options(legacy).description).toBe('Legacy');
+    expect(updateSchemaField(definition, legacy, 'tag_ids', [2]).brand_id).toBe(
+        40,
+    );
+    expect(
+        updateSchemaField(definition, legacy, 'category_ids', ['1']).brand_id,
+    ).toBe(40);
+    expect(
+        updateSchemaField(definition, legacy, 'category_ids', [2]).brand_id,
+    ).toBeNull();
+    expect(
+        updateSchemaField(
+            definition,
+            { category_ids: [1], brand_id: 20 },
+            'category_ids',
+            [2],
+        ).brand_id,
+    ).toBe(20);
+    const cleared = updateSchemaField(
+        definition,
+        { category_ids: [1], brand_id: 10 },
+        'category_ids',
+        [],
+    );
+    expect(
+        schemaFormPayload(definition, cleared, 'flat', [], {}),
+    ).toMatchObject({ brand_id: null, category_ids: [] });
 });

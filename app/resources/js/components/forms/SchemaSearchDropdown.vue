@@ -64,6 +64,8 @@ function chooseFirst() {
                         :image="selectedOption?.image"
                         :icon="selectedOption?.icon"
                         :flag="selectedOption?.flag"
+                        :color="selectedOption?.color"
+                        :foreground-color="selectedOption?.foregroundColor"
                         :fallback="fallback"
                         size="small"
                         cover
@@ -117,6 +119,8 @@ function chooseFirst() {
                                 :image="option.image"
                                 :icon="option.icon"
                                 :flag="option.flag"
+                                :color="option.color"
+                                :foreground-color="option.foregroundColor"
                                 :fallback="fallback"
                                 size="small"
                                 cover

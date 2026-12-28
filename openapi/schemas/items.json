@@ -524,7 +524,8 @@
         ],
         "format": "int64",
         "minimum": 1,
-        "maximum": 9007199254740991
+        "maximum": 9007199254740991,
+        "description": "A non-null brand must be linked to a selected category or one of its ancestors when the assignment or categories change."
       },
       "item_type_id": {
         "type": [
@@ -742,7 +743,8 @@
         ],
         "format": "int64",
         "minimum": 1,
-        "maximum": 9007199254740991
+        "maximum": 9007199254740991,
+        "description": "A non-null brand must be linked to a selected category or one of its ancestors when the assignment or categories change."
       },
       "item_type_id": {
         "type": [

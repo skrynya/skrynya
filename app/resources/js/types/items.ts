@@ -87,12 +87,38 @@ export type ItemRow = {
         icon: string;
         value: unknown;
         displayValue?: string;
+        displayOptions?: {
+            value: string;
+            label: string;
+            icon: string | null;
+            color: string | null;
+            foregroundColor: string | null;
+        }[];
         flag?: string;
     }[];
+    canQuickPlace?: boolean;
     manualAttributeIds?: number[];
     edit?: SchemaValues;
     editTranslations?: TranslationValues;
 };
+export type ItemCardRow = Pick<
+    ItemRow,
+    | 'id'
+    | 'name'
+    | 'description'
+    | 'icon'
+    | 'image'
+    | 'imageHeader'
+    | 'ean'
+    | 'quantity'
+    | 'bundleMode'
+    | 'variantGroupId'
+    | 'unit'
+    | 'brand'
+    | 'brandAvatar'
+    | 'itemType'
+    | 'href'
+>;
 export type ItemContext = {
     organization: { id: number; name: string };
     icon: string;
@@ -109,11 +135,15 @@ export type ItemContext = {
     iconCopy: IconPickerCopy;
     logoCopy: LogoPickerLabels;
 };
+export type PlacementDestination = 'room' | 'container';
 export type ItemDirectoryProps = ItemContext & {
+    quickPlacement?: Record<PlacementDestination, boolean>;
     records: EntityDirectoryData<ItemRow>;
     filters: Record<string, FilterValue> & { search: string; sort: string };
     sorts: string[];
     filterGroups: DirectoryFilterGroup[];
+    canPrepareContainer?: boolean;
+    containerDraftIds?: number[];
 };
 export type ItemDetailProps = ItemContext & {
     record: ItemRow;
@@ -128,6 +158,13 @@ export type ItemDetailProps = ItemContext & {
     canManageVariants: boolean;
     variantGroups: VariantGroupOption[];
     variantAxes: VariantAxis[];
+    containers?: {
+        id: number;
+        placementId: number;
+        name: string;
+        quantity: string;
+        href: string;
+    }[];
     rooms: {
         id: number;
         placementId: number;

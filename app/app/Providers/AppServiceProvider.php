@@ -7,15 +7,18 @@ use App\Database\Schema\InventoryColumns;
 use App\Models\PersonalAccessToken;
 use App\Models\Relations\InventoryMorphs;
 use App\Policies\OrganizationPolicy;
+use App\Services\Backups\BackupRestoreEpoch;
 use App\Services\Items\Search\ItemSearchCandidates;
 use App\Services\Items\Search\ItemSearchEvents;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -51,11 +54,16 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         ItemSearchEvents::register();
+        Event::listen(Login::class, [BackupRestoreEpoch::class, 'recordLogin']);
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('api-login', fn (Request $request) => [
             Limit::perMinute(20)->by('api-ip:'.$request->ip()),
             Limit::perMinute(5)->by('api-email:'.hash('sha256', is_string($request->input('email')) ? strtolower($request->input('email')) : 'invalid')),
         ]);
+        // Keep sensitive backup submissions independently throttled from normal API reads.
+        foreach (['api-backup-create' => 10, 'api-backup-inspect' => 10, 'api-backup-restore' => 5] as $name => $limit) {
+            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($limit)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        }
         Gate::policy(Organization::class, OrganizationPolicy::class);
     }
 

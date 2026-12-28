@@ -27,6 +27,7 @@ describe('compact choice option editor', () => {
             value: ' Cotton ',
             icon: 'shirt',
             color: '#ffcc00',
+            foreground_color: '#123456',
         });
         expect(next).toEqual([
             steel,
@@ -34,6 +35,7 @@ describe('compact choice option editor', () => {
                 value: 'Cotton',
                 icon: 'shirt',
                 color: '#ffcc00',
+                foreground_color: '#123456',
                 translations: {},
             },
         ]);
@@ -65,6 +67,13 @@ describe('compact choice option editor', () => {
                 color: 'red',
             }),
         ).toBeNull();
+        expect(
+            putChoiceOption([steel], {
+                ...emptyChoiceOption(),
+                value: 'Cotton',
+                foreground_color: 'red',
+            }),
+        ).toBeNull();
         expect(validOptionColor(null)).toBe(true);
         expect(
             putChoiceOption(
@@ -90,6 +99,7 @@ it('renders one add input and compact decorated chips, without inline translatio
                             value: 'Cotton',
                             icon: null,
                             color: '#112233',
+                            foreground_color: '#abcdef',
                             translations: { uk: 'Бавовна' },
                         },
                         {
@@ -117,6 +127,8 @@ it('renders one add input and compact decorated chips, without inline translatio
     expect(html).toContain('Cotton');
     expect(html).toContain('Steel');
     expect(html).toContain('#112233');
+    expect(html).toContain('custom_attribute.option_foreground_color');
+    expect(html).toContain('background-color:#112233;color:#abcdef;');
     expect(html).not.toContain('Бавовна');
     expect(html).not.toContain('Сталь');
     expect(html).not.toContain('Icon help');

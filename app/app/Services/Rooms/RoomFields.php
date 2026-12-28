@@ -3,6 +3,7 @@
 namespace App\Services\Rooms;
 
 use App\Models\Room\Room;
+use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\LocaleService;
 use App\Services\Measurements\DimensionFields;
@@ -26,7 +27,7 @@ final readonly class RoomFields
         $schema = $this->builder->build(Room::class, $mode, context: ['floors' => $floors])->toArray();
         foreach ($schema['fields'] as &$field) {
             if ($field['key'] === 'floor_id') {
-                $field['props']['optionAvatars'] = array_map(fn ($floor) => ['value' => $floor['id'], 'icon' => 'layers', 'image' => $floor['image']], $floors);
+                $field['props']['optionAvatars'] = array_map(fn ($floor) => ['value' => $floor['id'], 'icon' => InventoryIcons::for('floor'), 'image' => $floor['image']], $floors);
             }
         }
         unset($field);
