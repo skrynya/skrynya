@@ -10,6 +10,10 @@ final readonly class BackupSchema
 {
     public const FORMAT = '4.0.0';
 
+    private const LAYOUT_COLUMNS = ['item_container_id', 'item_room_id', 'equipment_id'];
+
+    private const ROOM_LAYOUT_COLUMNS = ['item_room_id', 'equipment_id'];
+
     public const SELF_LINKS = ['categories' => 'parent_id', 'containers' => 'parent_container_id'];
 
     public const INVALIDATED = ['passkeys', 'personal_access_tokens', 'password_reset_tokens', 'sessions'];
@@ -23,25 +27,43 @@ final readonly class BackupSchema
     }
 
     /** @return list<string> */
-    public function columns(string $table): array
+    public function columns(string $table, array $omittedLayoutColumns = []): array
     {
-        return Schema::getColumnListing($table);
+        $columns = Schema::getColumnListing($table);
+
+        return $table === 'layout_positions' ? array_values(array_diff($columns, $omittedLayoutColumns)) : $columns;
     }
 
     /** @return array<string,mixed> */
-    public function metadata(): array
+    public function metadata(array $omittedLayoutColumns = []): array
     {
         $schema = [];
         foreach ($this->tables() as $table) {
+            $columns = Schema::getColumns($table);
+            if ($table === 'layout_positions') {
+                $columns = array_values(array_filter($columns, fn ($column) => ! in_array($column['name'], $omittedLayoutColumns, true)));
+            }
             $schema[$table] = array_map(fn ($column) => [
                 'name' => $column['name'], 'type' => $column['type'], 'nullable' => $column['nullable'],
-            ], Schema::getColumns($table));
+            ], $columns);
         }
 
         return ['application' => 'skrynya', 'version' => self::FORMAT,
             'schema' => hash('sha256', json_encode($schema, JSON_THROW_ON_ERROR)),
             // Ciphertext in DB settings, MFA and directory photos requires the original APP_KEY.
             'key_binding' => hash_hmac('sha256', 'skrynya-backup-key-binding', (string) config('app.key'))];
+    }
+
+    /** @return list<string>|null Exact previously supported layouts, never arbitrary missing columns. */
+    public function layoutOmissions(string $fingerprint): ?array
+    {
+        foreach ([[], self::ROOM_LAYOUT_COLUMNS, self::LAYOUT_COLUMNS] as $omitted) {
+            if (hash_equals($this->metadata($omitted)['schema'], $fingerprint)) {
+                return $omitted;
+            }
+        }
+
+        return null;
     }
 
     /** @param array<string,mixed> $row @return array<string,mixed> */

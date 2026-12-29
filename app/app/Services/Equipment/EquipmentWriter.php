@@ -51,6 +51,9 @@ final readonly class EquipmentWriter
                 if ($row->exists && ! ContainerParents::canViewType($row->parent_type, $permissions)) {
                     abort(403);
                 }
+                if ($row->exists && ($row->parent_type !== $kind || $row->parent_id !== $parent->id)) {
+                    DB::table('layout_positions')->where('organization_id', $org->id)->where('equipment_id', $row->id)->delete();
+                }
                 $row->fill(['parent_type' => $kind, 'parent_id' => $parent->id]);
             }
             $row->fill(Arr::only($data, ['friendly_name', 'code', 'order_type', 'dimension']));

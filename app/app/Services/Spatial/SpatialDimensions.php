@@ -18,6 +18,14 @@ final class SpatialDimensions
         ];
     }
 
+    /** @return array{width:float,height:float,depth:float}|null */
+    public static function complete(?Dimension $dimension): ?array
+    {
+        $size = self::read($dimension);
+
+        return $size['width'] !== null && $size['height'] !== null && $size['depth'] !== null ? $size : null;
+    }
+
     private static function axis(?Dimension $dimension, string $axis): ?float
     {
         if ($dimension === null || $dimension->getUnitValue() !== $dimension->unit->value) {

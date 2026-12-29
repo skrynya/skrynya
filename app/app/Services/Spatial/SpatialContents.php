@@ -5,6 +5,8 @@ namespace App\Services\Spatial;
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\SerialNumber;
+use App\Models\Room\Room;
+use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
 use App\Models\Storage\Shelf;
 use App\Services\Containers\ContainerLink;
@@ -18,7 +20,9 @@ final readonly class SpatialContents
     public function __construct(private InventoryMedia $media) {}
 
     /** Batch one authorized surface kind. The renderer is independent of the actual storage model.
-     * @param Collection<int, Equipment>|Collection<int, Shelf> $surfaces
+     * @template T of Equipment|Shelf|Container|Room
+     *
+     * @param Collection<int, T> $surfaces
      * @return array<int, list<array<string,mixed>>> */
     public function readMany(Collection $surfaces, PermissionSet $permissions): array
     {
@@ -30,20 +34,34 @@ final readonly class SpatialContents
         if ($surfaces->contains(fn ($surface) => $surface->organization_id !== $org || $surface::class !== $first::class)) {
             throw new \LogicException('Spatial surface batches must share organization and model type.');
         }
-        $kind = $first instanceof Shelf ? 'shelf' : 'equipment';
+        $kind = match (true) {
+            $first instanceof Container => 'container',
+            $first instanceof Room => 'room',
+            $first instanceof Shelf => 'shelf',
+            default => 'equipment',
+        };
+        $isContainer = $first instanceof Container;
+        $isRoom = $first instanceof Room;
+        $containerRelation = $isContainer ? 'children' : 'containers';
         $column = 'item_'.$kind.'_id';
         $result = [];
         $canItems = $permissions->allows(PermissionNames::ITEMS_VIEW);
         $canContainers = $permissions->allows(PermissionNames::CONTAINERS_VIEW);
         $canSerials = $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW);
+        $canEquipments = $isRoom && $permissions->allows(PermissionNames::EQUIPMENTS_VIEW);
         if ($canItems) {
             $surfaces->load(['items' => fn ($q) => $q->where('items.organization_id', $org)->wherePivot('organization_id', $org)->orderByPivot('id')]);
         }
         if ($canContainers) {
-            $surfaces->load(['containers' => fn ($q) => $q->where('containers.organization_id', $org)->whereNull('parent_container_id')->orderBy('id')]);
+            $surfaces->load([$containerRelation => fn ($q) => $q->where('containers.organization_id', $org)->when(! $isContainer, fn ($q) => $q->whereNull('parent_container_id'))->orderBy('id')]);
         }
+        if ($canEquipments) {
+            $surfaces->load(['equipments' => fn ($q) => $q->where('equipments.organization_id', $org)->orderBy('id')]);
+        }
+        $equipments = $canEquipments ? $surfaces->flatMap(fn ($surface) => $surface->getRelation('equipments')) : collect();
+        $equipmentPositions = $this->positions($org, 'equipment_id', $equipments->pluck('id')->all());
         $items = $canItems ? $surfaces->flatMap(fn ($surface) => $surface->items) : collect();
-        $containers = $canContainers ? $surfaces->flatMap(fn ($surface) => $surface->containers) : collect();
+        $containers = $canContainers ? $surfaces->flatMap(fn ($surface) => $surface->getRelation($containerRelation)) : collect();
         $serials = $canItems && $canSerials ? SerialNumber::query()->where('organization_id', $org)->whereKey($items->pluck('pivot.serial_number_id')->filter()->unique()->values()->all())->get()->keyBy('id') : collect();
         $itemPositions = $this->positions($org, $column, $items->pluck('pivot.id')->all());
         $containerPositions = $this->positions($org, 'container_id', $containers->pluck('id')->all());
@@ -59,19 +77,31 @@ final readonly class SpatialContents
                         'serial' => $serial?->serial_number, 'bundleInstanceId' => $canSerials ? $pivot->bundle_instance_id : null, 'image' => $this->media->url($item, 'image'),
                         'href' => route('items.show', ['organization' => $org, 'item' => $item->id], absolute: false),
                         'dimension' => SpatialDimensions::read($serial?->dimension, $item->dimension),
-                        'pose' => self::pose($itemPositions->get($pivot->id)),
+                        'pose' => self::pose($itemPositions->get($pivot->id)), 'included' => $itemPositions->has($pivot->id),
                         'editable' => $permissions->allows(PermissionNames::ITEMS_EDIT) && (($pivot->serial_number_id === null && $pivot->bundle_instance_id === null) || $canSerials),
-                        'removable' => EquipmentPlacement::allowed($permissions, $kind) && (($pivot->serial_number_id === null && $pivot->bundle_instance_id === null) || $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT)),
+                        'removable' => ! $isContainer && ! $isRoom && EquipmentPlacement::allowed($permissions, $kind) && (($pivot->serial_number_id === null && $pivot->bundle_instance_id === null) || $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT)),
                     ];
                 }
             }
             if ($canContainers) {
-                foreach ($surface->containers as $container) {
+                foreach ($surface->getRelation($containerRelation) as $container) {
                     $objects[] = [
                         'key' => 'container:'.$container->id, 'kind' => 'container', 'name' => $container->translated_friendly_name,
                         'quantity' => '1', 'serial' => null, 'image' => $this->media->url($container, 'image'),
-                        'href' => ContainerLink::href($container), 'dimension' => SpatialDimensions::read($container->dimension),
-                        'pose' => self::pose($containerPositions->get($container->id)), 'editable' => $permissions->allows(PermissionNames::CONTAINERS_EDIT), 'removable' => false,
+                        'href' => ContainerLink::href($container, query: ($isContainer || $isRoom) && SpatialDimensions::complete($container->dimension) !== null ? ['section' => 'layout'] : []), 'dimension' => SpatialDimensions::read($container->dimension),
+                        'pose' => self::pose($containerPositions->get($container->id)), 'included' => $containerPositions->has($container->id), 'editable' => $permissions->allows(PermissionNames::CONTAINERS_EDIT), 'removable' => false,
+                    ];
+                }
+            }
+            if ($canEquipments) {
+                foreach ($surface->getRelation('equipments') as $equipment) {
+                    $objects[] = [
+                        'key' => 'equipment:'.$equipment->id, 'kind' => 'equipment', 'name' => $equipment->translated_friendly_name,
+                        'quantity' => '1', 'serial' => null, 'image' => $this->media->url($equipment, 'image'),
+                        'href' => route('equipments.show', ['organization' => $org, 'equipment' => $equipment->id, 'section' => 'layout'], absolute: false),
+                        'dimension' => SpatialDimensions::read($equipment->dimension),
+                        'pose' => self::pose($equipmentPositions->get($equipment->id)), 'included' => $equipmentPositions->has($equipment->id),
+                        'editable' => $permissions->allows(PermissionNames::EQUIPMENTS_EDIT), 'removable' => false,
                     ];
                 }
             }

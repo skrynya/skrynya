@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import InputError from '@/components/InputError.vue';
 import SpatialRenderer from '@/components/spatial/SpatialRenderer.vue';
 import { __ } from '@/composables/useTranslation';
 import EquipmentWallColorControl from './EquipmentWallColorControl.vue';
 import EquipmentLayoutToolbar from './EquipmentLayoutToolbar.vue';
-import EquipmentLayoutDragControls from './EquipmentLayoutDragControls.vue';
+import SpatialDragControls from '@/components/spatial/SpatialDragControls.vue';
 import EquipmentSurfaceList from './EquipmentSurfaceList.vue';
-import EquipmentSurfaceContents from './EquipmentSurfaceContents.vue';
+import SpatialSurfaceContents from '@/components/spatial/SpatialSurfaceContents.vue';
 import EquipmentPlacementEditor from './EquipmentPlacementEditor.vue';
 import { useEquipmentWallColor } from './useEquipmentWallColor';
 import {
@@ -39,7 +40,10 @@ const {
     patch,
     move,
 } = sceneState;
-const { form, removal, save } = useEquipmentLayoutPlacement(props, sceneState);
+const { form, removal, save, membership, toggle } = useEquipmentLayoutPlacement(
+    props,
+    sceneState,
+);
 </script>
 <template>
     <div class="space-y-4">
@@ -68,10 +72,15 @@ const { form, removal, save } = useEquipmentLayoutPlacement(props, sceneState);
         <p v-if="rendered.overflow" class="text-sm text-amber-600">
             {{ __('equipment.overflow') }}
         </p>
-        <EquipmentLayoutDragControls
+        <SpatialDragControls
             v-if="view === '3d'"
             v-model="dragAxis"
             :editable="!!surface && context.canEditLayout"
+        />
+        <InputError
+            v-for="(error, key) in membership.errors"
+            :key="key"
+            :message="error"
         />
         <SpatialRenderer
             :key="context.organization.id + ':' + equipment.id + ':' + focus"
@@ -102,7 +111,12 @@ const { form, removal, save } = useEquipmentLayoutPlacement(props, sceneState);
             v-if="surface"
             class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
         >
-            <EquipmentSurfaceContents
+            <SpatialSurfaceContents
+                :title="__('equipment.layout_visible')"
+                :empty="__('equipment.layout_empty')"
+                :can-edit="context.canEditLayout"
+                :busy="membership.processing || form.processing"
+                @toggle="toggle"
                 :surface="surface"
                 :selected="selected"
                 @select="select"
@@ -120,7 +134,7 @@ const { form, removal, save } = useEquipmentLayoutPlacement(props, sceneState);
                 :pose="effectivePose"
                 :editable="editable"
                 :removal="removal"
-                :processing="form.processing"
+                :processing="form.processing || membership.processing"
                 :errors="form.errors"
                 @patch="patch"
                 @save="save"

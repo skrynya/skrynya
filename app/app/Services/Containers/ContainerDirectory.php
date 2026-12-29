@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Measurements\DimensionFields;
+use App\Services\Spatial\SpatialDimensions;
+use App\Services\Spatial\SpatialEnclosureReader;
 use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -168,6 +170,7 @@ final readonly class ContainerDirectory
     {
         $container = $this->record($org, $permissions, $id);
         $canViewItems = $permissions->allows(PermissionNames::ITEMS_VIEW);
+        $canVisualize = SpatialDimensions::complete($container->dimension) !== null;
         $canAddContents = $container->is_active && ContainerAccess::canDraft($permissions) && $permissions->allows(PermissionNames::CONTAINERS_EDIT);
         $directCount = $canViewItems ? (int) $container->getAttribute('items_count') : null;
         $childCount = (int) $container->getAttribute('children_count');
@@ -177,6 +180,7 @@ final readonly class ContainerDirectory
         $active = match ($requested) {
             'contents' => $canViewItems && ($directCount > 0 || $canAddContents) ? 'contents' : 'overview',
             'children' => $childCount > 0 ? 'children' : 'overview',
+            'layout' => $canVisualize ? 'layout' : 'overview',
             'all_contents' => $canViewItems && $childCount > 0 && $allCount > 0 ? 'all_contents' : 'overview',
             default => 'overview',
         };
@@ -188,6 +192,7 @@ final readonly class ContainerDirectory
         $parentLabel = $parent !== null ? (ContainerParents::options($org, $permissions, [$parent])[0]['label'] ?? null) : null;
 
         return [...$this->context($org, $permissions), 'record' => [...$this->row($container, $permissions), 'parentLabel' => $parentLabel], 'contents' => $items, 'children' => $children,
-            'allContents' => $allItems, 'allItemsCount' => $allCount, 'activeSection' => $active, 'canAddContents' => $canAddContents];
+            'allContents' => $allItems, 'allItemsCount' => $allCount, 'activeSection' => $active, 'canAddContents' => $canAddContents,
+            'canVisualize' => $canVisualize, 'visualization' => $active === 'layout' ? app(SpatialEnclosureReader::class)->read($container, $permissions) : null];
     }
 }

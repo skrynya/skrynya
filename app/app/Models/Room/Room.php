@@ -138,7 +138,7 @@ class Room extends Model implements InventoryMediaOwner
     /** @return BelongsToMany<Item, $this> */
     public function items(): BelongsToMany
     {
-        return $this->belongsToMany(Item::class, 'item_room')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+        return $this->belongsToMany(Item::class, 'item_room')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'bundle_instance_id', 'extra', 'translations'])->withTimestamps();
     }
 
     public function isInUse(): bool

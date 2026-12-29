@@ -6,6 +6,7 @@ import type {
 import type { TranslationField, TranslationValues } from './translations';
 import type { DeleteConfirmation } from './delete-confirmation';
 import type { ItemCardRow } from './items';
+import type { SpatialSurface } from './spatial';
 import type { DimensionValue } from './measurements';
 import type { EntityDirectoryData } from './entity-pages';
 import type { DirectoryFilterGroup, FilterValue } from './directory-filters';
@@ -63,7 +64,14 @@ export type ContainerDetailProps = ContainerContext & {
     children: EntityDirectoryData<ContainerRow> | null;
     allContents: EntityDirectoryData<ContainerContentRow> | null;
     allItemsCount: number | null;
-    activeSection: 'overview' | 'contents' | 'children' | 'all_contents';
+    activeSection:
+        | 'overview'
+        | 'contents'
+        | 'children'
+        | 'all_contents'
+        | 'layout';
+    canVisualize: boolean;
+    visualization: (SpatialSurface & { epoch: string }) | null;
     canAddContents: boolean;
 };
 export type DraftRow = {

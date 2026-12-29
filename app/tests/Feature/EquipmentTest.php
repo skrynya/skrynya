@@ -87,7 +87,7 @@ it('creates a cabinet with independent sections and shelf dimensions and protect
     $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Part', 'total_quantity' => 2, 'dimension' => ['width' => 20, 'height' => 10, 'length' => 15, 'unit' => 'cm']]);
     $shelf->items()->attach($item->id, ['organization_id' => $org->id, 'quantity' => 1]);
     $this->get($url.'?section=layout')->assertOk()->assertInertia(fn (Assert $page) => $page->component('equipments/Show')->where('scene.sections.0.dimension.width', 600)->where('scene.sections.1.dimension.width', 800)
-        ->where('scene.sections.0.shelves.0.dimension.height', 400)->where('scene.sections.0.shelves.0.walls.left.enabled', true)->where('scene.sections.0.shelves.0.walls.left.color', '#112233')->where('scene.sections.1.shelves.0.walls.left.enabled', false)->where('scene.sections.1.shelves.0.dimension.height', 650)->where('scene.sections.0.shelves.0.objects.0.name', 'Part'));
+        ->where('scene.sections.0.shelves.0.dimension.height', 400)->where('scene.sections.0.shelves.0.walls.left.enabled', true)->where('scene.sections.0.shelves.0.walls.left.color', '#112233')->where('scene.sections.1.shelves.0.walls.left.enabled', false)->where('scene.sections.1.shelves.0.dimension.height', 650)->where('scene.sections.0.shelves.0.objects.0.name', 'Part')->where('scene.sections.0.shelves.0.objects.0.included', false));
     $this->deleteJson($url.'/sections/'.$left->id.'/shelves/'.$shelf->id)->assertUnprocessable();
     $this->deleteJson($url.'/sections/'.$left->id)->assertUnprocessable();
     $this->deleteJson($url)->assertUnprocessable();
@@ -110,6 +110,13 @@ it('checks actual surface, permission and optimistic layout revision before savi
     $this->patchJson($url, [...$pose, 'shelf_id' => null, 'section_id' => null])->assertNotFound();
     $this->patch($url, [...$pose, 'revision' => $saved->revision, 'generation' => $saved->generation, 'x' => 9000])->assertSessionHasNoErrors();
     expect(DB::table('layout_positions')->sole()->x)->toBe(9000);
+    $this->get('/equipments/'.$org->id.'/'.$cabinet->id.'?section=layout')->assertOk()->assertInertia(fn (Assert $page) => $page->where('scene.sections.0.shelves.0.objects.0.included', true));
+    $current = DB::table('layout_positions')->sole();
+    $this->patch($url, [...$pose, 'selected' => false, 'generation' => $current->generation, 'revision' => $current->revision])->assertSessionHasNoErrors();
+    expect(DB::table('layout_positions')->count())->toBe(0)->and($shelf->items()->count())->toBe(1);
+    $this->patch($url, [...$pose, 'selected' => true])->assertSessionHasNoErrors();
+    expect(DB::table('layout_positions')->sole()->x)->toBeNull();
+
     $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['equipments.view', 'shelfs.view'])->pluck('id'));
     $this->get('/equipments/'.$org->id.'/'.$cabinet->id.'?section=layout')->assertOk()->assertInertia(fn (Assert $page) => $page->where('scene.sections.0.shelves.0.objects', []));
     $this->patchJson($url, $pose)->assertForbidden();

@@ -18,6 +18,8 @@ use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
 use App\Services\Measurements\DimensionFields;
+use App\Services\Spatial\SpatialDimensions;
+use App\Services\Spatial\SpatialEnclosureReader;
 use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -53,6 +55,7 @@ final readonly class RoomDirectory
         ];
     }
 
+    /** @return Builder<Room> */
     private function base(Organization $org, array $caps, bool $api, ?string $sort = null): Builder
     {
         $query = Room::query()->forOrganization($org);
@@ -174,15 +177,18 @@ final readonly class RoomDirectory
 
     public function show(Request $request, Organization $org, int $id, bool $api = false): array
     {
-        $caps = $this->capabilities($request->user(), $org);
+        $permissions = $request->user()->organizationPermissionSet($org);
+        $caps = $this->capabilitiesFor($permissions);
         $room = $this->base($org, $caps, $api)->findOrFail($id);
         if ($api) {
             return ['data' => EntityResource::present($room, detail: true), 'capabilities' => $caps];
         }
+        $canVisualize = SpatialDimensions::complete($room->dimension) !== null;
         $sections = $this->sections->read($request, 'rooms', $this->related->sources($room, $caps, false), $caps,
-            fn ($key) => route('rooms.show', ['organization' => $org->id, 'room' => $room->id, 'section' => $key], absolute: false));
+            fn ($key) => route('rooms.show', ['organization' => $org->id, 'room' => $room->id, 'section' => $key], absolute: false), customSections: $canVisualize ? ['layout'] : []);
 
-        return [...$this->common($org, $caps, $caps['canEdit']), 'room' => $this->present($room, $caps), ...$sections];
+        return [...$this->common($org, $caps, $caps['canEdit']), 'room' => $this->present($room, $caps), ...$sections,
+            'visualization' => $sections['activeSection'] === 'layout' ? app(SpatialEnclosureReader::class)->read($room, $permissions) : null];
     }
 
     public function common(Organization $org, array $caps, bool $includeFloorOptions = true): array

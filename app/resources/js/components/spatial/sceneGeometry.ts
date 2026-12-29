@@ -1,3 +1,4 @@
+import { fitsFootprint, worldFootprint } from './footprintGeometry';
 import type {
     SceneBox,
     Size,
@@ -69,10 +70,12 @@ export function placeObjects(
     overrides: Record<string, SpatialPose> = {},
 ): SceneBox[] {
     const boxes: SceneBox[] = [];
-    const objects = surface.objects.map((object) => ({
-        object,
-        pose: overrides[object.key] ?? object.pose ?? defaultPose(),
-    }));
+    const objects = surface.objects
+        .filter((object) => object.included)
+        .map((object) => ({
+            object,
+            pose: overrides[object.key] ?? object.pose ?? defaultPose(),
+        }));
     // Place saved poses first so automatic placement never occupies a pinned object's
     // footprint when a free rectangle is available. Preserve deterministic input order.
     const sorted = [...objects].sort(
@@ -89,11 +92,26 @@ export function placeObjects(
             x = (travelX * pose.x) / 10000;
             z = (travelZ * pose.z) / 10000;
         } else {
-            const xs = [0, ...boxes.map((b) => b.x - surface.x + b.width)]
-                .filter((v) => v <= travelX + 0.001)
+            const outline = surface.footprint ? worldFootprint(surface) : [];
+            const xs = [
+                0,
+                ...boxes.map((b) => b.x - surface.x + b.width),
+                ...outline.flatMap((point) => [
+                    point.x - surface.x,
+                    point.x - surface.x - size.width,
+                ]),
+            ]
+                .filter((v) => v >= 0 && v <= travelX + 0.001)
                 .sort((a, b) => a - b);
-            const zs = [0, ...boxes.map((b) => b.z - surface.z + b.depth)]
-                .filter((v) => v <= travelZ + 0.001)
+            const zs = [
+                0,
+                ...boxes.map((b) => b.z - surface.z + b.depth),
+                ...outline.flatMap((point) => [
+                    point.z - surface.z,
+                    point.z - surface.z - size.depth,
+                ]),
+            ]
+                .filter((v) => v >= 0 && v <= travelZ + 0.001)
                 .sort((a, b) => a - b);
             const overlaps = (px: number, pz: number) =>
                 boxes.some(
@@ -108,7 +126,15 @@ export function placeObjects(
             // found, show overflow rather than scaling or silently overlapping stock.
             outer: for (const pz of zs.slice(0, 256))
                 for (const px of xs.slice(0, 256))
-                    if (!overlaps(px, pz)) {
+                    if (
+                        !overlaps(px, pz) &&
+                        fitsFootprint(surface, {
+                            x: surface.x + px,
+                            z: surface.z + pz,
+                            width: size.width,
+                            depth: size.depth,
+                        })
+                    ) {
                         found = { x: px, z: pz };
                         break outer;
                     }
@@ -145,6 +171,7 @@ export function objectExceedsSurface(
 ): boolean {
     const epsilon = 0.001;
     return (
+        !fitsFootprint(surface, box) ||
         box.x + box.width > surface.x + surface.width + epsilon ||
         box.y + box.height > surface.y + surface.height + epsilon ||
         box.z + box.depth > surface.z + surface.depth + epsilon

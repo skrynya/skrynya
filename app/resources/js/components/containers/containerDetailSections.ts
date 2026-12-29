@@ -3,7 +3,11 @@ import type { NavigationEntry } from '@/types/ui';
 
 type NavigationData = Pick<
     ContainerDetailProps,
-    'canViewItems' | 'canAddContents' | 'activeSection' | 'allItemsCount'
+    | 'canViewItems'
+    | 'canAddContents'
+    | 'activeSection'
+    | 'allItemsCount'
+    | 'canVisualize'
 > & {
     record: Pick<
         ContainerDetailProps['record'],
@@ -73,5 +77,7 @@ export function containerDetailNavigation(
             );
         }
     }
+    if (props.canVisualize)
+        entries.push(entry('layout', 'container.layout', 'box'));
     return { entries, actions };
 }

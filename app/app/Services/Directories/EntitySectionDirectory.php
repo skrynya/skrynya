@@ -13,10 +13,10 @@ final class EntitySectionDirectory
      * @param  array<string, bool>  $capabilities
      * @param  Closure(string): string  $href
      */
-    public function read(Request $request, string $entity, array $sources, array $capabilities, Closure $href, bool $allPages = false): array
+    public function read(Request $request, string $entity, array $sources, array $capabilities, Closure $href, bool $allPages = false, array $customSections = []): array
     {
         $configured = config('entity_sections.'.$entity, []);
-        $allowed = array_intersect_key($configured, $sources);
+        $allowed = array_intersect_key($configured, $sources + array_fill_keys($customSections, null));
         $requested = $request->validate(['section' => ['nullable', 'string', 'max:80']])['section'] ?? null;
         if ($requested !== null) {
             abort_unless(array_key_exists($requested, $configured), 404);
@@ -26,14 +26,17 @@ final class EntitySectionDirectory
         $navigation = [];
         $pages = [];
         foreach ($allowed as $key => $definition) {
-            $source = $sources[$key];
-            $query = ($source->query)();
-            if ($allPages || $key === $active) {
-                $page = $query->paginate(12, ['*'], $key.'_page')->withQueryString()->appends('section', $key)->through($source->present);
-                $pages[$key] = $page;
-                $count = $page->total();
-            } else {
-                $count = $query->count();
+            $source = $sources[$key] ?? null;
+            $count = null;
+            if ($source !== null) {
+                $query = ($source->query)();
+                if ($allPages || $key === $active) {
+                    $page = $query->paginate(12, ['*'], $key.'_page')->withQueryString()->appends('section', $key)->through($source->present);
+                    $pages[$key] = $page;
+                    $count = $page->total();
+                } else {
+                    $count = $query->count();
+                }
             }
             $action = $definition['action'] ?? null;
             if ($action !== null && ($capabilities[$action['capability']] ?? false)) {

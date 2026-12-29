@@ -337,6 +337,7 @@ describe('cabinet scene', () => {
             image: null,
             href: '/',
             editable: true,
+            included: true,
             dimension: dimensions(100, 200, 300),
             pose: {
                 x: 2500,
@@ -385,6 +386,7 @@ it('keeps automatically arranged objects clear of saved positions and preserves 
         image: null,
         href: '/',
         editable: true,
+        included: true,
         dimension: dimensions(100, 100, 100),
         pose: {
             x: 0,

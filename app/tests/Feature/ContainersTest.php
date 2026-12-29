@@ -25,6 +25,7 @@ use App\Services\Containers\ContainerParents;
 use App\Services\Items\ItemBundleInstances;
 use App\Services\Items\ItemStock;
 use App\Services\Organizations\OrganizationWriter;
+use App\Services\Spatial\SpatialPoseWriter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -570,4 +571,116 @@ it('preserves ordered draft rows, masks restricted identities, and rejects stale
     expect($serial->fresh()->status)->toBe(SerialNumberStatus::AVAILABLE)
         ->and($serial->fresh()->location_id)->toBeNull()
         ->and(ItemStock::allocated($serialItem))->toBe('0.0000');
+});
+
+it('exposes a visualization only for complete positive dimensions, with direct physical contents and nested container drill-down', function () {
+    [$user, $org] = containerOwner();
+    $other = Organization::factory()->create();
+    $this->actingAs($user);
+    $box = fn (string $name, ?array $dimension, ?Container $parent = null) => Container::forceCreate([
+        'organization_id' => $org->id, 'friendly_name' => $name, 'code' => strtoupper($name),
+        'dimension' => $dimension, 'parent_container_id' => $parent?->id,
+    ]);
+    $root = $box('Root', ['width' => 60, 'length' => 40, 'height' => 30, 'unit' => 'cm']);
+    $child = $box('Child', ['width' => 20, 'length' => 15, 'height' => 10, 'unit' => 'cm'], $root);
+    $leaf = $box('Leaf', null, $child);
+    $unknown = $box('Unknown', ['width' => 10, 'unit' => 'cm'], $root);
+    $empty = $box('Empty', ['width' => 3, 'length' => 2, 'height' => 1, 'unit' => 'cm']);
+    $outside = Container::forceCreate(['organization_id' => $other->id, 'friendly_name' => 'Foreign', 'code' => 'FOREIGN', 'dimension' => ['width' => 30, 'length' => 30, 'height' => 30, 'unit' => 'cm']]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Direct item', 'total_quantity' => 4, 'dimension' => ['width' => 100, 'length' => 50, 'height' => 20, 'unit' => 'mm']]);
+    $item->storageContainers()->attach($root->id, ['organization_id' => $org->id, 'quantity' => '2.0000']);
+    $nestedItem = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Nested item', 'total_quantity' => 1]);
+    $nestedItem->storageContainers()->attach($child->id, ['organization_id' => $org->id, 'quantity' => '1.0000']);
+    $leafItem = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Leaf item', 'total_quantity' => 1]);
+    $leafItem->storageContainers()->attach($leaf->id, ['organization_id' => $org->id, 'quantity' => '1.0000']);
+
+    $url = fn (Container $row) => ContainerLink::href($row, query: ['section' => 'layout']);
+    $this->get(ContainerLink::href($root))->assertOk()->assertInertia(fn (Assert $page) => $page->where('canVisualize', true)->where('visualization', null));
+    $this->get($url($root))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->component('containers/Show')->where('activeSection', 'layout')->where('canVisualize', true)
+        ->where('visualization.width', 600)->where('visualization.height', 300)->where('visualization.depth', 400)
+        ->has('visualization.objects', 3)->where('contents', null)->where('children', null)->where('allContents', null)
+        ->where('visualization.objects', function ($objects) use ($child, $unknown, $url) {
+            $rows = collect($objects)->keyBy('name');
+
+            return $rows->keys()->all() === ['Direct item', $child->translated_friendly_name, $unknown->translated_friendly_name]
+                && $rows['Direct item']['quantity'] === '2.0000'
+                && $rows['Direct item']['dimension'] === ['width' => 100, 'height' => 20, 'depth' => 50]
+                && $rows[$child->translated_friendly_name]['kind'] === 'container' && $rows[$child->translated_friendly_name]['href'] === $url($child)
+                && $rows[$child->translated_friendly_name]['dimension'] === ['width' => 200, 'height' => 100, 'depth' => 150]
+                && $rows[$unknown->translated_friendly_name]['href'] === ContainerLink::href($unknown)
+                && $rows->every(fn ($row) => $row['editable'] === true && $row['included'] === false && $row['removable'] === false);
+        }));
+    $this->get($url($child))->assertOk()->assertInertia(fn (Assert $page) => $page->has('visualization.objects', 2)->where('visualization.objects.0.name', 'Nested item')->where('visualization.objects.1.name', $leaf->translated_friendly_name));
+    $this->get($url($empty))->assertOk()->assertInertia(fn (Assert $page) => $page->where('activeSection', 'layout')->has('visualization.objects', 0));
+    foreach ([$unknown, $leaf] as $incomplete) {
+        $this->get($url($incomplete))->assertOk()->assertInertia(fn (Assert $page) => $page->where('activeSection', 'overview')->where('canVisualize', false)->where('visualization', null));
+    }
+    $this->get('/containers/'.$org->id.'/'.$outside->id.'?section=layout')->assertNotFound();
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::where('name', 'containers.view')->pluck('id'));
+    $this->get($url($root))->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('activeSection', 'layout')->where('record.itemsCount', null)->has('visualization.objects', 2)
+        ->where('visualization.objects.0.name', $child->translated_friendly_name)->where('visualization.objects.1.name', $unknown->translated_friendly_name));
+});
+
+it('uses exact serial dimensions with per-axis item fallback and hides serial information without permission in container scenes', function () {
+    [$user, $org] = containerOwner();
+    $this->actingAs($user);
+    $container = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Serial box', 'code' => 'SERIAL-BOX', 'dimension' => ['width' => 60, 'length' => 40, 'height' => 30, 'unit' => 'cm']]);
+    $type = ItemType::forceCreate(['organization_id' => $org->id, 'name' => 'Serial', 'code' => 'serial', 'extra' => ['requires_serial_number' => true]]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Device', 'item_type_id' => $type->id, 'total_quantity' => 1, 'dimension' => ['width' => 50, 'length' => 20, 'height' => 30, 'unit' => 'mm']]);
+    $serial = SerialNumber::forceCreate(['organization_id' => $org->id, 'item_id' => $item->id, 'serial_number' => 'SECRET-1', 'extra' => ['dimension' => ['width' => 7, 'unit' => 'cm']]]);
+    $this->patch('/containers/'.$org->id.'/'.$container->id, ['contents' => [['item_id' => $item->id, 'quantity' => 1, 'serial_ids' => [$serial->id]]]])->assertSessionHasNoErrors();
+    $href = ContainerLink::href($container, query: ['section' => 'layout']);
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('visualization.objects.0.serial', 'SECRET-1')
+        ->where('visualization.objects.0.dimension.width', 70)
+        ->where('visualization.objects.0.dimension.depth', 20)
+        ->where('visualization.objects.0.dimension.height', 30));
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['containers.view', 'items.view'])->pluck('id'));
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('visualization.objects.0.serial', null)
+        ->where('visualization.objects.0.dimension.width', 50)
+        ->where('visualization.objects.0.editable', false));
+});
+
+it('explicitly includes container placements and nested boxes, resets positions without removing membership, and removes only the scene object', function () {
+    [$user, $org] = containerOwner();
+    $this->actingAs($user);
+    $size = ['width' => 60, 'height' => 30, 'length' => 40, 'unit' => 'cm'];
+    $parent = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Parent', 'code' => 'PARENT', 'dimension' => $size]);
+    $child = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Child', 'code' => 'CHILD', 'parent_container_id' => $parent->id]);
+    $other = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Other', 'code' => 'OTHER', 'dimension' => $size]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Direct', 'total_quantity' => 2]);
+    $item->storageContainers()->attach($parent->id, ['organization_id' => $org->id, 'quantity' => 1]);
+    $pivot = DB::table('item_container')->sole();
+    $url = '/containers/'.$org->id.'/'.$parent->id.'/layout';
+    $href = ContainerLink::href($parent, query: ['section' => 'layout']);
+    $payload = ['epoch' => SpatialPoseWriter::epoch(), 'key' => 'item_container:'.$pivot->id, 'selected' => true];
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization.objects.0.included', false)->where('visualization.objects.1.included', false));
+    $this->patchJson('/containers/'.$org->id.'/'.$other->id.'/layout', $payload)->assertNotFound();
+    $this->patch($url, $payload)->assertSessionHasNoErrors();
+    $position = DB::table('layout_positions')->where('item_container_id', $pivot->id)->sole();
+    expect($position->x)->toBeNull();
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization.objects.0.included', true)->where('visualization.objects.1.included', false));
+    $tokens = ['generation' => $position->generation, 'revision' => $position->revision];
+    $this->patchJson($url, $payload)->assertUnprocessable();
+    $pose = ['epoch' => $payload['epoch'], 'key' => $payload['key'], ...$tokens, 'x' => 1200, 'z' => 3400, 'yaw' => 90, 'pitch' => 0, 'yMm' => 10];
+    $this->patch($url, $pose)->assertSessionHasNoErrors();
+    $position = DB::table('layout_positions')->where('item_container_id', $pivot->id)->sole();
+    expect($position->x)->toBe(1200);
+    $this->patch($url, [...$pose, 'clear' => true, 'revision' => $position->revision])->assertSessionHasNoErrors();
+    $position = DB::table('layout_positions')->where('item_container_id', $pivot->id)->sole();
+    expect($position->x)->toBeNull();
+    $this->patch($url, [...$payload, 'selected' => false, 'generation' => $position->generation, 'revision' => $position->revision])->assertSessionHasNoErrors();
+    expect(DB::table('layout_positions')->where('item_container_id', $pivot->id)->exists())->toBeFalse()
+        ->and($parent->items()->count())->toBe(1)->and(ItemStock::allocated($item))->toBe('1.0000');
+    $this->patch($url, [...$payload, 'key' => 'container:'.$child->id])->assertSessionHasNoErrors();
+    $childPosition = DB::table('layout_positions')->where('container_id', $child->id)->sole();
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization.objects.0.included', false)->where('visualization.objects.1.included', true));
+    $this->patch($url, [...$payload, 'key' => 'container:'.$child->id, 'selected' => false, 'generation' => $childPosition->generation, 'revision' => $childPosition->revision])->assertSessionHasNoErrors();
+    expect($child->fresh()->parent_container_id)->toBe($parent->id);
+    $this->patch($url, $payload)->assertSessionHasNoErrors();
+    $this->delete('/containers/'.$org->id.'/'.$parent->id.'/contents/'.$pivot->id)->assertSessionHasNoErrors();
+    expect(DB::table('layout_positions')->count())->toBe(0);
 });

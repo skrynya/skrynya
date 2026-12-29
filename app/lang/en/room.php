@@ -1,6 +1,20 @@
 <?php
 
 return [
+    'layout' => 'Visualization',
+    'layout_hint' => 'Add only the objects you want to visualize. Nested storage opens separately. Positions do not change physical stock.',
+    'layout_overflow' => 'Some selected objects exceed the available floor plan or height. Their dimensions are unchanged.',
+    'layout_open_equipment' => 'Open cabinet',
+    'layout_requires_dimensions' => 'Set all room dimensions to use visualization.',
+    'layout_edit_shape' => 'Edit room shape',
+    'layout_shape_hint' => 'Drag the vertices or edit their coordinates as percentages of the width and depth. Add a vertex after the selected point; the line must not cross itself.',
+    'layout_add_vertex' => 'Add vertex',
+    'layout_remove_vertex' => 'Remove vertex',
+    'layout_reset_shape' => 'Rectangular shape',
+    'layout_save_shape' => 'Save shape',
+    'layout_invalid_shape' => 'Use 3–32 distinct vertices with a nonzero area and no intersecting edges.',
+    'layout_shape' => 'Room outline',
+    'layout_vertex' => 'Vertex',
     'changed' => 'The room changed while editing. Refresh and try again.',
     'title' => 'Rooms',
     'subtitle' => 'Manage rooms across your locations and floors.',

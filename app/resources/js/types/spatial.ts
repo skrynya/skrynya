@@ -15,7 +15,7 @@ export type SpatialPose = {
 };
 export type SpatialObject = {
     key: string;
-    kind: 'item' | 'container';
+    kind: 'item' | 'container' | 'equipment';
     name: string;
     quantity: string;
     serial: string | null;
@@ -23,6 +23,7 @@ export type SpatialObject = {
     dimension: SpatialDimensions;
     pose: SpatialPose | null;
     editable: boolean;
+    included: boolean;
     removable?: boolean;
     image: string | null;
     href: string;
@@ -47,6 +48,8 @@ export type SceneBox = Size &
 export type SpatialWalls = Partial<
     Record<'left' | 'right' | 'top', { enabled: boolean; color: string | null }>
 >;
+export type FootprintVertex = { x: number; z: number };
+export type SpatialFootprint = FootprintVertex[];
 export type SpatialSurface = Size &
     Point & {
         key: string;
@@ -55,6 +58,7 @@ export type SpatialSurface = Size &
         schematic: boolean;
         walls?: SpatialWalls;
         board?: number;
+        footprint?: SpatialFootprint | null;
     };
 export type SpatialScene = {
     boxes: SceneBox[];

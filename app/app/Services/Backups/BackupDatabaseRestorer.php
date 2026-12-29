@@ -19,9 +19,15 @@ final readonly class BackupDatabaseRestorer
 
     public function restore(ZipArchive $zip, User $actor): void
     {
+        // Reader preflight has verified the metadata hash before entering the transaction.
+        $metadata = json_decode((string) $zip->getFromName('schema.json'), true, flags: JSON_THROW_ON_ERROR);
+        $omittedLayoutColumns = $this->schema->layoutOmissions((string) ($metadata['schema'] ?? ''));
+        if ($omittedLayoutColumns === null) {
+            throw new BackupFailure('schema_mismatch');
+        }
         $this->clearDatasets();
         foreach ($this->schema->tables() as $table) {
-            $this->restoreTable($zip, $table, $actor);
+            $this->restoreTable($zip, $table, $actor, $omittedLayoutColumns);
         }
         $this->schema->validateTrees();
         $this->verifyActor($actor);
@@ -41,9 +47,9 @@ final readonly class BackupDatabaseRestorer
         }
     }
 
-    private function restoreTable(ZipArchive $zip, string $table, User $actor): void
+    private function restoreTable(ZipArchive $zip, string $table, User $actor, array $omittedLayoutColumns): void
     {
-        $columns = $this->schema->columns($table);
+        $columns = $this->schema->columns($table, $omittedLayoutColumns);
         $batch = [];
         foreach ($this->reader->rows($zip, $table, $columns) as $row) {
             $batch[] = $this->prepareRow($table, $row, $actor);

@@ -2,6 +2,8 @@
 import { ROOM_ICON } from '@/components/rooms/roomIcon';
 import { computed, ref } from 'vue';
 import EntityDetailsPage from '@/components/directory/EntityDetailsPage.vue';
+import RoomVisualization from '@/components/rooms/RoomVisualization.vue';
+import type { SpatialSurface } from '@/types/spatial';
 import RoomModal from '@/components/rooms/RoomModal.vue';
 import RoomBadges from '@/components/rooms/RoomBadges.vue';
 import DimensionSummary from '@/components/DimensionSummary.vue';
@@ -20,7 +22,15 @@ import type { RoomContext, RoomRow } from '@/types/rooms';
 import type { EntityDetailsConfig } from '@/types/entity-pages';
 import type { EntitySections } from '@/types/entity-sections';
 
-const props = defineProps<RoomContext & EntitySections & { room: RoomRow }>();
+const props = defineProps<
+    RoomContext &
+        EntitySections & {
+            room: RoomRow;
+            visualization:
+                | (SpatialSurface & { epoch: string; shapeRevision: string })
+                | null;
+        }
+>();
 defineOptions({ layout: { breadcrumbs: [{ title: 'rooms', href: index() }] } });
 const open = ref(false);
 const removing = ref(false);
@@ -105,6 +115,16 @@ const config = computed<EntityDetailsConfig>(() => ({
                     {{ room.description }}
                 </p>
             </section>
+        </template>
+        <template #custom-related="{ section }">
+            <RoomVisualization
+                v-if="section.key === 'layout' && visualization"
+                :key="visualization.key"
+                :surface="visualization"
+                :organization-id="organization.id"
+                :room-id="room.id"
+                :can-edit="canEdit"
+            />
         </template>
         <template #dialogs>
             <RoomModal

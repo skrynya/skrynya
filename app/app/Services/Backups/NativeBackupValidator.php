@@ -20,10 +20,10 @@ final readonly class NativeBackupValidator
     {
         $tables = $this->schema->tables();
         $required = $this->validateManifest($manifest, $names, $tables);
-        $this->validateSchema($zip, $manifest);
+        $omittedLayoutColumns = $this->validateSchema($zip, $manifest);
         $allowedMedia = [];
         foreach ($tables as $table) {
-            $allowedMedia += $this->validateTable($zip, $manifest, $table);
+            $allowedMedia += $this->validateTable($zip, $manifest, $table, $omittedLayoutColumns);
         }
         $this->validateMedia($zip, $manifest, $required, array_keys($allowedMedia));
 
@@ -52,7 +52,7 @@ final readonly class NativeBackupValidator
         return $required;
     }
 
-    private function validateSchema(ZipArchive $zip, BackupManifestData $manifest): void
+    private function validateSchema(ZipArchive $zip, BackupManifestData $manifest): array
     {
         $schema = $this->members->readSmall($zip, 'schema.json', 16384);
         if (! hash_equals($manifest->checksums['schema.json'], hash('sha256', $schema))) {
@@ -60,16 +60,23 @@ final readonly class NativeBackupValidator
         }
         $metadata = json_decode($schema, true, flags: JSON_THROW_ON_ERROR);
         $current = $this->schema->metadata();
-        if (($metadata['application'] ?? null) !== $current['application'] || ($metadata['version'] ?? null) !== $current['version'] || ($metadata['schema'] ?? null) !== $current['schema']) {
+        if (($metadata['application'] ?? null) !== $current['application'] || ($metadata['version'] ?? null) !== $current['version']) {
+            throw new BackupFailure('schema_mismatch');
+        }
+        $fingerprint = (string) ($metadata['schema'] ?? '');
+        $omittedLayoutColumns = hash_equals($current['schema'], $fingerprint) ? [] : $this->schema->layoutOmissions($fingerprint);
+        if ($omittedLayoutColumns === null) {
             throw new BackupFailure('schema_mismatch');
         }
         if (! hash_equals($current['key_binding'], (string) ($metadata['key_binding'] ?? ''))) {
             throw new BackupFailure('app_key_mismatch');
         }
+
+        return $omittedLayoutColumns;
     }
 
     /** @return array<string, true> */
-    private function validateTable(ZipArchive $zip, BackupManifestData $manifest, string $table): array
+    private function validateTable(ZipArchive $zip, BackupManifestData $manifest, string $table, array $omittedLayoutColumns): array
     {
         $member = 'data/'.$table.'.json';
         if (! $this->inspection->sha256Matches($zip, $member, $manifest->checksums[$member], config('backup_import.archive.max_table_bytes'))) {
@@ -77,7 +84,7 @@ final readonly class NativeBackupValidator
         }
         $count = 0;
         $allowedMedia = [];
-        $columns = $this->schema->columns($table);
+        $columns = $this->schema->columns($table, $omittedLayoutColumns);
         foreach ($this->rows->rows($zip, $table, $columns) as $row) {
             $count++;
             foreach ($manifest->includesMedia ? BackupMediaPaths::fromRow($table, $row) : [] as $path) {

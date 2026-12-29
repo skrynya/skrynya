@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Container\ContainerController;
+use App\Http\Controllers\Container\ContainerLayoutController;
 use App\Services\Containers\ContainerLink;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,7 @@ Route::middleware(['auth', 'verified'])->prefix('containers')->name('containers.
         Route::patch('{container}', [ContainerController::class, 'update'])->whereNumber('container')->name('update');
         Route::delete('{container}', [ContainerController::class, 'destroy'])->whereNumber('container')->name('destroy');
         Route::get('{container}/images/{field}', [ContainerController::class, 'image'])->whereNumber('container')->whereIn('field', ['image', 'image_header'])->name('image');
+        Route::patch('{container}/layout', [ContainerLayoutController::class, 'update'])->whereNumber('container')->name('layout.update');
         Route::delete('{container}/contents/{placement}', [ContainerController::class, 'remove'])->whereNumber(['container', 'placement'])->name('remove-content');
     });
 });

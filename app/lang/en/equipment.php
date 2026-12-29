@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'layout_visible' => 'On visualization',
+    'layout_available' => 'Available to add',
+    'layout_empty' => 'No objects on the scene yet.',
+    'layout_add_object' => 'Add to visualization',
+    'layout_remove_object' => 'Remove from visualization',
     'reset_position' => 'Reset position',
     'wall_left' => 'Left wall',
     'wall_right' => 'Right wall',
@@ -53,7 +58,7 @@ return [
     'camera_down' => 'Tilt view down',
     'drag_3d_hint' => 'Drag an object to move it; drag the background or hold Shift to orbit. Save its position when finished.',
     'drag_axis' => 'Movement axis',
-    'drag_axis_xz' => 'Shelf plane (X–Z)',
+    'drag_axis_xz' => 'Horizontal plane (X–Z)',
     'drag_axis_x' => 'X · Width',
     'drag_axis_y' => 'Y · Height',
     'drag_axis_z' => 'Z · Depth',

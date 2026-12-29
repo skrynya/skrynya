@@ -82,6 +82,14 @@ const page = computed(() =>
                 :fallback="current.icon"
             />
         </DetailListSection>
+        <section v-else-if="$slots.custom" class="space-y-4">
+            <EntitySectionHeader
+                :entries="sectionNavigation"
+                :active="activeSection"
+                :label="__('common_ui.entity_sections')"
+            />
+            <slot name="custom" :section="current" />
+        </section>
     </div>
     <p
         v-else

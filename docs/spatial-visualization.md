@@ -41,3 +41,33 @@ Cabinet-level wall color is stored in `extra.cabinet_overview.wall_color`, the
 same nested field used by legacy archives. A layout editor can preview and
 save or clear it without changing stock or shelf measurements. Explicit shelf
 wall colors override the inherited cabinet color.
+
+
+Containers reuse the same renderer and controls through the open-top enclosure
+adapter. The container tab is available only when all three nominal dimensions
+are positive. Its scene lists immediate item placements and nested containers;
+a nested container links to its own visualization where available, so descendant
+stock is never drawn twice.
+
+Scene membership is explicit across every implemented storage surface. A
+layout_positions row (even one with unset coordinates) means that its exact item
+pivot or child container is included. Existing saved/legacy poses remain included;
+unselected inventory is listed separately and never drawn or auto-packed.
+Resetting coordinates retains membership; removing a scene object deletes its
+pose only, not stock. Container item positions use the organization-scoped
+item_container_id relation and cascade on physical placement removal. Older
+native archives missing only this nullable column are verified against the
+precise previous schema fingerprint; the legacy conversion format is unchanged.
+
+
+Rooms use the same enclosure editor and membership/pose contract for direct
+items, containers and equipment. They expose a custom related section only
+when all dimensions are known. A simple polygon of 3–32 vertices can replace
+the rectangular footprint. Vertices are normalized to basis points of the
+measured width and depth, persisted in room Extra with optimistic revision
+and restore-epoch checks. The renderer extrudes this footprint to measured
+height; automatic placement uses the footprint to avoid concave cutouts,
+and invalid or overflowing selected positions are indicated without scaling.
+Room item and equipment layout positions use scoped nullable foreign keys;
+native backups from before either additive layout-column extension are
+validated using exact prior schema fingerprints.

@@ -111,6 +111,9 @@ watch(
                 :contents="contents"
                 :children="children"
                 :all-contents="allContents"
+                :visualization="visualization"
+                :can-edit="canEdit"
+                :organization="props.organization"
                 :active="active"
                 :add-href="
                     canAddContents

@@ -1,12 +1,19 @@
 <?php
 
 use App\Models\Floor\Floor;
+use App\Models\Items\Item;
 use App\Models\Location\Location;
 use App\Models\Room\Room;
+use App\Models\Storage\Container;
+use App\Models\Storage\Equipment;
+use App\Models\Storage\EquipmentType;
 use App\Models\Storage\Vehicle;
 use App\Models\User;
 use App\Services\Organizations\OrganizationWriter;
 use App\Services\Rooms\RoomFields;
+use App\Services\Rooms\RoomFootprint;
+use App\Services\Spatial\SpatialPoseWriter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Skrynya\Laravel\FormSchema\Enums\FormMode;
@@ -239,4 +246,51 @@ it('sorts rooms by translated friendly names, fallback locales and base values',
         ->where('rooms.data.1.id', $beta->id)->where('rooms.data.1.name', 'Beta')->where('rooms.data.2.id', $gamma->id));
     $this->get($base.'?sort=name-desc')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('rooms.data.0.id', $gamma->id)->where('rooms.data.2.id', $alpha->id));
+});
+
+it('shows a dimensioned room scene with only direct inventory candidates and explicit membership, and allows an irregular footprint', function () {
+    [$user, $org, $location, $floor] = roomOwner(['locations.view', 'floors.view', 'rooms.view', 'rooms.create', 'rooms.edit', 'equipments.view', 'equipments.edit', 'containers.view', 'containers.edit', 'items.view', 'items.edit']);
+    $this->actingAs($user);
+    $size = ['width' => 6, 'length' => 5, 'height' => 3, 'unit' => 'm'];
+    $room = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'friendly_name' => 'Room', 'url' => 'layout-room', 'icon' => 'house', 'dimension' => $size]);
+    $room->setExtraKey('note', 'retain')->save();
+    $incomplete = Room::forceCreate(['organization_id' => $org->id, 'floor_id' => $floor->id, 'friendly_name' => 'Incomplete', 'url' => 'layout-incomplete', 'icon' => 'house', 'dimension' => ['width' => 2, 'unit' => 'm']]);
+    $container = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Box', 'code' => 'BOX', 'parent_type' => 'room', 'parent_id' => $room->id, 'dimension' => ['width' => 40, 'length' => 30, 'height' => 20, 'unit' => 'cm']]);
+    $nested = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Nested', 'code' => 'NESTED', 'parent_container_id' => $container->id]);
+    $type = EquipmentType::forceCreate(['organization_id' => $org->id, 'name' => 'Cabinet', 'code' => 'cabinet', 'icon' => 'archive']);
+    $equipment = Equipment::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Cabinet', 'code' => 'CAB', 'type' => 'cabinet', 'equipment_type_id' => $type->id, 'parent_type' => 'room', 'parent_id' => $room->id, 'dimension' => ['width' => 80, 'length' => 40, 'height' => 180, 'unit' => 'cm']]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Direct', 'total_quantity' => 2]);
+    $room->items()->attach($item->id, ['organization_id' => $org->id, 'quantity' => 1]);
+    $container->items()->attach($item->id, ['organization_id' => $org->id, 'quantity' => 1]);
+    $pivot = DB::table('item_room')->sole();
+    $base = '/rooms/'.$org->id.'/'.$room->id;
+    $url = $base.'/layout';
+    $href = $base.'?section=layout';
+    $this->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization', null)->where('sectionNavigation.3.key', 'layout')->where('sectionNavigation.3.count', null));
+    $this->get('/rooms/'.$org->id.'/'.$incomplete->id)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization', null)->where('sectionNavigation', fn ($entries) => ! collect($entries)->contains('key', 'layout')));
+    $this->get('/rooms/'.$org->id.'/'.$incomplete->id.'?section=layout')->assertForbidden();
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('activeSection', 'layout')->where('visualization.width', 6000)->where('visualization.depth', 5000)->where('visualization.height', 3000)
+        ->has('visualization.objects', 3)->where('visualization.objects.0.key', 'item_room:'.$pivot->id)->where('visualization.objects.1.key', 'container:'.$container->id)->where('visualization.objects.2.key', 'equipment:'.$equipment->id)
+        ->where('visualization.objects.0.included', false)->where('visualization.objects.1.included', false)->where('visualization.objects.2.included', false)
+        ->where('visualization.footprint', null));
+    $epoch = SpatialPoseWriter::epoch();
+    foreach (['item_room:'.$pivot->id, 'container:'.$container->id, 'equipment:'.$equipment->id] as $key) {
+        $this->patch($url, ['epoch' => $epoch, 'key' => $key, 'selected' => true])->assertSessionHasNoErrors();
+    }
+    $this->patchJson($url, ['epoch' => $epoch, 'key' => 'container:'.$nested->id, 'selected' => true])->assertNotFound();
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization.objects.0.included', true)->where('visualization.objects.1.included', true)->where('visualization.objects.2.included', true));
+    $revision = RoomFootprint::revision($room);
+    $lShape = [['x' => 0, 'z' => 0], ['x' => 10000, 'z' => 0], ['x' => 10000, 'z' => 4000], ['x' => 4000, 'z' => 4000], ['x' => 4000, 'z' => 10000], ['x' => 0, 'z' => 10000]];
+    $crossing = [['x' => 0, 'z' => 0], ['x' => 10000, 'z' => 10000], ['x' => 0, 'z' => 10000], ['x' => 10000, 'z' => 0]];
+    $this->patchJson($url.'/shape', ['epoch' => $epoch, 'revision' => $revision, 'footprint' => $crossing])->assertUnprocessable()->assertJsonValidationErrors('footprint');
+    $this->patch($url.'/shape', ['epoch' => $epoch, 'revision' => $revision, 'footprint' => $lShape])->assertSessionHasNoErrors();
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization.footprint', $lShape));
+    expect($room->fresh()->getExtraKey('note'))->toBe('retain');
+    $this->patchJson($url.'/shape', ['epoch' => $epoch, 'revision' => $revision, 'footprint' => null])->assertUnprocessable();
+    $newRevision = RoomFootprint::revision($room->fresh());
+    $this->patch($url.'/shape', ['epoch' => $epoch, 'revision' => $newRevision, 'footprint' => null])->assertSessionHasNoErrors();
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->where('visualization.footprint', null));
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['locations.view', 'floors.view', 'rooms.view'])->pluck('id'));
+    $this->get($href)->assertOk()->assertInertia(fn (Assert $page) => $page->has('visualization.objects', 0));
+    $this->patchJson($url.'/shape', ['epoch' => $epoch, 'revision' => $revision, 'footprint' => $lShape])->assertForbidden();
 });

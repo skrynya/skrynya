@@ -1,6 +1,14 @@
 <?php
 
 return [
+    'layout_requires_dimensions' => 'Set all container dimensions to use visualization.',
+    'layout' => 'Visualization',
+    'layout_hint' => 'Add only the objects you want to visualize. Changing their positions does not change the physical contents.',
+    'layout_overflow' => 'Automatic placement on the base extends beyond the container. Object dimensions are unchanged.',
+    'layout_dimensions' => 'Width × depth × height',
+    'layout_open_container' => 'Open container',
+    'layout_open_item' => 'Open item',
+    'layout_select' => 'Select an object in the scene or list.',
     'invalid_code' => 'The code must start with a letter or digit and contain only Latin letters, digits, dots, hyphens or underscores.',
     'status' => 'Status',
     'information' => 'Information',

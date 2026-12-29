@@ -1,4 +1,5 @@
 import { computed, watch } from 'vue';
+import { useSpatialSelectionForm } from '@/components/spatial/useSpatialSelectionForm';
 import { useForm } from '@inertiajs/vue3';
 import { destroy } from '@/routes/equipments/contents';
 import { update } from '@/routes/equipments/layout';
@@ -16,6 +17,7 @@ export function useEquipmentLayoutPlacement(
     props: EquipmentLayoutProps,
     state: ReturnType<typeof useEquipmentLayoutScene>,
 ) {
+    const membership = useSpatialSelectionForm();
     const form = useForm({
         section_id: null as number | null,
         shelf_id: null as number | null,
@@ -63,7 +65,10 @@ export function useEquipmentLayoutPlacement(
             () => props.context.organization.id,
             () => props.equipment.id,
         ],
-        () => form.clearErrors(),
+        () => {
+            form.clearErrors();
+            membership.form.clearErrors();
+        },
     );
 
     function save(clear = false) {
@@ -93,5 +98,19 @@ export function useEquipmentLayoutPlacement(
             preserveState: true,
         });
     }
-    return { form, removal, save };
+    function toggle(key: string, included: boolean) {
+        if (!props.context.canEditLayout || form.processing) return;
+        const object = state.surface.value?.objects.find(
+            (entry) => entry.key === key,
+        );
+        if (!object) return;
+        membership.toggle(
+            object,
+            included,
+            props.scene.epoch,
+            update.url(routeParameters.value),
+            location.value,
+        );
+    }
+    return { form, removal, save, membership: membership.form, toggle };
 }

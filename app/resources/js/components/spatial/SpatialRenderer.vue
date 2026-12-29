@@ -8,6 +8,7 @@ import {
     type SpatialInteractionProps,
 } from './useSpatialInteraction';
 import SpatialProjectedBox from './SpatialProjectedBox.vue';
+import SpatialFootprintOutline from './SpatialFootprintOutline.vue';
 
 const props = defineProps<
     SpatialInteractionProps & {
@@ -75,6 +76,16 @@ const { orbit, dragging, canMove, start, move, end, keyboard } =
         @pointercancel="end($event, true)"
         @lostpointercapture="end($event, true)"
     >
+        <SpatialFootprintOutline
+            v-for="surface in scene.surfaces.filter(
+                (surface) => surface.footprint,
+            )"
+            :key="surface.key + ':footprint'"
+            :surface="surface"
+            :view="view"
+            :angle="angle"
+            :elevation="elevation ?? DEFAULT_CAMERA.elevation"
+        />
         <SpatialProjectedBox
             v-for="row in projection.rows"
             :key="row.box.key"

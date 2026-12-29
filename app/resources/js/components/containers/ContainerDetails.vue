@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import ContainerCard from './ContainerCard.vue';
 import ContainerContentCards from './ContainerContentCards.vue';
+import ContainerVisualization from './ContainerVisualization.vue';
 import DirectoryPagination from '@/components/directory/DirectoryPagination.vue';
 import EntityInformationGrid from '@/components/directory/EntityInformationGrid.vue';
 import type { EntityInformationEntry } from '@/types/entity-pages';
@@ -15,7 +16,13 @@ import type {
 const props = defineProps<
     Pick<
         ContainerDetailProps,
-        'record' | 'contents' | 'children' | 'allContents'
+        | 'record'
+        | 'contents'
+        | 'children'
+        | 'allContents'
+        | 'visualization'
+        | 'canEdit'
+        | 'organization'
     > & {
         active: string | null;
         busy: boolean;
@@ -91,6 +98,14 @@ const fields = computed<EntityInformationEntry[]>(() => {
         </div>
         <DirectoryPagination :page="children" preserve-scroll />
     </section>
+    <ContainerVisualization
+        v-else-if="active === 'layout' && visualization"
+        :surface="visualization"
+        :can-edit="canEdit"
+        :organization-id="organization.id"
+        :container-id="record.id"
+        :key="visualization.key"
+    />
     <ContainerContentCards
         v-else-if="active === 'all_contents' && allContents"
         :page="allContents"

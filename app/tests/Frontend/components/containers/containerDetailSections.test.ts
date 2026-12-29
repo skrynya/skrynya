@@ -4,6 +4,7 @@ const t = (key: string) => key;
 const base = {
     record: { href: '/containers/1/2', itemsCount: 0, childrenCount: 0 },
     canViewItems: true,
+    canVisualize: false,
     canAddContents: true,
     activeSection: 'overview',
     allItemsCount: 0,
@@ -62,4 +63,28 @@ it('retains the explicit organization query when using code-based links', () => 
     expect(containerDetailNavigation(data, t).entries[3]?.href).toBe(
         '/container/box/box-42?organization=1&section=all_contents',
     );
+});
+
+it('showcases only a fully dimensioned container, including an empty one and code-based URL', () => {
+    const data = {
+        ...base,
+        canVisualize: true,
+        record: {
+            ...base.record,
+            href: '/container/box/box-42?organization=1',
+        },
+    };
+    expect(containerDetailNavigation(data, t).entries).toMatchObject([
+        { key: 'overview' },
+        {
+            key: 'layout',
+            href: '/container/box/box-42?organization=1&section=layout',
+        },
+    ]);
+    expect(
+        containerDetailNavigation(
+            { ...data, canVisualize: false },
+            t,
+        ).entries.map((entry) => entry.key),
+    ).toEqual(['overview']);
 });

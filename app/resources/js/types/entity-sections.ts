@@ -6,7 +6,7 @@ export type EntitySectionEntry = {
     label: string;
     icon: string;
     emptyLabel: string;
-    count: number;
+    count: number | null;
     href: string;
     action: EntitySectionAction | null;
 };

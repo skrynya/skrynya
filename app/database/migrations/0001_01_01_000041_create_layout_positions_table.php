@@ -29,7 +29,18 @@ return new class extends Migration
             $table->integer('y_mm')->default(0);
             $table->integer('pitch')->default(0);
 
-            $table->check('num_nonnulls(container_id, item_equipment_id, item_shelf_id) = 1', 'layout_positions_check');
+            $table->foreignId('item_container_id')->nullable();
+            $table->organizationForeign('item_container_id', 'item_container');
+            $table->unique('item_container_id', 'layout_positions_item_container_id_key');
+
+            $table->foreignId('item_room_id')->nullable();
+            $table->organizationForeign('item_room_id', 'item_room');
+            $table->unique('item_room_id', 'layout_positions_item_room_id_key');
+            $table->foreignId('equipment_id')->nullable();
+            $table->organizationForeign('equipment_id', 'equipments');
+            $table->unique('equipment_id', 'layout_positions_equipment_id_key');
+
+            $table->check('num_nonnulls(container_id, item_equipment_id, item_shelf_id, item_container_id, item_room_id, equipment_id) = 1', 'layout_positions_check');
             $table->check(
                 'num_nonnulls(x, z, yaw) = 0
                 OR (num_nonnulls(x, z, yaw) = 3

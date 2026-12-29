@@ -22,6 +22,7 @@ defineSlots<{
         section: EntitySectionEntry;
         page: EntitySectionPage;
     }): unknown;
+    'custom-related'?(props: { section: EntitySectionEntry }): unknown;
     dialogs?(): unknown;
 }>();
 </script>
@@ -60,6 +61,9 @@ defineSlots<{
         >
             <template v-if="$slots.toolbar" #toolbar="scope"
                 ><slot name="toolbar" v-bind="scope"
+            /></template>
+            <template v-if="$slots['custom-related']" #custom="scope"
+                ><slot name="custom-related" v-bind="scope"
             /></template>
             <template v-if="$slots.related" #content="scope"
                 ><slot name="related" v-bind="scope"

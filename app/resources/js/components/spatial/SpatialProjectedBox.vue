@@ -27,6 +27,7 @@ const emit = defineEmits<{
         :tabindex="row.box.kind === 'object' ? 0 : undefined"
         :role="row.box.kind === 'object' ? 'button' : undefined"
         :aria-label="row.box.label || undefined"
+        :pointer-events="row.box.kind === 'boundary' ? 'none' : undefined"
         :aria-pressed="row.box.kind === 'object' ? selected : undefined"
         @pointerdown.stop="emit('start', $event, row.box)"
         @keydown.enter.prevent="
@@ -49,7 +50,9 @@ const emit = defineEmits<{
                         ? 1
                         : row.box.kind === 'object'
                           ? 0.9
-                          : 0.4
+                          : row.box.kind === 'boundary'
+                            ? 0.08
+                            : 0.4
                 "
                 stroke="currentColor"
                 vector-effect="non-scaling-stroke"
@@ -68,7 +71,7 @@ const emit = defineEmits<{
             <polygon
                 :points="row.side"
                 :fill="row.box.color ?? '#718096'"
-                fill-opacity=".50"
+                :fill-opacity="row.box.kind === 'boundary' ? 0.1 : 0.5"
                 stroke="currentColor"
                 vector-effect="non-scaling-stroke"
                 stroke-width=".8"
@@ -76,7 +79,7 @@ const emit = defineEmits<{
             <polygon
                 :points="row.topFace"
                 :fill="row.box.color ?? '#e2e8f0'"
-                fill-opacity=".72"
+                :fill-opacity="row.box.kind === 'boundary' ? 0.12 : 0.72"
                 stroke="currentColor"
                 vector-effect="non-scaling-stroke"
                 stroke-width=".8"
@@ -92,7 +95,13 @@ const emit = defineEmits<{
                     row.box.color ??
                     (row.box.kind === 'object' ? '#cbdce9' : '#a4aab2')
                 "
-                :fill-opacity="row.box.kind === 'object' ? 0.8 : 0.24"
+                :fill-opacity="
+                    row.box.kind === 'object'
+                        ? 0.8
+                        : row.box.kind === 'boundary'
+                          ? 0.08
+                          : 0.24
+                "
                 stroke="currentColor"
                 vector-effect="non-scaling-stroke"
                 :stroke-width="selected ? 2.5 : 0.9"

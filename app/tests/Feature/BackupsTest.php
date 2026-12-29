@@ -2,12 +2,14 @@
 
 use App\Models\Items\Item;
 use App\Models\Permission;
+use App\Models\Storage\Container;
 use App\Models\User;
 use App\Services\Backups\BackupArchives;
 use App\Services\Backups\BackupExporter;
 use App\Services\Backups\BackupFailure;
 use App\Services\Backups\BackupReader;
 use App\Services\Backups\BackupRestorer;
+use App\Services\Backups\BackupSchema;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -354,4 +356,49 @@ it('requires current mobile account password and consumes the verified restore t
     $this->postJson($base.'/restore', $data)->assertUnprocessable()->assertJsonValidationErrors('token');
     $this->getJson('http://api.skrynya.test'.$queued->json('data.href'))->assertOk();
     $this->travelBack();
+});
+
+it('restores a native archive that predates the nullable container placement layout column', function (): void {
+    $actor = backupTestActor();
+    $org = Organization::factory()->create();
+    $container = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Old container', 'code' => 'OLD']);
+    DB::table('layout_positions')->insert(['id' => $container->id, 'organization_id' => $org->id, 'container_id' => $container->id, 'x' => 10, 'z' => 20, 'yaw' => 0]);
+    $archives = app(BackupArchives::class);
+    $source = app(BackupExporter::class)->create('old layout fixture', null, false, actor: $actor->id);
+    $members = app(BackupReader::class)->open($archives->path($source['name']), null, function (ZipArchive $zip): array {
+        $files = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $files[$zip->getNameIndex($i)] = $zip->getFromIndex($i);
+        }
+
+        return $files;
+    });
+    $metadata = app(BackupSchema::class)->metadata(['item_container_id', 'item_room_id', 'equipment_id']);
+    $members['schema.json'] = json_encode($metadata, JSON_THROW_ON_ERROR);
+    $rows = json_decode($members['data/layout_positions.json'], true, flags: JSON_THROW_ON_ERROR);
+    foreach ($rows as &$row) {
+        unset($row['item_container_id'], $row['item_room_id'], $row['equipment_id']);
+    }
+    unset($row);
+    $members['data/layout_positions.json'] = json_encode($rows, JSON_THROW_ON_ERROR);
+    $manifest = json_decode($members['manifest.json'], true, flags: JSON_THROW_ON_ERROR);
+    foreach (['schema.json', 'data/layout_positions.json'] as $member) {
+        $manifest['checksums'][$member] = hash('sha256', $members[$member]);
+    }
+    $members['manifest.json'] = json_encode($manifest, JSON_THROW_ON_ERROR);
+    $directory = $archives->staging();
+    try {
+        $builder = new EncryptedZipArchive(app(ZipArchiveBuilder::class), config('backup_import.archive.encryption_key'));
+        $path = $builder->build($directory, function (ZipArchive $zip) use ($members): void {
+            foreach ($members as $name => $contents) {
+                $zip->addFromString($name, $contents);
+            }
+        });
+        DB::table('layout_positions')->delete();
+        app(BackupRestorer::class)->restore($path, null, $actor->id, false);
+        $position = DB::table('layout_positions')->sole();
+        expect($position->container_id)->toBe($container->id)->and($position->x)->toBe(10)->and($position->item_container_id)->toBeNull();
+    } finally {
+        File::deleteDirectory($directory);
+    }
 });

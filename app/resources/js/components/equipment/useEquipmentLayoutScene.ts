@@ -58,7 +58,9 @@ export function useEquipmentLayoutScene(
         all.value.surfaces.find((s) => s.key === focus.value),
     );
     const object = computed(() =>
-        surface.value?.objects.find((o) => o.key === selected.value),
+        surface.value?.objects.find(
+            (o) => o.included && o.key === selected.value,
+        ),
     );
     const editable = computed(
         () =>
@@ -126,7 +128,7 @@ export function useEquipmentLayoutScene(
 
     function select(key: string) {
         const owner = all.value.surfaces.find((s) =>
-            s.objects.some((o) => o.key === key),
+            s.objects.some((o) => o.included && o.key === key),
         );
         if (!owner) return;
         focus.value = owner.key;

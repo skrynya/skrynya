@@ -124,7 +124,11 @@ export function projectedScene(
             visibleFront: Math.cos((angle * Math.PI) / 180) >= 0,
         };
     });
-    if (view === '3d' && scene.boxes.length) {
+    if (
+        view === '3d' &&
+        (scene.boxes.length ||
+            scene.surfaces.some((surface) => surface.footprint))
+    ) {
         // Frame the same physical envelope at every angle: rotation must not
         // appear to zoom or drift merely because the silhouette changes.
         const envelope = [...scene.boxes, ...scene.surfaces];
@@ -157,10 +161,46 @@ export function projectedScene(
             ].join(' '),
         };
     }
-    const left = Math.min(0, ...projected.map((p) => p.left)),
-        right = Math.max(1, ...projected.map((p) => p.left + p.width));
-    const top = Math.min(0, ...projected.map((p) => p.top)),
-        bottom = Math.max(1, ...projected.map((p) => p.top + p.height));
+    const outlinePoints = scene.surfaces
+        .filter((surface) => surface.footprint)
+        .flatMap((surface) => [
+            project(
+                { x: surface.x, y: surface.y, z: surface.z },
+                view,
+                angle,
+                elevation,
+            ),
+            project(
+                {
+                    x: surface.x + surface.width,
+                    y: surface.y + surface.height,
+                    z: surface.z + surface.depth,
+                },
+                view,
+                angle,
+                elevation,
+            ),
+        ]);
+    const left = Math.min(
+            0,
+            ...outlinePoints.map((p) => p.x),
+            ...projected.map((p) => p.left),
+        ),
+        right = Math.max(
+            1,
+            ...outlinePoints.map((p) => p.x),
+            ...projected.map((p) => p.left + p.width),
+        );
+    const top = Math.min(
+            0,
+            ...outlinePoints.map((p) => p.y),
+            ...projected.map((p) => p.top),
+        ),
+        bottom = Math.max(
+            1,
+            ...outlinePoints.map((p) => p.y),
+            ...projected.map((p) => p.top + p.height),
+        );
     const padding = Math.max(right - left, bottom - top) * 0.06;
     return {
         rows: projected,

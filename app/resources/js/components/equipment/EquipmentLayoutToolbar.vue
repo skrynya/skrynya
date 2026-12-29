@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { Button } from '@/components/ui/button';
-import SpatialCameraControls from '@/components/spatial/SpatialCameraControls.vue';
+import SpatialViewControls from '@/components/spatial/SpatialViewControls.vue';
 import { __ } from '@/composables/useTranslation';
 import type { SpatialView, SpatialSurface } from '@/types/spatial';
 import type { SpatialCamera } from '@/components/spatial/spatialCamera';
@@ -24,17 +23,7 @@ const camera = defineModel<SpatialCamera>('camera', { required: true });
                     {{ s.label }}
                 </option>
             </select>
-            <Button
-                v-for="mode in ['front', 'top', '3d'] as const"
-                :key="mode"
-                size="sm"
-                :variant="view === mode ? 'default' : 'outline'"
-                @click="view = mode"
-                >{{
-                    __('equipment.' + (mode === '3d' ? 'perspective' : mode))
-                }}</Button
-            >
-            <SpatialCameraControls v-if="view === '3d'" v-model="camera" />
+            <SpatialViewControls v-model:view="view" v-model:camera="camera" />
         </div>
     </div>
 </template>

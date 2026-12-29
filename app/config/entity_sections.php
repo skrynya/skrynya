@@ -18,6 +18,7 @@ return [
         'containers' => ['label' => 'floor.containers', 'icon' => 'box', 'empty' => 'floor.no_records'],
         'items' => ['label' => 'room.items', 'icon' => 'package', 'empty' => 'floor.no_records'],
         'vehicles' => ['label' => 'room.vehicles', 'icon' => 'car', 'empty' => 'floor.no_records'],
+        'layout' => ['label' => 'room.layout', 'icon' => 'box', 'empty' => 'floor.no_records'],
     ],
     'floors' => [
         'rooms' => ['label' => 'floor.rooms', 'icon' => Room::DEFAULT_ICON, 'empty' => 'floor.no_records', 'action' => ['key' => 'add-room', 'label' => 'room.create_title', 'icon' => 'plus', 'capability' => 'canCreateRoom']],
