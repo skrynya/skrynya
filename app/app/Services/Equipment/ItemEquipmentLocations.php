@@ -29,7 +29,7 @@ final class ItemEquipmentLocations
                 $rows[] = ['id' => $shelf->id, 'name' => $equipment->translated_friendly_name.' · '.$shelf->translated_name, 'placementId' => $shelf->getRelation('pivot')->getKey(),
                     'quantity' => (string) $shelf->getRelation('pivot')->getAttribute('quantity'),
                     'bundleInstanceId' => $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW) ? $shelf->getRelation('pivot')->getAttribute('bundle_instance_id') : null,
-                    'href' => route('equipments.show', ['organization' => $item->organization_id, 'equipment' => $equipment->id, 'section' => 'layout', 'surface' => 'shelf:'.$shelf->id], absolute: false)];
+                    'href' => route('equipments.shelves.show', ['organization' => $item->organization_id, 'equipment' => $equipment->id, 'shelf' => $shelf->id, 'section' => 'contents'], absolute: false)];
             }
         }
 

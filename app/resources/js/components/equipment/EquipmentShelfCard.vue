@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { show } from '@/routes/equipments';
+import { show } from '@/routes/equipments/shelves';
+import { Badge } from '@/components/ui/badge';
+import { __ } from '@/composables/useTranslation';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import DirectoryRowActions from '@/components/directory/DirectoryRowActions.vue';
 import DimensionSummary from '@/components/DimensionSummary.vue';
@@ -20,18 +22,11 @@ const emit = defineEmits<{ edit: []; remove: [] }>();
         <div class="min-w-0 flex-1">
             <Link
                 :href="
-                    show.url(
-                        {
-                            organization: context.organization.id,
-                            equipment: equipmentId,
-                        },
-                        {
-                            query: {
-                                section: 'layout',
-                                surface: 'shelf:' + shelf.id,
-                            },
-                        },
-                    )
+                    show.url({
+                        organization: context.organization.id,
+                        equipment: equipmentId,
+                        shelf: shelf.id,
+                    })
                 "
                 class="text-sm font-medium hover:text-brand"
                 >{{ shelf.name }}</Link
@@ -39,6 +34,21 @@ const emit = defineEmits<{ edit: []; remove: [] }>();
             <DimensionSummary
                 :value="shelf.edit.dimension as DimensionValue | null"
             />
+            <div
+                v-if="shelf.itemsCount != null || shelf.containersCount != null"
+                class="mt-2 flex flex-wrap items-center gap-1.5"
+            >
+                <Badge v-if="shelf.itemsCount != null" variant="outline">
+                    <DynamicIcon name="package" class="size-3.5" />
+                    {{ __('equipment.shelf_items_count') }}:
+                    {{ shelf.itemsCount }}
+                </Badge>
+                <Badge v-if="shelf.containersCount != null" variant="outline">
+                    <DynamicIcon name="box" class="size-3.5" />
+                    {{ __('equipment.shelf_containers_count') }}:
+                    {{ shelf.containersCount }}
+                </Badge>
+            </div>
         </div>
         <DirectoryRowActions
             v-if="context.canEditShelf || context.canDeleteShelf"

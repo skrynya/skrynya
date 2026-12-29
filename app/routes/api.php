@@ -27,6 +27,7 @@ Route::domain($domain)->name('api.v1.')->middleware([EnsureOnboardingCompleted::
             require __DIR__.'/api/v1/catalog.php';
             require __DIR__.'/api/v1/items.php';
             require __DIR__.'/api/v1/containers.php';
+            require __DIR__.'/api/v1/spatial.php';
             require __DIR__.'/api/v1/access.php';
             require __DIR__.'/api/v1/system-settings.php';
             require __DIR__.'/api/v1/background-tasks.php';

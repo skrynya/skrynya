@@ -30,6 +30,7 @@ defineEmits<{ remove: [row: ContainerContentRow] }>();
                     )
                 }}
             </h2>
+            <slot name="toolbar" />
             <Button
                 v-if="addHref && !recursive"
                 as-child
@@ -65,18 +66,21 @@ defineEmits<{ remove: [row: ContainerContentRow] }>();
                 :quantity-label="__('container.placed_quantity')"
             >
                 <template #actions>
-                    <Button
-                        v-if="!recursive && item.canRemove"
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        :disabled="busy"
-                        :aria-label="__('container.remove_placement')"
-                        :title="__('container.remove_placement')"
-                        @click="$emit('remove', item)"
-                    >
-                        <DynamicIcon name="log-out" class="size-4" />
-                    </Button>
+                    <div class="flex shrink-0 items-center gap-1">
+                        <slot name="item-actions" :item="item" />
+                        <Button
+                            v-if="!recursive && item.canRemove"
+                            type="button"
+                            variant="outline"
+                            size="icon-sm"
+                            :disabled="busy"
+                            :aria-label="__('container.remove_placement')"
+                            :title="__('container.remove_placement')"
+                            @click="$emit('remove', item)"
+                        >
+                            <DynamicIcon name="log-out" class="size-4" />
+                        </Button>
+                    </div>
                 </template>
                 <template
                     v-if="

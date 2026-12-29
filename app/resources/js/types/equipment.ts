@@ -46,6 +46,8 @@ export type EquipmentContext = {
 };
 export type EquipmentShelf = {
     walls?: SpatialWalls;
+    itemsCount?: number | null;
+    containersCount?: number | null;
     id: number;
     name: string;
     order: number;

@@ -145,7 +145,7 @@ it('places serial-numbered and decimal stock on shelves without overallocating, 
     $placement->save($org, $permissions, $item->id, ['destination' => 'shelf', 'destination_id' => $shelf->id, 'quantity' => '1.25']);
     $placement->save($org, $permissions, $item->id, ['destination' => 'shelf', 'destination_id' => $shelf->id, 'quantity' => '1.25']);
     expect(DB::table('item_shelf')->sole()->quantity)->toBe('2.5000');
-    $this->get('/items/'.$org->id.'/'.$item->id)->assertOk()->assertInertia(fn (Assert $page) => $page->where('equipmentPlacements.0.quantity', '2.5000')->where('equipmentPlacements.0.href', fn ($href) => str_contains($href, 'surface=shelf%3A'.$shelf->id)));
+    $this->get('/items/'.$org->id.'/'.$item->id)->assertOk()->assertInertia(fn (Assert $page) => $page->where('equipmentPlacements.0.quantity', '2.5000')->where('equipmentPlacements.0.href', fn ($href) => str_contains($href, '/shelves/'.$shelf->id.'?section=contents')));
     expect(fn () => $placement->save($org, $permissions, $item->id, ['destination' => 'shelf', 'destination_id' => $shelf->id, 'quantity' => '0.1']))->toThrow(ValidationException::class);
     $pivot = DB::table('item_shelf')->sole();
     $this->delete('/equipments/'.$org->id.'/'.$cabinet->id.'/contents/'.$pivot->id, ['section_id' => $section->id, 'shelf_id' => $shelf->id])->assertSessionHasNoErrors();
@@ -225,4 +225,77 @@ it('tracks an assembled bundle instance across equipment, shelf, room and contai
     $kit->storageContainers()->detach($container->id);
     $bundles->disassemble($org, $grants, $kit->id, ['quantity' => 1, 'instance_id' => $firstId]);
     expect($first->refresh()->bundle_instance_id)->toBeNull()->and($second->refresh()->bundle_instance_id)->toBe($secondId);
+});
+
+it('opens an independent shelf page with scoped contents and manages quantities, containers and explicit visualization', function () {
+    [$user, $org, $location, $type] = equipmentOwner();
+    $equipment = Equipment::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Cabinet', 'code' => 'shelf-page', 'type' => 'cabinet', 'equipment_type_id' => $type->id, 'parent_type' => 'location', 'parent_id' => $location->id, 'dimension' => ['width' => 80, 'height' => 180, 'length' => 40, 'unit' => 'cm']]);
+    $section = $equipment->equipmentSections()->forceCreate(['organization_id' => $org->id, 'section' => 'left']);
+    $shelf = $section->shelfs()->forceCreate(['organization_id' => $org->id, 'order_position' => 1, 'dimension' => ['width' => 30, 'height' => 20, 'length' => 40, 'unit' => 'cm']]);
+    $other = $section->shelfs()->forceCreate(['organization_id' => $org->id, 'order_position' => 2]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Available shelf item', 'total_quantity' => '4.5000']);
+    $empty = Item::forceCreate(['organization_id' => $org->id, 'name' => 'No stock', 'total_quantity' => 1]);
+    $other->items()->attach($empty->id, ['organization_id' => $org->id, 'quantity' => 1]);
+    $shelf->items()->attach($item->id, ['organization_id' => $org->id, 'quantity' => '1.2500']);
+    $box = Container::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Free box', 'code' => 'FREE']);
+    $base = '/equipments/'.$org->id.'/'.$equipment->id.'/shelves/'.$shelf->id;
+    $this->actingAs($user)->get($base)->assertOk()->assertInertia(fn (Assert $page) => $page->component('equipments/Shelf')
+        ->where('shelf.id', $shelf->id)->where('activeSection', 'information')->where('scene', null)->where('contents', null)->where('itemsCount', 1));
+    $this->get($base.'?section=contents')->assertOk()->assertInertia(fn (Assert $page) => $page->where('activeSection', 'contents')->has('contents.data', 1)->where('contents.data.0.quantity', '1.2500')->where('contents.data.0.canEditQuantity', true));
+    $this->getJson($base.'/choices?kind=item')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.value', $item->id);
+    $this->getJson($base.'/choices?kind=item&search=available')->assertOk()->assertJsonPath('data.0.label', 'Available shelf item');
+    $this->getJson('/items/'.$org->id.'/'.$item->id.'/placement-options?destination=shelf&destination_id='.$shelf->id)->assertOk()->assertJsonCount(1, 'data.destinations')->assertJsonPath('data.destinations.0.value', $shelf->id);
+    $this->from(url($base.'?section=contents'))->post('/items/'.$org->id.'/'.$item->id.'/placement', ['destination' => 'shelf', 'destination_id' => $shelf->id, 'quantity' => '0.25'])->assertSessionHasNoErrors()->assertRedirect($base.'?section=contents');
+    $pivot = DB::table('item_shelf')->where('shelf_id', $shelf->id)->sole();
+    expect($pivot->quantity)->toBe('1.5000');
+    $this->patchJson($base.'/contents/'.$pivot->id, ['quantity' => 5])->assertUnprocessable()->assertJsonValidationErrors('quantity');
+    $this->patch($base.'/contents/'.$pivot->id, ['quantity' => '2.2500'])->assertSessionHasNoErrors()->assertRedirect($base.'?section=contents');
+    expect(DB::table('item_shelf')->where('id', $pivot->id)->value('quantity'))->toBe('2.2500');
+    $this->patch($base.'/layout', ['epoch' => SpatialPoseWriter::epoch(), 'key' => 'item_shelf:'.$pivot->id, 'selected' => true])->assertSessionHasNoErrors()->assertRedirect($base.'?section=layout');
+    $this->get($base.'?section=layout')->assertOk()->assertInertia(fn (Assert $page) => $page->where('scene.sections.0.shelves.0.objects.0.included', true)->where('scene.sections.0.shelves.1.objects', []));
+    $this->getJson($base.'/choices?kind=container')->assertOk()->assertJsonPath('data.0.value', $box->id);
+    $this->post($base.'/containers', ['container_id' => $box->id])->assertSessionHasNoErrors()->assertRedirect($base.'?section=containers');
+    $this->get($base.'?section=containers')->assertOk()->assertInertia(fn (Assert $page) => $page->where('containers.data.0.id', $box->id));
+    $box->items()->attach($item->id, ['organization_id' => $org->id, 'quantity' => '0.2500']);
+    $this->get('/equipments/'.$org->id.'/'.$equipment->id.'?section=structure')->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('scene.sections.0.shelves.0.itemsCount', 1)->where('scene.sections.0.shelves.0.containersCount', 1)
+        ->where('scene.sections.0.shelves.1.itemsCount', 1)->where('scene.sections.0.shelves.1.containersCount', 0)
+        ->where('scene.sections.0.shelves.0.objects', []));
+
+    $this->patch($base.'/layout', ['epoch' => SpatialPoseWriter::epoch(), 'key' => 'container:'.$box->id, 'selected' => true])->assertSessionHasNoErrors();
+    $this->delete($base.'/containers/'.$box->id)->assertSessionHasNoErrors();
+    expect($box->fresh()->parent_id)->toBeNull()->and(DB::table('layout_positions')->where('container_id', $box->id)->exists())->toBeFalse();
+    $this->delete($base.'/contents/'.$pivot->id)->assertSessionHasNoErrors()->assertRedirect($base.'?section=contents');
+    expect($shelf->items()->count())->toBe(0)->and($item->fresh()->total_quantity)->toBe('4.5000');
+    $this->patch($base, ['order_position' => 3, 'dimension' => ['width' => 35, 'length' => 40, 'height' => 20, 'unit' => 'cm']])->assertSessionHasNoErrors()->assertRedirect($base);
+    expect($shelf->fresh()->order_position)->toBe(3);
+});
+
+it('protects shelf pages and exact placements across cabinet boundaries and serial identities', function () {
+    [$user, $org, $location, $type] = equipmentOwner();
+    $equipment = Equipment::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Cabinet', 'code' => 'shelf-security', 'type' => 'cabinet', 'equipment_type_id' => $type->id, 'parent_type' => 'location', 'parent_id' => $location->id]);
+    $otherEquipment = Equipment::forceCreate(['organization_id' => $org->id, 'friendly_name' => 'Other', 'code' => 'other-security', 'type' => 'cabinet', 'equipment_type_id' => $type->id, 'parent_type' => 'location', 'parent_id' => $location->id]);
+    $section = $equipment->equipmentSections()->forceCreate(['organization_id' => $org->id, 'section' => 'left']);
+    $shelf = $section->shelfs()->forceCreate(['organization_id' => $org->id, 'order_position' => 1]);
+    $other = $section->shelfs()->forceCreate(['organization_id' => $org->id, 'order_position' => 2]);
+    $serialType = ItemType::forceCreate(['organization_id' => $org->id, 'name' => 'Serialized', 'code' => 'serial-page', 'icon' => 'hash', 'color' => '#334455', 'requires_serial_number' => true, 'can_attach_to_storage_locations' => true, 'is_physical' => true]);
+    $item = Item::forceCreate(['organization_id' => $org->id, 'name' => 'Serial item', 'item_type_id' => $serialType->id, 'total_quantity' => 1]);
+    $serial = SerialNumber::forceCreate(['organization_id' => $org->id, 'item_id' => $item->id, 'serial_number' => 'PAGE-123']);
+    app(ItemQuickPlacement::class)->save($org, $user->organizationPermissionSet($org), $item->id, ['destination' => 'shelf', 'destination_id' => $shelf->id, 'quantity' => '1', 'serial_number_id' => $serial->id]);
+    $base = '/equipments/'.$org->id.'/'.$equipment->id.'/shelves/'.$shelf->id;
+    $pivot = DB::table('item_shelf')->sole();
+    $this->actingAs($user)->get($base.'?section=contents')->assertOk()->assertInertia(fn (Assert $page) => $page->where('contents.data.0.serialNumber', 'PAGE-123')->where('contents.data.0.canEditQuantity', false)->where('contents.data.0.canRemove', true));
+    $this->patchJson($base.'/contents/'.$pivot->id, ['quantity' => 2])->assertUnprocessable();
+    $this->get('/equipments/'.$org->id.'/'.$otherEquipment->id.'/shelves/'.$shelf->id)->assertNotFound();
+    $this->deleteJson('/equipments/'.$org->id.'/'.$equipment->id.'/shelves/'.$other->id.'/contents/'.$pivot->id)->assertNotFound();
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['equipments.view', 'equipments.edit', 'shelfs.view', 'shelfs.edit', 'items.view', 'items.edit'])->pluck('id'));
+    $this->get($base.'?section=contents')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('contents.data.0.serialNumber')->where('contents.data.0.canRemove', false));
+    $this->deleteJson($base.'/contents/'.$pivot->id)->assertForbidden();
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['equipments.view', 'shelfs.view'])->pluck('id'));
+    $this->get($base.'?section=contents')->assertOk()->assertInertia(fn (Assert $page) => $page->where('activeSection', 'information')->where('itemsCount', null)->where('contents', null));
+    $this->get('/equipments/'.$org->id.'/'.$equipment->id.'?section=structure')->assertOk()->assertInertia(fn (Assert $page) => $page->where('scene.sections.0.shelves.0.itemsCount', null)->where('scene.sections.0.shelves.0.containersCount', null));
+
+    $this->getJson($base.'/choices?kind=item')->assertForbidden();
+    $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::where('name', 'equipments.view')->pluck('id'));
+    $this->get($base)->assertForbidden();
 });

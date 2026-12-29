@@ -1,0 +1,723 @@
+{
+  "DimensionMm": {
+    "type": "object",
+    "properties": {
+      "width": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0,
+        "description": "Millimeters; null denotes unknown measurement."
+      },
+      "height": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0,
+        "description": "Millimeters; null denotes unknown measurement."
+      },
+      "depth": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0,
+        "description": "Millimeters; null denotes unknown measurement."
+      }
+    },
+    "required": [
+      "width",
+      "height",
+      "depth"
+    ],
+    "additionalProperties": false
+  },
+  "Position": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 10000,
+        "description": "Basis points of available surface travel after the rotated object extent is subtracted; null means automatic placement."
+      },
+      "z": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 10000,
+        "description": "Basis points of available surface travel after the rotated object extent is subtracted; null means automatic placement."
+      },
+      "y_mm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000,
+        "description": "Elevation above the surface in millimeters."
+      },
+      "yaw": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "enum": [
+          0,
+          90,
+          180,
+          270,
+          null
+        ],
+        "description": "Horizontal rotation in degrees; null means automatic placement."
+      },
+      "pitch": {
+        "type": "integer",
+        "enum": [
+          0,
+          90,
+          180,
+          270
+        ]
+      }
+    },
+    "required": [
+      "x",
+      "z",
+      "y_mm",
+      "yaw",
+      "pitch"
+    ],
+    "additionalProperties": false
+  },
+  "Object": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "description": "Unique exact placement key within the scene; repeated item IDs may have distinct placement keys."
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "item",
+          "container",
+          "equipment"
+        ]
+      },
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "placement_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "quantity": {
+        "type": "string",
+        "description": "Exact decimal stock quantity."
+      },
+      "serial_number_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "serial_number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "bundle_instance_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Relative authorized API media URL, including the API version prefix."
+      },
+      "dimension_mm": {
+        "$ref": "spatial.json#/DimensionMm"
+      },
+      "position": {
+        "$ref": "spatial.json#/Position"
+      },
+      "generation": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "revision": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "capabilities": {
+        "$ref": "spatial.json#/PositionCapabilities"
+      }
+    },
+    "required": [
+      "key",
+      "kind",
+      "id",
+      "placement_id",
+      "name",
+      "quantity",
+      "serial_number_id",
+      "serial_number",
+      "bundle_instance_id",
+      "image",
+      "dimension_mm",
+      "position",
+      "generation",
+      "revision",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "FootprintVertex": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "z": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      }
+    },
+    "required": [
+      "x",
+      "z"
+    ],
+    "additionalProperties": false
+  },
+  "Wall": {
+    "type": "object",
+    "properties": {
+      "enabled": {
+        "type": "boolean"
+      },
+      "color": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "enabled",
+      "color"
+    ],
+    "additionalProperties": false
+  },
+  "Walls": {
+    "type": "object",
+    "properties": {
+      "left": {
+        "$ref": "spatial.json#/Wall"
+      },
+      "right": {
+        "$ref": "spatial.json#/Wall"
+      },
+      "top": {
+        "$ref": "spatial.json#/Wall"
+      }
+    },
+    "required": [
+      "left",
+      "right",
+      "top"
+    ],
+    "additionalProperties": false
+  },
+  "ShelfLayout": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "kind": {
+        "const": "shelf"
+      },
+      "name": {
+        "type": "string"
+      },
+      "dimension_mm": {
+        "$ref": "spatial.json#/DimensionMm"
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "$ref": "spatial.json#/Object"
+        }
+      },
+      "order_position": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "thickness_mm": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0,
+        "description": "Millimeters; null denotes unknown measurement."
+      },
+      "wall_color": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "walls": {
+        "$ref": "spatial.json#/Walls"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "dimension_mm",
+      "objects",
+      "order_position",
+      "thickness_mm",
+      "wall_color",
+      "walls"
+    ],
+    "additionalProperties": false
+  },
+  "Section": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "code": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "dimension_mm": {
+        "$ref": "spatial.json#/DimensionMm"
+      },
+      "thickness_mm": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0,
+        "description": "Millimeters; null denotes unknown measurement."
+      },
+      "shelves": {
+        "type": "array",
+        "items": {
+          "$ref": "spatial.json#/ShelfLayout"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "code",
+      "name",
+      "dimension_mm",
+      "thickness_mm",
+      "shelves"
+    ],
+    "additionalProperties": false
+  },
+  "EquipmentLayout": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "kind": {
+        "const": "equipment"
+      },
+      "name": {
+        "type": "string"
+      },
+      "dimension_mm": {
+        "$ref": "spatial.json#/DimensionMm"
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "$ref": "spatial.json#/Object"
+        }
+      },
+      "thickness_mm": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "exclusiveMinimum": 0,
+        "description": "Millimeters; null denotes unknown measurement."
+      },
+      "order_type": {
+        "enum": [
+          "top_to_bottom",
+          "bottom_to_top"
+        ]
+      },
+      "has_back_wall": {
+        "type": "boolean"
+      },
+      "wall_color": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "sections": {
+        "type": "array",
+        "items": {
+          "$ref": "spatial.json#/Section"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "dimension_mm",
+      "objects",
+      "thickness_mm",
+      "order_type",
+      "has_back_wall",
+      "wall_color",
+      "sections"
+    ],
+    "additionalProperties": false
+  },
+  "RoomLayout": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "kind": {
+        "const": "room"
+      },
+      "name": {
+        "type": "string"
+      },
+      "dimension_mm": {
+        "$ref": "spatial.json#/DimensionMm"
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "$ref": "spatial.json#/Object"
+        }
+      },
+      "footprint": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "spatial.json#/FootprintVertex"
+            },
+            "minItems": 3,
+            "maxItems": 32
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Room polygon vertices in basis points of the full measured width/depth; null means rectangle."
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "dimension_mm",
+      "objects",
+      "footprint"
+    ],
+    "additionalProperties": false
+  },
+  "ContainerLayout": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "kind": {
+        "const": "container"
+      },
+      "name": {
+        "type": "string"
+      },
+      "dimension_mm": {
+        "$ref": "spatial.json#/DimensionMm"
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "$ref": "spatial.json#/Object"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "dimension_mm",
+      "objects"
+    ],
+    "additionalProperties": false
+  },
+  "RoomLayoutResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "spatial.json#/RoomLayout"
+      },
+      "epoch": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "capabilities": {
+        "$ref": "spatial.json#/LayoutCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "epoch",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "ContainerLayoutResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "spatial.json#/ContainerLayout"
+      },
+      "epoch": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "capabilities": {
+        "$ref": "spatial.json#/LayoutCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "epoch",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "EquipmentLayoutResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "spatial.json#/EquipmentLayout"
+      },
+      "epoch": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "capabilities": {
+        "$ref": "spatial.json#/LayoutCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "epoch",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "ShelfLayoutResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "spatial.json#/ShelfLayout"
+      },
+      "epoch": {
+        "type": "string",
+        "maxLength": 64
+      },
+      "capabilities": {
+        "$ref": "spatial.json#/LayoutCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "epoch",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "PositionCapabilities": {
+    "type": "object",
+    "properties": {
+      "canEditPosition": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canEditPosition"
+    ],
+    "additionalProperties": false
+  },
+  "LayoutCapabilities": {
+    "type": "object",
+    "properties": {
+      "canEditLayout": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canEditLayout"
+    ],
+    "additionalProperties": false
+  },
+  "PositionWrite": {
+    "type": "object",
+    "properties": {
+      "x": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "z": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "y_mm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10000
+      },
+      "yaw": {
+        "type": "integer",
+        "enum": [
+          0,
+          90,
+          180,
+          270
+        ]
+      },
+      "pitch": {
+        "type": "integer",
+        "enum": [
+          0,
+          90,
+          180,
+          270
+        ]
+      }
+    },
+    "required": [
+      "x",
+      "z",
+      "y_mm",
+      "yaw",
+      "pitch"
+    ],
+    "additionalProperties": false
+  },
+  "PositionUpdate": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string",
+        "pattern": "^(container|equipment|item_equipment|item_shelf|item_container|item_room):[0-9]+$",
+        "description": "Exact placement identity, not an item ID."
+      },
+      "epoch": {
+        "type": "string",
+        "maxLength": 64,
+        "description": "Current layout epoch from the GET response."
+      },
+      "generation": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 64,
+        "description": "Object generation from GET; null only for a placement not yet included."
+      },
+      "revision": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 64,
+        "description": "Object revision from GET; null only for a placement not yet included."
+      },
+      "position": {
+        "anyOf": [
+          {
+            "$ref": "spatial.json#/PositionWrite"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Save the complete position tuple. Null resets coordinates for an included object without deleting its scene membership or physical stock."
+      }
+    },
+    "required": [
+      "key",
+      "epoch",
+      "generation",
+      "revision",
+      "position"
+    ],
+    "additionalProperties": false
+  }
+}

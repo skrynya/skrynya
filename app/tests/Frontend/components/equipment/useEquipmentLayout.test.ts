@@ -202,3 +202,31 @@ it('saves the resolved pose and exact placement scope, including direct contents
         scope.stop();
     }
 });
+
+it('restricts a standalone shelf to its own objects and sends mutations to its own routes', () => {
+    sent.mockClear();
+    const props = inputs();
+    props.fixedShelfId = 1;
+    const scope = effectScope();
+    scope.run(() => {
+        const state = useEquipmentLayoutScene(props, ref(null));
+        const placement = useEquipmentLayoutPlacement(props, state);
+        expect(state.focus.value).toBe('shelf:1');
+        state.select('item:2');
+        expect(state.focus.value).toBe('shelf:1');
+        expect(state.selected.value).toBeNull();
+        state.select('item:1');
+        expect(state.selected.value).toBe('item:1');
+        placement.save();
+        expect(sent).toHaveBeenLastCalledWith(
+            '/equipments/10/20/shelves/1/layout',
+            expect.objectContaining({ key: 'item:1' }),
+            expect.anything(),
+        );
+        expect(placement.removal.value).toEqual({
+            url: '/equipments/10/20/shelves/1/contents/1',
+            payload: { section: 'layout' },
+        });
+    });
+    scope.stop();
+});

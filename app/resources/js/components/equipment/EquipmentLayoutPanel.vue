@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { show as showShelf } from '@/routes/equipments/shelves';
 import InputError from '@/components/InputError.vue';
 import SpatialRenderer from '@/components/spatial/SpatialRenderer.vue';
 import { __ } from '@/composables/useTranslation';
@@ -44,6 +46,18 @@ const { form, removal, save, membership, toggle } = useEquipmentLayoutPlacement(
     props,
     sceneState,
 );
+const shelfHref = computed(() => {
+    const key = surface.value?.key;
+    if (props.fixedShelfId || !key?.startsWith('shelf:')) return null;
+    return showShelf.url(
+        {
+            organization: props.context.organization.id,
+            equipment: props.equipment.id,
+            shelf: Number(key.split(':')[1]),
+        },
+        { query: { section: 'layout' } },
+    );
+});
 </script>
 <template>
     <div class="space-y-4">
@@ -52,9 +66,11 @@ const { form, removal, save, membership, toggle } = useEquipmentLayoutPlacement(
             v-model:view="view"
             v-model:camera="camera"
             :surfaces="all.surfaces"
+            :fixed="!!fixedShelfId"
+            :shelf-href="shelfHref"
         />
         <EquipmentWallColorControl
-            v-if="!focus && context.canEditLayout"
+            v-if="!fixedShelfId && !focus && context.canEditLayout"
             v-model="wallColorForm.wall_color"
             :can-save="canSaveWallColor"
             :processing="wallColorForm.processing"
@@ -103,7 +119,7 @@ const { form, removal, save, membership, toggle } = useEquipmentLayoutPlacement(
             @rotate="camera = $event"
         />
         <EquipmentSurfaceList
-            v-if="!surface"
+            v-if="!fixedShelfId && !surface"
             :surfaces="all.surfaces"
             @select="focus = $event"
         />

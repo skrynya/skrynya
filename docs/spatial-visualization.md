@@ -71,3 +71,31 @@ and invalid or overflowing selected positions are indicated without scaling.
 Room item and equipment layout positions use scoped nullable foreign keys;
 native backups from before either additive layout-column extension are
 validated using exact prior schema fingerprints.
+
+## Mobile API
+
+The separate Swagger **Spatial** module documents four GET endpoints below
+`/api/v1/organizations/{organization}`: `rooms/{room}/layout`,
+`containers/{container}/layout`, `equipments/{equipment}/layout` and
+`equipments/{equipment}/shelves/{shelf}/layout`. Fetch a layout independently
+from its normal resource. A single layout is unpaginated and includes only
+explicitly selected, authorized direct placements; a full cabinet includes its
+permitted sections and independent shelves. Object `id` identifies the entity,
+while `key` and `placement_id` identify its exact placement. Images use the
+authorized API media routes. All geometry is in millimeters; `position.x` and
+`position.z` are basis points of the available travel after subtracting rotated
+object size, `y_mm` is elevation, and yaw/pitch are degrees. Null X/Z/yaw
+indicate automatic placement, not absence from the scene. Room polygon points
+are basis points of the full room width/depth; null means rectangular.
+Missing container/room dimensions return a localized 422 validation error.
+Unknown cabinet/shelf/item measurements remain null, as in the web renderer.
+The same four endpoints accept PATCH to save one exact object's coordinates.
+Use the current response-level `epoch` and object's `generation` and
+`revision` with its `key` and a complete `position` (X/Z in basis points,
+elevation `y_mm`, yaw and pitch). `position: null` clears saved coordinates but retains
+scene membership. Saving non-null coordinates for a previously unselected
+physical placement explicitly includes it; use null generation/revision.
+Writes require the same surface and object permissions as web, rechecked under
+the organization lock. A stale revision or restore epoch returns 422 without
+changing stock or positions. PATCH returns the updated layout and fresh tokens.
+Room footprint and wall appearance editing remain web-only.

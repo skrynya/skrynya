@@ -12,8 +12,8 @@ export function isWallColor(value: string | null): boolean {
 }
 
 export function useEquipmentWallColor(props: {
-    context: EquipmentContext;
-    equipment: EquipmentRow;
+    context: Pick<EquipmentContext, 'organization' | 'canEditLayout'>;
+    equipment: Pick<EquipmentRow, 'id'>;
     scene: EquipmentScene;
 }) {
     const saved = computed(() => props.scene.wallColor ?? null);

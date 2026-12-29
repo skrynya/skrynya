@@ -51,7 +51,7 @@ final readonly class ItemQuickPlacement
     }
 
     /** @return array<string,mixed> */
-    public function options(Organization $org, PermissionSet $permissions, int $item, string $destination): array
+    public function options(Organization $org, PermissionSet $permissions, int $item, string $destination, ?int $destinationId = null): array
     {
         abort_unless(self::capabilities($permissions)[$destination] ?? false, 403);
         // The existing placement projection already validates physical type, unused stock and serial/kit identities.
@@ -59,15 +59,15 @@ final readonly class ItemQuickPlacement
         abort_unless($row['card'] !== null, 404);
         if (in_array($destination, ['equipment', 'shelf'], true)) {
             $options = $destination === 'equipment'
-                ? Equipment::query()->forOrganization($org)->orderBy('friendly_name')->get()->map(fn ($row) => ['value' => $row->id, 'label' => $row->translated_friendly_name.' · '.$row->code, 'icon' => $row->icon, 'disabled' => false])->all()
-                : Shelf::query()->forOrganization($org)->with('equipmentSection.equipment')->orderBy('order_position')->get()->map(fn ($row) => ['value' => $row->id, 'label' => $row->equipmentSection?->equipment->translated_friendly_name.' · '.$row->translated_name, 'icon' => 'shelving-unit', 'disabled' => false])->all();
+                ? Equipment::query()->forOrganization($org)->when($destinationId !== null, fn ($q) => $q->whereKey($destinationId))->orderBy('friendly_name')->get()->map(fn ($row) => ['value' => $row->id, 'label' => $row->translated_friendly_name.' · '.$row->code, 'icon' => $row->icon, 'disabled' => false])->all()
+                : Shelf::query()->forOrganization($org)->when($destinationId !== null, fn ($q) => $q->whereKey($destinationId))->with('equipmentSection.equipment')->orderBy('order_position')->get()->map(fn ($row) => ['value' => $row->id, 'label' => $row->equipmentSection?->equipment->translated_friendly_name.' · '.$row->translated_name, 'icon' => 'shelving-unit', 'disabled' => false])->all();
 
             return ['item' => Arr::except($row, ['card']), 'destinations' => $options];
         }
         $options = $destination === 'room'
-            ? Room::query()->forOrganization($org)->where('is_active', true)->with('floor.location')->orderByTranslation('friendly_name')->orderBy('id')->get()
+            ? Room::query()->forOrganization($org)->when($destinationId !== null, fn ($q) => $q->whereKey($destinationId))->where('is_active', true)->with('floor.location')->orderByTranslation('friendly_name')->orderBy('id')->get()
                 ->map(fn (Room $room) => ['value' => $room->id, 'label' => $room->floor->location->translated_name.' · '.$room->floor->name.' · '.$room->translated_friendly_name, 'icon' => $room->icon, 'disabled' => false])->all()
-            : Container::query()->forOrganization($org)->where('is_active', true)->orderByTranslation('friendly_name')->orderBy('id')->get(['id', 'friendly_name', 'code', 'translations'])
+            : Container::query()->forOrganization($org)->when($destinationId !== null, fn ($q) => $q->whereKey($destinationId))->where('is_active', true)->orderByTranslation('friendly_name')->orderBy('id')->get(['id', 'friendly_name', 'code', 'translations'])
                 ->map(fn (Container $container) => ['value' => $container->id, 'label' => $container->translated_friendly_name.' · '.$container->code, 'icon' => InventoryIcons::for('container'), 'disabled' => false])->all();
 
         return ['item' => Arr::except($row, ['card']), 'destinations' => $options];

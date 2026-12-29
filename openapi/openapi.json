@@ -3,7 +3,7 @@
   "info": {
     "title": "Skrynya Mobile API",
     "version": "1.0.0",
-    "description": "Stateless JSON API for mobile clients using a separate API_DOMAIN. List responses contain data and pagination; singleton resources contain data; capabilities describe allowed actions. Domain fields use snake_case, capability names use canAction. Lists accept page and per_page (1–100, default 24). Related entities, translations for editing, media, and task results are requested separately. Bearer tokens expire after 30 days; browser cookie sessions are not accepted. Organization IDs in URLs determine scope. Installation, registration, passkey enrollment, email verification and account deletion are web workflows. Error responses contain a stable code and localized message. Locales, countries, currencies, measurement units and types, roles, permissions, own effective permissions, and registered background task definitions are complete, unpaginated catalogs. Task history and database resource listings are paginated."
+    "description": "Stateless JSON API for mobile clients using a separate API_DOMAIN. List responses contain data and pagination; singleton resources contain data; capabilities describe allowed actions. Domain fields use snake_case, capability names use canAction. Lists accept page and per_page (1\u2013100, default 24). Related entities, translations for editing, media, and task results are requested separately. Bearer tokens expire after 30 days; browser cookie sessions are not accepted. Organization IDs in URLs determine scope. Installation, registration, passkey enrollment, email verification and account deletion are web workflows. Error responses contain a stable code and localized message. Locales, countries, currencies, measurement units and types, roles, permissions, own effective permissions, and registered background task definitions are complete, unpaginated catalogs. Task history and database resource listings are paginated."
   },
   "servers": [
     {
@@ -103,6 +103,10 @@
     {
       "name": "Backups",
       "description": "Private encrypted backups and verified restoration."
+    },
+    {
+      "name": "Spatial visualization",
+      "description": "Geometry, exact object positions and optimistic coordinate updates."
     }
   ],
   "paths": {
@@ -420,6 +424,21 @@
     },
     "/backups/{filename}": {
       "$ref": "paths/backups.json#/archive"
+    },
+    "/organizations/{organization}/rooms/{room}/layout": {
+      "$ref": "paths/spatial.json#/room_layout"
+    },
+    "/organizations/{organization}/containers/{container}/layout": {
+      "$ref": "paths/spatial.json#/container_layout"
+    },
+    "/organizations/{organization}/equipments/{equipment}/layout": {
+      "$ref": "paths/spatial.json#/equipment_layout"
+    },
+    "/organizations/{organization}/equipments/{equipment}/shelves/{shelf}/layout": {
+      "$ref": "paths/spatial.json#/shelf_layout"
+    },
+    "/organizations/{organization}/equipments/{equipment}/media/{field}": {
+      "$ref": "paths/spatial.json#/equipment_image"
     }
   },
   "components": {

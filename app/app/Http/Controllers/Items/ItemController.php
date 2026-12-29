@@ -6,6 +6,7 @@ use App\Authorization\Attributes\PermissionGroup;
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Http\Responses\EditReturn;
+use App\Models\Storage\Shelf;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Items\ItemAccess;
 use App\Services\Items\ItemAttributeValues;
@@ -153,9 +154,9 @@ final readonly class ItemController
     public function quickPlacementOptions(Request $request, ItemQuickPlacement $placement): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request, 'edit');
-        $data = $request->validate(['destination' => ['required', 'in:room,container,equipment,shelf']]);
+        $data = $request->validate(['destination' => ['required', 'in:room,container,equipment,shelf'], 'destination_id' => ['nullable', new ShortflakeId]]);
 
-        return response()->json(['data' => $placement->options($org, $permissions, (int) $request->route('item'), $data['destination'])]);
+        return response()->json(['data' => $placement->options($org, $permissions, (int) $request->route('item'), $data['destination'], isset($data['destination_id']) ? (int) $data['destination_id'] : null)]);
     }
 
     public function quickPlace(Request $request, ItemQuickPlacement $placement): RedirectResponse
@@ -164,7 +165,13 @@ final readonly class ItemController
         $placement->save($org, $permissions, (int) $request->route('item'), $request->all());
         Inertia::flash('toast', ['type' => 'success', 'message' => __('item.quick_placement_success')]);
 
-        return EditReturn::to($request, route('items.organization', $org->id), [route('items.index')]);
+        $allowed = [route('items.index')];
+        if ($request->input('destination') === 'shelf') {
+            $shelf = Shelf::query()->forOrganization($org)->with('equipmentSection')->findOrFail($request->integer('destination_id'));
+            $allowed[] = route('equipments.shelves.show', ['organization' => $org->id, 'equipment' => $shelf->equipmentSection->equipment_id, 'shelf' => $shelf->id]);
+        }
+
+        return EditReturn::to($request, route('items.organization', $org->id), $allowed);
     }
 
     public function place(Request $request, ItemRoomPlacement $placements): RedirectResponse

@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'shelf_items_count' => 'Предмети',
+    'shelf_containers_count' => 'Контейнери',
+    'open_shelf' => 'Відкрити полицю',
+    'add_shelf_item' => 'Додати предмет',
+    'edit_placement_quantity' => 'Редагувати кількість',
+    'add_shelf_container' => 'Додати контейнер',
+    'remove_shelf_container' => 'Зняти контейнер з полиці',
+    'remove_shelf_container_confirm' => 'Зняти контейнер :name з полиці? Контейнер та його вміст залишаться в обліку.',
+    'shelf_container_hint' => 'Оберіть нерозміщений контейнер. Його вміст не зміниться.',
+    'container_not_available' => 'Контейнер уже розміщено або він неактивний.',
     'layout_visible' => 'На візуалізації',
     'layout_available' => 'Доступні для додавання',
     'layout_empty' => 'На схемі ще немає об’єктів.',

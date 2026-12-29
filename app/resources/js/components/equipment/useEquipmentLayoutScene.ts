@@ -19,17 +19,22 @@ import type {
 import type { SpatialPose, SpatialView } from '@/types/spatial';
 
 export type EquipmentLayoutProps = {
-    context: EquipmentContext;
-    equipment: EquipmentRow;
+    context: Pick<EquipmentContext, 'organization' | 'canEditLayout'>;
+    equipment: Pick<EquipmentRow, 'id'>;
     scene: EquipmentScene;
     initialFocus?: string | null;
+    fixedShelfId?: number;
 };
 
 export function useEquipmentLayoutScene(
     props: EquipmentLayoutProps,
     wallColor: Readonly<Ref<string | null>>,
 ) {
-    const focus = ref(props.initialFocus ?? '');
+    const initialFocus = () =>
+        props.fixedShelfId
+            ? 'shelf:' + props.fixedShelfId
+            : (props.initialFocus ?? '');
+    const focus = ref(initialFocus());
     const view = ref<SpatialView>('front');
     const camera = ref<SpatialCamera>({ ...DEFAULT_CAMERA });
     const selected = ref<string | null>(null);
@@ -107,11 +112,15 @@ export function useEquipmentLayoutScene(
         },
     );
     watch(
-        [() => props.context.organization.id, () => props.equipment.id],
+        [
+            () => props.context.organization.id,
+            () => props.equipment.id,
+            () => props.fixedShelfId,
+        ],
         () => {
             drafts.value = {};
             selected.value = null;
-            focus.value = props.initialFocus ?? '';
+            focus.value = initialFocus();
             validateFocus();
         },
     );
@@ -130,7 +139,8 @@ export function useEquipmentLayoutScene(
         const owner = all.value.surfaces.find((s) =>
             s.objects.some((o) => o.included && o.key === key),
         );
-        if (!owner) return;
+        if (!owner || (props.fixedShelfId && owner.key !== initialFocus()))
+            return;
         focus.value = owner.key;
         selected.value = key;
     }

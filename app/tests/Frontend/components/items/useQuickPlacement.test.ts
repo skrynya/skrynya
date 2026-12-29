@@ -206,3 +206,29 @@ it('fails closed on incomplete options and never submits unavailable stock', asy
     expect(post).not.toHaveBeenCalled();
     scope.stop();
 });
+
+it('preselects the exact shelf, requests only that destination and cannot switch to another shelf', async () => {
+    fetchOptions.mockResolvedValue(response({ data }));
+    const context = reactive({
+        organizationId: 7,
+        item: { id: 12 },
+        destination: 'shelf' as const,
+        fixedDestinationId: 77,
+    });
+    const scope = effectScope();
+    const dialog = scope.run(() => useQuickPlacement(context, ref(true)))!;
+    await settle();
+    expect(
+        fetchOptions.mock.calls[0]![0].searchParams.get('destination_id'),
+    ).toBe('77');
+    expect(dialog.form.destination_id).toBe(77);
+    dialog.setDestination(88);
+    expect(dialog.form.destination_id).toBe(77);
+    dialog.submit();
+    expect(post).toHaveBeenCalledWith(
+        quickPlace.url({ organization: 7, item: 12 }),
+        expect.objectContaining({ destination: 'shelf', destination_id: 77 }),
+        expect.anything(),
+    );
+    scope.stop();
+});

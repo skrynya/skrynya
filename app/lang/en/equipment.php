@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'shelf_items_count' => 'Items',
+    'shelf_containers_count' => 'Containers',
+    'open_shelf' => 'Open shelf',
+    'add_shelf_item' => 'Add item',
+    'edit_placement_quantity' => 'Edit placed quantity',
+    'add_shelf_container' => 'Add container',
+    'remove_shelf_container' => 'Remove container from shelf',
+    'remove_shelf_container_confirm' => 'Remove :name from the shelf? The container and its contents remain in inventory.',
+    'shelf_container_hint' => 'Choose an unassigned container. Its contents will not change.',
+    'container_not_available' => 'The container is already placed or inactive.',
     'layout_visible' => 'On visualization',
     'layout_available' => 'Available to add',
     'layout_empty' => 'No objects on the scene yet.',

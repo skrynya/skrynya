@@ -4,6 +4,8 @@ use App\Http\Controllers\Equipment\EquipmentController;
 use App\Http\Controllers\Equipment\EquipmentLayoutController;
 use App\Http\Controllers\Equipment\EquipmentPlacementController;
 use App\Http\Controllers\Equipment\EquipmentStructureController;
+use App\Http\Controllers\Equipment\ShelfContentController;
+use App\Http\Controllers\Equipment\ShelfController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('equipments')->name('equipments.')->group(function (): void {
@@ -25,6 +27,17 @@ Route::middleware(['auth', 'verified'])->prefix('equipments')->name('equipments.
             Route::delete('contents/{placement}', [EquipmentPlacementController::class, 'destroy'])->whereNumber('placement')->name('contents.destroy');
             Route::patch('layout', [EquipmentLayoutController::class, 'update'])->name('layout.update');
             Route::patch('layout/color', [EquipmentLayoutController::class, 'color'])->name('layout.color');
+            Route::prefix('shelves/{shelf}')->whereNumber('shelf')->name('shelves.')->group(function (): void {
+                Route::get('/', [ShelfController::class, 'show'])->name('show');
+                Route::patch('/', [ShelfController::class, 'update'])->name('update-details');
+                Route::patch('layout', [ShelfController::class, 'layout'])->name('layout');
+                Route::get('choices', [ShelfContentController::class, 'choices'])->name('choices');
+                Route::patch('contents/{placement}', [ShelfContentController::class, 'quantity'])->whereNumber('placement')->name('quantity');
+                Route::delete('contents/{placement}', [ShelfContentController::class, 'destroy'])->whereNumber('placement')->name('remove-content');
+                Route::post('containers', [ShelfContentController::class, 'addContainer'])->name('add-container');
+                Route::delete('containers/{container}', [ShelfContentController::class, 'removeContainer'])->whereNumber('container')->name('remove-container');
+            });
+
         });
     });
 });

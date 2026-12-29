@@ -53,6 +53,8 @@ export type ContainerDirectoryProps = ContainerContext & {
 export type ContainerContentRow = ItemCardRow & {
     placementId: number;
     canRemove: boolean;
+    canEditQuantity?: boolean;
+    fractional?: boolean;
     serialNumberId?: number | null;
     serialNumber?: string | null;
     bundleInstanceId?: number | null;

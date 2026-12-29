@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers\Equipment;
 
-use App\Authorization\PermissionNames;
 use App\Services\Equipment\CabinetAppearance;
 use App\Services\Equipment\EquipmentAccess;
-use App\Services\Equipment\EquipmentStructure;
-use App\Services\Spatial\SpatialPoseWriter;
+use App\Services\Spatial\SpatialLayoutWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,7 +12,7 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class EquipmentLayoutController
 {
-    public function __construct(private EquipmentAccess $access, private SpatialPoseWriter $writer) {}
+    public function __construct(private EquipmentAccess $access, private SpatialLayoutWriter $writer) {}
 
     public function color(Request $request, int $organization, int $equipment): RedirectResponse
     {
@@ -30,17 +28,12 @@ final readonly class EquipmentLayoutController
 
     public function update(Request $request, int $organization, int $equipment): RedirectResponse
     {
-        [$org, $permissions] = $this->access->resolve($request, $organization, 'layout-edit');
+        [$org] = $this->access->resolve($request, $organization, 'layout-edit');
         $data = $request->validate(['section_id' => ['required_with:shelf_id', 'nullable', new ShortflakeId], 'shelf_id' => ['required_with:section_id', 'nullable', new ShortflakeId]]);
-        DB::transaction(function () use ($request, $org, $permissions, $equipment, $data): void {
-            $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
-            $surface = EquipmentAccess::find($org, $equipment, true);
-            if (isset($data['shelf_id'])) {
-                abort_unless($permissions->allows(PermissionNames::SHELFS_VIEW), 403);
-                $surface = EquipmentStructure::shelf(EquipmentStructure::section($surface, (int) $data['section_id'], true), (int) $data['shelf_id'], true);
-            }
-            $this->writer->save($org, $permissions, $surface, $request->all());
-        });
+        $this->writer->equipment($org, $request->user(), $equipment, $request->all(),
+            isset($data['shelf_id']) ? (int) $data['shelf_id'] : null,
+            isset($data['section_id']) ? (int) $data['section_id'] : null,
+        );
 
         return to_route('equipments.show', ['organization' => $organization, 'equipment' => $equipment, 'section' => 'layout']);
     }

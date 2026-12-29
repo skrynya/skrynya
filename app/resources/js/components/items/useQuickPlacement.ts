@@ -20,6 +20,7 @@ type Context = {
     organizationId: number;
     item: Pick<ItemRow, 'id'>;
     destination: PlacementDestination;
+    fixedDestinationId?: number;
 };
 
 export function useQuickPlacement(props: Context, open: Ref<boolean>) {
@@ -34,7 +35,8 @@ export function useQuickPlacement(props: Context, open: Ref<boolean>) {
         item: props.item.id,
     }));
     const contextKey = computed(
-        () => `${props.organizationId}:${props.item.id}:${props.destination}`,
+        () =>
+            `${props.organizationId}:${props.item.id}:${props.destination}:${props.fixedDestinationId ?? ''}`,
     );
     let revision = 0;
     let loadedKey: string | null = null;
@@ -62,6 +64,11 @@ export function useQuickPlacement(props: Context, open: Ref<boolean>) {
                     window.location.origin,
                 );
                 url.searchParams.set('destination', props.destination);
+                if (props.fixedDestinationId)
+                    url.searchParams.set(
+                        'destination_id',
+                        String(props.fixedDestinationId),
+                    );
                 const response = await fetch(url, {
                     headers: { Accept: 'application/json' },
                     signal: controller.signal,
@@ -75,6 +82,16 @@ export function useQuickPlacement(props: Context, open: Ref<boolean>) {
                 if (!controller.signal.aborted && current(request, key)) {
                     loadedKey = key;
                     data.value = body;
+                    if (
+                        props.fixedDestinationId &&
+                        body.destinations.some(
+                            (option) =>
+                                option.value === props.fixedDestinationId &&
+                                !option.disabled,
+                        )
+                    ) {
+                        form.destination_id = props.fixedDestinationId;
+                    }
                     form.quantity = placementIdentityRequired(body.item)
                         ? '1'
                         : String(Math.min(1, Number(body.item.available)));
@@ -152,7 +169,7 @@ export function useQuickPlacement(props: Context, open: Ref<boolean>) {
             : form.serial_number_id,
     );
     function setDestination(value: SchemaValue) {
-        form.destination_id = placementId(value);
+        if (!props.fixedDestinationId) form.destination_id = placementId(value);
     }
     function setIdentity(value: SchemaValue) {
         const id = placementId(value);

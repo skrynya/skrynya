@@ -24,6 +24,23 @@ final class EquipmentStructure
         return $section->shelfs()->where('organization_id', $section->organization_id)->when($lock, fn ($q) => $q->lockForUpdate())->findOrFail($id);
     }
 
+    public static function shelfForEquipment(Equipment $equipment, int $id, bool $lock = false, ?int $sectionId = null): Shelf
+    {
+        if ($sectionId !== null) {
+            return self::shelf(self::section($equipment, $sectionId, $lock), $id, $lock);
+        }
+        $sections = $equipment->equipmentSections()->where('organization_id', $equipment->organization_id)->select('id');
+        $shelf = Shelf::query()->where('organization_id', $equipment->organization_id)
+            ->whereIn('equipment_section_id', $sections)->with('equipmentSection')->findOrFail($id);
+
+        // Preserve the equipment → section → shelf lock order used by web mutations.
+        if ($lock) {
+            return self::shelf(self::section($equipment, $shelf->equipment_section_id, true), $id, true);
+        }
+
+        return $shelf;
+    }
+
     public function saveSection(Equipment $equipment, array $input, ?int $id): EquipmentSection
     {
         $row = $id === null ? $equipment->equipmentSections()->make() : self::section($equipment, $id, true);

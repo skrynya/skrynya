@@ -1,0 +1,662 @@
+{
+  "room_layout": {
+    "get": {
+      "operationId": "get_room_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Get room visualization",
+      "description": "Requires locations.view, floors.view and rooms.view. All three room dimensions must be known. Returns only explicitly included direct objects with authorized dimensions and saved positions. Nested containers/equipment are separate objects; descendants are not flattened. Null horizontal coordinates mean the included object uses automatic layout. The returned scene is complete and unpaginated. Item, container, equipment and serial data require the corresponding view permissions.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "room",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Complete layout",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/RoomLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_room_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Save room object coordinates",
+      "description": "Requires the same view permissions as GET, rooms.edit and the corresponding object edit permission; serial/bundle placements also require serial_numbers.view. Send the current epoch, generation and revision to prevent lost updates. A new explicit pose may include a physical placement not yet visualized (use null generation and revision). Null position resets coordinates without removing scene membership. A stale token or invalid position returns a localized 422 error. Stock and physical placement are never changed.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "room",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/spatial.json#/PositionUpdate"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Updated complete layout, with new revision and generation for subsequent writes",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/RoomLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "container_layout": {
+    "get": {
+      "operationId": "get_container_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Get container visualization",
+      "description": "Requires containers.view. All three container dimensions must be known. Returns only explicitly included direct objects with authorized dimensions and saved positions. Nested containers/equipment are separate objects; descendants are not flattened. Null horizontal coordinates mean the included object uses automatic layout. The returned scene is complete and unpaginated. Item, container, equipment and serial data require the corresponding view permissions.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "container",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Complete layout",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/ContainerLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_container_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Save container object coordinates",
+      "description": "Requires the same view permissions as GET, containers.edit and the corresponding object edit permission; serial/bundle placements also require serial_numbers.view. Send the current epoch, generation and revision to prevent lost updates. A new explicit pose may include a physical placement not yet visualized (use null generation and revision). Null position resets coordinates without removing scene membership. A stale token or invalid position returns a localized 422 error. Stock and physical placement are never changed.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "container",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/spatial.json#/PositionUpdate"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Updated complete layout, with new revision and generation for subsequent writes",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/ContainerLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "equipment_layout": {
+    "get": {
+      "operationId": "get_equipment_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Get equipment visualization",
+      "description": "Requires equipments.view. Sections and shelves are returned only with shelfs.view. Each section retains independent dimensions and shelf order. Returns only explicitly included direct objects with authorized dimensions and saved positions. Nested containers/equipment are separate objects; descendants are not flattened. Null horizontal coordinates mean the included object uses automatic layout. The returned scene is complete and unpaginated. Item, container, equipment and serial data require the corresponding view permissions.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "equipment",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Complete layout",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/EquipmentLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_equipment_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Save equipment object coordinates",
+      "description": "Requires the same view permissions as GET, equipments.layout-edit and the corresponding object edit permission; serial/bundle placements also require serial_numbers.view. Send the current epoch, generation and revision to prevent lost updates. A new explicit pose may include a physical placement not yet visualized (use null generation and revision). Null position resets coordinates without removing scene membership. A stale token or invalid position returns a localized 422 error. Stock and physical placement are never changed.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "equipment",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/spatial.json#/PositionUpdate"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Updated complete layout, with new revision and generation for subsequent writes",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/EquipmentLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "shelf_layout": {
+    "get": {
+      "operationId": "get_shelf_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Get shelf visualization",
+      "description": "Requires equipments.view and shelfs.view. The shelf must belong to the specified equipment. Returns only explicitly included direct objects with authorized dimensions and saved positions. Nested containers/equipment are separate objects; descendants are not flattened. Null horizontal coordinates mean the included object uses automatic layout. The returned scene is complete and unpaginated. Item, container, equipment and serial data require the corresponding view permissions.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "equipment",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "shelf",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Complete layout",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/ShelfLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_shelf_layout",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Save shelf object coordinates",
+      "description": "Requires the same view permissions as GET, equipments.layout-edit and shelfs.view and the corresponding object edit permission; serial/bundle placements also require serial_numbers.view. Send the current epoch, generation and revision to prevent lost updates. A new explicit pose may include a physical placement not yet visualized (use null generation and revision). Null position resets coordinates without removing scene membership. A stale token or invalid position returns a localized 422 error. Stock and physical placement are never changed.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "equipment",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "shelf",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/spatial.json#/PositionUpdate"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Updated complete layout, with new revision and generation for subsequent writes",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/spatial.json#/ShelfLayoutResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "equipment_image": {
+    "get": {
+      "operationId": "get_equipment_layout_image",
+      "tags": [
+        "Spatial visualization"
+      ],
+      "summary": "Get equipment image",
+      "description": "Private equipment image, requires equipments.view within the member organization.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "equipment",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "field",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "enum": [
+              "image",
+              "image_header"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}

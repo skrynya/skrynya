@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Room;
 use App\Models\Room\Room;
 use App\Services\Rooms\RoomAccess;
 use App\Services\Rooms\RoomFootprint;
-use App\Services\Spatial\SpatialDimensions;
+use App\Services\Spatial\SpatialLayoutWriter;
 use App\Services\Spatial\SpatialPoseWriter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,20 +14,12 @@ use Illuminate\Validation\ValidationException;
 
 final readonly class RoomLayoutController
 {
-    public function __construct(private RoomAccess $access, private SpatialPoseWriter $writer) {}
+    public function __construct(private RoomAccess $access, private SpatialLayoutWriter $writer) {}
 
     public function update(Request $request, int $organization, int $room): RedirectResponse
     {
         $org = $this->access->resolve($request, $organization, 'edit');
-        $permissions = $request->user()->organizationPermissionSet($org);
-        DB::transaction(function () use ($request, $org, $permissions, $room): void {
-            $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
-            $row = Room::query()->forOrganization($org)->lockForUpdate()->findOrFail($room);
-            if (SpatialDimensions::complete($row->dimension) === null) {
-                throw ValidationException::withMessages(['layout' => __('room.layout_requires_dimensions')]);
-            }
-            $this->writer->save($org, $permissions, $row, $request->all());
-        });
+        $this->writer->room($org, $request->user(), $room, $request->all());
 
         return to_route('rooms.show', ['organization' => $organization, 'room' => $room, 'section' => 'layout']);
     }
@@ -46,9 +38,7 @@ final readonly class RoomLayoutController
         DB::transaction(function () use ($org, $room, $data): void {
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
             $row = Room::query()->forOrganization($org)->lockForUpdate()->findOrFail($room);
-            if (SpatialDimensions::complete($row->dimension) === null) {
-                throw ValidationException::withMessages(['layout' => __('room.layout_requires_dimensions')]);
-            }
+            SpatialLayoutWriter::requireDimensions($row);
             if ($data['epoch'] !== SpatialPoseWriter::epoch() || ! hash_equals(RoomFootprint::revision($row), $data['revision'])) {
                 throw ValidationException::withMessages(['footprint' => __('equipment.layout_conflict')]);
             }

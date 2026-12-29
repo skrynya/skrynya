@@ -9,8 +9,9 @@ import { useQuickPlacement } from './useQuickPlacement';
 
 const props = defineProps<{
     organizationId: number;
-    item: ItemRow;
+    item: Pick<ItemRow, 'id' | 'name'>;
     destination: PlacementDestination;
+    fixedDestinationId?: number;
 }>();
 const open = defineModel<boolean>('open', { required: true });
 const {
@@ -92,7 +93,7 @@ const {
                     id="quick-placement-destination"
                     :field="destinationField"
                     :model-value="form.destination_id"
-                    :disabled="busy"
+                    :disabled="busy || !!fixedDestinationId"
                     @update:model-value="setDestination"
                 />
                 <SchemaSelectField

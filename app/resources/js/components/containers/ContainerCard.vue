@@ -43,15 +43,16 @@ defineEmits<{ edit: []; remove: [] }>();
             </p></template
         >
         <template #actions
-            ><DirectoryRowActions
-                :name="row.name"
-                :editable="canEdit && !!row.edit"
-                :deletable="canDelete"
-                compact
-                responsive
-                @edit="$emit('edit')"
-                @remove="$emit('remove')"
-        /></template>
+            ><slot name="actions"
+                ><DirectoryRowActions
+                    :name="row.name"
+                    :editable="canEdit && !!row.edit"
+                    :deletable="canDelete"
+                    compact
+                    responsive
+                    @edit="$emit('edit')"
+                    @remove="$emit('remove')" /></slot
+        ></template>
         <div class="flex flex-wrap gap-2">
             <Badge v-if="row.type" variant="outline"
                 ><DynamicIcon :name="row.icon" class="size-3.5" />{{

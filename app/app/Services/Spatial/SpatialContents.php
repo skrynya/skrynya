@@ -13,6 +13,7 @@ use App\Services\Containers\ContainerLink;
 use App\Services\Equipment\EquipmentPlacement;
 use App\Services\Inventory\InventoryMedia;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final readonly class SpatialContents
@@ -20,11 +21,13 @@ final readonly class SpatialContents
     public function __construct(private InventoryMedia $media) {}
 
     /** Batch one authorized surface kind. The renderer is independent of the actual storage model.
+     * The API loads only explicit scene membership, with API-scoped media links.
+     *
      * @template T of Equipment|Shelf|Container|Room
      *
      * @param Collection<int, T> $surfaces
      * @return array<int, list<array<string,mixed>>> */
-    public function readMany(Collection $surfaces, PermissionSet $permissions): array
+    public function readMany(Collection $surfaces, PermissionSet $permissions, bool $api = false): array
     {
         if ($surfaces->isEmpty()) {
             return [];
@@ -50,13 +53,21 @@ final readonly class SpatialContents
         $canSerials = $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW);
         $canEquipments = $isRoom && $permissions->allows(PermissionNames::EQUIPMENTS_VIEW);
         if ($canItems) {
-            $surfaces->load(['items' => fn ($q) => $q->where('items.organization_id', $org)->wherePivot('organization_id', $org)->orderByPivot('id')]);
+            $surfaces->load(['items' => fn ($q) => $q->where('items.organization_id', $org)
+                ->wherePivot('organization_id', $org)
+                ->when($api, fn ($q) => $q->whereIn('item_'.$kind.'.id', $this->includedIds($org, $column)))
+                ->orderByPivot('id')]);
         }
         if ($canContainers) {
-            $surfaces->load([$containerRelation => fn ($q) => $q->where('containers.organization_id', $org)->when(! $isContainer, fn ($q) => $q->whereNull('parent_container_id'))->orderBy('id')]);
+            $surfaces->load([$containerRelation => fn ($q) => $q->where('containers.organization_id', $org)
+                ->when(! $isContainer, fn ($q) => $q->whereNull('parent_container_id'))
+                ->when($api, fn ($q) => $q->whereIn('containers.id', $this->includedIds($org, 'container_id')))
+                ->orderBy('id')]);
         }
         if ($canEquipments) {
-            $surfaces->load(['equipments' => fn ($q) => $q->where('equipments.organization_id', $org)->orderBy('id')]);
+            $surfaces->load(['equipments' => fn ($q) => $q->where('equipments.organization_id', $org)
+                ->when($api, fn ($q) => $q->whereIn('equipments.id', $this->includedIds($org, 'equipment_id')))
+                ->orderBy('id')]);
         }
         $equipments = $canEquipments ? $surfaces->flatMap(fn ($surface) => $surface->getRelation('equipments')) : collect();
         $equipmentPositions = $this->positions($org, 'equipment_id', $equipments->pluck('id')->all());
@@ -70,11 +81,14 @@ final readonly class SpatialContents
             if ($canItems) {
                 foreach ($surface->items as $item) {
                     $pivot = $item->getRelation('pivot');
+                    if ($api && ! $itemPositions->has($pivot->id)) {
+                        continue;
+                    }
                     $serial = $serials->get($pivot->serial_number_id);
                     $objects[] = [
-                        'key' => 'item_'.$kind.':'.$pivot->id, 'kind' => 'item',
+                        'key' => 'item_'.$kind.':'.$pivot->id, 'kind' => 'item', 'id' => $item->id, 'placementId' => $pivot->id,
                         'name' => $item->translated_name, 'quantity' => (string) $pivot->quantity,
-                        'serial' => $serial?->serial_number, 'bundleInstanceId' => $canSerials ? $pivot->bundle_instance_id : null, 'image' => $this->media->url($item, 'image'),
+                        'serial' => $serial?->serial_number, 'serialNumberId' => $serial?->id, 'bundleInstanceId' => $canSerials ? $pivot->bundle_instance_id : null, 'image' => $this->media->url($item, 'image', $api),
                         'href' => route('items.show', ['organization' => $org, 'item' => $item->id], absolute: false),
                         'dimension' => SpatialDimensions::read($serial?->dimension, $item->dimension),
                         'pose' => self::pose($itemPositions->get($pivot->id)), 'included' => $itemPositions->has($pivot->id),
@@ -85,9 +99,12 @@ final readonly class SpatialContents
             }
             if ($canContainers) {
                 foreach ($surface->getRelation($containerRelation) as $container) {
+                    if ($api && ! $containerPositions->has($container->id)) {
+                        continue;
+                    }
                     $objects[] = [
-                        'key' => 'container:'.$container->id, 'kind' => 'container', 'name' => $container->translated_friendly_name,
-                        'quantity' => '1', 'serial' => null, 'image' => $this->media->url($container, 'image'),
+                        'key' => 'container:'.$container->id, 'kind' => 'container', 'id' => $container->id, 'name' => $container->translated_friendly_name,
+                        'quantity' => '1', 'serial' => null, 'image' => $this->media->url($container, 'image', $api),
                         'href' => ContainerLink::href($container, query: ($isContainer || $isRoom) && SpatialDimensions::complete($container->dimension) !== null ? ['section' => 'layout'] : []), 'dimension' => SpatialDimensions::read($container->dimension),
                         'pose' => self::pose($containerPositions->get($container->id)), 'included' => $containerPositions->has($container->id), 'editable' => $permissions->allows(PermissionNames::CONTAINERS_EDIT), 'removable' => false,
                     ];
@@ -95,9 +112,12 @@ final readonly class SpatialContents
             }
             if ($canEquipments) {
                 foreach ($surface->getRelation('equipments') as $equipment) {
+                    if ($api && ! $equipmentPositions->has($equipment->id)) {
+                        continue;
+                    }
                     $objects[] = [
-                        'key' => 'equipment:'.$equipment->id, 'kind' => 'equipment', 'name' => $equipment->translated_friendly_name,
-                        'quantity' => '1', 'serial' => null, 'image' => $this->media->url($equipment, 'image'),
+                        'key' => 'equipment:'.$equipment->id, 'kind' => 'equipment', 'id' => $equipment->id, 'name' => $equipment->translated_friendly_name,
+                        'quantity' => '1', 'serial' => null, 'image' => $this->media->url($equipment, 'image', $api),
                         'href' => route('equipments.show', ['organization' => $org, 'equipment' => $equipment->id, 'section' => 'layout'], absolute: false),
                         'dimension' => SpatialDimensions::read($equipment->dimension),
                         'pose' => self::pose($equipmentPositions->get($equipment->id)), 'included' => $equipmentPositions->has($equipment->id),
@@ -109,6 +129,11 @@ final readonly class SpatialContents
         }
 
         return $result;
+    }
+
+    private function includedIds(int $org, string $column): Builder
+    {
+        return DB::table('layout_positions')->where('organization_id', $org)->whereNotNull($column)->select($column);
     }
 
     private function positions(int $org, string $column, array $ids): \Illuminate\Support\Collection

@@ -3,6 +3,10 @@ import { useSpatialSelectionForm } from '@/components/spatial/useSpatialSelectio
 import { useForm } from '@inertiajs/vue3';
 import { destroy } from '@/routes/equipments/contents';
 import { update } from '@/routes/equipments/layout';
+import {
+    layout as shelfLayout,
+    removeContent as shelfRemove,
+} from '@/routes/equipments/shelves';
 import type {
     EquipmentLayoutProps,
     useEquipmentLayoutScene,
@@ -10,7 +14,7 @@ import type {
 
 export type EquipmentPlacementRemoval = {
     url: string;
-    payload: { section_id: number | null; shelf_id: number | null };
+    payload: Record<string, string | number | boolean | null>;
 };
 
 export function useEquipmentLayoutPlacement(
@@ -48,13 +52,29 @@ export function useEquipmentLayoutPlacement(
         organization: props.context.organization.id,
         equipment: props.equipment.id,
     }));
+    const layoutUrl = computed(() =>
+        props.fixedShelfId
+            ? shelfLayout.url({
+                  ...routeParameters.value,
+                  shelf: props.fixedShelfId,
+              })
+            : update.url(routeParameters.value),
+    );
     const removal = computed<EquipmentPlacementRemoval | null>(() => {
         if (!state.object.value?.removable || !state.surface.value) return null;
+        const placement = Number(state.object.value.key.split(':')[1]);
+        if (props.fixedShelfId) {
+            return {
+                url: shelfRemove.url({
+                    ...routeParameters.value,
+                    shelf: props.fixedShelfId,
+                    placement,
+                }),
+                payload: { section: 'layout' },
+            };
+        }
         return {
-            url: destroy.url({
-                ...routeParameters.value,
-                placement: Number(state.object.value.key.split(':')[1]),
-            }),
+            url: destroy.url({ ...routeParameters.value, placement }),
             payload: location.value,
         };
     });
@@ -93,7 +113,7 @@ export function useEquipmentLayoutPlacement(
             revision: pose.revision,
             generation: pose.generation,
         });
-        form.patch(update.url(routeParameters.value), {
+        form.patch(layoutUrl.value, {
             preserveScroll: true,
             preserveState: true,
         });
@@ -108,7 +128,7 @@ export function useEquipmentLayoutPlacement(
             object,
             included,
             props.scene.epoch,
-            update.url(routeParameters.value),
+            layoutUrl.value,
             location.value,
         );
     }
