@@ -16,6 +16,7 @@ use App\Models\Storage\Container;
 use App\Services\Containers\ContainerAccess;
 use App\Services\Containers\ContainerDraft;
 use App\Services\Containers\ContainerLink;
+use App\Services\Equipment\ItemEquipmentLocations;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Measurements\DimensionFields;
 use Illuminate\Database\Eloquent\Builder;
@@ -238,7 +239,7 @@ final readonly class ItemDirectory
             unset($variant);
         }
 
-        return [...$this->context($org, $permissions, $choices, $definitions), 'record' => $this->row($item, $permissions, $definitions, $countries, $currencies), 'rooms' => $rooms, 'containers' => $containers, 'serials' => $serials, 'canPlace' => $canPlace, 'serialized' => $serialized, 'allowsFractionalQuantity' => ItemStock::allowsFractionalQuantity($type, $item->unitOfMeasurement), 'roomOptions' => $roomOptions, 'serialOptions' => $serialOptions, 'canAddSerial' => $serialized && $caps['canEdit'] && $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_CREATE), 'canRemoveSerial' => $caps['canEdit'] && $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_DELETE), 'gallery' => app(ItemGallery::class)->urls($item), 'galleryLimit' => ItemGallery::MAX_IMAGES,
+        return [...$this->context($org, $permissions, $choices, $definitions), 'record' => $this->row($item, $permissions, $definitions, $countries, $currencies), 'rooms' => $rooms, 'containers' => $containers, 'equipmentPlacements' => ItemEquipmentLocations::read($item, $permissions), 'serials' => $serials, 'canPlace' => $canPlace, 'serialized' => $serialized, 'allowsFractionalQuantity' => ItemStock::allowsFractionalQuantity($type, $item->unitOfMeasurement), 'roomOptions' => $roomOptions, 'serialOptions' => $serialOptions, 'canAddSerial' => $serialized && $caps['canEdit'] && $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_CREATE), 'canRemoveSerial' => $caps['canEdit'] && $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_DELETE), 'gallery' => app(ItemGallery::class)->urls($item), 'galleryLimit' => ItemGallery::MAX_IMAGES,
             'bundle' => $bundle,
             'canManageBundleSerials' => $caps['canEdit'] && $permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT),
             'bundleInstanceOptions' => $canPlace && $tracked ? array_values(array_map(fn ($instance) => ['value' => $instance['id'], 'label' => __('item.bundle_instance').' #'.$instance['id'], 'disabled' => false], array_filter($bundle['instances'], fn ($instance) => ! $instance['placed']))) : [],

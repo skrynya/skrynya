@@ -7,6 +7,8 @@ use Tpetry\PostgresqlEnhanced\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private const PLACEMENTS = ['item_room', 'item_container', 'item_equipment', 'item_shelf'];
+
     public function up(): void
     {
         Schema::create('item_bundle_instances', function (Blueprint $table): void {
@@ -27,7 +29,7 @@ return new class extends Migration
                 $table->index('bundle_instance_id', 'serial_bundle_instance_idx');
             });
         }
-        foreach (['item_room', 'item_container'] as $placement) {
+        foreach (self::PLACEMENTS as $placement) {
             if (! Schema::hasColumn($placement, 'bundle_instance_id')) {
                 Schema::table($placement, function (Blueprint $table) use ($placement): void {
                     $table->foreignId('bundle_instance_id')->nullable();
@@ -41,7 +43,7 @@ return new class extends Migration
             $table->foreign(['bundle_instance_id', 'organization_id'], 'serial_bundle_instance_fk')
                 ->references(['id', 'organization_id'])->on('item_bundle_instances')->noActionOnDelete();
         });
-        foreach (['item_room', 'item_container'] as $placement) {
+        foreach (self::PLACEMENTS as $placement) {
             Schema::table($placement, function (Blueprint $table) use ($placement): void {
                 $table->foreign(['bundle_instance_id', 'item_id', 'organization_id'], $placement.'_bundle_instance_fk')
                     ->references(['id', 'bundle_item_id', 'organization_id'])->on('item_bundle_instances')->noActionOnDelete();
@@ -51,12 +53,12 @@ return new class extends Migration
 
     public function down(): void
     {
-        DB::statement('LOCK TABLE serial_numbers, item_room, item_container, item_bundle_instances IN ACCESS EXCLUSIVE MODE');
+        DB::statement('LOCK TABLE serial_numbers, item_room, item_container, item_equipment, item_shelf, item_bundle_instances IN ACCESS EXCLUSIVE MODE');
         if (DB::table('item_bundle_instances')->exists()) {
             throw new RuntimeException('Disassemble serialized kits before rolling back their instance records.');
         }
         Schema::table('serial_numbers', fn (Blueprint $table) => $table->dropForeign('serial_bundle_instance_fk'));
-        foreach (['item_room', 'item_container'] as $placement) {
+        foreach (self::PLACEMENTS as $placement) {
             Schema::table($placement, fn (Blueprint $table) => $table->dropForeign($placement.'_bundle_instance_fk'));
         }
         Schema::dropIfExists('item_bundle_instances');

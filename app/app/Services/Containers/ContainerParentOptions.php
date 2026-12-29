@@ -14,11 +14,11 @@ final class ContainerParentOptions
      * @param  list<string>|null  $keys
      * @return list<array<string, mixed>>
      */
-    public static function read(Organization $org, PermissionSet $permissions, ?array $keys = null): array
+    public static function read(Organization $org, PermissionSet $permissions, ?array $keys = null, ?array $types = null): array
     {
         $ids = self::idsByType($keys ?? []);
         $options = [];
-        foreach ([...InventoryMorphs::CONTAINER_PARENTS, 'container'] as $type) {
+        foreach ($types ?? [...InventoryMorphs::CONTAINER_PARENTS, 'container'] as $type) {
             if (! ContainerParents::canViewType($type, $permissions) || ($keys !== null && ! isset($ids[$type]))) {
                 continue;
             }

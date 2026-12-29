@@ -8,8 +8,11 @@ use App\Authorization\PermissionSet;
 use App\Models\Items\Item;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
+use App\Models\Storage\Equipment;
+use App\Models\Storage\Shelf;
 use App\Services\Containers\ContainerContents;
 use App\Services\Containers\ContainerWriter;
+use App\Services\Equipment\EquipmentPlacement;
 use App\Services\Inventory\InventoryIcons;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
@@ -19,12 +22,14 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class ItemQuickPlacement
 {
-    public function __construct(private ContainerContents $contents, private ContainerWriter $containers, private ItemRoomPlacement $rooms) {}
+    public function __construct(private ContainerContents $contents, private ContainerWriter $containers, private ItemRoomPlacement $rooms, private EquipmentPlacement $equipment) {}
 
-    /** @return array{room:bool,container:bool} */
+    /** @return array{room:bool,container:bool,equipment:bool,shelf:bool} */
     public static function capabilities(PermissionSet $permissions): array
     {
         return [
+            'equipment' => EquipmentPlacement::allowed($permissions, 'equipment'),
+            'shelf' => EquipmentPlacement::allowed($permissions, 'shelf'),
             'room' => $permissions->allows(PermissionNames::ITEMS_VIEW, PermissionNames::ITEMS_EDIT, ...OrganizationAccessRequirements::for('rooms', 'edit')),
             'container' => $permissions->allows(PermissionNames::ITEMS_VIEW, PermissionNames::ITEMS_EDIT, PermissionNames::CONTAINERS_VIEW, PermissionNames::CONTAINERS_EDIT),
         ];
@@ -52,6 +57,13 @@ final readonly class ItemQuickPlacement
         // The existing placement projection already validates physical type, unused stock and serial/kit identities.
         $row = $this->contents->draftRows($org, $permissions, [$item])[0];
         abort_unless($row['card'] !== null, 404);
+        if (in_array($destination, ['equipment', 'shelf'], true)) {
+            $options = $destination === 'equipment'
+                ? Equipment::query()->forOrganization($org)->orderBy('friendly_name')->get()->map(fn ($row) => ['value' => $row->id, 'label' => $row->translated_friendly_name.' · '.$row->code, 'icon' => $row->icon, 'disabled' => false])->all()
+                : Shelf::query()->forOrganization($org)->with('equipmentSection.equipment')->orderBy('order_position')->get()->map(fn ($row) => ['value' => $row->id, 'label' => $row->equipmentSection?->equipment->translated_friendly_name.' · '.$row->translated_name, 'icon' => 'shelving-unit', 'disabled' => false])->all();
+
+            return ['item' => Arr::except($row, ['card']), 'destinations' => $options];
+        }
         $options = $destination === 'room'
             ? Room::query()->forOrganization($org)->where('is_active', true)->with('floor.location')->orderByTranslation('friendly_name')->orderBy('id')->get()
                 ->map(fn (Room $room) => ['value' => $room->id, 'label' => $room->floor->location->translated_name.' · '.$room->floor->name.' · '.$room->translated_friendly_name, 'icon' => $room->icon, 'disabled' => false])->all()
@@ -65,7 +77,7 @@ final readonly class ItemQuickPlacement
     public function save(Organization $org, PermissionSet $permissions, int $item, array $input): void
     {
         $data = Validator::make($input, [
-            'destination' => ['required', 'in:room,container'],
+            'destination' => ['required', 'in:room,container,equipment,shelf'],
             'destination_id' => ['required', new ShortflakeId],
             'quantity' => ['required', 'numeric', 'between:0.0001,9999.9999', 'decimal:0,4'],
             'serial_number_id' => ['nullable', new ShortflakeId],
@@ -75,6 +87,11 @@ final readonly class ItemQuickPlacement
         abort_unless(Item::query()->forOrganization($org)->whereKey($item)->exists(), 404);
         $destinationId = (int) $data['destination_id'];
         try {
+            if (in_array($data['destination'], ['equipment', 'shelf'], true)) {
+                $this->equipment->add($org, $permissions, $data['destination'], $destinationId, $item, $data);
+
+                return;
+            }
             if ($data['destination'] === 'room') {
                 $this->rooms->save($org, $permissions, $item, [
                     'room_id' => $destinationId, 'quantity' => $data['quantity'],

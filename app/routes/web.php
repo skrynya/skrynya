@@ -39,3 +39,5 @@ require __DIR__.'/containers.php';
 require __DIR__.'/backups.php';
 
 require __DIR__.'/openapi.php';
+
+require __DIR__.'/equipments.php';

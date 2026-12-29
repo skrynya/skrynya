@@ -213,13 +213,13 @@ class Item extends Model implements InventoryMediaOwner
     /** @return BelongsToMany<Equipment, $this, InventoryPivot> */
     public function storageEquipments(): BelongsToMany
     {
-        return $this->belongsToMany(Equipment::class, 'item_equipment')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+        return $this->belongsToMany(Equipment::class, 'item_equipment')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'bundle_instance_id', 'extra', 'translations'])->withTimestamps();
     }
 
     /** @return BelongsToMany<Shelf, $this, InventoryPivot> */
     public function storageShelfs(): BelongsToMany
     {
-        return $this->belongsToMany(Shelf::class, 'item_shelf')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+        return $this->belongsToMany(Shelf::class, 'item_shelf')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'bundle_instance_id', 'extra', 'translations'])->withTimestamps();
     }
 
     /** @return BelongsToMany<Room, $this, InventoryPivot> */

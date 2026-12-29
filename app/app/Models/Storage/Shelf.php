@@ -2,10 +2,13 @@
 
 namespace App\Models\Storage;
 
+use App\Forms\Components\DimensionInput;
+use App\Forms\Options\DimensionUnitOptions;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
 use App\Models\Pivots\InventoryPivot;
 use App\Models\Relations\InventoryMorphs;
+use App\Services\Measurements\DimensionFields;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Measurements\Dimension;
 use Skrynya\Laravel\Measurements\Thickness;
@@ -41,9 +46,18 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Collection<int, Container> $containers
  * @property-read Collection<int, SerialNumber> $serialNumbers
  * @property-read Organization $organization
- * @property-read EquipmentSection $equipmentSection
+ * @property-read EquipmentSection|null $equipmentSection
  * @property-read Collection<int, Item> $items
  */
+#[FormField('order_position', new Components\Number, labelKey: 'equipment.position', order: 10, required: true, props: ['min' => 1, 'max' => 10000, 'step' => 1])]
+#[FormField('dimension', new DimensionInput, labelKey: 'measurements.dimensions', order: 30, optionsProvider: DimensionUnitOptions::class, props: DimensionFields::EDITOR_PROPS)]
+#[FormField('thickness_mm', new Components\Number, labelKey: 'equipment.thickness_mm', order: 40, props: ['min' => 0.1, 'max' => 1000, 'step' => 0.1])]
+#[FormField('wall_left', new Components\SwitchInput, labelKey: 'equipment.wall_left', order: 50, group: 'appearance')]
+#[FormField('wall_left_color', new Components\Color, labelKey: 'equipment.wall_left_color', order: 60, group: 'appearance')]
+#[FormField('wall_right', new Components\SwitchInput, labelKey: 'equipment.wall_right', order: 70, group: 'appearance')]
+#[FormField('wall_right_color', new Components\Color, labelKey: 'equipment.wall_right_color', order: 80, group: 'appearance')]
+#[FormField('wall_top', new Components\SwitchInput, labelKey: 'equipment.wall_top', order: 90, group: 'appearance')]
+#[FormField('wall_top_color', new Components\Color, labelKey: 'equipment.wall_top_color', order: 100, group: 'appearance')]
 #[Table('shelfs')]
 #[Fillable(['equipment_section_id', 'order_position', 'dimension', 'thickness', 'translations', 'extra'])]
 class Shelf extends Model
@@ -59,7 +73,7 @@ class Shelf extends Model
 
     public function getTranslatedSectionAttribute(): string
     {
-        return $this->equipmentSection?->translated_friendly_name ?? __('equipment.shelf');
+        return $this->equipmentSection->translated_friendly_name ?? __('equipment.shelf');
     }
 
     public function getTranslatedNameAttribute(): string
@@ -73,10 +87,10 @@ class Shelf extends Model
         return $this->belongsTo(EquipmentSection::class);
     }
 
-    /** @return BelongsToMany<Item, $this> */
+    /** @return BelongsToMany<Item, $this, InventoryPivot> */
     public function items(): BelongsToMany
     {
-        return $this->belongsToMany(Item::class, 'item_shelf')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();
+        return $this->belongsToMany(Item::class, 'item_shelf')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'bundle_instance_id', 'extra', 'translations'])->withTimestamps();
     }
 
     /** @return MorphMany<Container, $this> */

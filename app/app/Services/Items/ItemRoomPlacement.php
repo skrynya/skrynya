@@ -60,7 +60,7 @@ final class ItemRoomPlacement
                     throw ValidationException::withMessages(['bundle_instance_id' => __('item.bundle_instance_invalid')]);
                 }
                 abort_unless($instance !== null, 404);
-                if ($instance->rooms()->exists() || $instance->containers()->exists()) {
+                if ($instance->isPlaced()) {
                     throw ValidationException::withMessages(['bundle_instance_id' => __('item.bundle_instance_invalid')]);
                 }
                 if (bccomp(bcsub($item->total_quantity, ItemStock::allocated($item), 4), '1', 4) < 0) {

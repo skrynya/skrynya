@@ -95,7 +95,7 @@ final class ContainerPlacementWriter
         if ($serialIds || bccomp($quantity, (string) count($instanceIds), 4) !== 0 || ! ContainerPlacementPolicy::hasValidBundleStock($item)) {
             throw ValidationException::withMessages([$field => __('item.bundle_instance_required')]);
         }
-        $instances = $item->bundleInstances()->forOrganization($org)->whereKey($instanceIds)->doesntHave('rooms')->doesntHave('containers')->lockForUpdate()->get();
+        $instances = $item->bundleInstances()->forOrganization($org)->whereKey($instanceIds)->unplaced()->lockForUpdate()->get();
         if ($instances->count() !== count($instanceIds)) {
             throw ValidationException::withMessages([$field => __('item.bundle_instance_invalid')]);
         }

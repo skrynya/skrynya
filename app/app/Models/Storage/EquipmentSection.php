@@ -2,6 +2,9 @@
 
 namespace App\Models\Storage;
 
+use App\Forms\Components\DimensionInput;
+use App\Forms\Options\DimensionUnitOptions;
+use App\Services\Measurements\DimensionFields;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -10,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Measurements\Dimension;
 use Skrynya\Laravel\Measurements\Thickness;
@@ -39,6 +44,10 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Equipment $equipment
  * @property-read Collection<int, Shelf> $shelfs
  */
+#[FormField('section', new Components\Input, labelKey: 'equipment.section_code', order: 10, required: true, props: ['maxlength' => 100])]
+#[FormField('friendly_name', new Components\Input, labelKey: 'equipment.section_name', order: 20, props: ['maxlength' => 255])]
+#[FormField('dimension', new DimensionInput, labelKey: 'measurements.dimensions', order: 30, optionsProvider: DimensionUnitOptions::class, props: DimensionFields::EDITOR_PROPS)]
+#[FormField('thickness_mm', new Components\Number, labelKey: 'equipment.thickness_mm', order: 40, props: ['min' => 0.1, 'max' => 1000, 'step' => 0.1])]
 #[Table('equipment_sections')]
 #[Fillable(['equipment_id', 'section', 'friendly_name', 'dimension', 'thickness', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_friendly_name'])]
@@ -87,6 +96,6 @@ class EquipmentSection extends Model
     /** @return HasMany<Shelf, $this> */
     public function shelfs(): HasMany
     {
-        return $this->hasMany(Shelf::class)->orderBy('order_position');
+        return $this->hasMany(Shelf::class, 'equipment_section_id')->orderBy('order_position');
     }
 }

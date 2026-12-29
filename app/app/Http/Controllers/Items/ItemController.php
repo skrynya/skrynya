@@ -153,7 +153,7 @@ final readonly class ItemController
     public function quickPlacementOptions(Request $request, ItemQuickPlacement $placement): JsonResponse
     {
         [$org, $permissions] = $this->access->resolve($request, 'edit');
-        $data = $request->validate(['destination' => ['required', 'in:room,container']]);
+        $data = $request->validate(['destination' => ['required', 'in:room,container,equipment,shelf']]);
 
         return response()->json(['data' => $placement->options($org, $permissions, (int) $request->route('item'), $data['destination'])]);
     }

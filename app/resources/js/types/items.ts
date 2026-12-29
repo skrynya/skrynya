@@ -135,9 +135,9 @@ export type ItemContext = {
     iconCopy: IconPickerCopy;
     logoCopy: LogoPickerLabels;
 };
-export type PlacementDestination = 'room' | 'container';
+export type PlacementDestination = 'room' | 'container' | 'equipment' | 'shelf';
 export type ItemDirectoryProps = ItemContext & {
-    quickPlacement?: Record<PlacementDestination, boolean>;
+    quickPlacement?: Partial<Record<PlacementDestination, boolean>>;
     records: EntityDirectoryData<ItemRow>;
     filters: Record<string, FilterValue> & { search: string; sort: string };
     sorts: string[];
@@ -146,6 +146,14 @@ export type ItemDirectoryProps = ItemContext & {
     containerDraftIds?: number[];
 };
 export type ItemDetailProps = ItemContext & {
+    equipmentPlacements?: {
+        bundleInstanceId?: number | null;
+        id: number;
+        name: string;
+        placementId: number;
+        quantity: string;
+        href: string;
+    }[];
     record: ItemRow;
     bundle: BundleDetail | null;
     canManageBundleSerials: boolean;

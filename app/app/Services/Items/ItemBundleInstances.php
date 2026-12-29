@@ -51,11 +51,12 @@ final class ItemBundleInstances
 
     public static function legacyPlacement(Item $bundle): bool
     {
-        if ($bundle->rooms()->wherePivotNull('bundle_instance_id')->exists()) {
-            return true;
-        }
         foreach (ItemStock::PLACEMENTS as $relation) {
-            if ($relation === 'storageContainers' ? $bundle->storageContainers()->wherePivotNull('bundle_instance_id')->exists() : ($relation !== 'rooms' && $bundle->{$relation}()->exists())) {
+            $placements = $bundle->{$relation}();
+            if (in_array($relation, ['rooms', 'storageContainers', 'storageEquipments', 'storageShelfs'], true)) {
+                $placements->wherePivotNull('bundle_instance_id');
+            }
+            if ($placements->exists()) {
                 return true;
             }
         }
@@ -88,8 +89,8 @@ final class ItemBundleInstances
     /** @param array<int,int> $required */
     public static function disassemble(Organization $org, Item $bundle, array $required, int $instanceId): void
     {
-        $instance = self::query($org, $bundle)->withExists(['rooms as placed', 'containers as placed_in_container'])->lockForUpdate()->find($instanceId);
-        if ($instance === null || $instance->getAttribute('placed') || $instance->getAttribute('placed_in_container')) {
+        $instance = self::query($org, $bundle)->unplaced()->lockForUpdate()->find($instanceId);
+        if ($instance === null) {
             self::invalid('instance_id', 'bundle_instance_invalid');
         }
         $serials = self::unallocated(SerialNumber::query())->forOrganization($org)->where('bundle_instance_id', $instanceId)
@@ -118,7 +119,11 @@ final class ItemBundleInstances
     /** @return array{instances:list<array{id:int,placed:bool,serials:list<array{id:int,item_id:int,serial_number:string}>}>,has_more_instances:bool} */
     public static function detail(Organization $org, Item $bundle, bool $canViewSerials): array
     {
-        $query = self::query($org, $bundle)->withExists(['rooms as placed', 'containers as placed_in_container'])->orderBy('placed')->orderBy('placed_in_container')->orderBy('id');
+        $query = self::query($org, $bundle)->withExists(ItemBundleInstance::PLACEMENT_RELATIONS);
+        foreach (ItemBundleInstance::PLACEMENT_RELATIONS as $relation) {
+            $query->orderBy($relation.'_exists');
+        }
+        $query->orderBy('id');
         if ($canViewSerials) {
             $query->with(['serialNumbers' => fn ($serials) => $serials->orderBy('item_id')->orderBy('id')]);
         }
@@ -131,7 +136,7 @@ final class ItemBundleInstances
                     $serials[] = ['id' => $serial->id, 'item_id' => $serial->item_id, 'serial_number' => $serial->serial_number];
                 }
             }
-            $instances[] = ['id' => $row->id, 'placed' => (bool) ($row->getAttribute('placed') || $row->getAttribute('placed_in_container')), 'serials' => $serials];
+            $instances[] = ['id' => $row->id, 'placed' => array_any(ItemBundleInstance::PLACEMENT_RELATIONS, fn ($relation) => (bool) $row->getAttribute($relation.'_exists')), 'serials' => $serials];
         }
 
         return ['instances' => $instances, 'has_more_instances' => $rows->count() > 100];

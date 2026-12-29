@@ -22,6 +22,7 @@ defineProps<
         | 'variantAxes'
         | 'rooms'
         | 'containers'
+        | 'equipmentPlacements'
         | 'serials'
         | 'canViewRooms'
         | 'canViewSerialNumbers'
@@ -111,6 +112,12 @@ const emit = defineEmits<{ 'add-information': []; 'add-attribute': [] }>();
         <ItemContainerPlacements
             v-else-if="active === 'containers' && containers?.length"
             :containers="containers"
+        />
+        <ItemContainerPlacements
+            v-else-if="active === 'equipment' && equipmentPlacements?.length"
+            :containers="equipmentPlacements"
+            title-key="equipment.title"
+            icon="archive"
         />
         <ItemSerials
             v-else-if="

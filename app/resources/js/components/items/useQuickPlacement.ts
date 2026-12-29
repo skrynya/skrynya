@@ -94,26 +94,36 @@ export function useQuickPlacement(props: Context, open: Ref<boolean>) {
         revision++;
     });
 
-    const destinationIcon = computed(() =>
-        props.destination === 'container'
-            ? 'box'
-            : 'fluent:conference-room-28-filled',
+    const presentation = {
+        container: {
+            icon: 'box',
+            title: 'item.quick_add_to_container',
+            label: 'container.choose_container',
+        },
+        room: {
+            icon: 'fluent:conference-room-28-filled',
+            title: 'item.quick_add_to_room',
+            label: 'item.room',
+        },
+        equipment: {
+            icon: 'archive',
+            title: 'equipment.place_equipment',
+            label: 'equipment.title',
+        },
+        shelf: {
+            icon: 'shelving-unit',
+            title: 'equipment.place_shelf',
+            label: 'equipment.shelf',
+        },
+    };
+    const destinationIcon = computed(
+        () => presentation[props.destination].icon,
     );
-    const title = computed(() =>
-        __(
-            props.destination === 'container'
-                ? 'item.quick_add_to_container'
-                : 'item.quick_add_to_room',
-        ),
-    );
+    const title = computed(() => __(presentation[props.destination].title));
     const destinationField = computed(() =>
         placementSelector(
             'destination_id',
-            __(
-                props.destination === 'container'
-                    ? 'container.choose_container'
-                    : 'item.room',
-            ),
+            __(presentation[props.destination].label),
             data.value?.destinations ?? [],
             destinationIcon.value,
         ),

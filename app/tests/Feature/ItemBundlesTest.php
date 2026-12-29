@@ -211,13 +211,13 @@ it('fails closed on incorrectly selected identities, legacy placements and insta
     $migration->down();
     expect(Schema::hasTable('item_bundle_instances'))->toBeFalse()
         ->and(Schema::hasColumn('item_container', 'bundle_instance_id'))->toBeTrue();
-    foreach (['serial_numbers', 'item_room', 'item_container'] as $tableName) {
+    foreach (['serial_numbers', 'item_room', 'item_container', 'item_equipment', 'item_shelf'] as $tableName) {
         Schema::table($tableName, fn (Blueprint $table) => $table->dropColumn('bundle_instance_id'));
     }
     $migration->up();
     expect(Schema::hasTable('item_bundle_instances'))->toBeTrue()
         ->and(Schema::hasColumn('serial_numbers', 'bundle_instance_id'))->toBeTrue();
-    foreach (['item_room', 'item_container'] as $placement) {
+    foreach (['item_room', 'item_container', 'item_equipment', 'item_shelf'] as $placement) {
         expect(Schema::hasColumn($placement, 'bundle_instance_id'))->toBeTrue()
             ->and(Schema::hasIndex($placement, $placement.'_bundle_instance_unique', 'unique'))->toBeTrue();
         $foreign = collect(Schema::getForeignKeys($placement))->firstWhere('name', $placement.'_bundle_instance_fk');

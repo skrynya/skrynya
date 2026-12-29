@@ -92,7 +92,7 @@ final readonly class ContainerDraftRows
     private function choices(Organization $org, Item $item, bool $serialized, bool $tracked): array
     {
         if ($tracked) {
-            return $item->bundleInstances()->forOrganization($org)->doesntHave('rooms')->doesntHave('containers')
+            return $item->bundleInstances()->forOrganization($org)->unplaced()
                 ->orderBy('id')->limit(1000)->pluck('id')->map(fn ($id) => ['id' => $id, 'label' => '#'.$id])->all();
         }
         if ($serialized) {

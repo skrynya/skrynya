@@ -4,11 +4,18 @@ import DynamicIcon from '@/components/DynamicIcon.vue';
 import { __ } from '@/composables/useTranslation';
 import type { ItemDetailProps } from '@/types/items';
 
-defineProps<{ containers: NonNullable<ItemDetailProps['containers']> }>();
+withDefaults(
+    defineProps<{
+        containers: NonNullable<ItemDetailProps['equipmentPlacements']>;
+        titleKey?: string;
+        icon?: string;
+    }>(),
+    { titleKey: 'container.title', icon: 'box' },
+);
 </script>
 <template>
     <section>
-        <h2 class="mb-3 font-semibold">{{ __('container.title') }}</h2>
+        <h2 class="mb-3 font-semibold">{{ __(titleKey) }}</h2>
         <div
             v-for="container in containers"
             :key="container.placementId"
@@ -17,9 +24,17 @@ defineProps<{ containers: NonNullable<ItemDetailProps['containers']> }>();
             <Link
                 :href="container.href"
                 class="flex min-w-0 items-center gap-2 font-medium hover:text-brand"
-                ><DynamicIcon name="box" class="size-4 shrink-0 text-brand" />{{
-                    container.name
-                }}</Link
+                ><DynamicIcon
+                    :name="icon"
+                    class="size-4 shrink-0 text-brand"
+                />{{ container.name }}</Link
+            >
+            <span
+                v-if="container.bundleInstanceId"
+                class="text-xs text-muted-foreground"
+                >{{ __('item.bundle_instance') }} #{{
+                    container.bundleInstanceId
+                }}</span
             >
             <span class="text-sm text-muted-foreground">{{
                 Number(container.quantity).toLocaleString(undefined, {

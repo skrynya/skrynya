@@ -20,6 +20,8 @@ const destinations = [
         label: 'item.quick_add_to_room',
         icon: 'fluent:conference-room-28-filled',
     },
+    { key: 'equipment', label: 'equipment.place_equipment', icon: 'archive' },
+    { key: 'shelf', label: 'equipment.place_shelf', icon: 'shelving-unit' },
 ] as const;
 
 export function useItemDirectoryDialogs(props: DialogContext) {
@@ -44,7 +46,13 @@ export function useItemDirectoryDialogs(props: DialogContext) {
     }
 
     function showPlacement(item: ItemRow, destination: string) {
-        if (destination !== 'container' && destination !== 'room') return;
+        if (
+            destination !== 'container' &&
+            destination !== 'room' &&
+            destination !== 'equipment' &&
+            destination !== 'shelf'
+        )
+            return;
         if (!props.quickPlacement?.[destination] || !item.canQuickPlace) return;
         placement.item = item;
         placement.destination = destination;

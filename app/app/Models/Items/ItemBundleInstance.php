@@ -4,7 +4,11 @@ namespace App\Models\Items;
 
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
+use App\Models\Storage\Equipment;
+use App\Models\Storage\Shelf;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +29,24 @@ class ItemBundleInstance extends Model
 {
     use BelongsToOrganization, HasShortflakeId;
 
+    public const PLACEMENT_RELATIONS = ['rooms', 'containers', 'equipments', 'shelves'];
+
+    /** @param Builder<self> $query @return Builder<self> */
+    #[Scope]
+    protected function unplaced(Builder $query): Builder
+    {
+        foreach (self::PLACEMENT_RELATIONS as $relation) {
+            $query->doesntHave($relation);
+        }
+
+        return $query;
+    }
+
+    public function isPlaced(): bool
+    {
+        return static::query()->whereKey($this->id)->where('organization_id', $this->organization_id)->unplaced()->doesntExist();
+    }
+
     /** @return BelongsTo<Item, $this> */
     public function bundle(): BelongsTo
     {
@@ -41,6 +63,18 @@ class ItemBundleInstance extends Model
     public function containers(): BelongsToMany
     {
         return $this->belongsToMany(Container::class, 'item_container', 'bundle_instance_id', 'container_id');
+    }
+
+    /** @return BelongsToMany<Equipment, $this> */
+    public function equipments(): BelongsToMany
+    {
+        return $this->belongsToMany(Equipment::class, 'item_equipment', 'bundle_instance_id', 'equipment_id');
+    }
+
+    /** @return BelongsToMany<Shelf, $this> */
+    public function shelves(): BelongsToMany
+    {
+        return $this->belongsToMany(Shelf::class, 'item_shelf', 'bundle_instance_id', 'shelf_id');
     }
 
     /** @return HasMany<SerialNumber, $this> */
