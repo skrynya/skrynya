@@ -22,6 +22,7 @@ final readonly class ApiTaskCatalog
 {
     public function __construct(private TaskRegistry $registry, private TaskAccess $access, private TaskInput $input, private TaskDirectory $directory) {}
 
+    /** @return array<array-key,mixed> */
     public function list(Request $request): array
     {
         $scope = $this->scope($request);
@@ -36,6 +37,7 @@ final readonly class ApiTaskCatalog
         return $tasks;
     }
 
+    /** @return array<array-key,mixed> */
     public function detail(Request $request, string $key): array
     {
         $scope = $this->scope($request);
@@ -50,6 +52,7 @@ final readonly class ApiTaskCatalog
         return $this->present($user, $scope, $task, detail: true);
     }
 
+    /** @return array<string,mixed> */
     public function stats(Request $request): array
     {
         return $this->directory->stats($request->user(), $this->scope($request));
@@ -65,6 +68,7 @@ final readonly class ApiTaskCatalog
         }
     }
 
+    /** @return array<string,mixed> */
     private function present(Authenticatable $user, TaskScope $scope, TaskDefinition $task, bool $detail = false): array
     {
         $canRun = $task->metadata->manual && $this->access->allows($user, TaskAction::Run, $scope, $task);

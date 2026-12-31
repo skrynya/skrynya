@@ -1,10 +1,10 @@
 import { effectScope, nextTick, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
-import { router } from '@inertiajs/vue3';
 import { useCollectionDirectory } from '@/components/collections/useCollectionDirectory';
 import type { CollectionsIndex } from '@/types/collections';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { get: vi.fn() } }));
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@inertiajs/vue3', () => ({ router: { get } }));
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
 
 const navigation = { preserveState: true, preserveScroll: true, replace: true };
@@ -27,7 +27,7 @@ function context(): Pick<
 }
 
 it('preserves query behavior and resets only collection filters', () => {
-    vi.mocked(router.get).mockClear();
+    get.mockClear();
     const scope = effectScope();
     const directory = scope.run(() =>
         useCollectionDirectory(reactive(context())),
@@ -39,7 +39,7 @@ it('preserves query behavior and resets only collection filters', () => {
     ).toEqual(context().sorts);
     directory.filter('has_items', true);
     expect(directory.config.value.filter?.activeCount).toBe(2);
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/item-collections/7',
         {
             search: 'games',
@@ -51,11 +51,11 @@ it('preserves query behavior and resets only collection filters', () => {
     );
     directory.sort('quantity-asc');
     directory.filter('invalid', true);
-    expect(router.get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(1);
     directory.sort('name-desc');
     directory.reset();
     expect(directory.config.value.filter?.activeCount).toBe(0);
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/item-collections/7',
         { search: 'games', sort: 'name-desc' },
         navigation,
@@ -86,7 +86,7 @@ it('synchronizes the selected organization, available sort options and server fi
         { value: 'newest', label: 'location.sort.newest' },
     ]);
     directory.search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/item-collections/8',
         { sort: 'newest' },
         navigation,

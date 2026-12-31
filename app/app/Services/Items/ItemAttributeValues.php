@@ -262,6 +262,7 @@ final class ItemAttributeValues
         $item->replaceExtra($extra);
     }
 
+    /** @return array<array-key,mixed> */
     private function optionAvatarProps(CustomAttribute $attribute): array
     {
         $decorations = AttributeOptionDecorations::for($attribute);

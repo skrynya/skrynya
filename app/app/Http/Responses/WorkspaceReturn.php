@@ -55,7 +55,8 @@ final readonly class WorkspaceReturn
             if (! $user->organizationPermissionSet($organization)->allows(...$permissions)) {
                 return to_route('dashboard');
             }
-            $scopeChanged = $organizationChanged || ($name === $directory.'.organization' && (int) $route->parameter('organization') !== $organization->id);
+            $routeOrganization = $route->parameter('organization');
+            $scopeChanged = $organizationChanged || ($name === $directory.'.organization' && (! is_string($routeOrganization) || (int) $routeOrganization !== $organization->id));
             if ($scopeChanged) {
                 // Capability-dependent filters of the previous organization may no longer be available.
                 $query = array_intersect_key($query, array_flip(['search', 'sort', 'status', 'type', 'is_default']));

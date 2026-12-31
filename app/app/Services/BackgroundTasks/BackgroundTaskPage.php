@@ -40,6 +40,7 @@ final readonly class BackgroundTaskPage
             || ($organization !== null && $this->visible($user, TaskScope::organization($organization->id)));
     }
 
+    /** @return array<string,mixed> */
     public function props(Request $request, User $user): array
     {
         $organization = $this->organizations->current($request, $this->organizations->memberships($user));

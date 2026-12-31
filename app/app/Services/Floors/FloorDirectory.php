@@ -34,6 +34,7 @@ final readonly class FloorDirectory
 
     public function __construct(private FormSchemaBuilder $builder, private DirectoryFilterSchema $filters, private InventoryMedia $media, private LocationContext $context, private FloorTranslations $translations, private EntitySectionDirectory $sectionDirectory, private InventoryRelatedSections $relatedSections, private DirectoryFilterCounts $filterCounts) {}
 
+    /** @return array<string,bool> */
     public function capabilities(User $user, Organization $organization): array
     {
         $permissions = $user->organizationPermissionSet($organization);
@@ -48,6 +49,10 @@ final readonly class FloorDirectory
         ];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return Builder<Floor>
+     */
     private function base(Organization $organization, array $caps, bool $api): Builder
     {
         $query = Floor::query()->forOrganization($organization);
@@ -64,6 +69,7 @@ final readonly class FloorDirectory
         return $query;
     }
 
+    /** @return array<string,mixed> */
     public function index(Request $request, Organization $organization, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $organization);
@@ -125,12 +131,12 @@ final readonly class FloorDirectory
         if ($defaultLocation === null) {
             $locationCounts = Floor::query()->forOrganization($organization)->select('location_id')->selectRaw('count(*) as aggregate')->groupBy('location_id')->pluck('aggregate', 'location_id');
             $counts['all_locations'] = $locationCounts->sum();
-            $dynamic['locations'] = array_map(function ($location) use ($locationCounts, &$counts) {
+            $dynamic['locations'] = array_values(array_map(function ($location) use ($locationCounts, &$counts) {
                 $key = 'location_'.$location['id'];
                 $counts[$key] = (int) ($locationCounts[$location['id']] ?? 0);
 
                 return ['value' => $location['id'], 'labelText' => $location['name'], 'icon' => $location['icon'] ?: InventoryIcons::for('location'), 'count' => $key];
-            }, $common['locationOptions']);
+            }, $common['locationOptions']));
         }
 
         return [...$common, 'floors' => $query->paginate(12)->withQueryString()->through(fn (Floor $floor) => $this->present($floor, $caps)),
@@ -138,6 +144,7 @@ final readonly class FloorDirectory
 
     }
 
+    /** @return array<string,mixed> */
     public function show(Request $request, Organization $organization, int $id, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $organization);
@@ -154,6 +161,10 @@ final readonly class FloorDirectory
         return [...$this->common($organization, $caps), 'floor' => $this->present($floor, $caps), 'roomContext' => $caps['canCreateRoom'] ? $roomDirectory->common($organization, $roomCaps) : null, ...$sections];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     private function present(Floor $floor, array $caps): array
     {
         return [
@@ -165,6 +176,10 @@ final readonly class FloorDirectory
         ];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     private function common(Organization $organization, array $caps): array
     {
         $locations = Location::query()->forOrganization($organization)->orderBy('name')->orderBy('id')->get(['id', 'organization_id', 'name', 'icon', 'image', 'translations'])->map(fn (Location $location) => ['id' => $location->id, 'name' => $location->translated_name, 'icon' => $location->icon, 'image' => $this->media->url($location, 'image')])->all();
@@ -179,6 +194,10 @@ final readonly class FloorDirectory
         ];
     }
 
+    /**
+     * @param  array<array-key,array<string,mixed>>  $locations
+     * @return array<string,mixed>
+     */
     private function schema(FormMode $mode, array $locations): array
     {
         $schema = $this->builder->build(Floor::class, $mode, context: ['locations' => $locations])->toArray();

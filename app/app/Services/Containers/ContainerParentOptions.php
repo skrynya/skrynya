@@ -12,6 +12,7 @@ final class ContainerParentOptions
 {
     /**
      * @param  list<string>|null  $keys
+     * @param  list<string>|null  $types
      * @return list<array<string, mixed>>
      */
     public static function read(Organization $org, PermissionSet $permissions, ?array $keys = null, ?array $types = null): array

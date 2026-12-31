@@ -26,7 +26,10 @@ final readonly class BackupSchema
         return $this->registry->tables();
     }
 
-    /** @return list<string> */
+    /**
+     * @param  list<string>  $omittedLayoutColumns
+     * @return list<string>
+     */
     public function columns(string $table, array $omittedLayoutColumns = []): array
     {
         $columns = Schema::getColumnListing($table);
@@ -34,7 +37,10 @@ final readonly class BackupSchema
         return $table === 'layout_positions' ? array_values(array_diff($columns, $omittedLayoutColumns)) : $columns;
     }
 
-    /** @return array<string,mixed> */
+    /**
+     * @param  list<string>  $omittedLayoutColumns
+     * @return array<string,mixed>
+     */
     public function metadata(array $omittedLayoutColumns = []): array
     {
         $schema = [];
@@ -66,13 +72,19 @@ final readonly class BackupSchema
         return null;
     }
 
-    /** @param array<string,mixed> $row @return array<string,mixed> */
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<string,mixed>
+     */
     public function normalized(string $table, array $row): array
     {
         return $this->registry->redact($table, $row);
     }
 
-    /** @param list<string> $columns @param array<string,mixed> $row */
+    /**
+     * @param  list<string>  $columns
+     * @param  array<string,mixed>  $row
+     */
     public function validateRow(array $columns, array $row): void
     {
         if (count($columns) !== count($row) || array_diff($columns, array_keys($row)) !== []) {

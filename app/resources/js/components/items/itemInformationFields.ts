@@ -74,7 +74,11 @@ function attributeValue(value: unknown, translate: Translate): string {
         return Object.entries(value)
             .map(([key, part]) => key + ': ' + part)
             .join(' · ');
-    return String(value ?? '');
+    return typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'bigint'
+        ? String(value)
+        : '';
 }
 
 export function itemAttributeInformationFields(

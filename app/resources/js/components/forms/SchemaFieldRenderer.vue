@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import FormField from '@/components/forms/FormField.vue';
 import InputField from '@/components/forms/InputField.vue';
 import IconPicker from '@/components/IconPicker.vue';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import SwitchField from '@/components/forms/SwitchField.vue';
 import ColorField from '@/components/forms/ColorField.vue';
 import AccentColorField from '@/components/forms/AccentColorField.vue';

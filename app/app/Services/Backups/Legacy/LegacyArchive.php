@@ -38,6 +38,7 @@ final readonly class LegacyArchive
 
     public function __construct(private ZipInspection $inspection) {}
 
+    /** @param list<string> $names */
     public function validate(ZipArchive $zip, BackupManifestData $manifest, array $names): BackupManifestData
     {
         if (! in_array($manifest->version, self::VERSIONS, true) || $manifest->isEncrypted !== true || $manifest->includesMedia === null) {
@@ -143,7 +144,11 @@ final readonly class LegacyArchive
         if (! hash_equals($manifest->checksums[self::PHOTO_MEMBER], hash('sha256', $bytes)) || substr($bytes, 0, 8) !== "SKRYDPH\x01") {
             throw new BackupFailure('invalid_archive');
         }
-        ['flag' => $flag,'count' => $count] = unpack('Cflag/ncount', substr($bytes, 8, 3));
+        $header = unpack('Cflag/ncount', substr($bytes, 8, 3));
+        if ($header === false) {
+            throw new BackupFailure('invalid_archive');
+        }
+        ['flag' => $flag, 'count' => $count] = $header;
         if (! in_array($flag, [1, 2], true) || $count < 1 || $count > 256 || ($manifest->stats['directory_photos_included'] ?? null) !== ($flag === 1 ? $count : 0) || ($manifest->stats['directory_photos_omitted'] ?? null) !== ($flag === 2 ? $count : 0)) {
             throw new BackupFailure('invalid_archive');
         }
@@ -155,6 +160,9 @@ final readonly class LegacyArchive
                 throw new BackupFailure('invalid_archive');
             }
             $target = unpack('Ctype/a19id', substr($bytes, $offset, 20));
+            if ($target === false) {
+                throw new BackupFailure('invalid_archive');
+            }
             $offset += 20;
             $kind = match ($target['type']) {
                 1 => 'person',2 => 'vehicle',default => throw new BackupFailure('invalid_archive')
@@ -173,6 +181,9 @@ final readonly class LegacyArchive
                 throw new BackupFailure('invalid_archive');
             }
             $head = unpack('nwidth/nheight/Nsize/a32digest', substr($bytes, $offset, 40));
+            if ($head === false) {
+                throw new BackupFailure('invalid_archive');
+            }
             $offset += 40;
             $size = $head['size'];
             $total += $size;

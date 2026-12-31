@@ -114,7 +114,7 @@ final class AccessDirectory
             return [
                 'id' => $row->id, 'name' => (string) $row->getAttribute('name'),
                 'roles' => $roles->filter(fn ($role) => $role->permissions->contains('id', $row->id))->pluck('name')->values()->all(),
-                ...$display((string) $row->name),
+                ...$display((string) $row->getAttribute('name')),
             ];
         });
 

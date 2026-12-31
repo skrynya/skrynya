@@ -6,7 +6,7 @@ import SystemSettingsLayout from '@/components/system-settings/SystemSettingsLay
 import ReferenceRows from '@/components/system-settings/ReferenceRows.vue';
 import ReferenceModal from '@/components/system-settings/ReferenceModal.vue';
 import type { DeleteConfirmation } from '@/types/delete-confirmation';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type { DirectoryTab } from '@/components/directory/DirectoryNavigationLayout.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

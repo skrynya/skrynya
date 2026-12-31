@@ -26,6 +26,10 @@ final class SameOriginReferer
         return ['path' => $source['path'], ...isset($source['query']) ? ['query' => $source['query']] : []];
     }
 
+    /**
+     * @param  array<string,mixed>  $url
+     * @return array<array-key,mixed>
+     */
     private static function origin(array $url): array
     {
         $scheme = strtolower($url['scheme'] ?? '');

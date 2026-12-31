@@ -16,7 +16,12 @@ final class AttributeOptionDecorations
         return self::read($attribute->options ?? [], $attribute->getExtraArray(), $attribute->getTranslations());
     }
 
-    /** @return array<string, array<string, string>> */
+    /**
+     * @param  array<array-key,mixed>  $extra
+     * @param  array<array-key,mixed>  $options
+     * @param  array<string,mixed>  $translations
+     * @return array<string, array<string, string>>
+     */
     public static function read(array $options, array $extra, array $translations): array
     {
         $allowed = array_fill_keys(array_filter($options, 'is_string'), true);
@@ -41,6 +46,10 @@ final class AttributeOptionDecorations
         return $result;
     }
 
+    /**
+     * @param  array<string,mixed>  $translations
+     * @return array<array-key,mixed>
+     */
     public static function translationsWithoutDecorations(array $translations): array
     {
         return TranslationDictionary::normalize(array_diff_key($translations, array_fill_keys(self::FIELDS, true)));

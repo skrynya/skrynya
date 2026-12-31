@@ -8,7 +8,7 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class OrganizationDirectory
 {
-    /** @return LengthAwarePaginator<int, array{id: int, name: string, icon: string|null, logo: string|null, accentColor: string|null, qrLogo: string|null, displayName: string, description: string|null, usersCount: int, rolesCount: int}> */
+    /** @return LengthAwarePaginator<int, array{id: int, name: string, icon: string|null, logo: string|null, accentColor: string|null, theme: array<array-key,mixed>, qrLogo: string|null, displayName: string, description: string|null, usersCount: int, rolesCount: int}> */
     public function paginate(string $search): LengthAwarePaginator
     {
         return Organization::query()

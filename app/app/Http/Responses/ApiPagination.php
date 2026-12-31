@@ -19,6 +19,10 @@ final class ApiPagination
         return (int) ($data['per_page'] ?? self::DEFAULT_SIZE);
     }
 
+    /**
+     * @param  LengthAwarePaginator<covariant array-key, covariant mixed>  $page
+     * @return array<array-key,mixed>
+     */
     public static function format(LengthAwarePaginator $page): array
     {
         return ['data' => $page->items(), 'pagination' => [

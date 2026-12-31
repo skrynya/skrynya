@@ -111,6 +111,10 @@ class Location extends Model implements InventoryMediaOwner
         return ['type' => LocationType::class, 'is_active' => 'boolean'];
     }
 
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
     #[Scope]
     protected function active(Builder $query, bool $active = true): Builder
     {

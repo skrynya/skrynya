@@ -46,6 +46,10 @@ class Notification extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
     #[Scope]
     protected function unread(Builder $query): Builder
     {

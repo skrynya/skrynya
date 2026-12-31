@@ -84,6 +84,10 @@ final readonly class StickerController
         ]);
     }
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<string,mixed>
+     */
     private static function summary(array $row): array
     {
         return [

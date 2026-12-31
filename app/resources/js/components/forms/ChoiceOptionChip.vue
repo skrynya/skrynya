@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import CompactColorPicker from './CompactColorPicker.vue';
 import IconPicker from '@/components/IconPicker.vue';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
 import { __ } from '@/composables/useTranslation';

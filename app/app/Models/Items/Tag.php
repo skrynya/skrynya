@@ -79,13 +79,13 @@ class Tag extends Model
         return $this->items()->exists();
     }
 
-    /** @return BelongsToMany<Item, $this> */
+    /** @return BelongsToMany<Item, $this, InventoryPivot> */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_tag_pivot')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 
-    /** @return BelongsToMany<CustomAttribute, $this> */
+    /** @return BelongsToMany<CustomAttribute, $this, InventoryPivot> */
     public function customAttributes(): BelongsToMany
     {
         return $this->belongsToMany(CustomAttribute::class, 'tag_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();

@@ -20,6 +20,7 @@ final class StickerPaletteSettings
         'shelf' => '#0d9488', 'container' => '#0284c7', 'item' => '#059669', 'serial_number' => '#2563eb',
     ];
 
+    /** @return array<string,mixed> */
     public static function rules(string $field = 'accent_colors', bool $required = true): array
     {
         return [
@@ -28,7 +29,11 @@ final class StickerPaletteSettings
         ];
     }
 
-    /** Null or absent entries inherit. Ignore malformed historical data. */
+    /**
+     * Null or absent entries inherit. Ignore malformed historical data.
+     *
+     * @return array<array-key,mixed>
+     */
     public static function normalize(mixed $value): array
     {
         if (! is_array($value)) {
@@ -45,31 +50,37 @@ final class StickerPaletteSettings
         return $result;
     }
 
+    /** @return array<array-key,mixed> */
     public static function global(): array
     {
         return self::normalize(Settings::get(self::KEY));
     }
 
+    /** @return array<array-key,mixed> */
     public static function organization(Organization $organization): array
     {
         return self::normalize($organization->getExtraKey(self::EXTRA_KEY));
     }
 
+    /** @return array<array-key,mixed> */
     public static function globalEditor(): array
     {
         return ['overrides' => (object) self::global(), 'fallback' => self::DEFAULTS];
     }
 
+    /** @return array<array-key,mixed> */
     public static function organizationEditor(Organization $organization): array
     {
         return ['overrides' => (object) self::organization($organization), 'fallback' => [...self::DEFAULTS, ...self::global()]];
     }
 
+    /** @return array<array-key,mixed> */
     public static function effective(Organization $organization): array
     {
         return [...self::DEFAULTS, ...self::global(), ...self::organization($organization)];
     }
 
+    /** @param array<array-key,mixed> $value */
     public static function setGlobal(array $value): void
     {
         $colors = self::normalize($value);
@@ -80,6 +91,7 @@ final class StickerPaletteSettings
         }
     }
 
+    /** @param array<array-key,mixed> $value */
     public static function setOrganization(Organization $organization, array $value): void
     {
         DB::transaction(function () use ($organization, $value): void {

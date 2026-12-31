@@ -38,7 +38,7 @@ final readonly class RoomAccess
         $room = Room::query()->where('url', $url)
             ->whereIn('organization_id', $user->organizations()->select('organizations.id')->getQuery())
             ->with('organization:id')->firstOrFail();
-        $organization = $room->organization;
+        $organization = $room->getRelation('organization');
         abort_unless($organization instanceof Organization, 404);
 
         return [$room, $this->authorize($user, $organization)];

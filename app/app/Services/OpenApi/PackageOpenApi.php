@@ -34,9 +34,15 @@ final readonly class PackageOpenApi
             if ($owned === []) {
                 continue;
             }
-            $document = str_ends_with($file, '.json')
-                ? json_decode(file_get_contents($file), flags: JSON_THROW_ON_ERROR)
-                : Yaml::parseFile($file, Yaml::PARSE_OBJECT_FOR_MAP);
+            if (str_ends_with($file, '.json')) {
+                $contents = file_get_contents($file);
+                if ($contents === false) {
+                    continue;
+                }
+                $document = json_decode($contents, flags: JSON_THROW_ON_ERROR);
+            } else {
+                $document = Yaml::parseFile($file, Yaml::PARSE_OBJECT_FOR_MAP);
+            }
             if (! $document instanceof stdClass || ! isset($document->openapi, $document->paths) || ! $document->paths instanceof stdClass) {
                 continue;
             }
@@ -86,7 +92,10 @@ final readonly class PackageOpenApi
         return $routes;
     }
 
-    /** @param list<Route> $routes @return array<string, stdClass> */
+    /**
+     * @param  list<Route>  $routes
+     * @return array<string, stdClass>
+     */
     private function registeredPaths(stdClass $document, array $routes): array
     {
         $paths = [];

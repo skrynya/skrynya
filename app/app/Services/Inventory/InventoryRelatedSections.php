@@ -22,7 +22,10 @@ final class InventoryRelatedSections
 
     public function __construct(private readonly InventoryMedia $media) {}
 
-    /** @return array<string, EntitySectionSource> */
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string, EntitySectionSource>
+     */
     public function sources(Location|Floor|Room $entity, array $caps, bool $api): array
     {
         $sources = [];
@@ -69,12 +72,21 @@ final class InventoryRelatedSections
         return $sources;
     }
 
-    /** @param  list<string>  $relations  @return list<string> */
+    /**
+     * @param  list<string>  $relations
+     * @param  array<string,bool>  $caps
+     * @return list<string>
+     */
     private function visibleStats(array $caps, array $relations): array
     {
         return array_values(array_filter($relations, fn (string $relation) => $caps[self::CAPABILITIES[$relation]] ?? false));
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @param  list<string>  $relations
+     * @return list<array<string,mixed>>
+     */
     private function stats(Model $row, array $caps, array $relations): array
     {
         return array_map(fn (string $relation) => [
@@ -85,6 +97,7 @@ final class InventoryRelatedSections
         ], $this->visibleStats($caps, $relations));
     }
 
+    /** @return Relation<Model, Model, mixed> */
     private function query(Location|Floor|Room $entity, string $relation): Relation
     {
         $query = $entity->{$relation}();

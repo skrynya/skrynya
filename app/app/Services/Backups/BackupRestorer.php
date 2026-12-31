@@ -45,6 +45,7 @@ final readonly class BackupRestorer
         }
     }
 
+    /** @return array<array-key,mixed> */
     private function restoreValidated(
         ZipArchive $zip,
         BackupManifestData $manifest,
@@ -72,6 +73,7 @@ final readonly class BackupRestorer
         ));
     }
 
+    /** @return array<array-key,mixed> */
     private function apply(
         ZipArchive $zip,
         BackupManifestData $manifest,

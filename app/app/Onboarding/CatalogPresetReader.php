@@ -12,7 +12,10 @@ final readonly class CatalogPresetReader
 {
     public function __construct(private ModelPresetRegistry $registry) {}
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * @param  array<array-key,mixed>  $steps
+     * @return list<array<string, mixed>>
+     */
     public function groups(string $locale, array $steps): array
     {
         $groups = [];

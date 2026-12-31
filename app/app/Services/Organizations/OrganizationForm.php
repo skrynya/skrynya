@@ -10,6 +10,7 @@ final readonly class OrganizationForm
 {
     public function __construct(private FormSchemaBuilder $builder) {}
 
+    /** @return array<string,mixed> */
     public function schema(FormMode $mode): array
     {
         return $this->builder->build(

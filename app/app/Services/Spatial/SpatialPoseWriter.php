@@ -23,7 +23,11 @@ final class SpatialPoseWriter
         return (string) DB::table('layout_epochs')->where('id', 1)->value('epoch');
     }
 
-    /** Caller locks the organization and resolves an authorized actual surface. */
+    /**
+     * Caller locks the organization and resolves an authorized actual surface.
+     *
+     * @param  array<string,mixed>  $input
+     */
     public function save(Organization $org, PermissionSet $permissions, Equipment|Shelf|Container|Room $surface, array $input): void
     {
         $positionRules = array_key_exists('selected', $input) ? ['nullable'] : ['required_unless:clear,true', 'nullable'];

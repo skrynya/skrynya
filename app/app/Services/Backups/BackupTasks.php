@@ -34,6 +34,7 @@ final readonly class BackupTasks
             ]);
     }
 
+    /** @param array<string,mixed> $data */
     public function dispatch(string $key, #[\SensitiveParameter] array $data, User $user): TaskRun
     {
         try {

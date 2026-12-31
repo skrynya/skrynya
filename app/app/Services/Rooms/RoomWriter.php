@@ -18,6 +18,7 @@ final readonly class RoomWriter
 {
     public function __construct(private InventoryMedia $media, private RoomFields $fields) {}
 
+    /** @param array<string,mixed> $input */
     public function save(Organization $organization, array $input, ?int $id = null, bool $partial = false): Room
     {
         $changes = new InventoryMediaChanges($this->media);

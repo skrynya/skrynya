@@ -13,9 +13,15 @@ const HTML_ESCAPES: Record<string, string> = {
  */
 export function escapeHtml(value: unknown): string {
     const str =
-        typeof value === 'object' && value !== null
-            ? resolveSafeString(value)
-            : String(value ?? '');
+        typeof value === 'string' ||
+        typeof value === 'number' ||
+        typeof value === 'boolean' ||
+        typeof value === 'bigint' ||
+        typeof value === 'symbol'
+            ? String(value)
+            : value == null
+              ? ''
+              : resolveSafeString(value);
     return str.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
 

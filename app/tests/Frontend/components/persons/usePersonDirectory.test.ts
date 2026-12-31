@@ -1,11 +1,11 @@
 import { effectScope, nextTick, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
-import { router } from '@inertiajs/vue3';
 import { usePersonDirectory } from '@/components/persons/usePersonDirectory';
 import { useDirectoryEditor } from '@/components/directory/useDirectoryEditor';
 import type { PersonsIndex } from '@/types/persons';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { get: vi.fn() } }));
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@inertiajs/vue3', () => ({ router: { get } }));
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
 
 type Context = Pick<
@@ -36,7 +36,7 @@ function context(): Context {
 const navigation = { preserveState: true, preserveScroll: true, replace: true };
 
 it('keeps people filters and labels when changing sort or clearing flags', () => {
-    vi.mocked(router.get).mockClear();
+    get.mockClear();
     const scope = effectScope();
     const directory = scope.run(() => usePersonDirectory(reactive(context())))!;
     expect(directory.config.value.filter?.activeCount).toBe(1);
@@ -46,7 +46,7 @@ it('keeps people filters and labels when changing sort or clearing flags', () =>
     });
     directory.filter('has_items', true);
     expect(directory.config.value.filter?.activeCount).toBe(2);
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/persons/7',
         {
             search: 'Ada',
@@ -58,11 +58,11 @@ it('keeps people filters and labels when changing sort or clearing flags', () =>
     );
     directory.sort('quantity-asc');
     directory.filter('unknown', true);
-    expect(router.get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(1);
     directory.sort('oldest');
     directory.reset();
     expect(directory.config.value.filter?.activeCount).toBe(0);
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/persons/7',
         { search: 'Ada', sort: 'oldest' },
         navigation,
@@ -95,7 +95,7 @@ it('updates organization context and protects a directory without delete permiss
     expect(directory.filters).toEqual(props.filters);
     expect(directory.config.value.create?.enabled).toBe(false);
     directory.search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/persons/8',
         { sort: 'name-desc' },
         navigation,

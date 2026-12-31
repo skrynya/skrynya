@@ -28,11 +28,16 @@ final class InventoryMorphs
 
     public const SERIAL_LOCATIONS = ['location', 'floor', 'room', 'equipment', 'shelf', 'container', 'vehicle', 'person'];
 
+    /**
+     * @param  list<string>  $allowed
+     * @return class-string<Model>|null
+     */
     public static function target(?string $type, array $allowed): ?string
     {
         return $type !== null && in_array($type, $allowed, true) ? (self::MAP[$type] ?? null) : null;
     }
 
+    /** @param list<string> $allowed */
     public static function to(Model $source, string $relation, string $typeColumn, string $idColumn, array $allowed): OrganizationMorphTo
     {
         $type = $source->getAttribute($typeColumn);
@@ -50,6 +55,14 @@ final class InventoryMorphs
         return new OrganizationMorphTo($query, $source, $idColumn, 'id', $typeColumn, $relation, $allowed);
     }
 
+    /**
+     * @template TRelated of Model
+     * @template TSource of Model
+     *
+     * @param  TSource  $source
+     * @param  class-string<TRelated>  $related
+     * @return MorphMany<TRelated,TSource>
+     */
     public static function many(Model $source, string $related, string $morph): MorphMany
     {
         $relation = $source->morphMany($related, $morph);
@@ -60,6 +73,7 @@ final class InventoryMorphs
         return $relation->whereExists(fn ($query) => $query->from($table.' as inventory_parent')->whereColumn('inventory_parent.id', $child->qualifyColumn($morph.'_id'))->whereColumn('inventory_parent.organization_id', $child->qualifyColumn('organization_id'))->select('inventory_parent.id'));
     }
 
+    /** @param list<string> $allowed */
     public static function validate(Model $source, string $typeColumn, string $idColumn, array $allowed, bool $nullable = true): void
     {
         if ($source->exists && ! $source->isDirty([$typeColumn, $idColumn, 'organization_id'])) {

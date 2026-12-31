@@ -6,6 +6,7 @@ use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Services\Inventory\InventoryMedia;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Skrynya\Laravel\DatabaseSearch\SearchPattern;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
@@ -13,6 +14,7 @@ final readonly class StickerEntityReader
 {
     public function __construct(private StickerPresenter $presenter, private StickerContentReader $contents, private InventoryMedia $media) {}
 
+    /** @return array<array-key,mixed> */
     public function search(Organization $org, PermissionSet $permissions, ?string $type, string $search, bool $api = false): array
     {
         $images = new StickerMedia($this->media, $api);
@@ -32,6 +34,10 @@ final readonly class StickerEntityReader
         return $results;
     }
 
+    /**
+     * @param  array<array-key,mixed>  $selection
+     * @return array<array-key,mixed>
+     */
     public function resolve(Organization $org, PermissionSet $permissions, array $selection, bool $api = false, ?StickerMedia $images = null): array
     {
         $images ??= new StickerMedia($this->media, $api);
@@ -50,6 +56,7 @@ final readonly class StickerEntityReader
         return array_map(fn ($entry) => $resolved[$entry['type'].':'.$entry['id']], $selection);
     }
 
+    /** @return Builder<covariant Model> */
     private function query(Organization $org, PermissionSet $permissions, string $type): Builder
     {
         $model = StickerTypes::MODELS[$type];
@@ -66,6 +73,7 @@ final readonly class StickerEntityReader
         };
     }
 
+    /** @param Builder<covariant Model> $query */
     private function filter(Builder $query, string $type, string $search): void
     {
         if ($type === 'serial_number') {

@@ -93,6 +93,10 @@ class PrintTemplate extends Model
         return empty($this->entity_types) || in_array('all', $this->entity_types, true) || in_array($entityType, $this->entity_types, true);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
     #[Scope]
     protected function forEntityType(Builder $query, ?string $entityType): Builder
     {

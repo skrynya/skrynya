@@ -13,6 +13,7 @@ final readonly class CustomAttributePresetWriter
 {
     public function __construct(private ModelPresetRegistry $registry) {}
 
+    /** @param array<string,mixed> $record */
     public function apply(array $record, string $connection, int $organizationId): void
     {
         $attribute = CustomAttribute::on($connection)->where('organization_id', $organizationId)->firstOrNew(['code' => $record['code']]);

@@ -6,7 +6,7 @@ import type {
     FilterValue,
 } from '@/types/directory-filters';
 import type { EntityDirectoryData } from '@/types/entity-pages';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 
 export type CustomAttributeRow = {
     id: number;

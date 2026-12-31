@@ -12,6 +12,8 @@ final class EntitySectionDirectory
      * @param  array<string, EntitySectionSource>  $sources
      * @param  array<string, bool>  $capabilities
      * @param  Closure(string): string  $href
+     * @param  array<array-key,mixed>  $customSections
+     * @return array<array-key,mixed>
      */
     public function read(Request $request, string $entity, array $sources, array $capabilities, Closure $href, bool $allPages = false, array $customSections = []): array
     {

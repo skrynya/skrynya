@@ -158,7 +158,7 @@ class Room extends Model implements InventoryMediaOwner
         return InventoryMorphs::many($this, SerialNumber::class, 'location');
     }
 
-    /** @return BelongsToMany<Item, $this> */
+    /** @return BelongsToMany<Item, $this, InventoryPivot> */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_room')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'bundle_instance_id', 'extra', 'translations'])->withTimestamps();

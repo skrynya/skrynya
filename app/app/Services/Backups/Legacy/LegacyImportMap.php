@@ -21,32 +21,44 @@ final class LegacyImportMap
         'person_id' => 'persons', 'owner_person_id' => 'persons', 'vehicle_id' => 'vehicles',
     ];
 
+    /** @var array<string,array<int|string,int>> */
     private array $ids = [];
 
+    /** @var array<int|string,int> */
     private array $organizations = [];
 
+    /** @var array<string,array<int|string,string|null>> */
     private array $sourceOwners = [];
 
     private ?string $source = null;
 
+    /** @var array<string,array<int|string,array<string,mixed>>> */
     private array $adjustments = [];
 
+    /** @var array<string,array<string,array<int|string,true>>> */
     private array $reserved = [];
 
+    /** @var array<string,array<string,array<int|string,mixed>>> */
     private array $codes = [];
 
+    /** @var array<string,array<int|string,int>> */
     private array $owners = [];
 
+    /** @var array<string,array<int|string,true>> */
     private array $reused = [];
 
+    /** @var array<int,bool> */
     private array $globalAttributes = [];
 
+    /** @var array<int|string,true> */
     private array $scopedSourceAttributes = [];
 
+    /** @var array<string,array<int|string,int>> */
     private array $manualAttributes = [];
 
     private LegacyCatalogDeduplication $catalog;
 
+    /** @var array<int|string,string|null> */
     private array $knownUsers = [];
 
     private int $rows = 0;
@@ -65,6 +77,7 @@ final class LegacyImportMap
         return (string) $value;
     }
 
+    /** @param array<string,mixed> $row */
     public function registerUser(array $row): void
     {
         $id = self::id($row['id'] ?? null);
@@ -76,6 +89,7 @@ final class LegacyImportMap
         $this->knownUsers[$id] = is_string($name) && trim($name) !== '' ? mb_substr(trim($name), 0, 120) : null;
     }
 
+    /** @param array<string,mixed> $row */
     public function allocate(string $table, array $row, ?int $organization = null, ?int $existing = null, ?string $source = null): int
     {
         $id = self::id($row['id'] ?? null);
@@ -112,6 +126,7 @@ final class LegacyImportMap
         $this->source = $source;
     }
 
+    /** @param array<string,mixed> $row */
     public function allocateEntity(string $table, array $row): void
     {
         $source = self::id($row['owner_id'] ?? null);
@@ -185,11 +200,13 @@ final class LegacyImportMap
         $this->scopedSourceAttributes[self::id($id)] = true;
     }
 
+    /** @param array<string,mixed> $row */
     private function sourceIsGlobal(array $row): bool
     {
         return ! isset($this->scopedSourceAttributes[self::id($row['id'])]) && LegacyRows::object($row['item_types'] ?? null) === [];
     }
 
+    /** @param array<string,mixed> $candidate */
     private function targetIsGlobal(int $id, array $candidate): bool
     {
         if (! array_key_exists($id, $this->globalAttributes)) {
@@ -220,11 +237,19 @@ final class LegacyImportMap
         return array_sum(array_map('count', $this->reused));
     }
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<string,mixed>
+     */
     public function adjusted(string $table, array $row): array
     {
         return array_replace($row, $this->adjustments[$table][self::id($row['id'])] ?? []);
     }
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<string,mixed>
+     */
     public function remapCodes(string $table, array $row): array
     {
         if ($table === 'custom_attributes' && isset($row['item_types'])) {
@@ -273,6 +298,7 @@ final class LegacyImportMap
         return $this->owners[$table][self::id($id)] ?? throw new BackupFailure('legacy_reference');
     }
 
+    /** @param array<string,mixed> $row */
     public function morph(array &$row, string $type, string $id, int $organization): void
     {
         if (($row[$type] ?? null) === null && ($row[$id] ?? null) === null) {
@@ -289,6 +315,7 @@ final class LegacyImportMap
         $row[$id] = $this->get(self::MORPHS[$kind], $row[$id] ?? null, $organization);
     }
 
+    /** @param array<string,mixed> $row */
     public function reference(string $table, array $row): void
     {
         $key = LegacyArchive::REFERENCES[$table];
@@ -335,6 +362,7 @@ final class LegacyImportMap
         }
     }
 
+    /** @return list<int> */
     public function organizations(): array
     {
         return array_values(array_unique($this->organizations));

@@ -1,4 +1,4 @@
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type { DirectoryFilterGroup, FilterValue } from './directory-filters';
 import type { EntityDirectoryData } from './entity-pages';
 import type { AvatarColorMode } from './ui';

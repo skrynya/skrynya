@@ -71,6 +71,7 @@ final readonly class ReferenceController
         return response()->noContent();
     }
 
+    /** @return array<string,mixed> */
     private function input(Request $request): array
     {
         return ['values' => $request->except('translations'), ...$request->only('translations')];
@@ -81,6 +82,7 @@ final readonly class ReferenceController
         return SystemSettingsSection::from($request->route('section'));
     }
 
+    /** @return array<string,bool> */
     private function capabilities(User $user, SystemSettingsSection $section): array
     {
         $permissions = $user->globalPermissionSet();

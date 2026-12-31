@@ -7,7 +7,12 @@ use Illuminate\Database\Eloquent\Builder;
 /** Count filter facets in one aggregate query; only authorized relations are selected. */
 final class DirectoryFilterCounts
 {
-    /** @param array<string, array{sql: string, bindings: array}> $conditions @param array<string, bool> $relations */
+    /**
+     * @param  array<literal-string, array{sql: literal-string, bindings: array<array-key,mixed>}>  $conditions
+     * @param  array<literal-string, bool>  $relations
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @return array<string,int|null>
+     */
     public function read(Builder $query, array $conditions = [], array $relations = []): array
     {
         $columns = ['count(*) as total'];

@@ -13,6 +13,7 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class PrintTemplateDirectory
 {
+    /** @return array<string,mixed> */
     public static function row(PrintTemplate $row): array
     {
         return [
@@ -24,6 +25,7 @@ final class PrintTemplateDirectory
         ];
     }
 
+    /** @return array<string,mixed> */
     public function index(Request $request, Organization $org, PermissionSet $permissions): array
     {
         [$query, $filters] = $this->query($request, $org);
@@ -53,6 +55,7 @@ final class PrintTemplateDirectory
         return [$query->orderByDesc('is_default')->orderBy('name')->orderBy('id'), ['search' => $search, 'entity_type' => $entity, 'printer_type' => $printer]];
     }
 
+    /** @return array<array-key,mixed> */
     public function available(Organization $org, PermissionSet $permissions): array
     {
         if (! $permissions->allows(PermissionNames::PRINT_TEMPLATES_VIEW)) {

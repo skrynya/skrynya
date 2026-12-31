@@ -9,11 +9,13 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 final class MobileTokenDirectory
 {
+    /** @return MorphMany<PersonalAccessToken, User> */
     private function query(User $user): MorphMany
     {
         return $user->tokens()->whereJsonContains('abilities', 'mobile');
     }
 
+    /** @return LengthAwarePaginator<int, covariant array<string,mixed>> */
     public function page(User $user): LengthAwarePaginator
     {
         return $this->query($user)->latest()->orderByDesc('id')

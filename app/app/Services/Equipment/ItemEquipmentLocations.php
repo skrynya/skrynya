@@ -9,6 +9,7 @@ use App\Models\Storage\Equipment;
 
 final class ItemEquipmentLocations
 {
+    /** @return array<array-key,mixed> */
     public static function read(Item $item, PermissionSet $permissions): array
     {
         if (! $permissions->allows(PermissionNames::EQUIPMENTS_VIEW)) {

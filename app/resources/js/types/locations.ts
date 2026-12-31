@@ -5,7 +5,7 @@ import type {
 } from '@/types/form-schema';
 import type { TranslationField, TranslationValues } from '@/types/translations';
 import type { DeleteConfirmation } from '@/types/delete-confirmation';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type { DirectoryPage } from '@/types/ui';
 import type { DirectoryFilterGroup } from '@/types/directory-filters';
 

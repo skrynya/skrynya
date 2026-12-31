@@ -11,6 +11,7 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class StickerQrCode
 {
+    /** @return array<array-key,mixed> */
     public function render(Organization $org, string $url, int $size = 500, bool $includeLogo = true): array
     {
         $logo = $includeLogo ? OrganizationPresentation::qrLogo($org) : null;

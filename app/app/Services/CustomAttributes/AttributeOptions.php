@@ -9,6 +9,7 @@ final readonly class AttributeOptions
 {
     public function __construct(private LocaleService $locales) {}
 
+    /** @return array<array-key,mixed> */
     public function rows(CustomAttribute $attribute): array
     {
         $decorations = AttributeOptionDecorations::for($attribute);
@@ -30,6 +31,7 @@ final readonly class AttributeOptions
         }, array_values(array_filter($attribute->options ?? [], 'is_string')));
     }
 
+    /** @param array<array-key,mixed> $rows */
     public function replace(CustomAttribute $attribute, array $rows): void
     {
         $values = array_column($rows, 'value');

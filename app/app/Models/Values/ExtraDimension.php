@@ -14,6 +14,7 @@ final class ExtraDimension extends Dimension implements ExtraValue
         return self::fromValue($value) ?? throw new InvalidArgumentException('Invalid dimension.');
     }
 
+    /** @return array<array-key,mixed> */
     public function toExtra(): array
     {
         return $this->toStorageArray();

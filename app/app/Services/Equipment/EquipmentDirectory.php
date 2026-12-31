@@ -34,6 +34,7 @@ final readonly class EquipmentDirectory
 
     public function __construct(private EquipmentFields $fields, private InventoryMedia $media, private LocationContext $locations, private EquipmentScene $scene) {}
 
+    /** @return array<array-key,mixed> */
     public function context(Organization $org, PermissionSet $permissions): array
     {
         $create = $permissions->allows(PermissionNames::EQUIPMENTS_CREATE, PermissionNames::EQUIPMENT_TYPES_VIEW, PermissionNames::LOCATIONS_VIEW);
@@ -58,6 +59,7 @@ final readonly class EquipmentDirectory
         ];
     }
 
+    /** @return array<array-key,mixed> */
     private function structureSchemas(): array
     {
         $builder = app(FormSchemaBuilder::class);
@@ -79,6 +81,7 @@ final readonly class EquipmentDirectory
             ->when($permissions->allows(PermissionNames::SHELFS_VIEW), fn ($q) => $q->withCount('equipmentSections'));
     }
 
+    /** @return array<string,mixed> */
     public function row(Equipment $row, PermissionSet $permissions): array
     {
         $type = $row->relationLoaded('equipmentType') ? $row->equipmentType : null;
@@ -93,6 +96,7 @@ final readonly class EquipmentDirectory
         ];
     }
 
+    /** @return array<string,mixed> */
     public function index(Request $request, Organization $org, PermissionSet $permissions): array
     {
         $data = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)], 'equipment_type_id' => ['nullable', new ShortflakeId], 'parent_filter' => ['nullable', 'regex:/^(location|floor|room):[0-9]+$/D']]);
@@ -127,7 +131,7 @@ final readonly class EquipmentDirectory
         $parentCounts = (clone $query)->reorder()->select('parent_type', 'parent_id')->selectRaw('count(*) as aggregate')->groupBy('parent_type', 'parent_id')->toBase()->get()
             ->filter(fn ($row) => ContainerParents::canViewType($row->parent_type, $permissions))
             ->mapWithKeys(fn ($row) => [$row->parent_type.':'.$row->parent_id => (int) $row->aggregate]);
-        $options = ContainerParentOptions::read($org, $permissions, $parentCounts->keys()->push($parentFilter)->filter()->unique()->values()->all(), InventoryMorphs::EQUIPMENT_PARENTS);
+        $options = ContainerParentOptions::read($org, $permissions, array_values($parentCounts->keys()->push($parentFilter)->filter()->unique()->all()), InventoryMorphs::EQUIPMENT_PARENTS);
         if ($options !== []) {
             $groups[] = ['key' => 'parent_filter', 'label' => __('container.parent'), 'icon' => 'map-pin', 'kind' => 'choice', 'options' => [
                 ['value' => null, 'label' => __('location.all'), 'icon' => 'layers', 'count' => null],
@@ -146,6 +150,7 @@ final readonly class EquipmentDirectory
             'equipments' => $query->orderBy('id')->paginate(12)->withQueryString()->through(fn (Equipment $row) => $this->row($row, $permissions))];
     }
 
+    /** @return array<string,mixed> */
     public function show(Request $request, Organization $org, PermissionSet $permissions, int $id): array
     {
         $row = $this->base($org, $permissions)->findOrFail($id);

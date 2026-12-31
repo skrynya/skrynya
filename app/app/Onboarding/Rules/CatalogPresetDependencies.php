@@ -20,8 +20,8 @@ final readonly class CatalogPresetDependencies implements ValidationRule
         }
 
         $selected = collect($this->presets->select($this->step, $value))->keyBy(fn ($selection) => $selection->preset->group);
-        $types = array_column($selected->get('unit_types')?->records ?? [], 'code');
-        $units = $selected->get('units')?->records ?? [];
+        $types = array_column($selected->get('unit_types')->records ?? [], 'code');
+        $units = $selected->get('units')->records ?? [];
 
         foreach ($units as $unit) {
             if (! in_array($unit['unit_type'], $types, true)) {
@@ -31,7 +31,7 @@ final readonly class CatalogPresetDependencies implements ValidationRule
             }
         }
 
-        if (CategoryPresetOrder::sort($selected->get('categories')?->records ?? []) === null) {
+        if (CategoryPresetOrder::sort($selected->get('categories')->records ?? []) === null) {
             $fail('laravel-onboarding::messages.invalid_input')->translate();
         }
     }

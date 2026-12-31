@@ -1,6 +1,5 @@
 import { effectScope, nextTick, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
-import { router } from '@inertiajs/vue3';
 import { useContainerDirectory } from '@/components/containers/useContainerDirectory';
 import { useItemDirectory } from '@/components/items/useItemDirectory';
 import { useDirectoryEditor } from '@/components/directory/useDirectoryEditor';
@@ -8,7 +7,8 @@ import { organization as containers } from '@/routes/containers';
 import { organization as items } from '@/routes/items';
 import type { ContainerDirectoryProps } from '@/types/containers';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { get: vi.fn() } }));
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@inertiajs/vue3', () => ({ router: { get } }));
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
 
 type Context = Pick<
@@ -34,7 +34,7 @@ function context(): Context {
 const navigation = { preserveState: true, preserveScroll: true, replace: true };
 
 it('applies container search, filters and sort with the existing URL and query contract', () => {
-    vi.mocked(router.get).mockClear();
+    get.mockClear();
     const scope = effectScope();
     const props = reactive(context());
     const directory = scope.run(() => useContainerDirectory(props))!;
@@ -44,7 +44,7 @@ it('applies container search, filters and sort with the existing URL and query c
         { value: 'order', label: 'container.order_sort' },
     ]);
     directory.filter('parent_filter', 'room:9');
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         containers.url(7),
         {
             search: 'box',
@@ -57,11 +57,11 @@ it('applies container search, filters and sort with the existing URL and query c
     expect(directory.config.value.filter?.activeCount).toBe(2);
     directory.filter('unknown', 'invalid');
     directory.sort('invalid');
-    expect(router.get).toHaveBeenCalledTimes(1);
+    expect(get).toHaveBeenCalledTimes(1);
     directory.sort('order');
     expect(directory.filters.sort).toBe('order');
     directory.reset();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         containers.url(7),
         { sort: 'newest' },
         navigation,
@@ -85,7 +85,7 @@ it('discards unavailable filters after an organization switch and preserves item
     );
     expect(directory.config.value.create?.enabled).toBe(false);
     directory.search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         containers.url(8),
         { sort: 'newest', container_type_id: 11 },
         navigation,
@@ -95,7 +95,7 @@ it('discards unavailable filters after an organization switch and preserves item
         'item.sorts.order',
     );
     itemDirectory.search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         items.url(8),
         { sort: 'newest', container_type_id: 11 },
         navigation,

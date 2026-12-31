@@ -21,6 +21,7 @@ final class LegacyCatalogDeduplication
         'supports_bundle_components' => false, 'can_attach_to_storage_locations' => true, 'is_active' => true,
     ];
 
+    /** @var array<string,array<int|string,array<string,mixed>|null>> */
     private array $planned = [];
 
     public static function key(string $table): ?string
@@ -32,6 +33,10 @@ final class LegacyCatalogDeduplication
         };
     }
 
+    /**
+     * @param  array<string,mixed>  $incoming
+     * @return array<array-key,mixed>|null
+     */
     public function candidate(string $table, int $organizationId, array $incoming): ?array
     {
         $key = self::key($table);
@@ -48,6 +53,7 @@ final class LegacyCatalogDeduplication
         return $candidate !== null && self::compatible($table, $candidate, $incoming) ? $candidate : null;
     }
 
+    /** @param array<string,mixed> $row */
     public function remember(string $table, array $row): void
     {
         $key = self::key($table);
@@ -56,6 +62,10 @@ final class LegacyCatalogDeduplication
         }
     }
 
+    /**
+     * @param  array<string,mixed>  $current
+     * @param  array<string,mixed>  $incoming
+     */
     public static function compatible(string $table, array $current, array $incoming): bool
     {
         if ($table === 'categories') {
@@ -95,7 +105,13 @@ final class LegacyCatalogDeduplication
         return true;
     }
 
-    /** Merge only compatible reference metadata, preserving existing values on conflicts. */
+    /**
+     * Merge only compatible reference metadata, preserving existing values on conflicts.
+     *
+     * @param  array<string,mixed>  $current
+     * @param  array<string,mixed>  $incoming
+     * @return array<string,mixed>
+     */
     public static function merge(string $table, array $current, array $incoming, bool $global = false): array
     {
         $result = $current;

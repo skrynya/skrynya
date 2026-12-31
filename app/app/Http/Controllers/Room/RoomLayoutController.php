@@ -42,7 +42,7 @@ final readonly class RoomLayoutController
             if ($data['epoch'] !== SpatialPoseWriter::epoch() || ! hash_equals(RoomFootprint::revision($row), $data['revision'])) {
                 throw ValidationException::withMessages(['footprint' => __('equipment.layout_conflict')]);
             }
-            $points = $data['footprint'] === null ? null : array_map(fn ($point) => ['x' => (int) $point['x'], 'z' => (int) $point['z']], $data['footprint']);
+            $points = $data['footprint'] === null ? null : array_values(array_map(fn ($point) => ['x' => (int) $point['x'], 'z' => (int) $point['z']], $data['footprint']));
             RoomFootprint::save($row, $points);
         });
 

@@ -71,6 +71,10 @@ final class BackgroundTaskController
         return $response;
     }
 
+    /**
+     * @param  array<string,mixed>  $run
+     * @return array<string,mixed>
+     */
     private function runData(array $run, bool $detail = false): array
     {
         $run['capabilities'] = ['canRetry' => $run['can_retry'], 'canCancel' => $run['can_cancel']];

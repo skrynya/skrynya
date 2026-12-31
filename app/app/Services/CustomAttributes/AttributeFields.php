@@ -27,6 +27,10 @@ final readonly class AttributeFields
 
     public function __construct(private LocaleService $locales, private FormSchemaBuilder $builder, private AttributeOptions $options) {}
 
+    /**
+     * @param  array<array-key,mixed>  $choices
+     * @return array<array-key,mixed>
+     */
     public function schemas(PermissionSet $permissions, array $choices): array
     {
         $choices['type'] = array_map(fn ($type) => ['value' => $type->value, 'label' => __('custom_attribute.types.'.$type->value), 'disabled' => false], CustomAttributeType::cases());
@@ -67,6 +71,7 @@ final readonly class AttributeFields
         return $schemas;
     }
 
+    /** @return array<array-key,mixed> */
     public function translationFields(): array
     {
         $result = [];
@@ -79,6 +84,7 @@ final readonly class AttributeFields
         return $result;
     }
 
+    /** @return array<string,mixed> */
     public function translationValues(CustomAttribute $attribute): array
     {
         $result = [];
@@ -90,6 +96,7 @@ final readonly class AttributeFields
         return $result;
     }
 
+    /** @return array<string,mixed> */
     public function editValues(CustomAttribute $attribute): array
     {
         return [
@@ -101,6 +108,10 @@ final readonly class AttributeFields
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $input
+     * @return array<string,mixed>
+     */
     public function validate(Organization $org, CustomAttribute $attribute, array $input): array
     {
         if (! $attribute->exists && ! filled($input['code'] ?? null) && is_string($input['name'] ?? null)) {
@@ -188,6 +199,10 @@ final readonly class AttributeFields
         return $data;
     }
 
+    /**
+     * @param  array<string,mixed>  $input
+     * @return array<array-key,mixed>
+     */
     public function writeInput(CustomAttribute $attribute, array $input): array
     {
         $scalar = $attribute->definitionFields();

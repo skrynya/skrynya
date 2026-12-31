@@ -141,6 +141,7 @@ final readonly class SpatialLayoutController
         return $this->response(SpatialLayoutResource::shelf($scene, CabinetAppearance::wallColor($row), $canEdit), $epoch, $canEdit);
     }
 
+    /** @param array<string,mixed> $data */
     private function response(array $data, string $epoch, bool $canEdit): JsonResponse
     {
         return response()->json(['data' => $data, 'epoch' => $epoch, 'capabilities' => ['canEditLayout' => $canEdit]]);

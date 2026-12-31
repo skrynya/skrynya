@@ -1,6 +1,6 @@
 import { inject, provide } from 'vue';
 import type { ComputedRef, InjectionKey, Ref } from 'vue';
-import type { InstallationPreview, InstallationSetup } from './installationApi';
+import type { InstallationSetup } from './installationApi';
 import type { PreviewCatalog, PreviewCopy, PreviewLocale } from './types';
 
 export type OnboardingState = {

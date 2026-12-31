@@ -1,4 +1,4 @@
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type { DirectoryFilterGroup } from '@/types/directory-filters';
 import type { EntityDirectoryData } from '@/types/entity-pages';
 import type { EntitySections } from '@/types/entity-sections';

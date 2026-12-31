@@ -61,6 +61,7 @@ final readonly class CatalogPresetWriter
         }
     }
 
+    /** @param array<string,mixed> $record */
     private function applyPrintTemplate(array $record, SetupContext $context): void
     {
         $organization = $this->organizationId($context);
@@ -70,7 +71,10 @@ final readonly class CatalogPresetWriter
         }
     }
 
-    /** @param class-string<Brand|Tag> $model */
+    /**
+     * @param  class-string<Brand|Tag>  $model
+     * @param  array<string,mixed>  $record
+     */
     private function applyNamed(string $model, array $record, SetupContext $context): void
     {
         $organization = $this->organizationId($context);
@@ -81,7 +85,10 @@ final readonly class CatalogPresetWriter
         }
     }
 
-    /** @param class-string<ContainerType|EquipmentType|ItemType> $model */
+    /**
+     * @param  class-string<ContainerType|EquipmentType|ItemType>  $model
+     * @param  array<string,mixed>  $record
+     */
     private function applyType(string $model, array $record, SetupContext $context): void
     {
         $organization = $this->organizationId($context);
@@ -98,6 +105,7 @@ final readonly class CatalogPresetWriter
         }
     }
 
+    /** @param array<array-key,array<string,mixed>> $records */
     private function applyCategories(array $records, SetupContext $context): void
     {
         $organization = $this->organizationId($context);
@@ -128,6 +136,7 @@ final readonly class CatalogPresetWriter
         return $id;
     }
 
+    /** @param array<string,mixed> $record */
     private function applyUnit(array $record, string $connection): void
     {
         $type = UnitOfMeasurementType::on($connection)->where('code', $record['unit_type'])->firstOrFail();

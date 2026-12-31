@@ -18,6 +18,7 @@ final class CabinetAppearance
         return is_string($color) && preg_match(self::HEX_COLOR, $color) ? strtolower($color) : null;
     }
 
+    /** @return array<string,mixed> */
     public static function rules(): array
     {
         return ['wall_color' => ['present', 'nullable', 'string', 'regex:'.self::HEX_COLOR]];

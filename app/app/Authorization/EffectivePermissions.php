@@ -31,7 +31,7 @@ final class EffectivePermissions
             ->where('permission.guard_name', $guard)
             ->select('permission.name');
 
-        return $direct->union($roles)->pluck('name')->values()->all();
+        return array_values($direct->union($roles)->pluck('name')->map(fn ($name): string => (string) $name)->all());
     }
 
     /** @return list<string> */
@@ -44,7 +44,10 @@ final class EffectivePermissions
         return $this->organizations($user, [$organization->id], $guard)[$organization->id] ?? [];
     }
 
-    /** @param list<int> $organizationIds @return array<int, list<string>> */
+    /**
+     * @param  list<int>  $organizationIds
+     * @return array<int, list<string>>
+     */
     public function organizations(User $user, array $organizationIds, string $guard = 'web'): array
     {
         $result = array_fill_keys($organizationIds, []);

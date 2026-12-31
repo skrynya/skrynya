@@ -25,6 +25,7 @@ final class EquipmentPlacement
             && ($kind === 'equipment' || ($kind === 'shelf' && $permissions->allows(PermissionNames::SHELFS_VIEW, PermissionNames::SHELFS_EDIT)));
     }
 
+    /** @param array<string,mixed> $data */
     public function add(Organization $org, PermissionSet $permissions, string $kind, int $id, int $itemId, array $data): void
     {
         abort_unless(self::allowed($permissions, $kind), 403);
@@ -54,7 +55,7 @@ final class EquipmentPlacement
                 if (! ContainerPlacementPolicy::hasValidBundleStock($item)) {
                     throw ValidationException::withMessages(['bundle_instance_id' => __('item.bundle_legacy_placement')]);
                 }
-                $instance = $item->bundleInstances()->forOrganization($org)->unplaced()->lockForUpdate()->find($instanceId);
+                $instance = $item->bundleInstances()->forOrganization($org)->unplaced()->lockForUpdate()->find((int) $instanceId);
                 if ($instance === null) {
                     throw ValidationException::withMessages(['bundle_instance_id' => __('item.bundle_instance_invalid')]);
                 }
@@ -67,7 +68,7 @@ final class EquipmentPlacement
                 if (! $item->itemType?->requires_serial_number || $serialId === null || bccomp($quantity, '1', 4) !== 0) {
                     throw ValidationException::withMessages(['serial_number_id' => __('item.invalid_serial')]);
                 }
-                $serial = ItemBundleInstances::available(SerialNumber::query())->forOrganization($org)->where('item_id', $item->id)->lockForUpdate()->find($serialId);
+                $serial = ItemBundleInstances::available(SerialNumber::query())->forOrganization($org)->where('item_id', $item->id)->lockForUpdate()->find((int) $serialId);
                 if (! $serial) {
                     throw ValidationException::withMessages(['serial_number_id' => __('item.invalid_serial')]);
                 }
@@ -101,12 +102,12 @@ final class EquipmentPlacement
         $query = $target->items()->newPivotQuery()->where('organization_id', $org->id)->where('id', $placement);
         $row = $query->lockForUpdate()->first();
         abort_unless($row !== null, 404);
-        $item = Item::query()->forOrganization($org)->lockForUpdate()->findOrFail($row->item_id);
+        $item = Item::query()->forOrganization($org)->lockForUpdate()->findOrFail((int) $row->item_id);
         if ($row->bundle_instance_id !== null || $row->serial_number_id !== null) {
             abort_unless($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_EDIT), 403);
         }
         if ($row->serial_number_id !== null) {
-            $serial = $item->serialNumbers()->lockForUpdate()->findOrFail($row->serial_number_id);
+            $serial = $item->serialNumbers()->lockForUpdate()->findOrFail((int) $row->serial_number_id);
             abort_unless($serial->location_type === $kind && $serial->location_id === $target->id, 409);
             $serial->fill(['location_type' => null, 'location_id' => null, 'status' => SerialNumberStatus::AVAILABLE])->save();
         }

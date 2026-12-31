@@ -19,7 +19,11 @@ final readonly class ShelfContents
 {
     public function __construct(private InventoryMedia $media, private ContainerDirectory $containers) {}
 
-    /** Permission-filtered direct placement counts, suitable for a single shelf or eager-loaded cabinet. */
+    /**
+     * Permission-filtered direct placement counts, suitable for a single shelf or eager-loaded cabinet.
+     *
+     * @return array<array-key,mixed>
+     */
     public static function countRelations(int $organization, PermissionSet $permissions): array
     {
         $counts = [];
@@ -33,6 +37,7 @@ final readonly class ShelfContents
         return $counts;
     }
 
+    /** @return array<array-key,mixed> */
     public function items(Organization $org, PermissionSet $permissions, Shelf $shelf): array
     {
         abort_unless($permissions->allows(PermissionNames::ITEMS_VIEW), 403);
@@ -63,6 +68,7 @@ final readonly class ShelfContents
         })->toArray();
     }
 
+    /** @return array<array-key,mixed> */
     public function containers(Organization $org, PermissionSet $permissions, Shelf $shelf): array
     {
         abort_unless($permissions->allows(PermissionNames::CONTAINERS_VIEW), 403);
@@ -75,7 +81,11 @@ final readonly class ShelfContents
             ->through(fn (Container $row) => $this->containers->row($row, $permissions))->toArray();
     }
 
-    /** Search only existing eligible stock, with a bounded response and batched allocations. */
+    /**
+     * Search only existing eligible stock, with a bounded response and batched allocations.
+     *
+     * @return array<array-key,mixed>
+     */
     public function itemChoices(Organization $org, PermissionSet $permissions, string $search): array
     {
         abort_unless(EquipmentPlacement::allowed($permissions, 'shelf'), 403);
@@ -98,6 +108,7 @@ final readonly class ShelfContents
         return $permissions->allows(PermissionNames::EQUIPMENTS_VIEW, PermissionNames::EQUIPMENTS_EDIT, PermissionNames::SHELFS_VIEW, PermissionNames::SHELFS_EDIT, PermissionNames::CONTAINERS_VIEW, PermissionNames::CONTAINERS_EDIT);
     }
 
+    /** @return array<array-key,mixed> */
     public function containerChoices(Organization $org, PermissionSet $permissions, string $search): array
     {
         abort_unless(self::canManageContainers($permissions), 403);

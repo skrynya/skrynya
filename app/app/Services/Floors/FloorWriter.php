@@ -18,11 +18,13 @@ final readonly class FloorWriter
 {
     public function __construct(private InventoryMedia $media, private FloorTranslations $translations) {}
 
+    /** @param array<string,mixed> $input */
     public function create(Organization $organization, int $location, array $input): Floor
     {
         return $this->save($organization, [...$input, 'location_id' => $location]);
     }
 
+    /** @param array<string,mixed> $input */
     public function save(Organization $organization, array $input, ?int $id = null, bool $partial = false): Floor
     {
         $mediaChanges = new InventoryMediaChanges($this->media);
@@ -34,7 +36,7 @@ final readonly class FloorWriter
                     $input = ['location_id' => $floor->location_id, 'floor_number' => $floor->floor_number, ...$input];
                 }
                 $parentId = Validator::make($input, ['location_id' => ['required', new ShortflakeId]])->validate()['location_id'];
-                $parent = Location::query()->forOrganization($organization)->lockForUpdate()->findOrFail($parentId);
+                $parent = Location::query()->forOrganization($organization)->lockForUpdate()->findOrFail((int) $parentId);
                 if ($floor->exists && $floor->location_id !== $parent->id && $floor->isInUse()) {
                     throw ValidationException::withMessages(['location_id' => __('floor.move_in_use')]);
                 }

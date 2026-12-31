@@ -25,7 +25,10 @@ final readonly class BackupRestoreWorkflow
         private BackupTasks $tasks,
     ) {}
 
-    /** @param Closure(): ?Organization $currentOrganization */
+    /**
+     * @param  Closure(): ?Organization  $currentOrganization
+     * @return array<string,mixed>
+     */
     public function inspect(
         User $user,
         Closure $currentOrganization,
@@ -70,6 +73,7 @@ final readonly class BackupRestoreWorkflow
         }
     }
 
+    /** @return array<string,mixed> */
     private function preview(ZipArchive $zip, BackupManifestData $manifest, ?Organization $organization): array
     {
         $legacy = in_array($manifest->version, LegacyArchive::VERSIONS, true);
@@ -88,7 +92,10 @@ final readonly class BackupRestoreWorkflow
         ];
     }
 
-    /** @param Closure(): ?Organization $currentOrganization */
+    /**
+     * @param  Closure(): ?Organization  $currentOrganization
+     * @param  array<string,mixed>  $data
+     */
     public function restore(User $user, Closure $currentOrganization, #[\SensitiveParameter] array $data): TaskRun
     {
         try {

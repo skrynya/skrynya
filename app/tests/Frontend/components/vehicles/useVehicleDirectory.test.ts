@@ -1,15 +1,15 @@
 import { effectScope, nextTick, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
-import { router } from '@inertiajs/vue3';
 import { useVehicleDirectory } from '@/components/vehicles/useVehicleDirectory';
 import type { VehiclesIndex } from '@/types/vehicles';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { get: vi.fn() } }));
+const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock('@inertiajs/vue3', () => ({ router: { get } }));
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
 
 const navigation = { preserveState: true, preserveScroll: true, replace: true };
 it('keeps transport filter types, resets all filters and follows the current workspace', async () => {
-    vi.mocked(router.get).mockClear();
+    get.mockClear();
     const scope = effectScope();
     const props = reactive<
         Pick<
@@ -34,17 +34,17 @@ it('keeps transport filter types, resets all filters and follows the current wor
     directory.filter('owner_person_id', '4');
     directory.filter('invalid', 1);
     directory.sort('quantity-asc');
-    expect(router.get).not.toHaveBeenCalled();
+    expect(get).not.toHaveBeenCalled();
     directory.filter('owner_person_id', 9);
     expect(directory.config.value.filter?.activeCount).toBe(2);
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/vehicles/7',
         { search: 'car', sort: 'name-asc', brand_id: 4, owner_person_id: 9 },
         navigation,
     );
     directory.sort('name-desc');
     directory.reset();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/vehicles/7',
         { sort: 'newest' },
         navigation,
@@ -66,7 +66,7 @@ it('keeps transport filter types, resets all filters and follows the current wor
     ).toEqual(props.sorts);
     expect(directory.config.value.create?.enabled).toBe(false);
     directory.search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/vehicles/8',
         { sort: 'oldest', room_id: 12 },
         navigation,

@@ -54,7 +54,7 @@ final class PermissionPresentation
 
         // Temporary registries for unported operations; actual controllers come from registered routes.
         $classes = [GlobalPermissions::class, OrganizationPermissions::class];
-        foreach ($this->router->getRoutes() as $route) {
+        foreach ($this->router->getRoutes()->getRoutes() as $route) {
             $controller = $route->getControllerClass();
             if (is_string($controller) && class_exists($controller)) {
                 $classes[] = $controller;

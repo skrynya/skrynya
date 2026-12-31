@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue';
 import ChoiceOptionDraft from './ChoiceOptionDraft.vue';
 import ChoiceOptionChip from './ChoiceOptionChip.vue';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import InputError from '@/components/InputError.vue';
 import { __ } from '@/composables/useTranslation';
 import type { ChoiceOption } from '@/types/form-schema';

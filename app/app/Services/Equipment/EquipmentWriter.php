@@ -22,6 +22,7 @@ final readonly class EquipmentWriter
 {
     public function __construct(private EquipmentFields $fields, private InventoryMedia $media) {}
 
+    /** @param array<string,mixed> $input */
     public function save(Organization $org, PermissionSet $permissions, array $input, ?int $id = null): Equipment
     {
         $changes = new InventoryMediaChanges($this->media);
@@ -33,7 +34,7 @@ final readonly class EquipmentWriter
             $data = Validator::make($input, $this->fields->rules($row, $org))->validate();
             if (isset($data['equipment_type_id'])) {
                 abort_unless($permissions->allows(PermissionNames::EQUIPMENT_TYPES_VIEW), 403);
-                $type = EquipmentType::query()->forOrganization($org)->find($data['equipment_type_id']);
+                $type = EquipmentType::query()->forOrganization($org)->find((int) $data['equipment_type_id']);
                 if (! $type || (! $type->is_active && $row->equipment_type_id !== $type->id)) {
                     throw ValidationException::withMessages(['equipment_type_id' => __('inventory.invalid_location')]);
                 }
@@ -44,7 +45,7 @@ final readonly class EquipmentWriter
                 [$kind, $parentId] = explode(':', $data['parent'], 2);
                 Validator::make(['parent' => $parentId], ['parent' => [new ShortflakeId]])->validate();
                 abort_unless(ContainerParents::canViewType($kind, $permissions), 403);
-                $parent = InventoryMorphs::MAP[$kind]::query()->forOrganization($org)->lockForUpdate()->find($parentId);
+                $parent = InventoryMorphs::MAP[$kind]::query()->forOrganization($org)->lockForUpdate()->find((int) $parentId);
                 if (! $parent || $parent->getAttribute('is_active') === false) {
                     throw ValidationException::withMessages(['parent' => __('inventory.invalid_location')]);
                 }

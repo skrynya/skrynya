@@ -42,6 +42,7 @@ final readonly class Theme implements ExtraValue, JsonSerializable
         return new self(ThemePalette::fromArray($value['light'] ?? []), ThemePalette::fromArray($value['dark'] ?? []));
     }
 
+    /** @param array<string,mixed>|null $input */
     public function patch(?array $input): self
     {
         if ($input === null) {
@@ -66,16 +67,19 @@ final readonly class Theme implements ExtraValue, JsonSerializable
         return $this->patch(['light' => ['accent' => $accent], 'dark' => ['accent' => $accent]]);
     }
 
+    /** @return array<array-key,mixed> */
     public function toExtra(): array
     {
         return ['light' => $this->light->jsonSerialize(), 'dark' => $this->dark->jsonSerialize()];
     }
 
+    /** @return array<array-key,mixed> */
     public function jsonSerialize(): array
     {
         return $this->toExtra();
     }
 
+    /** @return array<string,mixed> */
     public static function rules(string $field = 'theme', bool $required = false): array
     {
         $rules = [$field => [$required ? 'present' : 'sometimes', 'nullable', 'array:light,dark']];

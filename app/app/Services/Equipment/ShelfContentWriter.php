@@ -22,11 +22,12 @@ final readonly class ShelfContentWriter
 
     public function quantity(Organization $org, User $actor, int $equipment, int $shelf, int $placement, string $quantity): void
     {
+        $quantity = ItemStock::decimal($quantity);
         $this->transaction($org, $actor, $equipment, $shelf, false, function (Shelf $row) use ($org, $placement, $quantity): void {
             $query = $row->items()->newPivotQuery()->where('organization_id', $org->id)->where('id', $placement);
             $pivot = $query->lockForUpdate()->first();
             abort_unless($pivot !== null, 404);
-            $item = ItemStock::withAllocated(Item::query()->forOrganization($org)->with(['itemType', 'unitOfMeasurement' => fn ($q) => $q->sharedLock()])->lockForUpdate())->findOrFail($pivot->item_id);
+            $item = ItemStock::withAllocated(Item::query()->forOrganization($org)->with(['itemType', 'unitOfMeasurement' => fn ($q) => $q->sharedLock()])->lockForUpdate())->findOrFail((int) $pivot->item_id);
             if ($pivot->serial_number_id !== null || $pivot->bundle_instance_id !== null || $item->itemType?->requires_serial_number || ItemBundles::tracked($item) || $item->serialNumbers()->exists()) {
                 throw ValidationException::withMessages(['quantity' => __('item.invalid_serial')]);
             }

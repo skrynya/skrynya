@@ -14,6 +14,7 @@ final readonly class LocationWriter
 {
     public function __construct(private LocationFields $fields, private InventoryMedia $media) {}
 
+    /** @param array<string,mixed> $input */
     public function save(Organization $organization, array $input, ?int $id = null, bool $partial = false): Location
     {
         $mediaChanges = new InventoryMediaChanges($this->media);

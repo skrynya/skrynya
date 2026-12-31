@@ -148,8 +148,8 @@ final class AccessScope
     /** @return list<int> */
     public function requiredProtectedPermissionIds(): array
     {
-        return $this->permissions()->whereIn('name', self::PROTECTED_ROLE_REQUIRED_PERMISSIONS)
-            ->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
+        return array_values($this->permissions()->whereIn('name', self::PROTECTED_ROLE_REQUIRED_PERMISSIONS)
+            ->pluck('id')->map(fn ($id): int => (int) $id)->all());
     }
 
     public function canEditRole(Role|OrganizationRole $role): bool

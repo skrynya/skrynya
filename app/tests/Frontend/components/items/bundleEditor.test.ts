@@ -4,6 +4,7 @@ import { useBundleRecipeEditor } from '@/components/items/useBundleRecipeEditor'
 import { bundleMovementPayload } from '@/components/items/bundleMovement';
 import type { BundleDetail } from '@/types/items';
 
+const { patch } = vi.hoisted(() => ({ patch: vi.fn() }));
 vi.mock('@inertiajs/vue3', () => ({
     useForm: (data: Record<string, unknown>) =>
         reactive({
@@ -13,7 +14,7 @@ vi.mock('@inertiajs/vue3', () => ({
             clearErrors() {
                 this.errors = {};
             },
-            patch: vi.fn(),
+            patch,
         }),
 }));
 
@@ -133,10 +134,10 @@ describe('bundle recipe editor', () => {
             ).toBe('virtual');
             props.allowed = false;
             editor.submit();
-            expect(editor.recipe.patch).not.toHaveBeenCalled();
+            expect(patch).not.toHaveBeenCalled();
             props.allowed = true;
             editor.submit();
-            expect(editor.recipe.patch).toHaveBeenCalledTimes(1);
+            expect(patch).toHaveBeenCalledTimes(1);
             open.value = false;
             await nextTick();
             expect(editor.loading.value).toBe(false);

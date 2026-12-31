@@ -158,9 +158,10 @@ describe('spatial interaction', () => {
                 x: 3500,
                 z: 4000,
             });
+            const preventDefault = vi.fn();
             const keyboard = {
                 key: 'ArrowUp',
-                preventDefault: vi.fn(),
+                preventDefault,
             } as unknown as KeyboardEvent;
             controller.keyboard(keyboard);
             expect(events.rotate).not.toHaveBeenCalled();
@@ -171,7 +172,7 @@ describe('spatial interaction', () => {
                 angle: 0,
                 elevation: 35,
             });
-            expect(keyboard.preventDefault).toHaveBeenCalled();
+            expect(preventDefault).toHaveBeenCalled();
         } finally {
             scope.stop();
         }

@@ -16,12 +16,17 @@ final readonly class RoomFields
 {
     public function __construct(private LocaleService $locales, private FormSchemaBuilder $builder) {}
 
+    /** @return array<string,mixed> */
     public static function input(Request $request): array
     {
         // Raw extra data is not a public write field; validation is still authoritative.
         return $request->only(array_diff((new Room)->getFillable(), ['extra']));
     }
 
+    /**
+     * @param  array<array-key,array<string,mixed>>  $floors
+     * @return array<string,mixed>
+     */
     public function schema(FormMode $mode, array $floors): array
     {
         $schema = $this->builder->build(Room::class, $mode, context: ['floors' => $floors])->toArray();
@@ -35,6 +40,7 @@ final readonly class RoomFields
         return $schema;
     }
 
+    /** @return array<array-key,mixed> */
     public function translationFields(): array
     {
         $fields = [];
@@ -47,6 +53,7 @@ final readonly class RoomFields
         return $fields;
     }
 
+    /** @return array<string,mixed> */
     public function translationValues(Room $room): array
     {
         $values = [];
@@ -58,6 +65,7 @@ final readonly class RoomFields
         return $values;
     }
 
+    /** @return array<string,mixed> */
     public function editValues(Room $room): array
     {
         $values = $room->only(array_diff($room->getFillable(), [...InventoryMedia::FIELDS, 'dimension', 'translations', 'extra']));
@@ -69,6 +77,7 @@ final readonly class RoomFields
         return $values;
     }
 
+    /** @return array<string,mixed> */
     public function rules(Room $room, int $floor): array
     {
         $rules = [

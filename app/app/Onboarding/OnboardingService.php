@@ -33,9 +33,9 @@ final readonly class OnboardingService
                 return null;
             }
 
-            $steps = $status['steps'];
+            $steps = $status['steps'] ?? [];
             $setup = [
-                'revision' => $status['revision'],
+                'revision' => $status['revision'] ?? '',
                 'previewUrl' => route('onboarding.preview', absolute: false),
                 'completeUrl' => route('onboarding.complete', absolute: false),
                 'validateUrls' => array_combine(
@@ -76,7 +76,10 @@ final readonly class OnboardingService
         ];
     }
 
-    /** @return list<array{value: string, label: string}> */
+    /**
+     * @param  array<array-key,array<string,mixed>>  $records
+     * @return list<array{value: string, label: string}>
+     */
     private function options(array $records, string $locale): array
     {
         return array_values(array_map(

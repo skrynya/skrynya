@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Services\Catalog\CatalogAccess;
 use App\Services\Catalog\CatalogDirectory;
 use App\Services\Catalog\CatalogKind;
@@ -43,7 +44,7 @@ final readonly class CatalogController
         [$org, $permissions] = $this->access->resolve($request, $kind, 'create');
         $row = $this->writer->save($kind, $org, $permissions, $request->all());
 
-        return response()->json($this->directory->detail($request, $kind, $org, $permissions, $row->id, true), 201);
+        return response()->json($this->directory->detail($request, $kind, $org, $permissions, (int) $row->getKey(), true), 201);
     }
 
     public function update(Request $request): JsonResponse
@@ -52,7 +53,7 @@ final readonly class CatalogController
         [$org, $permissions] = $this->access->resolve($request, $kind, 'edit');
         $row = $this->writer->save($kind, $org, $permissions, $request->all(), (int) $request->route('record'));
 
-        return response()->json($this->directory->detail($request, $kind, $org, $permissions, $row->id, true));
+        return response()->json($this->directory->detail($request, $kind, $org, $permissions, (int) $row->getKey(), true));
     }
 
     public function destroy(Request $request): Response
@@ -70,6 +71,9 @@ final readonly class CatalogController
         [$org] = $this->access->resolve($request, $kind);
         abort_unless($kind->hasImage(), 404);
 
-        return $this->media->response($this->directory->record($kind, $org, (int) $request->route('record')), $request->route('field'));
+        $row = $this->directory->record($kind, $org, (int) $request->route('record'));
+        abort_unless($row instanceof InventoryMediaOwner, 404);
+
+        return $this->media->response($row, $request->route('field'));
     }
 }

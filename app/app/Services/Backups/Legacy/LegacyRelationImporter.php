@@ -43,6 +43,7 @@ final readonly class LegacyRelationImporter
         }
     }
 
+    /** @param array<string,mixed> $row */
     private function pivot(string $table, array $row, LegacyImportMap $map): void
     {
         $org = $this->selectPivotSource($row, $map);
@@ -59,6 +60,7 @@ final readonly class LegacyRelationImporter
         DB::table($table)->insert(LegacyRows::columns($table, $row));
     }
 
+    /** @param array<string,mixed> $row */
     private function selectPivotSource(array $row, LegacyImportMap $map): int
     {
         $org = null;
@@ -97,6 +99,7 @@ final readonly class LegacyRelationImporter
         return [$org, $map->get($table, $objectId, $org)];
     }
 
+    /** @param array<string,mixed> $row */
     private function ownership(array $row, LegacyImportMap $map): void
     {
         [$org, $container] = $this->ownedReference($map, 'containers', $row['container_id'] ?? null, $row['owner_id'] ?? null);
@@ -107,6 +110,7 @@ final readonly class LegacyRelationImporter
         ]);
     }
 
+    /** @param array<string,mixed> $row */
     private function layout(array $row, LegacyImportMap $map): void
     {
         $kind = $row['object_type'] ?? null;

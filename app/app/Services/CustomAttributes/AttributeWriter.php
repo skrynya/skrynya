@@ -14,6 +14,7 @@ final readonly class AttributeWriter
 {
     public function __construct(private AttributeFields $fields, private AttributeOptions $options) {}
 
+    /** @param array<string,mixed> $input */
     public function save(Organization $org, PermissionSet $permissions, array $input, ?int $id = null): CustomAttribute
     {
         try {
@@ -49,10 +50,11 @@ final readonly class AttributeWriter
         }
     }
 
+    /** @param array<string,mixed> $data */
     private function changedAxisScope(CustomAttribute $attribute, array $data): bool
     {
         foreach (AttributeScopes::RELATIONS as $field => [, $relation]) {
-            if (array_key_exists($field, $data) && collect($data[$field])->map(fn ($id) => (int) $id)->sort()->values()->all() !== $attribute->{$relation}()->pluck($attribute->{$relation}()->getRelated()->getQualifiedKeyName())->sort()->values()->all()) {
+            if (array_key_exists($field, $data) && collect((array) $data[$field])->map(fn ($id) => (int) $id)->sort()->values()->all() !== $attribute->{$relation}()->pluck($attribute->{$relation}()->getRelated()->getQualifiedKeyName())->sort()->values()->all()) {
                 return true;
             }
         }

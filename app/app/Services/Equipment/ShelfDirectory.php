@@ -16,6 +16,7 @@ final readonly class ShelfDirectory
 {
     public function __construct(private EquipmentScene $scene, private ShelfContents $contents) {}
 
+    /** @return array<string,mixed> */
     public function show(Request $request, Organization $org, PermissionSet $permissions, Equipment $equipment, Shelf $shelf): array
     {
         abort_unless($permissions->allows(PermissionNames::SHELFS_VIEW), 403);

@@ -10,6 +10,7 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class PrintTemplateWriter
 {
+    /** @param array<string,mixed> $input */
     public function save(Organization $org, array $input, ?int $id = null): PrintTemplate
     {
         $data = PrintTemplateFields::validate($input);
@@ -31,7 +32,11 @@ final class PrintTemplateWriter
         });
     }
 
-    /** The palette is the only editable part of a protected system template. */
+    /**
+     * The palette is the only editable part of a protected system template.
+     *
+     * @param  array<string,mixed>  $colors
+     */
     public function updatePalette(Organization $org, int $id, array $colors): void
     {
         DB::transaction(function () use ($org, $id, $colors): void {
@@ -79,6 +84,7 @@ final class PrintTemplateWriter
         });
     }
 
+    /** @param list<string> $types */
     private function clearDefaults(Organization $org, array $types, ?int $except): void
     {
         $query = PrintTemplate::query()->forOrganization($org)->where('is_default', true)->when($except !== null, fn ($q) => $q->whereKeyNot($except));

@@ -16,7 +16,7 @@ import OrganizationModal from '@/components/organizations/OrganizationModal.vue'
 import { useOrganizationSwitch } from '@/composables/useOrganizationSwitch';
 import { index, show } from '@/routes/organizations';
 import type { FormSchemas } from '@/types/form-schema';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type {
     OrganizationCopy,
     OrganizationDetail,

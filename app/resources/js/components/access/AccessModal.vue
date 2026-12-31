@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { __ } from '@/composables/useTranslation';
 import IconPicker from '@/components/IconPicker.vue';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import InputField from '@/components/forms/InputField.vue';
 import FormField from '@/components/forms/FormField.vue';
 import AccessPicker from './AccessPicker.vue';

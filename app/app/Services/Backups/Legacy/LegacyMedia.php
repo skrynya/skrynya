@@ -14,14 +14,20 @@ use ZipArchive;
 
 final class LegacyMedia
 {
+    /** @var list<string> */
     private array $written = [];
 
     private int $unavailable = 0;
 
+    /** @var array<string,string|null> */
     private array $remote = [];
 
     public function __construct(private readonly LegacyArchive $archive, private readonly ZipInspection $inspection, private readonly Shortflake $shortflake, private readonly LegacyRemoteMedia $remoteMedia, private readonly LegacyImageProcessor $images) {}
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<string,mixed>
+     */
     public function row(ZipArchive $zip, BackupManifestData $manifest, string $table, array $row, bool $restore): array
     {
         $extra = LegacyRows::object($row['extra'] ?? null);
@@ -59,7 +65,10 @@ final class LegacyMedia
         return $row;
     }
 
-    /** @return iterable<string> */
+    /**
+     * @param  array<string,mixed>  $row
+     * @return iterable<string>
+     */
     public static function references(array $row): iterable
     {
         foreach (['image', 'image_header', 'images'] as $field) {
@@ -152,6 +161,7 @@ final class LegacyMedia
         return $name;
     }
 
+    /** @param array<string,mixed> $row */
     private function convert(ZipArchive $zip, BackupManifestData $manifest, string $table, array $row, string $field, string $source): ?string
     {
         $name = $this->member($manifest, $source);

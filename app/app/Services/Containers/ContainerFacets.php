@@ -36,7 +36,10 @@ final readonly class ContainerFacets
         return $groups;
     }
 
-    /** @param Builder<Container> $query */
+    /**
+     * @param  Builder<Container>  $query
+     * @return array<array-key,mixed>
+     */
     private function status(Builder $query): array
     {
         $counts = $this->counts->read($query->select('id', 'is_active'), [
@@ -50,7 +53,10 @@ final readonly class ContainerFacets
         ]);
     }
 
-    /** @param Builder<Container> $query */
+    /**
+     * @param  Builder<Container>  $query
+     * @return array<array-key,mixed>
+     */
     private function types(Builder $query, Organization $org, ?int $selected): array
     {
         $counts = $query->select('container_type_id')->selectRaw('count(*) as aggregate')
@@ -65,10 +71,13 @@ final readonly class ContainerFacets
                 'count' => (int) ($counts[$type->id] ?? 0),
             ])->all();
 
-        return $this->group('container_type_id', 'container.type', 'box', (int) $counts->sum(), $options);
+        return $this->group('container_type_id', 'container.type', 'box', (int) $counts->sum(), array_values($options));
     }
 
-    /** @param Builder<Container> $query */
+    /**
+     * @param  Builder<Container>  $query
+     * @return array<array-key,mixed>
+     */
     private function parents(Builder $query, Organization $org, PermissionSet $permissions, ?string $selected): array
     {
         $counts = $this->parentCounts($query);
@@ -107,7 +116,11 @@ final readonly class ContainerFacets
         return $counts;
     }
 
-    /** @param Builder<Container> $query */
+    /**
+     * @param  Builder<Container>  $query
+     * @param  literal-string  $relation
+     * @return array<array-key,mixed>
+     */
     private function presence(Builder $query, string $key, string $relation, string $label, string $icon): array
     {
         $counts = $this->counts->read($query->select('id'), relations: [$relation => true]);

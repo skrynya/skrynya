@@ -13,6 +13,7 @@ final readonly class StickerPreparation
 {
     public function __construct(private StickerEntityReader $entities, private StickerQrCode $qr, private InventoryMedia $media) {}
 
+    /** @return array<array-key,mixed> */
     public static function searchInput(Request $request): array
     {
         return $request->validate([
@@ -21,6 +22,7 @@ final readonly class StickerPreparation
         ]);
     }
 
+    /** @return array<string,mixed> */
     public static function selectionRules(bool $copies = false): array
     {
         return [
@@ -33,6 +35,10 @@ final readonly class StickerPreparation
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $data
+     * @return array<array-key,mixed>
+     */
     public function prepare(Organization $org, PermissionSet $permissions, array $data, bool $api = false, bool $embedImages = false): array
     {
         $images = new StickerMedia($this->media, $api, $embedImages);

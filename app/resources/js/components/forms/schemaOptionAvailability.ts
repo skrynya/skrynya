@@ -122,7 +122,10 @@ export function resolveDependentOptions(
         description: incompatible
             ? (rule.invalidDescription ?? field.description)
             : field.description,
-        props: { ...field.props, disableEmptyOptions: true },
+        props: {
+            ...(Array.isArray(field.props) ? {} : field.props),
+            disableEmptyOptions: true,
+        },
     };
 }
 

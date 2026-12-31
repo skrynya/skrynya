@@ -1,7 +1,7 @@
 import type { ThemeValue } from './theme';
 import type { WorkspaceOrganization } from './workspace';
 import type { FormSchemas } from './form-schema';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 
 export type OrganizationRow = WorkspaceOrganization & {
     theme: ThemeValue;

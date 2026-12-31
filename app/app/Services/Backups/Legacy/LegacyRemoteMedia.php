@@ -17,6 +17,7 @@ class LegacyRemoteMedia
 {
     public const MAX_BYTES = 8 * 1024 * 1024;
 
+    /** @var array<string,string|null> */
     private array $addresses = [];
 
     private ?ClientInterface $http = null;

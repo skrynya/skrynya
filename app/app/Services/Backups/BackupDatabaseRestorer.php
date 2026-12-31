@@ -47,6 +47,7 @@ final readonly class BackupDatabaseRestorer
         }
     }
 
+    /** @param list<string> $omittedLayoutColumns */
     private function restoreTable(ZipArchive $zip, string $table, User $actor, array $omittedLayoutColumns): void
     {
         $columns = $this->schema->columns($table, $omittedLayoutColumns);
@@ -64,7 +65,10 @@ final readonly class BackupDatabaseRestorer
         $this->restoreLinks($zip, $table, $columns);
     }
 
-    /** @param array<string,mixed> $row @return array<string,mixed> */
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<string,mixed>
+     */
     private function prepareRow(string $table, array $row, User $actor): array
     {
         if (isset(BackupSchema::SELF_LINKS[$table])) {

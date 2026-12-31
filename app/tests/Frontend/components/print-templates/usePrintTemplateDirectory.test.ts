@@ -1,12 +1,12 @@
 import { effectScope, nextTick, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
-import { router } from '@inertiajs/vue3';
 import { usePrintTemplateDirectory } from '@/components/print-templates/usePrintTemplateDirectory';
 import { usePrintTemplateDialogs } from '@/components/print-templates/usePrintTemplateDialogs';
 import { useDirectoryQuery } from '@/components/directory/useDirectoryQuery';
 import type { PrintTemplate } from '@/components/stickers/engine/types';
 
-vi.mock('@inertiajs/vue3', () => ({ router: { get: vi.fn(), post: vi.fn() } }));
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+vi.mock('@inertiajs/vue3', () => ({ router: { get, post } }));
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
 
 const system: PrintTemplate = {
@@ -42,14 +42,14 @@ it('keeps template filters and search scoped to the currently selected organizat
         usePrintTemplateDirectory(props),
     )!;
     search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/print-templates/1',
         { search: 'label', entity_type: 'container' },
         navigation,
     );
     filters.printer_type = 'thermal';
     search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/print-templates/1',
         { search: 'label', entity_type: 'container', printer_type: 'thermal' },
         navigation,
@@ -60,7 +60,7 @@ it('keeps template filters and search scoped to the currently selected organizat
     await nextTick();
     expect(config.value.create?.enabled).toBe(false);
     search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/print-templates/2',
         { printer_type: 'standard' },
         navigation,
@@ -81,7 +81,7 @@ it('shared directory query keeps meaningful false and zero filters and removes u
         useDirectoryQuery(props, (id) => `/directory/${id}`),
     )!;
     search();
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         '/directory/3',
         { count: 0, active: false },
         navigation,
@@ -93,7 +93,7 @@ it('shared directory query keeps meaningful false and zero filters and removes u
 });
 
 it('protects preset structure but allows palette editing and authorized actions', () => {
-    vi.mocked(router.post).mockClear();
+    post.mockClear();
     const scope = effectScope();
     const props = reactive({
         organization: { id: 1 },
@@ -108,13 +108,13 @@ it('protects preset structure but allows palette editing and authorized actions'
     dialogs.action(system, 'palette');
     expect(dialogs.paletteEditor).toMatchObject({ open: true, row: system });
     dialogs.action(system, 'duplicate');
-    expect(router.post).toHaveBeenLastCalledWith(
+    expect(post).toHaveBeenLastCalledWith(
         '/print-templates/1/9/duplicate',
         {},
         { preserveScroll: true },
     );
     dialogs.action(system, 'default');
-    expect(router.post).toHaveBeenLastCalledWith(
+    expect(post).toHaveBeenLastCalledWith(
         '/print-templates/1/9/default',
         {},
         { preserveScroll: true },
@@ -140,6 +140,6 @@ it('protects preset structure but allows palette editing and authorized actions'
     dialogs.remove(custom);
     expect(dialogs.editor.open).toBe(false);
     expect(dialogs.paletteEditor.open).toBe(false);
-    expect(router.post).toHaveBeenCalledTimes(2);
+    expect(post).toHaveBeenCalledTimes(2);
     scope.stop();
 });

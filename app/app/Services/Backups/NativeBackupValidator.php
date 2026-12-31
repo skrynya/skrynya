@@ -52,6 +52,7 @@ final readonly class NativeBackupValidator
         return $required;
     }
 
+    /** @return list<string> */
     private function validateSchema(ZipArchive $zip, BackupManifestData $manifest): array
     {
         $schema = $this->members->readSmall($zip, 'schema.json', 16384);
@@ -75,7 +76,10 @@ final readonly class NativeBackupValidator
         return $omittedLayoutColumns;
     }
 
-    /** @return array<string, true> */
+    /**
+     * @param  list<string>  $omittedLayoutColumns
+     * @return array<string, true>
+     */
     private function validateTable(ZipArchive $zip, BackupManifestData $manifest, string $table, array $omittedLayoutColumns): array
     {
         $member = 'data/'.$table.'.json';

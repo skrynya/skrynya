@@ -5,7 +5,7 @@ import SchemaFormSections from './SchemaFormSections.vue';
 import { useSchemaFormDialog } from './useSchemaFormDialog';
 import type { SchemaPayloadMode } from './schemaFormState';
 import type { ThemeValue } from '@/types/theme';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type {
     FormSchema,
     SchemaValues,

@@ -33,7 +33,11 @@ final class RoomFootprint
         $room->save();
     }
 
-    /** @param array<mixed> $points */
+    /**
+     * @param  array<mixed>  $points
+     *
+     * @phpstan-assert-if-true =list<array{x:int,z:int}> $points
+     */
     public static function valid(array $points): bool
     {
         $count = count($points);
@@ -75,17 +79,33 @@ final class RoomFootprint
         return $area !== 0;
     }
 
+    /**
+     * @param  array{x:int,z:int}  $a
+     * @param  array{x:int,z:int}  $b
+     * @param  array{x:int,z:int}  $c
+     */
     private static function cross(array $a, array $b, array $c): int
     {
         return ($b['x'] - $a['x']) * ($c['z'] - $a['z']) - ($b['z'] - $a['z']) * ($c['x'] - $a['x']);
     }
 
+    /**
+     * @param  array{x:int,z:int}  $a
+     * @param  array{x:int,z:int}  $b
+     * @param  array{x:int,z:int}  $p
+     */
     private static function between(array $a, array $b, array $p): bool
     {
         return $p['x'] >= min($a['x'], $b['x']) && $p['x'] <= max($a['x'], $b['x'])
             && $p['z'] >= min($a['z'], $b['z']) && $p['z'] <= max($a['z'], $b['z']);
     }
 
+    /**
+     * @param  array{x:int,z:int}  $a
+     * @param  array{x:int,z:int}  $b
+     * @param  array{x:int,z:int}  $c
+     * @param  array{x:int,z:int}  $d
+     */
     private static function intersects(array $a, array $b, array $c, array $d): bool
     {
         $abC = self::cross($a, $b, $c);

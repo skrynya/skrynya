@@ -15,6 +15,10 @@ final class PrintTemplateFields
 
     public const OPTIONS = ['show_ean', 'show_image', 'image_position', 'image_print_target', 'visible_fields', 'custom_footer_note', 'auto_fill_sheet', 'accent_colors'];
 
+    /**
+     * @param  array<string,mixed>  $input
+     * @return array<string,mixed>
+     */
     public static function validate(array $input): array
     {
         $data = Validator::make($input, [

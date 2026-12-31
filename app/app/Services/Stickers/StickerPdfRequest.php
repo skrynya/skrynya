@@ -11,6 +11,7 @@ final class StickerPdfRequest
 {
     private const OPTIONS = ['printer_type', 'sheet_template', 'thermal_roll_size', 'color_schema', 'accent_colors', 'barcode_type', 'show_ean', 'show_image', 'image_position', 'image_print_target', 'custom_footer_note', 'visible_fields', 'skipped_slots', 'auto_fill_sheet', 'start_offset', 'variant', 'size', 'qr_count'];
 
+    /** @return array<string,mixed> */
     public static function validate(Request $request): array
     {
         return $request->validate([

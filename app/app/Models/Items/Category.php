@@ -104,19 +104,19 @@ class Category extends Model implements InventoryMediaOwner
         return $this->hasMany(self::class, 'parent_id');
     }
 
-    /** @return BelongsToMany<Brand, $this> */
+    /** @return BelongsToMany<Brand, $this, InventoryPivot> */
     public function brands(): BelongsToMany
     {
         return $this->belongsToMany(Brand::class, 'brand_category')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 
-    /** @return BelongsToMany<Item, $this> */
+    /** @return BelongsToMany<Item, $this, InventoryPivot> */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_category_pivot')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();
     }
 
-    /** @return BelongsToMany<CustomAttribute, $this> */
+    /** @return BelongsToMany<CustomAttribute, $this, InventoryPivot> */
     public function customAttributes(): BelongsToMany
     {
         return $this->belongsToMany(CustomAttribute::class, 'category_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();

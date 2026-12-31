@@ -19,11 +19,13 @@ final class AttributeScopes
         'item_type_ids' => [ItemType::class, 'applicableItemTypes', PermissionNames::ITEM_TYPES_VIEW],
     ];
 
+    /** @return array<array-key,mixed> */
     public static function authorized(PermissionSet $permissions): array
     {
         return array_filter(self::RELATIONS, fn ($relation) => $permissions->allows($relation[2]));
     }
 
+    /** @return array<string,array<int,array{value:int,label:string,disabled:bool,icon:string|null}>> */
     public static function options(Organization $org, PermissionSet $permissions): array
     {
         $result = [];
@@ -36,6 +38,10 @@ final class AttributeScopes
         return $result;
     }
 
+    /**
+     * @param  array<string,mixed>  $data
+     * @return array<array-key,mixed>
+     */
     public static function prepare(CustomAttribute $attribute, Organization $org, PermissionSet $permissions, array $data): array
     {
         $associations = [];
@@ -53,13 +59,14 @@ final class AttributeScopes
 
             $associations[$relation] = $rows->modelKeys();
             if ($field === 'item_type_ids') {
-                $attribute->item_types = $rows->pluck('code')->all() ?: null;
+                $attribute->item_types = array_values($rows->pluck('code')->map(fn ($code): string => (string) $code)->all()) ?: null;
             }
         }
 
         return $associations;
     }
 
+    /** @param array<array-key,mixed> $associations */
     public static function sync(CustomAttribute $attribute, array $associations): void
     {
         foreach ($associations as $relation => $ids) {
@@ -67,6 +74,7 @@ final class AttributeScopes
         }
     }
 
+    /** @return array<array-key,mixed> */
     public static function ids(CustomAttribute $attribute): array
     {
         $result = [];

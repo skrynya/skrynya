@@ -29,7 +29,10 @@ final class BackupMediaPaths
         return array_values(array_unique($valid));
     }
 
-    /** @param list<string> $paths @return iterable<string, \Closure():resource> */
+    /**
+     * @param  list<string>  $paths
+     * @return iterable<string, \Closure():resource>
+     */
     public static function sources(array $paths): iterable
     {
         foreach ($paths as $path) {

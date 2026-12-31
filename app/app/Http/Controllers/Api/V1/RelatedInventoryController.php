@@ -41,6 +41,7 @@ final readonly class RelatedInventoryController
         return $this->list(Room::query()->forOrganization($target)->findOrFail($room), $directory->capabilities($request->user(), $target), $request->route('relation'));
     }
 
+    /** @param array<string,bool> $capabilities */
     private function list(Location|Floor|Room $entity, array $capabilities, string $key): JsonResponse
     {
         $source = $this->related->sources($entity, $capabilities, api: true)[$key] ?? null;

@@ -18,11 +18,13 @@ final readonly class LocationFields
 
     public function __construct(private LocaleService $locales, private FormSchemaBuilder $builder) {}
 
+    /** @return array<string,mixed> */
     public function schema(FormMode $mode): array
     {
         return $this->builder->build(Location::class, $mode, allowedFields: self::FIELDS)->toArray();
     }
 
+    /** @return array<array-key,mixed> */
     public function translationFields(): array
     {
         $result = [];
@@ -35,6 +37,7 @@ final readonly class LocationFields
         return $result;
     }
 
+    /** @return array<string,mixed> */
     public function values(Location $location): array
     {
         $values = [];
@@ -49,6 +52,7 @@ final readonly class LocationFields
         return ['values' => $values, 'translations' => $this->translationValues($location)];
     }
 
+    /** @return array<string,mixed> */
     public function translationValues(Location $location): array
     {
         $translations = [];
@@ -60,6 +64,10 @@ final readonly class LocationFields
         return $translations;
     }
 
+    /**
+     * @param  array<string,mixed>  $input
+     * @return array<string,mixed>
+     */
     public function validate(Organization $organization, array $input, ?Location $location = null, bool $partial = false): array
     {
         $unique = fn (string $field) => Rule::unique(Location::class, $field)

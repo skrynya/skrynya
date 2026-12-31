@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import FormDialog from '@/components/forms/FormDialog.vue';
 import SchemaFieldRenderer from '@/components/forms/SchemaFieldRenderer.vue';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type { SchemaField, SchemaValues } from '@/types/form-schema';
 import { __ } from '@/composables/useTranslation';
 

@@ -29,6 +29,7 @@ final readonly class ThemePalette implements JsonSerializable
         }
     }
 
+    /** @param array<string,mixed> $colors */
     public static function fromArray(array $colors): self
     {
         if (array_diff(array_keys($colors), self::FIELDS) !== []) {
@@ -51,12 +52,17 @@ final readonly class ThemePalette implements JsonSerializable
         return self::fromArray(array_replace($this->jsonSerialize(), array_filter($override->jsonSerialize(), fn ($color) => $color !== null)));
     }
 
-    /** Explicit null clears a color, while omitted keys are preserved. */
+    /**
+     * Explicit null clears a color, while omitted keys are preserved.
+     *
+     * @param  array<string,mixed>  $colors
+     */
     public function patch(array $colors): self
     {
         return self::fromArray(array_replace($this->jsonSerialize(), $colors));
     }
 
+    /** @return array<array-key,mixed> */
     public function jsonSerialize(): array
     {
         return get_object_vars($this);

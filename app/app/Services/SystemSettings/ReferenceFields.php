@@ -95,6 +95,7 @@ final readonly class ReferenceFields
         return ['values' => $values, 'translations' => $this->translationValues($section, $row)];
     }
 
+    /** @return array<string,mixed> */
     public function translationValues(SystemSettingsSection $section, Model $row): array
     {
         $translations = [];

@@ -50,7 +50,7 @@ final class WorkspaceController
         if ($scope !== 'global') {
             $memberships = $user->organizations()->orderBy('organizations.id');
             $organizations = isset($data['organization_id']) ? collect([$memberships->whereKey($data['organization_id'])->firstOrFail()]) : $memberships->get();
-            $effective = $permissions->organizations($user, $organizations->pluck('id')->all());
+            $effective = $permissions->organizations($user, array_values($organizations->map(fn ($organization): int => (int) $organization->getKey())->all()));
             foreach ($organizations as $organization) {
                 $names = $effective[$organization->id] ?? [];
                 sort($names);

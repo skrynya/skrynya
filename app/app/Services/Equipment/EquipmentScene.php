@@ -17,6 +17,7 @@ final readonly class EquipmentScene
 {
     public function __construct(private SpatialContents $contents) {}
 
+    /** @return array<array-key,mixed> */
     public function read(Equipment $equipment, PermissionSet $permissions, bool $withContents, bool $api = false, ?int $focusShelf = null): array
     {
         $sections = [];
@@ -48,6 +49,10 @@ final readonly class EquipmentScene
         };
     }
 
+    /**
+     * @param  array<array-key,mixed>  $contents
+     * @return array<array-key,mixed>
+     */
     private function section(EquipmentSection $row, array $contents, bool $api): array
     {
         return [
@@ -58,6 +63,7 @@ final readonly class EquipmentScene
         ];
     }
 
+    /** @return array<array-key,mixed> */
     public function readShelf(Shelf $shelf, PermissionSet $permissions, bool $api = false, bool $withContents = true): array
     {
         $contents = $withContents ? $this->contents->readMany(new Collection([$shelf]), $permissions, $api) : [];
@@ -65,6 +71,10 @@ final readonly class EquipmentScene
         return $this->shelf($shelf, $contents[$shelf->id] ?? [], $api);
     }
 
+    /**
+     * @param  array<array-key,array<string,mixed>>  $objects
+     * @return array<array-key,mixed>
+     */
     private function shelf(Shelf $shelf, array $objects, bool $api): array
     {
         return [

@@ -75,17 +75,20 @@ final class CatalogQuery
         return $filters;
     }
 
-    /** @return Builder<Brand>|Builder<Category>|Builder<Tag> */
+    /** @return Builder<Brand|Category|Tag> */
     public static function scoped(CatalogKind $kind, Organization $org): Builder
     {
-        return $kind->model()::query()->forOrganization($org);
+        /** @var Builder<Brand|Category|Tag> $query */
+        $query = $kind->model()::query()->forOrganization($org);
+
+        return $query;
     }
 
     /**
      * Build a fresh scoped query, excluding only the facet being counted.
      *
      * @param  array<string, mixed>  $filters
-     * @return Builder<Brand>|Builder<Category>|Builder<Tag>
+     * @return Builder<Brand|Category|Tag>
      */
     public static function matching(CatalogKind $kind, Organization $org, array $filters, ?string $except = null): Builder
     {
@@ -118,8 +121,8 @@ final class CatalogQuery
     }
 
     /**
-     * @param  Builder<Brand>|Builder<Category>|Builder<Tag>  $query
-     * @return Builder<Brand>|Builder<Category>|Builder<Tag>
+     * @param  Builder<Brand|Category|Tag>  $query
+     * @return Builder<Brand|Category|Tag>
      */
     public static function order(Builder $query, string $sort): Builder
     {

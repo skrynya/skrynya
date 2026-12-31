@@ -20,6 +20,7 @@ final class BackupRequest
         return $user;
     }
 
+    /** @return array<string,mixed> */
     public static function create(Request $request): array
     {
         return self::requireKey($request->validate([
@@ -30,6 +31,7 @@ final class BackupRequest
         ]));
     }
 
+    /** @return array<string,mixed> */
     public static function inspect(Request $request, bool $api = false): array
     {
         return self::requireKey($request->validate([
@@ -40,6 +42,7 @@ final class BackupRequest
         ]));
     }
 
+    /** @return array<string,mixed> */
     public static function restore(Request $request, bool $api = false): array
     {
         return self::requireKey($request->validate([
@@ -53,6 +56,10 @@ final class BackupRequest
         ]));
     }
 
+    /**
+     * @param  array<string,mixed>  $data
+     * @return array<array-key,mixed>
+     */
     private static function requireKey(#[\SensitiveParameter] array $data): array
     {
         if (! filled($data['encryption_key'] ?? config('backup_import.archive.encryption_key'))) {

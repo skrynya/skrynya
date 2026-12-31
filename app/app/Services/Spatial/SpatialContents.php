@@ -5,6 +5,7 @@ namespace App\Services\Spatial;
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Items\SerialNumber;
+use App\Models\Relations\LoadedRelationRows;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
+/** @phpstan-type PositionRow object{x: float|int|string, z: float|int|string, y_mm: float|int|string, yaw: float|int|string, pitch: float|int|string, revision: string, generation: string} */
 final readonly class SpatialContents
 {
     public function __construct(private InventoryMedia $media) {}
@@ -69,13 +71,13 @@ final readonly class SpatialContents
                 ->when($api, fn ($q) => $q->whereIn('equipments.id', $this->includedIds($org, 'equipment_id')))
                 ->orderBy('id')]);
         }
-        $equipments = $canEquipments ? $surfaces->flatMap(fn ($surface) => $surface->getRelation('equipments')) : collect();
-        $equipmentPositions = $this->positions($org, 'equipment_id', $equipments->pluck('id')->all());
+        $equipments = $canEquipments ? $surfaces->flatMap(fn ($surface) => LoadedRelationRows::get($surface, 'equipments', Equipment::class)) : collect();
+        $equipmentPositions = $this->positions($org, 'equipment_id', array_values($equipments->pluck('id')->map(fn ($id): int => (int) $id)->all()));
         $items = $canItems ? $surfaces->flatMap(fn ($surface) => $surface->items) : collect();
-        $containers = $canContainers ? $surfaces->flatMap(fn ($surface) => $surface->getRelation($containerRelation)) : collect();
+        $containers = $canContainers ? $surfaces->flatMap(fn ($surface) => LoadedRelationRows::get($surface, $containerRelation, Container::class)) : collect();
         $serials = $canItems && $canSerials ? SerialNumber::query()->where('organization_id', $org)->whereKey($items->pluck('pivot.serial_number_id')->filter()->unique()->values()->all())->get()->keyBy('id') : collect();
-        $itemPositions = $this->positions($org, $column, $items->pluck('pivot.id')->all());
-        $containerPositions = $this->positions($org, 'container_id', $containers->pluck('id')->all());
+        $itemPositions = $this->positions($org, $column, array_values($items->pluck('pivot.id')->map(fn ($id): int => (int) $id)->all()));
+        $containerPositions = $this->positions($org, 'container_id', array_values($containers->pluck('id')->map(fn ($id): int => (int) $id)->all()));
         foreach ($surfaces as $surface) {
             $objects = [];
             if ($canItems) {
@@ -136,11 +138,22 @@ final readonly class SpatialContents
         return DB::table('layout_positions')->where('organization_id', $org)->whereNotNull($column)->select($column);
     }
 
+    /**
+     * @param  list<int>  $ids
+     * @return \Illuminate\Support\Collection<array-key, PositionRow>
+     */
     private function positions(int $org, string $column, array $ids): \Illuminate\Support\Collection
     {
-        return $ids === [] ? collect() : DB::table('layout_positions')->where('organization_id', $org)->whereIn($column, $ids)->get()->keyBy($column);
+        /** @var \Illuminate\Support\Collection<array-key, PositionRow> $rows */
+        $rows = $ids === [] ? collect() : DB::table('layout_positions')->where('organization_id', $org)->whereIn($column, $ids)->get()->keyBy($column);
+
+        return $rows;
     }
 
+    /**
+     * @param  PositionRow|null  $row
+     * @return array<string,mixed>|null
+     */
     private static function pose(?object $row): ?array
     {
         if ($row === null) {

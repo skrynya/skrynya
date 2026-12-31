@@ -1,7 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import type { FormDataConvertible } from '@inertiajs/core';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type {
     FormSchema,
     SchemaValues,

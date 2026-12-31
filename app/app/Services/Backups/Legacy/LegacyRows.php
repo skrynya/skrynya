@@ -9,8 +9,13 @@ use Skrynya\Laravel\Gtin\Gtin;
 
 final class LegacyRows
 {
+    /** @var array<string,array<string,true>> */
     private static array $columns = [];
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<array-key,mixed>
+     */
     public static function columns(string $table, array $row): array
     {
         $allowed = self::$columns[$table] ??= array_fill_keys(Schema::getColumnListing($table), true);
@@ -25,6 +30,7 @@ final class LegacyRows
         return $row;
     }
 
+    /** @return array<array-key,mixed> */
     public static function object(mixed $value): array
     {
         if (is_string($value)) {
@@ -40,6 +46,10 @@ final class LegacyRows
         return $value;
     }
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<array-key,mixed>
+     */
     public static function normalize(string $table, array $row, LegacyImportMap $map, int $organization, int $id): array
     {
         $extra = self::object($row['extra'] ?? null);

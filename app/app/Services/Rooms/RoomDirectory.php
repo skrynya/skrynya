@@ -39,11 +39,13 @@ final readonly class RoomDirectory
 
     public function __construct(private RoomFields $fields, private InventoryMedia $media, private LocationContext $context, private DirectoryFilterSchema $filters, private DirectoryFilterCounts $counts, private EntitySectionDirectory $sections, private InventoryRelatedSections $related) {}
 
+    /** @return array<string,bool> */
     public function capabilities(User $user, Organization $org): array
     {
         return $this->capabilitiesFor($user->organizationPermissionSet($org));
     }
 
+    /** @return array<string,bool> */
     public function capabilitiesFor(PermissionSet $permissions): array
     {
         return [
@@ -57,7 +59,10 @@ final readonly class RoomDirectory
         ];
     }
 
-    /** @return Builder<Room> */
+    /**
+     * @param  array<string,bool>  $caps
+     * @return Builder<Room>
+     */
     private function base(Organization $org, array $caps, bool $api, ?string $sort = null): Builder
     {
         $query = Room::query()->forOrganization($org);
@@ -73,6 +78,7 @@ final readonly class RoomDirectory
         return $query;
     }
 
+    /** @return array<string,mixed> */
     public function index(Request $request, Organization $org, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $org);
@@ -94,11 +100,11 @@ final readonly class RoomDirectory
         }
         $data = $request->validate($rules);
         $selected = ! $api && $request->session()->get('workspace.organization_id') === $org->id ? $this->context->selected($request, $request->user(), $org) : null;
-        $locationId = $selected?->id ?? (isset($data['location_id']) ? (int) $data['location_id'] : null);
+        $locationId = $selected->id ?? (isset($data['location_id']) ? (int) $data['location_id'] : null);
         if ($locationId !== null && $selected === null) {
             Location::query()->forOrganization($org)->findOrFail($locationId);
         }
-        $floor = isset($data['floor_id']) ? Floor::query()->forOrganization($org)->findOrFail($data['floor_id']) : null;
+        $floor = isset($data['floor_id']) ? Floor::query()->forOrganization($org)->findOrFail((int) $data['floor_id']) : null;
         if ($floor && $locationId !== null && $floor->location_id !== $locationId) {
             // An explicit API combination is invalid; workspace changes discard an old floor filter.
             abort_if($api, 404);
@@ -109,10 +115,7 @@ final readonly class RoomDirectory
             'search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? DirectorySort::NumberAsc->value,
             'status' => $data['status'] ?? null, 'is_default' => $request->boolean('is_default'),
         ];
-        $scope = fn (Builder $query) => $query
-            ->when($locationId, fn ($q) => $q->whereHas('floor', fn ($parent) => $parent->where('location_id', $locationId)))
-            ->when($floor, fn ($q) => $q->whereBelongsTo($floor, 'floor'));
-        $query = $scope($this->base($org, $caps, $api, $filters['sort']));
+        $query = $this->parentScope($this->base($org, $caps, $api, $filters['sort']), $locationId, $floor);
         foreach (self::RELATIONS as $relation => $capability) {
             $key = 'has_'.$relation;
             $filters[$key] = $request->boolean($key);
@@ -144,7 +147,7 @@ final readonly class RoomDirectory
             return [...ApiPagination::format($query->paginate(ApiPagination::perPage())->withQueryString()->through(fn (Room $room) => EntityResource::present($room))), 'capabilities' => $caps];
         }
 
-        $counts = $this->counts->read($scope(Room::query()->forOrganization($org))->select(['id', 'is_active', 'is_default']), [
+        $counts = $this->counts->read($this->parentScope(Room::query()->forOrganization($org), $locationId, $floor)->select(['id', 'is_active', 'is_default']), [
             'active' => ['sql' => 'is_active', 'bindings' => []],
             'inactive' => ['sql' => 'not is_active', 'bindings' => []],
             'default' => ['sql' => 'is_default', 'bindings' => []],
@@ -177,6 +180,18 @@ final readonly class RoomDirectory
             'filters' => $filters, 'filterGroups' => $this->filters->build('rooms', [...$caps, 'canFilterLocations' => $selected === null], $counts, $dynamic)];
     }
 
+    /**
+     * @param  Builder<Room>  $query
+     * @return Builder<Room>
+     */
+    private function parentScope(Builder $query, ?int $locationId, ?Floor $floor): Builder
+    {
+        return $query
+            ->when($locationId, fn ($q) => $q->whereHas('floor', fn ($parent) => $parent->where('location_id', $locationId)))
+            ->when($floor, fn ($q) => $q->whereBelongsTo($floor, 'floor'));
+    }
+
+    /** @return array<string,mixed> */
     public function show(Request $request, Organization $org, int $id, bool $api = false): array
     {
         $permissions = $request->user()->organizationPermissionSet($org);
@@ -193,6 +208,10 @@ final readonly class RoomDirectory
             'visualization' => $sections['activeSection'] === 'layout' ? app(SpatialEnclosureReader::class)->read($room, $permissions) : null];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     public function common(Organization $org, array $caps, bool $includeFloorOptions = true): array
     {
         $floors = $includeFloorOptions ? Floor::query()->forOrganization($org)->with('location:id,name,translations')->orderBy('floor_number')->orderBy('id')->get(['id', 'organization_id', 'location_id', 'floor_number', 'display_label', 'translations', 'image'])->map(fn (Floor $floor) => [
@@ -211,6 +230,10 @@ final readonly class RoomDirectory
         ];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     private function present(Room $room, array $caps): array
     {
         return [

@@ -54,6 +54,10 @@ final readonly class LegacyEntityImporter
         }
     }
 
+    /**
+     * @param  array<array-key,mixed>  $late
+     * @param  array<string,mixed>  $row
+     */
     private function deferParent(string $table, array &$row, array &$late): void
     {
         $field = BackupSchema::SELF_LINKS[$table] ?? null;
@@ -65,6 +69,10 @@ final readonly class LegacyEntityImporter
         $row[$field] = null;
     }
 
+    /**
+     * @param  array<array-key,mixed>  $bundles
+     * @param  array<string,mixed>  $row
+     */
     private function deferBundle(array &$row, LegacyImportMap $map, array &$bundles): void
     {
         if (empty($row['extra']['bundle_items'])) {
@@ -93,6 +101,7 @@ final readonly class LegacyEntityImporter
         unset($row['extra']['bundle_items']);
     }
 
+    /** @param array<string,mixed> $incoming */
     private function mergeCatalog(ZipArchive $zip, BackupManifestData $manifest, LegacyMedia $media, bool $restoreMedia, string $table, array $incoming, LegacyImportMap $map): void
     {
         $query = DB::table($table)->where('organization_id', $incoming['organization_id'])->where('id', $incoming['id']);

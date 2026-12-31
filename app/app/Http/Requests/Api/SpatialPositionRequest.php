@@ -11,6 +11,7 @@ final class SpatialPositionRequest extends FormRequest
         return true; // The shared layout writer authorizes the actual organization, surface and placement.
     }
 
+    /** @return array<string,mixed> */
     public function rules(): array
     {
         return [
@@ -27,6 +28,7 @@ final class SpatialPositionRequest extends FormRequest
         ];
     }
 
+    /** @return array<array-key,mixed> */
     public function poseInput(): array
     {
         $data = $this->validated();

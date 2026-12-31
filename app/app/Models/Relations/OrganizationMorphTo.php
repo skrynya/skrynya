@@ -7,9 +7,14 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
-/** Restrict polymorphic links to inventory models and the owning organization. */
+/**
+ * Restrict polymorphic links to inventory models and the owning organization.
+ *
+ * @extends MorphTo<Model, Model>
+ */
 final class OrganizationMorphTo extends MorphTo
 {
+    /** @param list<string> $allowed */
     public function __construct(Builder $query, Model $parent, $foreignKey, $ownerKey, $type, $relation, private readonly array $allowed)
     {
         parent::__construct($query, $parent, $foreignKey, $ownerKey, $type, $relation);

@@ -1,12 +1,13 @@
 import { effectScope, nextTick, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
-import { router, usePoll } from '@inertiajs/vue3';
+import { usePoll } from '@inertiajs/vue3';
 import { useTaskDirectory } from '@/components/background-tasks/useTaskDirectory';
 import { index } from '@/routes/background-tasks';
 import type { TaskDirectoryProps, TaskRun } from '@/types/background-tasks';
 
+const { get, reload } = vi.hoisted(() => ({ get: vi.fn(), reload: vi.fn() }));
 vi.mock('@inertiajs/vue3', () => ({
-    router: { get: vi.fn(), reload: vi.fn() },
+    router: { get, reload },
     usePage: () => ({ props: { localization: { locale: 'en' } } }),
     usePoll: vi.fn(),
 }));
@@ -56,7 +57,7 @@ it('preserves polling, UI actions and the selected history record across refresh
         ],
     });
     directory.filter('backup.create', 'running');
-    expect(router.get).toHaveBeenLastCalledWith(
+    expect(get).toHaveBeenLastCalledWith(
         index.url(),
         { scope: 'organization', key: 'backup.create', status: 'running' },
         { preserveState: true, preserveScroll: true, replace: true },
@@ -76,7 +77,7 @@ it('preserves polling, UI actions and the selected history record across refresh
     await nextTick();
     expect(directory.detailsOpen.value).toBe(false);
     directory.refresh();
-    expect(router.reload).toHaveBeenCalledWith({
+    expect(reload).toHaveBeenCalledWith({
         only: [
             'scope',
             'availableScopes',

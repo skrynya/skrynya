@@ -41,12 +41,13 @@ final readonly class StickerPdfJob
         ]);
     }
 
+    /** @param array<string,mixed> $data */
     private function template(Organization $org, PermissionSet $permissions, array $data): ?PrintTemplate
     {
         $template = null;
         if (isset($data['template_id'])) {
             abort_unless($permissions->allows(PermissionNames::PRINT_TEMPLATES_VIEW), 403);
-            $template = PrintTemplate::query()->forOrganization($org)->findOrFail($data['template_id']);
+            $template = PrintTemplate::query()->forOrganization($org)->findOrFail((int) $data['template_id']);
             foreach ($data['records'] as $record) {
                 if (! $template->appliesTo($record['type'])) {
                     throw ValidationException::withMessages(['template_id' => __('stickers.pdf_template_mismatch')]);
@@ -63,6 +64,10 @@ final readonly class StickerPdfJob
         return $template;
     }
 
+    /**
+     * @param  array<string,mixed>  $settings
+     * @return array<string,mixed>
+     */
     private function settings(array $settings): array
     {
         foreach (['show_ean', 'show_image', 'auto_fill_sheet'] as $key) {
@@ -86,6 +91,7 @@ final readonly class StickerPdfJob
         return $settings;
     }
 
+    /** @return array<array-key,mixed> */
     private function translations(): array
     {
         $messages = [];

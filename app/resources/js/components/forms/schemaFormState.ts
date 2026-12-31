@@ -43,6 +43,21 @@ function pickValues(fields: SchemaField[], values: SchemaValues): SchemaValues {
     );
 }
 
+function matchesScalarOption(candidate: unknown, value: unknown): boolean {
+    const scalar = (entry: unknown): string | null => {
+        if (entry == null) return '';
+        if (
+            typeof entry === 'string' ||
+            typeof entry === 'number' ||
+            typeof entry === 'boolean'
+        )
+            return String(entry);
+        return null;
+    };
+    const expected = scalar(candidate);
+    return expected !== null && expected === scalar(value);
+}
+
 function resolveFieldStep(
     field: SchemaField,
     values: SchemaValues,
@@ -59,10 +74,8 @@ function resolveFieldStep(
             Object.entries(rule.when).every(
                 ([key, candidates]) =>
                     Array.isArray(candidates) &&
-                    candidates.some(
-                        (candidate) =>
-                            String(candidate ?? '') ===
-                            String(values[key] ?? ''),
+                    candidates.some((candidate) =>
+                        matchesScalarOption(candidate, values[key]),
                     ),
             ),
     );
@@ -108,10 +121,8 @@ export function visibleSchema(
                     Object.entries(hidden).some(
                         ([key, candidates]) =>
                             Array.isArray(candidates) &&
-                            candidates.some(
-                                (candidate) =>
-                                    String(candidate ?? '') ===
-                                    String(values[key] ?? ''),
+                            candidates.some((candidate) =>
+                                matchesScalarOption(candidate, values[key]),
                             ),
                     )
                 )
@@ -130,7 +141,9 @@ export function visibleSchema(
                             return selected.some((id) =>
                                 ids.some(
                                     (candidate) =>
-                                        String(candidate) === String(id),
+                                        id != null &&
+                                        candidate != null &&
+                                        matchesScalarOption(candidate, id),
                                 ),
                             );
                         })

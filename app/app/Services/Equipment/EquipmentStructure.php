@@ -41,6 +41,7 @@ final class EquipmentStructure
         return $shelf;
     }
 
+    /** @param array<string,mixed> $input */
     public function saveSection(Equipment $equipment, array $input, ?int $id): EquipmentSection
     {
         $row = $id === null ? $equipment->equipmentSections()->make() : self::section($equipment, $id, true);
@@ -57,6 +58,7 @@ final class EquipmentStructure
         return $row;
     }
 
+    /** @param array<string,mixed> $input */
     public function saveShelf(EquipmentSection $section, array $input, ?int $id): Shelf
     {
         $row = $id === null ? $section->shelfs()->make() : self::shelf($section, $id, true);
@@ -89,11 +91,13 @@ final class EquipmentStructure
         $row->delete();
     }
 
+    /** @return array<string,mixed> */
     private function sizeRules(): array
     {
         return [...DimensionFields::rules(), 'thickness_mm' => ['nullable', 'numeric', 'between:0.1,1000', 'decimal:0,4']];
     }
 
+    /** @param array<string,mixed> $data */
     private function thickness(EquipmentSection|Shelf $row, array $data): void
     {
         if (array_key_exists('thickness_mm', $data)) {

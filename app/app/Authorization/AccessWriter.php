@@ -20,7 +20,7 @@ final class AccessWriter
             abort_if($id && ! $scope->canEditRole($role), 403);
             $editingProtected = $id !== null && $scope->protectedRole($role);
             if ($editingProtected) {
-                if ($data['name'] !== $role->name) {
+                if ($data['name'] !== $role->getAttribute('name')) {
                     throw ValidationException::withMessages(['name' => __('access.protected_role_name')]);
                 }
             } elseif ($scope->isProtectedRoleName($data['name'])

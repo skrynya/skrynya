@@ -37,9 +37,9 @@ final readonly class CatalogDirectory
     /**
      * Configure a read-only model projection, keeping web-specific relations out of API lists.
      *
-     * @param  Builder<Brand>|Builder<Category>|Builder<Tag>  $query
+     * @param  Builder<Brand|Category|Tag>  $query
      * @param  array{canCreate: bool, canEdit: bool, canDelete: bool}  $caps
-     * @return Builder<Brand>|Builder<Category>|Builder<Tag>
+     * @return Builder<Brand|Category|Tag>
      */
     private function readQuery(Builder $query, CatalogKind $kind, PermissionSet $permissions, array $caps, bool $api, bool $detail = false): Builder
     {

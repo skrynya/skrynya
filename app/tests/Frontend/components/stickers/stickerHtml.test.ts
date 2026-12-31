@@ -75,9 +75,11 @@ const compactContainer = {
     ...container,
     entity: {
         children: [],
-        items: childItems
-            .slice(0, 3)
-            .map(({ image: _, ean: __, ...rest }) => rest),
+        items: childItems.slice(0, 3).map(({ image, ean, ...rest }) => {
+            void image;
+            void ean;
+            return rest;
+        }),
         items_count: 3,
     },
 };

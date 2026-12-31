@@ -31,6 +31,7 @@ final readonly class LocationDirectory
 
     public function __construct(private LocationFields $fields, private InventoryMedia $media, private FormSchemaBuilder $builder, private DirectoryFilterSchema $filterSchema, private FloorTranslations $floorTranslations, private EntitySectionDirectory $sectionDirectory, private InventoryRelatedSections $relatedSections, private DirectoryFilterCounts $filterCounts) {}
 
+    /** @return array<string,bool> */
     public function capabilities(User $user, Organization $organization): array
     {
         $permissions = $user->organizationPermissionSet($organization);
@@ -47,6 +48,10 @@ final readonly class LocationDirectory
         ];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     public function filters(Request $request, array $caps): array
     {
         if ($request->routeIs('api.v1.*')) {
@@ -79,22 +84,19 @@ final readonly class LocationDirectory
         ];
     }
 
+    /** @return array<string,mixed> */
     public function index(Request $request, Organization $organization, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $organization);
         $filters = $this->filters($request, $caps);
         $search = $filters['search'];
-        $configure = function (Builder $query) use ($organization, $caps, $api, $filters): Builder {
-            $this->configureBase($query, $organization, $caps, $api, $filters['sort']);
-            $query->when($filters['type'], fn ($q, $value) => $q->where('type', $value))
-                ->when($filters['status'], fn ($q, $value) => $q->active($value === 'active'))
-                ->when($filters['has_floors'], fn ($q) => $q->has('floors'))
-                ->when($filters['has_rooms'], fn ($q) => $q->has('rooms'));
-            $this->sort($query, $filters['sort']);
-
-            return $query;
-        };
-        $query = DirectorySearch::apply($configure(Location::query()), $search, $organization->id);
+        $query = $this->configureBase(Location::query(), $organization, $caps, $api, $filters['sort']);
+        $query->when($filters['type'], fn ($q, $value) => $q->where('type', $value))
+            ->when($filters['status'], fn ($q, $value) => $q->active($value === 'active'))
+            ->when($filters['has_floors'], fn ($q) => $q->has('floors'))
+            ->when($filters['has_rooms'], fn ($q) => $q->has('rooms'));
+        $this->sort($query, $filters['sort']);
+        $query = DirectorySearch::apply($query, $search, $organization->id);
 
         if ($api) {
             return [...ApiPagination::format($query->paginate(ApiPagination::perPage())->withQueryString()->through(fn (Location $row) => EntityResource::present($row))), 'capabilities' => $caps];
@@ -115,6 +117,7 @@ final readonly class LocationDirectory
         ];
     }
 
+    /** @return array<string,mixed> */
     public function show(Request $request, Organization $organization, int $id, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $organization);
@@ -128,6 +131,10 @@ final readonly class LocationDirectory
         return [...$this->common($organization, $caps), 'location' => $this->present($location, $caps), 'floors' => $sections['sections']->floors ?? null, ...$sections];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     private function present(Location $location, array $caps): array
     {
         return [
@@ -142,6 +149,11 @@ final readonly class LocationDirectory
         ];
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @param  Builder<Location>  $query
+     * @return Builder<Location>
+     */
     private function configureBase(Builder $query, Organization $organization, array $caps, bool $api, ?string $sort = null): Builder
     {
         return $query->forOrganization($organization)
@@ -149,6 +161,7 @@ final readonly class LocationDirectory
             ->when($caps['canViewRooms'] && (! $api || $sort === DirectorySort::RoomsCount->value), fn ($q) => $q->withCount('rooms'));
     }
 
+    /** @param Builder<Location> $query */
     private function sort(Builder $query, string $sort): void
     {
         match ($sort) {
@@ -163,6 +176,10 @@ final readonly class LocationDirectory
         $query->orderBy('id');
     }
 
+    /**
+     * @param  array<string,bool>  $caps
+     * @return array<string,mixed>
+     */
     private function common(Organization $organization, array $caps): array
     {
         return [

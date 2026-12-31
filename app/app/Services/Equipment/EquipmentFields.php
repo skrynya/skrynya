@@ -25,6 +25,7 @@ final readonly class EquipmentFields
 {
     public function __construct(private FormSchemaBuilder $builder, private LocaleService $locales) {}
 
+    /** @return array<array-key,mixed> */
     public function schemas(Organization $org, PermissionSet $permissions): array
     {
         $parents = ContainerParentOptions::read($org, $permissions, types: InventoryMorphs::EQUIPMENT_PARENTS);
@@ -53,6 +54,7 @@ final readonly class EquipmentFields
         return $schemas;
     }
 
+    /** @return array<string,mixed> */
     public function values(Equipment $row, PermissionSet $permissions): array
     {
         $values = $row->only(['friendly_name', 'code', 'order_type', 'icon']);
@@ -70,16 +72,19 @@ final readonly class EquipmentFields
         return $values;
     }
 
+    /** @return array<array-key,mixed> */
     public function translations(): array
     {
         return array_map(fn ($locale) => ['locale' => $locale, 'key' => 'friendly_name', 'max' => 255, 'label' => __('equipment.name')], $this->locales->codes());
     }
 
+    /** @return array<string,mixed> */
     public function translationValues(Equipment $row): array
     {
         return collect($this->locales->codes())->mapWithKeys(fn ($locale) => [$locale => ['friendly_name' => $row->getTranslation('friendly_name', $locale, useFallback: false)]])->all();
     }
 
+    /** @return array<string,mixed> */
     public function rules(Equipment $row, Organization $org): array
     {
         return [

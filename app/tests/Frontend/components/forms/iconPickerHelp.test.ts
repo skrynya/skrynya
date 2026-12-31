@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vite-plus/test';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
-import IconPicker, { type IconPickerCopy } from '@/components/IconPicker.vue';
+import IconPicker from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 
 vi.mock('@inertiajs/vue3', () => ({
     usePage: () => ({ props: { iconChoices: ['house'] } }),

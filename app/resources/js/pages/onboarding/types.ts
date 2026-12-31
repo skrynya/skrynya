@@ -1,6 +1,6 @@
 import type { LocalizationProps } from '@/types/localization';
 import type { ImageCropCopy } from '@/components/media/imageCrop';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import type { InstallationSetup } from './installationApi';
 
 export type PreviewLocale = string;

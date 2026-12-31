@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import SchemaFormDialog from '@/components/forms/SchemaFormDialog.vue';
 import DeleteConfirmationDialog from '@/components/forms/DeleteConfirmationDialog.vue';
 import type { DeleteConfirmation } from '@/types/delete-confirmation';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import { __ } from '@/composables/useTranslation';
 import { update, destroy, storeIcon } from '@/routes/system-settings/catalog';
 import type {

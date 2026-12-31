@@ -9,6 +9,7 @@ final readonly class FloorTranslations
 {
     public function __construct(private LocaleService $locales) {}
 
+    /** @return array<array-key,mixed> */
     public function fields(): array
     {
         return array_map(fn (string $locale) => [
@@ -16,6 +17,7 @@ final readonly class FloorTranslations
         ], $this->locales->codes());
     }
 
+    /** @return array<string,mixed> */
     public function rules(): array
     {
         $rules = ['translations' => ['sometimes', 'array:'.implode(',', $this->locales->codes())]];
@@ -27,6 +29,7 @@ final readonly class FloorTranslations
         return $rules;
     }
 
+    /** @return array<string,mixed> */
     public function values(Floor $floor): array
     {
         $translations = [];

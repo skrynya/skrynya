@@ -16,12 +16,15 @@ final class StickerMedia
 
     private int $bytes = 0;
 
+    /** @var array<string,string|null> */
     private array $cache = [];
 
+    /** @var array<string,string> */
     private array $embedded = [];
 
     public function __construct(private readonly InventoryMedia $media, public readonly bool $api = false, private readonly bool $embed = false) {}
 
+    /** @return array<string,string> */
     public function embedded(): array
     {
         return $this->embedded;

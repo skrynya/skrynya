@@ -58,6 +58,7 @@ final class AppearanceSettings
         return Theme::defaults()->overlay(self::globalTheme());
     }
 
+    /** @param array<string,mixed>|null $patch */
     public static function setGlobalTheme(?array $patch): Theme
     {
         return DB::transaction(function () use ($patch): Theme {

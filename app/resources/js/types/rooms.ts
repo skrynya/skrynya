@@ -4,7 +4,7 @@ import type { FormSchemas, SchemaValues } from '@/types/form-schema';
 import type { DeleteConfirmation } from '@/types/delete-confirmation';
 import type { DirectoryPage } from '@/types/ui';
 import type { DirectoryFilterGroup } from '@/types/directory-filters';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 
 export type RoomSort =
     | 'number-asc'

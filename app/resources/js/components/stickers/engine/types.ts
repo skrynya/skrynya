@@ -141,8 +141,8 @@ export interface PrintTemplate {
     entity_types?: string[];
     entity_type?: string;
     printer_type: PrinterType;
-    sheet_template?: SheetTemplateId | string;
-    thermal_roll_size?: ThermalRollSize | string | null;
+    sheet_template?: string;
+    thermal_roll_size?: string | null;
     color_schema: ColorSchema;
     barcode_type: BarcodeType;
     options?: {

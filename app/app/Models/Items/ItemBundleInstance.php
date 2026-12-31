@@ -31,7 +31,10 @@ class ItemBundleInstance extends Model
 
     public const PLACEMENT_RELATIONS = ['rooms', 'containers', 'equipments', 'shelves'];
 
-    /** @param Builder<self> $query @return Builder<self> */
+    /**
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
     #[Scope]
     protected function unplaced(Builder $query): Builder
     {

@@ -89,7 +89,11 @@ final class ContainerPlacementWriter
         $this->addQuantity($org, $container, $item, $quantity, $field);
     }
 
-    /** @param numeric-string $quantity @param list<int|string> $serialIds @param list<int|string> $instanceIds */
+    /**
+     * @param  numeric-string  $quantity
+     * @param  list<int|string>  $serialIds
+     * @param  list<int|string>  $instanceIds
+     */
     private function addTracked(Organization $org, Container $container, Item $item, string $quantity, array $serialIds, array $instanceIds, string $field): void
     {
         if ($serialIds || bccomp($quantity, (string) count($instanceIds), 4) !== 0 || ! ContainerPlacementPolicy::hasValidBundleStock($item)) {
@@ -105,7 +109,11 @@ final class ContainerPlacementWriter
         }
     }
 
-    /** @param numeric-string $quantity @param list<int|string> $serialIds @param list<int|string> $instanceIds */
+    /**
+     * @param  numeric-string  $quantity
+     * @param  list<int|string>  $serialIds
+     * @param  list<int|string>  $instanceIds
+     */
     private function addSerialized(Organization $org, Container $container, Item $item, string $quantity, array $serialIds, array $instanceIds, string $field): void
     {
         if ($instanceIds || bccomp($quantity, (string) count($serialIds), 4) !== 0) {

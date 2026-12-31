@@ -19,6 +19,10 @@ use Illuminate\Database\Eloquent\Model;
 
 final readonly class StickerPresenter
 {
+    /**
+     * @param  array<array-key,mixed>  $contents
+     * @return array<string,mixed>
+     */
     public function present(Model $row, string $type, PermissionSet $permissions, StickerMedia $images, array $contents = []): array
     {
         $org = (int) $row->getAttribute('organization_id');

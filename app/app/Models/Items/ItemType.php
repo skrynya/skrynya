@@ -77,7 +77,7 @@ class ItemType extends Model
         return $this->hasMany(Item::class, 'item_type_id');
     }
 
-    /** @return BelongsToMany<CustomAttribute, $this> */
+    /** @return BelongsToMany<CustomAttribute, $this, InventoryPivot> */
     public function customAttributes(): BelongsToMany
     {
         return $this->belongsToMany(CustomAttribute::class, 'item_type_custom_attribute')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();

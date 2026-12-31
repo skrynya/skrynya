@@ -22,6 +22,7 @@ final readonly class SpatialLayoutWriter
 {
     public function __construct(private SpatialPoseWriter $poses) {}
 
+    /** @param array<string,mixed> $input */
     public function room(Organization $org, User $actor, int $id, array $input): Room
     {
         return $this->transaction($org, $actor, 'rooms', 'edit', function (PermissionSet $permissions) use ($org, $id, $input): Room {
@@ -33,6 +34,7 @@ final readonly class SpatialLayoutWriter
         });
     }
 
+    /** @param array<string,mixed> $input */
     public function container(Organization $org, User $actor, int $id, array $input): Container
     {
         return $this->transaction($org, $actor, 'containers', 'edit', function (PermissionSet $permissions) use ($org, $id, $input): Container {
@@ -44,7 +46,10 @@ final readonly class SpatialLayoutWriter
         });
     }
 
-    /** @return array{Equipment, ?Shelf} */
+    /**
+     * @param  array<string,mixed>  $input
+     * @return array{Equipment, ?Shelf}
+     */
     public function equipment(Organization $org, User $actor, int $id, array $input, ?int $shelfId = null, ?int $sectionId = null): array
     {
         return $this->transaction($org, $actor, 'equipments', 'layout-edit', function (PermissionSet $permissions) use ($org, $id, $input, $shelfId, $sectionId): array {

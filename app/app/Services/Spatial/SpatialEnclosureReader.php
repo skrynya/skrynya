@@ -12,7 +12,11 @@ final readonly class SpatialEnclosureReader
 {
     public function __construct(private SpatialContents $contents) {}
 
-    /** Only the immediate contents are projected; each nested container has its own scene. */
+    /**
+     * Only the immediate contents are projected; each nested container has its own scene.
+     *
+     * @return array<array-key,mixed>|null
+     */
     public function read(Container|Room $container, PermissionSet $permissions, bool $api = false): ?array
     {
         $size = SpatialDimensions::complete($container->dimension);

@@ -77,7 +77,11 @@ final class MobileOpenApi
         if ($path === false || ! str_starts_with($path, $directory.DIRECTORY_SEPARATOR)) {
             throw new LogicException('Missing OpenAPI source: '.$file);
         }
-        $document = json_decode(file_get_contents($path), flags: JSON_THROW_ON_ERROR);
+        $contents = file_get_contents($path);
+        if ($contents === false) {
+            throw new LogicException('Could not read OpenAPI source: '.$file);
+        }
+        $document = json_decode($contents, flags: JSON_THROW_ON_ERROR);
         if (! $document instanceof stdClass) {
             throw new LogicException('Invalid OpenAPI document: '.$file);
         }
@@ -85,6 +89,10 @@ final class MobileOpenApi
         return $document;
     }
 
+    /**
+     * @param  array<array-key,mixed>  $servers
+     * @return array<array-key,mixed>
+     */
     private function servers(array $servers): array
     {
         $domain = config('api.domain');

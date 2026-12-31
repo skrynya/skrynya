@@ -29,6 +29,7 @@ final readonly class ReferenceDirectory
             ]);
     }
 
+    /** @return Builder<Model> */
     public function query(SystemSettingsSection $section, string $search, DirectorySort $sort, bool $withUnitType = true): Builder
     {
         if (! $section->isReference()) {
@@ -41,6 +42,10 @@ final readonly class ReferenceDirectory
         return DirectorySearch::apply($configure($model::query()), $search);
     }
 
+    /**
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
+     */
     private function configure(Builder $query, SystemSettingsSection $section, DirectorySort $sort, bool $withUnitType): Builder
     {
         if ($withUnitType && $section === SystemSettingsSection::Units) {
@@ -54,7 +59,9 @@ final readonly class ReferenceDirectory
             if ($section === SystemSettingsSection::Icons) {
                 $query->orderBy('name', $direction);
             } else {
-                $query->orderByTranslation(['friendly_name', 'name'], $direction, baseColumn: 'name');
+                /** @var Builder<Country|Currency|UnitOfMeasurement|UnitOfMeasurementType> $translated */
+                $translated = $query;
+                $translated->orderByTranslation(['friendly_name', 'name'], $direction, baseColumn: 'name');
             }
         }
 

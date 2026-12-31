@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import SchemaFormDialog from '@/components/forms/SchemaFormDialog.vue';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 import { store, update } from '@/routes/organizations';
 import type { OrganizationCopy, OrganizationRow } from '@/types/organizations';
 import { themeValue } from '@/types/theme';

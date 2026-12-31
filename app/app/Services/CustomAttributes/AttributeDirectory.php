@@ -28,11 +28,13 @@ final readonly class AttributeDirectory
 
     public function __construct(private AttributeFields $fields, private DirectoryFilterCounts $counts, private DirectoryFilterSchema $filters) {}
 
+    /** @return array<string,bool> */
     public function capabilities(PermissionSet $permissions): array
     {
         return ['canCreate' => $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_CREATE), 'canEdit' => $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_EDIT), 'canDelete' => $permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_DELETE)];
     }
 
+    /** @return Builder<CustomAttribute> */
     private function base(Organization $org, PermissionSet $permissions, bool $detail): Builder
     {
         $query = CustomAttribute::query()->forOrganization($org)
@@ -46,6 +48,7 @@ final readonly class AttributeDirectory
         return $query;
     }
 
+    /** @param Builder<CustomAttribute> $query */
     private function global(Builder $query, bool $global): void
     {
         $query->where(function (Builder $q) use ($global): void {
@@ -59,6 +62,7 @@ final readonly class AttributeDirectory
         });
     }
 
+    /** @return array<string,mixed> */
     public function index(Request $request, Organization $org, PermissionSet $permissions, bool $api = false): array
     {
         $caps = $this->capabilities($permissions);
@@ -172,6 +176,7 @@ final readonly class AttributeDirectory
         ];
     }
 
+    /** @return array<array-key,mixed> */
     public function detail(Organization $org, PermissionSet $permissions, int $id): array
     {
         $row = $this->base($org, $permissions, true)->findOrFail($id);

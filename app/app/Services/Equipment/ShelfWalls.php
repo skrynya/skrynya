@@ -8,6 +8,7 @@ final class ShelfWalls
 {
     public const SIDES = ['left', 'right', 'top'];
 
+    /** @return array<array-key,mixed> */
     public static function read(Shelf $shelf): array
     {
         $extra = $shelf->getExtraArray();
@@ -23,6 +24,7 @@ final class ShelfWalls
         return $result;
     }
 
+    /** @return array<array-key,mixed> */
     public static function fields(Shelf $shelf): array
     {
         $result = [];
@@ -34,6 +36,7 @@ final class ShelfWalls
         return $result;
     }
 
+    /** @return array<string,mixed> */
     public static function rules(): array
     {
         $result = [];
@@ -45,6 +48,7 @@ final class ShelfWalls
         return $result;
     }
 
+    /** @param array<string,mixed> $data */
     public static function apply(Shelf $shelf, array $data): void
     {
         $walls = self::read($shelf);

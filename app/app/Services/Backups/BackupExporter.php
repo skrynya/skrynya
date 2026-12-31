@@ -39,7 +39,10 @@ final readonly class BackupExporter
         }
     }
 
-    /** @param Closure(): array{name:string,bytes:int} $produce @return array{name:string,bytes:int} */
+    /**
+     * @param  Closure(): array{name:string,bytes:int}  $produce
+     * @return array{name:string,bytes:int}
+     */
     private function snapshot(Closure $produce, bool $locked): array
     {
         if ($locked) {
@@ -76,7 +79,10 @@ final readonly class BackupExporter
         return $this->archives->publish($archive, $label);
     }
 
-    /** @param TableExport $export @param array<string, string> $mediaChecksums */
+    /**
+     * @param  TableExport  $export
+     * @param  array<string, string>  $mediaChecksums
+     */
     private function populate(ZipArchive $zip, array $export, string $schema, array $mediaChecksums, ?string $note, bool $includeMedia, ?int $actor): void
     {
         foreach ($export['files'] as $member => $path) {

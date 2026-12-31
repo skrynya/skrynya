@@ -4,7 +4,10 @@ namespace App\Onboarding;
 
 final class CategoryPresetOrder
 {
-    /** @return list<array<string, mixed>>|null Null means a missing parent or cycle. */
+    /**
+     * @param  array<array-key,array<string,mixed>>  $records
+     * @return list<array<string, mixed>>|null Null means a missing parent or cycle.
+     */
     public static function sort(array $records): ?array
     {
         $pending = array_column($records, null, 'name');

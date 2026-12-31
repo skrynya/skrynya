@@ -20,6 +20,7 @@ final class DimensionFields
 
     private const AXES = ['width', 'length', 'height'];
 
+    /** @return array<string,mixed>|null */
     public static function values(?Dimension $dimension): ?array
     {
         return $dimension === null ? null : [
@@ -28,6 +29,7 @@ final class DimensionFields
         ];
     }
 
+    /** @return array<string,mixed> */
     public static function rules(string $field = 'dimension'): array
     {
         $axes = array_map(fn (string $axis) => $field.'.'.$axis, self::AXES);

@@ -7,7 +7,9 @@ use App\Authorization\PermissionSet;
 use App\Models\Floor\Floor;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
+use App\Models\Relations\LoadedRelationRows;
 use App\Models\Storage\Container;
+use App\Models\Storage\EquipmentSection;
 use App\Models\Storage\Shelf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +17,10 @@ use Illuminate\Database\Eloquent\Model;
 /** Bounded, authorized snapshots for physical labels, never full model serialization. */
 final readonly class StickerContentReader
 {
+    /**
+     * @param  Collection<int, covariant Model>  $rows
+     * @return array<array-key,mixed>
+     */
     public function read(Collection $rows, string $type, int $org, PermissionSet $permissions, StickerMedia $images): array
     {
         if ($rows->isEmpty() || in_array($type, ['item', 'serial_number'], true)) {
@@ -42,7 +48,7 @@ final readonly class StickerContentReader
         $result = $this->surfaces($rows, $type, $org, $permissions, $images);
         if ($type === 'equipment' && $permissions->allows(PermissionNames::SHELFS_VIEW)) {
             $rows->load(['equipmentSections' => fn ($q) => $q->where('organization_id', $org)->withCount(['shelfs' => fn ($q) => $q->where('organization_id', $org)])->with(['shelfs' => fn ($q) => $q->where('organization_id', $org)->limit(30)])]);
-            $shelves = new Collection($rows->flatMap(fn (Model $row) => $row->getRelation('equipmentSections')->flatMap(fn ($section) => $section->getRelation('shelfs')))->all());
+            $shelves = new Collection($rows->flatMap(fn (Model $row) => LoadedRelationRows::get($row, 'equipmentSections', EquipmentSection::class)->flatMap(fn (EquipmentSection $section) => LoadedRelationRows::get($section, 'shelfs', Shelf::class)))->all());
             $details = $this->surfaces($shelves, 'shelf', $org, $permissions, $images);
             foreach ($rows as $equipment) {
                 $children = $equipment->getRelation('equipmentSections')->flatMap(fn ($section) => $section->getRelation('shelfs'));
@@ -54,6 +60,10 @@ final readonly class StickerContentReader
         return $result;
     }
 
+    /**
+     * @param  Collection<int, covariant Model>  $rows
+     * @return array<array-key,mixed>
+     */
     private function surfaces(Collection $rows, string $kind, int $org, PermissionSet $permissions, StickerMedia $images): array
     {
         if ($rows->isEmpty()) {
@@ -68,7 +78,7 @@ final readonly class StickerContentReader
             $rows->load([$containerRelation => fn ($q) => $q->where('containers.organization_id', $org)->when($kind !== 'container', fn ($q) => $q->whereNull('parent_container_id'))->orderBy('id')->limit(30)]);
         }
         $childItems = $canContainers && $canItems
-            ? $this->itemSnapshots(new Collection($rows->flatMap(fn ($row) => $row->getRelation($containerRelation))->unique('id')->values()->all()), 'container', $org, $permissions, $images)
+            ? $this->itemSnapshots(new Collection($rows->flatMap(fn ($row) => LoadedRelationRows::get($row, $containerRelation, Container::class))->unique('id')->values()->all()), 'container', $org, $permissions, $images)
             : [];
         $result = [];
         foreach ($rows as $row) {
@@ -87,6 +97,10 @@ final readonly class StickerContentReader
         return $result;
     }
 
+    /**
+     * @param  Collection<int, covariant Model>  $rows
+     * @return array<array-key,mixed>
+     */
     private function itemSnapshots(Collection $rows, string $kind, int $org, PermissionSet $permissions, StickerMedia $images): array
     {
         if ($rows->isEmpty()) {
@@ -97,7 +111,7 @@ final readonly class StickerContentReader
         $rows->load(['items' => fn ($q) => $q->where('items.organization_id', $org)->wherePivot('organization_id', $org)->with('unitOfMeasurement')->orderBy($pivot.'.id')->limit(40)]);
         $serials = collect();
         if ($permissions->allows(PermissionNames::SERIAL_NUMBERS_VIEW)) {
-            $serialIds = $rows->flatMap(fn ($row) => $row->getRelation('items'))->pluck('pivot.serial_number_id')->filter()->unique()->all();
+            $serialIds = $rows->flatMap(fn ($row) => LoadedRelationRows::get($row, 'items', Item::class))->pluck('pivot.serial_number_id')->filter()->unique()->all();
             if ($serialIds !== []) {
                 $serials = SerialNumber::query()->where('organization_id', $org)->whereKey($serialIds)->pluck('serial_number', 'id');
             }

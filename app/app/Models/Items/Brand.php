@@ -86,7 +86,7 @@ class Brand extends Model implements InventoryMediaOwner
         return 'record';
     }
 
-    /** @return BelongsToMany<Category, $this> */
+    /** @return BelongsToMany<Category, $this, InventoryPivot> */
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'brand_category')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'extra', 'translations'])->withTimestamps();

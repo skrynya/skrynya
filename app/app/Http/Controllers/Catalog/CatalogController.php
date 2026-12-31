@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Catalog;
 
 use App\Http\Responses\EditReturn;
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Services\Catalog\CatalogAccess;
 use App\Services\Catalog\CatalogDirectory;
 use App\Services\Catalog\CatalogKind;
@@ -73,6 +74,9 @@ abstract readonly class CatalogController
         [$org] = $this->access->resolve($request, $kind);
         abort_unless($kind->hasImage(), 404);
 
-        return $this->media->response($this->directory->record($kind, $org, (int) $request->route('record')), $request->route('field'));
+        $row = $this->directory->record($kind, $org, (int) $request->route('record'));
+        abort_unless($row instanceof InventoryMediaOwner, 404);
+
+        return $this->media->response($row, $request->route('field'));
     }
 }

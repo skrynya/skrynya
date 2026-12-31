@@ -7,7 +7,7 @@ import {
 } from 'reka-ui';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 
 defineProps<{ labels: IconPickerCopy; disabled?: boolean }>();
 const examples = ['tag', 'lucide:house', 'biskit:shield-key'];

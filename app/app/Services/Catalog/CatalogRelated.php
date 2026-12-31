@@ -15,6 +15,7 @@ final readonly class CatalogRelated
 {
     public function __construct(private InventoryMedia $media) {}
 
+    /** @return array<array-key,mixed> */
     public function definitions(CatalogKind $kind, PermissionSet $permissions): array
     {
         $items = ['label' => 'catalog.items', 'icon' => 'box', 'kind' => null, 'permission' => PermissionNames::ITEMS_VIEW];
@@ -32,6 +33,7 @@ final readonly class CatalogRelated
         return array_filter([...$related, 'items' => $items], fn ($section) => $permissions->allows($section['permission']));
     }
 
+    /** @return array<array-key,mixed> */
     public function sections(Request $request, CatalogKind $kind, Model $row, PermissionSet $permissions, Organization $org): array
     {
         $definitions = $this->definitions($kind, $permissions);
@@ -40,7 +42,7 @@ final readonly class CatalogRelated
         $entries = [];
         foreach ($definitions as $key => $definition) {
             $entries[] = ['key' => $key, 'label' => __($definition['label']), 'icon' => $definition['icon'], 'count' => (int) $row->getAttribute(Str::snake($key).'_count'),
-                'href' => route($kind->value.'.show', ['organization' => $org->id, 'record' => $row->id, 'section' => $key], absolute: false),
+                'href' => route($kind->value.'.show', ['organization' => $org->id, 'record' => $row->getKey(), 'section' => $key], absolute: false),
                 'emptyLabel' => __('catalog.no_related'), 'action' => null];
         }
         $sections = [];

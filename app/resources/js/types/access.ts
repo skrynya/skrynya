@@ -1,5 +1,5 @@
 import type { DeleteConfirmation } from '@/types/delete-confirmation';
-import type { IconPickerCopy } from '@/components/IconPicker.vue';
+import type { IconPickerCopy } from '@/types/icon-picker';
 
 export type AccessKind = 'users' | 'roles' | 'permissions';
 export type AccessOrganization = { id: number; name: string } | null;

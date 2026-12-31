@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Authorization\PermissionSet;
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\Category;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryMediaChanges;
@@ -17,6 +18,7 @@ final readonly class CatalogWriter
 {
     public function __construct(private CatalogFields $fields, private InventoryMedia $media, private CategoryHierarchy $hierarchy) {}
 
+    /** @param array<string,mixed> $input */
     public function save(CatalogKind $kind, Organization $org, PermissionSet $permissions, array $input, ?int $id = null): Model
     {
         $changes = new InventoryMediaChanges($this->media);
@@ -34,7 +36,7 @@ final readonly class CatalogWriter
                 }
                 $row->mergeTranslations($data['translations'] ?? []);
                 $row->save();
-                if ($kind->hasImage() && array_key_exists('image', $data) && $data['image'] !== 'keep') {
+                if ($kind->hasImage() && $row instanceof InventoryMediaOwner && array_key_exists('image', $data) && $data['image'] !== 'keep') {
                     $changes->apply($row, $data);
                     if ($row->isDirty()) {
                         $row->save();
@@ -61,7 +63,7 @@ final readonly class CatalogWriter
 
             return $row;
         });
-        if ($kind->hasImage()) {
+        if ($kind->hasImage() && $row instanceof InventoryMediaOwner) {
             $this->media->removeAll($row);
         }
     }

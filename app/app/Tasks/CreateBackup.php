@@ -28,7 +28,8 @@ final readonly class CreateBackup implements Task
     {
         $run = TaskRun::query()->findOrFail($context->runId);
         try {
-            $actor = User::query()->find($run->getAttribute('actor_id'));
+            $actorId = $run->getAttribute('actor_id');
+            $actor = is_numeric($actorId) ? User::query()->find((int) $actorId) : null;
             if (! $actor || ! $actor->globalPermissionSet()->allows(PermissionNames::BACKUPS_VIEW, PermissionNames::BACKUPS_CREATE)) {
                 throw new BackupFailure('permission_denied');
             }

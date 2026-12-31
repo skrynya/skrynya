@@ -8,6 +8,7 @@ use ZipArchive;
 /** Bind IDs before writing relationships; only categories need to be held in hierarchy order. */
 final readonly class LegacyImportPlan
 {
+    /** @param list<array<string,mixed>> $categories */
     private function __construct(
         private LegacyArchive $archive,
         public ZipArchive $zip,
@@ -41,12 +42,18 @@ final readonly class LegacyImportPlan
         return $plan;
     }
 
+    /** @return iterable<array-key,array<string,mixed>> */
     public function rows(string $table): iterable
     {
         return $table === 'categories' ? $this->categories : $this->archive->rows($this->zip, $table);
     }
 
-    /** Parent-before-child order is needed to compare category identity without guessing its hierarchy. */
+    /**
+     * Parent-before-child order is needed to compare category identity without guessing its hierarchy.
+     *
+     * @param  iterable<array-key,array<string,mixed>>  $rows
+     * @return list<array<string,mixed>>
+     */
     private static function orderedCategories(iterable $rows): array
     {
         $byId = $children = $queue = [];

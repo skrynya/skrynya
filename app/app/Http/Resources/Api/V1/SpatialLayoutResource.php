@@ -9,6 +9,10 @@ use App\Models\Storage\Equipment;
 /** Explicit scene projection; no Inertia form metadata or web URLs. */
 final class SpatialLayoutResource
 {
+    /**
+     * @param  array<string,mixed>  $scene
+     * @return array<array-key,mixed>
+     */
     public static function enclosure(Container|Room $row, array $scene, bool $canEditLayout): array
     {
         return [
@@ -17,6 +21,10 @@ final class SpatialLayoutResource
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $scene
+     * @return array<array-key,mixed>
+     */
     public static function equipment(Equipment $row, array $scene, bool $canEditLayout): array
     {
         return [
@@ -29,6 +37,10 @@ final class SpatialLayoutResource
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<array-key,mixed>
+     */
     public static function shelf(array $row, ?string $wallColor, bool $canEditLayout): array
     {
         return [
@@ -40,6 +52,10 @@ final class SpatialLayoutResource
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $row
+     * @return array<array-key,mixed>
+     */
     private static function section(array $row, ?string $wallColor, bool $canEditLayout): array
     {
         return [
@@ -49,6 +65,11 @@ final class SpatialLayoutResource
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $dimension
+     * @param  array<array-key,array<string,mixed>>  $objects
+     * @return array<array-key,mixed>
+     */
     private static function surface(int $id, string $kind, string $name, array $dimension, array $objects, bool $canEditLayout): array
     {
         return [
@@ -57,6 +78,10 @@ final class SpatialLayoutResource
         ];
     }
 
+    /**
+     * @param  array<string,mixed>  $entry
+     * @return array<array-key,mixed>
+     */
     private static function object(array $entry, bool $canEditLayout): array
     {
         $pose = $entry['pose'];

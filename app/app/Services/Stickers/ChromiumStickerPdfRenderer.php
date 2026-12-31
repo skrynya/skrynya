@@ -56,6 +56,7 @@ final class ChromiumStickerPdfRenderer implements StickerPdfRenderer
         }
     }
 
+    /** @param list<string> $command */
     private function process(array $command, string $directory, int $timeout): Process
     {
         // Do not pass the database, storage, or application credentials to the renderer.
