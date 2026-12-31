@@ -5,7 +5,10 @@ namespace App\Models\Storage;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Forms\Components\DimensionInput;
 use App\Forms\Options\DimensionUnitOptions;
-use App\Http\Resources\Api\V1\ContainerResource;
+use App\Http\Resources\Api\V1\Fields\ContainerParentResolver;
+use App\Http\Resources\Api\V1\Fields\DimensionResolver;
+use App\Http\Resources\Api\V1\Fields\InventoryMediaResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Concerns\HasInventoryMedia;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\Item;
@@ -26,6 +29,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -86,7 +92,22 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[SearchableColumns(['friendly_name', 'code'])]
 #[SearchableTranslations(['friendly_name', 'name'])]
 #[Table('containers')]
-#[UseResource(ContainerResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('name', source: 'translated_friendly_name')]
+#[ResourceField('friendly_name')]
+#[ResourceField('code')]
+#[ResourceField('is_active')]
+#[ResourceField('order_number')]
+#[ResourceField('container_type_id')]
+#[ResourceField('image', resolver: InventoryMediaResolver::class)]
+#[ResourceField('image_header', resolver: InventoryMediaResolver::class)]
+#[ResourceField('parent', detail: true, resolver: ContainerParentResolver::class)]
+#[ResourceField('dimension', detail: true, resolver: DimensionResolver::class)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('created_at', detail: true, cast: ResourceCast::IsoDateTime)]
+#[ResourceField('updated_at', detail: true, cast: ResourceCast::IsoDateTime)]
 #[Fillable(['parent_type', 'parent_id', 'parent_container_id', 'code', 'container_type', 'container_type_id', 'friendly_name', 'order_number', 'is_active', 'dimension', 'image', 'image_header', 'images', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_friendly_name', 'translated_description'])]
 class Container extends Model implements InventoryMediaOwner

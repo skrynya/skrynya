@@ -23,6 +23,9 @@ final readonly class WorkspaceReturn
         'categories' => [PermissionNames::CATEGORIES_VIEW],
         'tags' => [PermissionNames::TAGS_VIEW],
         'rooms' => OrganizationAccessRequirements::ROOMS_VIEW,
+        'persons' => [PermissionNames::PERSONS_VIEW],
+        'vehicles' => [PermissionNames::VEHICLES_VIEW],
+        'item-collections' => [PermissionNames::COLLECTIONS_VIEW],
     ];
 
     public function __construct(private BackgroundTaskPage $tasks) {}
@@ -61,8 +64,11 @@ final readonly class WorkspaceReturn
                 }
             }
             unset($query['organization']);
-            if ($scopeChanged || in_array($directory, ['floors', 'rooms'], true)) {
+            if ($scopeChanged || in_array($directory, ['floors', 'rooms', 'vehicles'], true)) {
                 unset($query['location_id'], $query['floor_id'], $query['page']);
+                if ($directory === 'vehicles') {
+                    unset($query['room_id']);
+                }
             }
 
             // Keep the same directory, including the unscoped URL where possible.

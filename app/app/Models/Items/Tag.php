@@ -3,7 +3,8 @@
 namespace App\Models\Items;
 
 use App\Forms\Attributes\DeleteConfirmation;
-use App\Http\Resources\Api\V1\CatalogResource;
+use App\Http\Resources\Api\V1\Fields\LoadedRelationIdsResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Pivots\InventoryPivot;
 use App\Onboarding\ItemCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -46,7 +49,15 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Organization $organization
  */
 #[DeleteConfirmation(titleKey: 'catalog.tag.delete_title', descriptionKey: 'catalog.tag.delete_confirm', noticeKeys: ['catalog.tag.delete_notice'])]
-#[UseResource(CatalogResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('name', source: 'translated_name')]
+#[ResourceField('icon')]
+#[ResourceField('color')]
+#[ResourceField('base_name', source: 'name', detail: true)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('custom_attribute_ids', source: 'customAttributes', detail: true, resolver: LoadedRelationIdsResolver::class)]
 #[SearchableColumns(['name'])]
 #[SearchableTranslations(['name'])]
 #[FormField('name', new Components\Input, labelKey: 'catalog.fields.name', order: 10, group: 'general', required: true, translatable: true, props: ['maxlength' => 255])]

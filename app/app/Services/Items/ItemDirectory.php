@@ -5,6 +5,7 @@ namespace App\Services\Items;
 use App\Authorization\OrganizationAccessRequirements;
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Enums\Items\CustomAttributeType;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
@@ -175,7 +176,7 @@ final readonly class ItemDirectory
             'quickPlacement' => $quickPlacement,
             'containerDraftIds' => ContainerAccess::canDraft($permissions) ? ContainerDraft::ids($request, $org) : [],
             'records' => $query->paginate(12)->withQueryString()->through(fn (Item $item) => $this->row($item, $permissions, $definitions, $countries, $currencies, $canQuickPlace)),
-            'filters' => $filters, 'sorts' => ItemQuery::SORTS, 'filterGroups' => [...$this->facets->groups($org, $permissions, $filters, $choices), ...app(ItemAttributeFacets::class)->groups($org, $permissions, $definitions, $filters, $choices['country_id'], $choices['attribute_currency'] ?? [])],
+            'filters' => $filters, 'sorts' => DirectorySort::values(ItemQuery::SORTS), 'filterGroups' => [...$this->facets->groups($org, $permissions, $filters, $choices), ...app(ItemAttributeFacets::class)->groups($org, $permissions, $definitions, $filters, $choices['country_id'], $choices['attribute_currency'] ?? [])],
         ];
     }
 

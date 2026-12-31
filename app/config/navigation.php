@@ -26,6 +26,8 @@ return [
             'rooms' => ['icon' => Room::DEFAULT_ICON, 'scope' => 'organization', 'all_permissions' => OrganizationAccessRequirements::ROOMS_VIEW, 'route' => 'rooms.index'],
             'equipments' => ['icon' => 'archive', 'scope' => 'organization', 'permission' => PermissionNames::EQUIPMENTS_VIEW, 'route' => 'equipments.index'],
             'containers' => ['icon' => 'box', 'scope' => 'organization', 'permission' => PermissionNames::CONTAINERS_VIEW, 'route' => 'containers.index'],
+        ],
+        'people_and_transport' => [
             'persons' => ['icon' => 'user-round', 'scope' => 'organization', 'permission' => PermissionNames::PERSONS_VIEW, 'route' => 'persons.index'],
             'vehicles' => ['icon' => 'car', 'scope' => 'organization', 'permission' => PermissionNames::VEHICLES_VIEW, 'route' => 'vehicles.index'],
         ],

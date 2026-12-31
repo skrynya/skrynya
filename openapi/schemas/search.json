@@ -9,6 +9,8 @@
       "locations",
       "floors",
       "rooms",
+      "persons",
+      "vehicles",
       "serial_numbers",
       "brands",
       "categories",
@@ -19,7 +21,8 @@
       "currencies",
       "units",
       "unit_types",
-      "icons"
+      "icons",
+      "collections"
     ]
   },
   "Result": {
@@ -112,7 +115,7 @@
     "properties": {
       "data": {
         "type": "array",
-        "maxItems": 18,
+        "maxItems": 21,
         "items": {
           "$ref": "search.json#/Group"
         }

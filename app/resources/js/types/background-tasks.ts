@@ -1,3 +1,4 @@
+import type { IconPickerCopy } from '@/components/IconPicker.vue';
 import type { FormSchema } from '@/types/form-schema';
 
 export type TaskStatus =
@@ -53,4 +54,15 @@ export type TaskHistory = {
 export type TaskHistoryFilter = {
     key: string | null;
     status: TaskStatus | null;
+};
+
+export type TaskDirectoryProps = {
+    scope: TaskScope;
+    availableScopes: TaskScope['type'][];
+    organizationName: string | null;
+    tasks: BackgroundTask[];
+    stats: Record<TaskStatus | 'tasks', number>;
+    history: TaskHistory;
+    iconCopy: IconPickerCopy;
+    filters: TaskHistoryFilter;
 };

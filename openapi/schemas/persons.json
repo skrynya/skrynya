@@ -1,0 +1,327 @@
+{
+  "Person": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "image"
+    ],
+    "additionalProperties": false
+  },
+  "PersonDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "first_name": {
+        "type": "string"
+      },
+      "middle_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "last_name": {
+        "type": "string"
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "first_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "middle_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "image",
+      "first_name",
+      "middle_name",
+      "last_name",
+      "translations"
+    ],
+    "additionalProperties": false
+  },
+  "PersonCapabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canViewVehicles": {
+        "type": "boolean"
+      },
+      "canViewItems": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canViewVehicles",
+      "canViewItems"
+    ],
+    "additionalProperties": false
+  },
+  "PersonWrite": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "last_name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "middle_name": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "PNG, JPEG or WebP data URL, null to clear, or keep on update."
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "first_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "middle_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "first_name",
+      "last_name"
+    ],
+    "additionalProperties": false
+  },
+  "PersonPatch": {
+    "type": "object",
+    "properties": {
+      "first_name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "last_name": {
+        "type": "string",
+        "maxLength": 255,
+        "minLength": 1
+      },
+      "middle_name": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "PNG, JPEG or WebP data URL, null to clear, or keep on update."
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "first_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "middle_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "last_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "PersonList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "../schemas/persons.json#/Person"
+        }
+      },
+      "pagination": {
+        "$ref": "../schemas/common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "../schemas/persons.json#/PersonCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "PersonResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "../schemas/persons.json#/PersonDetail"
+      },
+      "capabilities": {
+        "$ref": "../schemas/persons.json#/PersonCapabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "PersonRelatedList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "string"
+            },
+            "placement_id": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "quantity_units": {
+              "type": "string"
+            },
+            "item_id": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "id",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pagination": {
+        "$ref": "../schemas/common.json#/Pagination"
+      }
+    },
+    "required": [
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
+  }
+}

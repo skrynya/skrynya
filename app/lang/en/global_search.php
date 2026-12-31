@@ -18,6 +18,8 @@ return [
     'groups' => [
         'items' => 'Items', 'containers' => 'Containers', 'equipments' => 'Equipment',
         'shelves' => 'Shelves', 'locations' => 'Locations', 'floors' => 'Floors', 'rooms' => 'Rooms',
+        'persons' => 'People', 'vehicles' => 'Vehicles',
+        'collections' => 'Item collections',
         'serial_numbers' => 'Serial numbers', 'brands' => 'Brands', 'categories' => 'Categories',
         'tags' => 'Tags', 'custom_attributes' => 'Custom attributes', 'print_templates' => 'Print templates',
         'countries' => 'Countries', 'currencies' => 'Currencies', 'units' => 'Measurement units',

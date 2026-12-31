@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePrintQueue } from '@/components/stickers/usePrintQueue';
 import { __ } from '@/composables/useTranslation';
 import { Button } from '@/components/ui/button';
 import DynamicIcon from '@/components/DynamicIcon.vue';
@@ -10,11 +9,10 @@ import ItemQuickPlacementDialog from '@/components/items/ItemQuickPlacementDialo
 import ItemSelectionToolbar from '@/components/items/ItemSelectionToolbar.vue';
 import { useItemDirectory } from '@/components/items/useItemDirectory';
 import { useItemDraftSelection } from '@/components/items/useItemDraftSelection';
-import { useItemDirectoryDialogs } from '@/components/items/useItemDirectoryDialogs';
+import { useItemDirectoryActions } from '@/components/items/useItemDirectoryActions';
 import type { ItemDirectoryProps } from '@/types/items';
 
 const props = defineProps<ItemDirectoryProps>();
-const printQueue = usePrintQueue(() => props.organization.id);
 const { config, filters, search, sort, filter, reset } =
     useItemDirectory(props);
 const {
@@ -28,8 +26,14 @@ const {
     toggle,
     clear,
 } = useItemDraftSelection(props);
-const { editor, placement, showEditor, placementActionsFor, showPlacement } =
-    useItemDirectoryDialogs(props);
+const {
+    editor,
+    placement,
+    showEditor,
+    actionsFor,
+    performAction,
+    addPrintSelection,
+} = useItemDirectoryActions(props);
 </script>
 
 <template>
@@ -58,11 +62,7 @@ const { editor, placement, showEditor, placementActionsFor, showPlacement } =
                 v-if="selectedIds.length"
                 size="sm"
                 variant="outline"
-                @click="
-                    selectedIds.forEach((id) =>
-                        printQueue.add({ type: 'item', id }),
-                    )
-                "
+                @click="addPrintSelection(selectedIds)"
                 ><DynamicIcon name="printer" />{{
                     __('stickers.add_queue')
                 }}</Button
@@ -76,23 +76,8 @@ const { editor, placement, showEditor, placementActionsFor, showPlacement } =
                 :selectable="canPrepareContainer"
                 :selected="isSelected(item.id)"
                 :select-busy="busy"
-                :additional-actions="[
-                    ...placementActionsFor(item),
-                    {
-                        key: 'print',
-                        label: __(
-                            printQueue.has({ type: 'item', id: item.id })
-                                ? 'stickers.remove_queue'
-                                : 'stickers.add_queue',
-                        ),
-                        icon: 'printer',
-                    },
-                ]"
-                @action="
-                    $event === 'print'
-                        ? printQueue.toggle({ type: 'item', id: item.id })
-                        : showPlacement(item, $event)
-                "
+                :additional-actions="actionsFor(item)"
+                @action="performAction(item, $event)"
                 @select="toggle(item.id)"
                 @edit="showEditor(item)"
                 @remove="showEditor(item, true)"

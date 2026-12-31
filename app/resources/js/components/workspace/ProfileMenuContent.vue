@@ -24,9 +24,7 @@ const links = computed(() =>
         class="min-w-48 rounded-lg border-gray-200 bg-card p-1 shadow-lg dark:border-gray-700/60"
     >
         <DropdownMenuLabel class="min-w-0 px-3 py-2">
-            <div
-                class="max-w-60 truncate font-medium text-foreground"
-            >
+            <div class="max-w-60 truncate font-medium text-foreground">
                 {{ user.name }}
             </div>
             <div

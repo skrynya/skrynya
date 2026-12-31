@@ -1,8 +1,15 @@
 import { effectScope, reactive } from 'vue';
 import { expect, it, vi } from 'vite-plus/test';
 import { useItemDirectoryDialogs } from '@/components/items/useItemDirectoryDialogs';
+import { useItemDirectoryActions } from '@/components/items/useItemDirectoryActions';
 import type { ItemRow } from '@/types/items';
 
+const { queue } = vi.hoisted(() => ({
+    queue: { has: vi.fn(() => false), add: vi.fn(), toggle: vi.fn() },
+}));
+vi.mock('@/components/stickers/usePrintQueue', () => ({
+    usePrintQueue: () => queue,
+}));
 vi.mock('@/composables/useTranslation', () => ({ __: (key: string) => key }));
 
 const row: ItemRow = {
@@ -79,5 +86,33 @@ it('opens editor modes and only allows the permitted placement destinations for 
     dialogs.showEditor(row);
     dialogs.showEditor(row, true);
     expect(dialogs.editor.open).toBe(false);
+    scope.stop();
+});
+
+it('combines item placement and printing actions without opening the wrong dialog', () => {
+    const scope = effectScope();
+    const context = reactive({
+        organization: { id: 1, name: 'First' },
+        canCreate: true,
+        canEdit: true,
+        canDelete: true,
+        quickPlacement: { container: true },
+    });
+    const actions = scope.run(() => useItemDirectoryActions(context))!;
+    expect(actions.actionsFor(row).map(({ key }) => key)).toEqual([
+        'container',
+        'print',
+    ]);
+    expect(actions.actionsFor(row).at(-1)?.label).toBe('stickers.add_queue');
+    queue.has.mockReturnValue(true);
+    expect(actions.actionsFor(row).at(-1)?.label).toBe('stickers.remove_queue');
+    actions.performAction(row, 'print');
+    expect(queue.toggle).toHaveBeenCalledWith({ type: 'item', id: row.id });
+    expect(actions.placement.open).toBe(false);
+    actions.performAction(row, 'container');
+    expect(actions.placement.open).toBe(true);
+    actions.addPrintSelection([row.id, 16]);
+    expect(queue.add).toHaveBeenCalledWith({ type: 'item', id: row.id });
+    expect(queue.add).toHaveBeenCalledWith({ type: 'item', id: 16 });
     scope.stop();
 });

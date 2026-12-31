@@ -7,14 +7,6 @@ use Skrynya\Laravel\Permissions\Attributes\Permission;
 use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 
 /** Temporary registry for permissions whose corresponding operations are not yet migrated. */
-#[PermissionGroup('persons', 'user-round', scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PERSONS_VIEW, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PERSONS_CREATE, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PERSONS_EDIT, scope: PermissionScope::Organization)]
-#[PermissionGroup('vehicles', 'car', scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::VEHICLES_VIEW, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::VEHICLES_CREATE, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::VEHICLES_EDIT, scope: PermissionScope::Organization)]
 #[PermissionGroup('equipments', 'archive', scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::EQUIPMENTS_VIEW, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::EQUIPMENTS_CREATE, scope: PermissionScope::Organization)]
@@ -46,9 +38,4 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[Permission(PermissionNames::SERIAL_NUMBERS_CREATE, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::SERIAL_NUMBERS_EDIT, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::SERIAL_NUMBERS_DELETE, scope: PermissionScope::Organization)]
-#[PermissionGroup('collections', 'disc', scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::COLLECTIONS_VIEW, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::COLLECTIONS_CREATE, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::COLLECTIONS_EDIT, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::COLLECTIONS_DELETE, scope: PermissionScope::Organization)]
 final class OrganizationPermissions {}

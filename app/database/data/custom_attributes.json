@@ -3,10 +3,7 @@
         "name": "Voltage (V)",
         "code": "voltage",
         "type": "number",
-        "item_types": [
-            "common",
-            "serialized"
-        ],
+        "item_types": ["common", "serialized"],
         "options": null,
         "default_value": "220",
         "icon": "zap",
@@ -26,22 +23,14 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 1,
-        "categories": [
-            "Електроінструмент",
-            "Мережеве обладнання"
-        ],
-        "tags": [
-            "electronics"
-        ]
+        "categories": ["Електроінструмент", "Мережеве обладнання"],
+        "tags": ["electronics"]
     },
     {
         "name": "Power (W)",
         "code": "power_watts",
         "type": "number",
-        "item_types": [
-            "common",
-            "serialized"
-        ],
+        "item_types": ["common", "serialized"],
         "options": null,
         "default_value": null,
         "icon": "gauge",
@@ -61,25 +50,15 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 2,
-        "categories": [
-            "Електроінструмент"
-        ],
+        "categories": ["Електроінструмент"],
         "tags": []
     },
     {
         "name": "Battery Type",
         "code": "battery_type",
         "type": "select",
-        "item_types": [
-            "common",
-            "serialized"
-        ],
-        "options": [
-            "Li-Ion",
-            "LiFePO4",
-            "Ni-Cd",
-            "Ni-MH"
-        ],
+        "item_types": ["common", "serialized"],
+        "options": ["Li-Ion", "LiFePO4", "Ni-Cd", "Ni-MH"],
         "default_value": "Li-Ion",
         "icon": "battery-charging",
         "description": "Chemistry or battery cell standard.",
@@ -110,9 +89,7 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 3,
-        "categories": [
-            "Електроінструмент"
-        ],
+        "categories": ["Електроінструмент"],
         "tags": []
     },
     {
@@ -144,9 +121,7 @@
             "Інструменти",
             "Мережеве обладнання"
         ],
-        "tags": [
-            "warranty"
-        ]
+        "tags": ["warranty"]
     },
     {
         "name": "Waterproof",
@@ -172,13 +147,8 @@
         "is_searchable": false,
         "is_active": true,
         "sort_order": 5,
-        "categories": [
-            "Електроінструмент",
-            "Інструменти"
-        ],
-        "tags": [
-            "heavy-duty"
-        ]
+        "categories": ["Електроінструмент", "Інструменти"],
+        "tags": ["heavy-duty"]
     },
     {
         "name": "Material",
@@ -246,10 +216,7 @@
             "Пакувальні матеріали",
             "Будівельні матеріали"
         ],
-        "tags": [
-            "fasteners",
-            "hardware"
-        ]
+        "tags": ["fasteners", "hardware"]
     },
     {
         "name": "Color",
@@ -314,19 +281,8 @@
         "name": "Size",
         "code": "size",
         "type": "select",
-        "item_types": [
-            "common",
-            "variant",
-            "consumable"
-        ],
-        "options": [
-            "XS",
-            "S",
-            "M",
-            "L",
-            "XL",
-            "XXL"
-        ],
+        "item_types": ["common", "variant", "consumable"],
+        "options": ["XS", "S", "M", "L", "XL", "XXL"],
         "default_value": null,
         "icon": "ruler",
         "description": "Standard garment or glove size specification.",
@@ -361,9 +317,7 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 8,
-        "categories": [
-            "Витратні матеріали"
-        ],
+        "categories": ["Витратні матеріали"],
         "tags": []
     },
     {
@@ -390,22 +344,14 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 9,
-        "categories": [
-            "Будівельні матеріали"
-        ],
-        "tags": [
-            "heavy-duty",
-            "heavy"
-        ]
+        "categories": ["Будівельні матеріали"],
+        "tags": ["heavy-duty", "heavy"]
     },
     {
         "name": "Port Count",
         "code": "port_count",
         "type": "number",
-        "item_types": [
-            "common",
-            "serialized"
-        ],
+        "item_types": ["common", "serialized"],
         "options": null,
         "default_value": null,
         "icon": "network",
@@ -425,24 +371,15 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 10,
-        "categories": [
-            "Мережеве обладнання"
-        ],
-        "tags": [
-            "networking"
-        ]
+        "categories": ["Мережеве обладнання"],
+        "tags": ["networking"]
     },
     {
         "name": "Network Speed",
         "code": "speed_gbps",
         "type": "select",
         "item_types": null,
-        "options": [
-            "100 Mbps",
-            "1 Gbps",
-            "2.5 Gbps",
-            "10 Gbps"
-        ],
+        "options": ["100 Mbps", "1 Gbps", "2.5 Gbps", "10 Gbps"],
         "default_value": "1 Gbps",
         "icon": "activity",
         "description": "Maximum supported data transfer rate.",
@@ -473,13 +410,8 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 11,
-        "categories": [
-            "Мережеве обладнання",
-            "Кабелі"
-        ],
-        "tags": [
-            "networking"
-        ]
+        "categories": ["Мережеве обладнання", "Кабелі"],
+        "tags": ["networking"]
     },
     {
         "name": "Diameter (mm)",
@@ -505,12 +437,8 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 12,
-        "categories": [
-            "Кріплення"
-        ],
-        "tags": [
-            "fasteners"
-        ]
+        "categories": ["Кріплення"],
+        "tags": ["fasteners"]
     },
     {
         "name": "Length (m)",
@@ -536,10 +464,7 @@
         "is_searchable": true,
         "is_active": true,
         "sort_order": 13,
-        "categories": [
-            "Кабелі",
-            "Пакувальні матеріали"
-        ],
+        "categories": ["Кабелі", "Пакувальні матеріали"],
         "tags": []
     },
     {
@@ -573,9 +498,7 @@
         "name": "Serial Number",
         "code": "serial_number",
         "type": "text",
-        "item_types": [
-            "serialized"
-        ],
+        "item_types": ["serialized"],
         "options": null,
         "default_value": null,
         "icon": "hash",
@@ -602,9 +525,7 @@
         "name": "Expiration Date",
         "code": "expires_at",
         "type": "date",
-        "item_types": [
-            "perishable"
-        ],
+        "item_types": ["perishable"],
         "options": null,
         "default_value": null,
         "icon": "calendar",
@@ -631,9 +552,7 @@
         "name": "Batch Number",
         "code": "batch_number",
         "type": "text",
-        "item_types": [
-            "perishable"
-        ],
+        "item_types": ["perishable"],
         "options": null,
         "default_value": null,
         "icon": "boxes",

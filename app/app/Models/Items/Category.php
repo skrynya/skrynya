@@ -3,7 +3,9 @@
 namespace App\Models\Items;
 
 use App\Forms\Attributes\DeleteConfirmation;
-use App\Http\Resources\Api\V1\CatalogResource;
+use App\Http\Resources\Api\V1\Fields\InventoryMediaResolver;
+use App\Http\Resources\Api\V1\Fields\LoadedRelationIdsResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Concerns\HasInventoryMedia;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Pivots\InventoryPivot;
@@ -18,6 +20,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -54,7 +58,17 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Organization $organization
  */
 #[DeleteConfirmation(titleKey: 'catalog.category.delete_title', descriptionKey: 'catalog.category.delete_confirm', noticeKeys: ['catalog.category.delete_notice'])]
-#[UseResource(CatalogResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('name', source: 'translated_name')]
+#[ResourceField('icon')]
+#[ResourceField('image', resolver: InventoryMediaResolver::class)]
+#[ResourceField('parent_id')]
+#[ResourceField('base_name', source: 'name', detail: true)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('brand_ids', source: 'brands', detail: true, resolver: LoadedRelationIdsResolver::class)]
+#[ResourceField('custom_attribute_ids', source: 'customAttributes', detail: true, resolver: LoadedRelationIdsResolver::class)]
 #[SearchableColumns(['name'])]
 #[SearchableTranslations(['name'])]
 #[FormField('name', new Components\Input, labelKey: 'catalog.fields.name', order: 10, group: 'general', required: true, translatable: true, props: ['maxlength' => 255])]

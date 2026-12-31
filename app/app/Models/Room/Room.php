@@ -5,7 +5,9 @@ namespace App\Models\Room;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Forms\Components\DimensionInput;
 use App\Forms\Options\DimensionUnitOptions;
-use App\Http\Resources\Api\V1\RoomResource;
+use App\Http\Resources\Api\V1\Fields\DimensionResolver;
+use App\Http\Resources\Api\V1\Fields\InventoryMediaResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Concerns\HasInventoryMedia;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Floor\Floor;
@@ -29,6 +31,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -87,7 +92,25 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('image', new Components\LogoPicker, labelKey: 'location.fields.image', order: 120, descriptionKey: 'location.image_hint', group: 'appearance', props: ['cropAspectRatio' => 1])]
 #[FormField('image_header', new Components\LogoPicker, labelKey: 'location.fields.image_header', order: 130, descriptionKey: 'location.header_hint', group: 'appearance', props: ['maxDimension' => 1600, 'maxBytes' => 393216, 'wide' => true, 'cropAspectRatio' => 2560 / 440])]
 #[Table('rooms')]
-#[UseResource(RoomResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('floor_id')]
+#[ResourceField('room_number')]
+#[ResourceField('friendly_name')]
+#[ResourceField('name', source: 'translated_friendly_name')]
+#[ResourceField('icon')]
+#[ResourceField('is_active')]
+#[ResourceField('is_default')]
+#[ResourceField('image', resolver: InventoryMediaResolver::class)]
+#[ResourceField('image_header', resolver: InventoryMediaResolver::class)]
+#[ResourceField('url', detail: true)]
+#[ResourceField('description', detail: true)]
+#[ResourceField('translated_description', detail: true)]
+#[ResourceField('dimension', detail: true, resolver: DimensionResolver::class)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('created_at', detail: true, cast: ResourceCast::IsoDateTime)]
+#[ResourceField('updated_at', detail: true, cast: ResourceCast::IsoDateTime)]
 #[SearchableColumns(['friendly_name', 'description', 'url'])]
 #[SearchableTranslations(['friendly_name', 'name', 'description'])]
 #[Fillable(['floor_id', 'room_number', 'url', 'icon', 'image', 'image_header', 'friendly_name', 'dimension', 'description', 'is_active', 'is_default', 'translations', 'extra'])]

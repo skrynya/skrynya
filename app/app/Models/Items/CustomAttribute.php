@@ -6,7 +6,10 @@ use App\Enums\Items\CustomAttributeType;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Forms\Components\AttributeDefaultInput;
 use App\Forms\Components\AttributeOptionList;
-use App\Http\Resources\Api\V1\CustomAttributeResource;
+use App\Http\Resources\Api\V1\Fields\AttributeGlobalResolver;
+use App\Http\Resources\Api\V1\Fields\AttributeOptionsResolver;
+use App\Http\Resources\Api\V1\Fields\LoadedRelationIdsResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\Pivots\InventoryPivot;
 use App\Onboarding\ItemCatalogStep;
@@ -23,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -77,7 +83,32 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Collection<int, Tag> $tags
  */
 #[DeleteConfirmation(titleKey: 'custom_attribute.delete_title', descriptionKey: 'custom_attribute.delete_confirm', noticeKeys: ['custom_attribute.delete_notice'])]
-#[UseResource(CustomAttributeResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('name', source: 'translated_name')]
+#[ResourceField('code')]
+#[ResourceField('type', cast: ResourceCast::EnumValue)]
+#[ResourceField('icon')]
+#[ResourceField('is_active')]
+#[ResourceField('is_required')]
+#[ResourceField('is_filterable')]
+#[ResourceField('is_searchable')]
+#[ResourceField('is_global', resolver: AttributeGlobalResolver::class)]
+#[ResourceField('sort_order')]
+#[ResourceField('base_name', source: 'name', detail: true)]
+#[ResourceField('description', detail: true)]
+#[ResourceField('translated_description', detail: true)]
+#[ResourceField('default_value', detail: true)]
+#[ResourceField('unit_of_measurement_id', detail: true)]
+#[ResourceField('min', detail: true)]
+#[ResourceField('max', detail: true)]
+#[ResourceField('step', detail: true)]
+#[ResourceField('options', detail: true, resolver: AttributeOptionsResolver::class)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('category_ids', source: 'categories', detail: true, resolver: LoadedRelationIdsResolver::class)]
+#[ResourceField('tag_ids', source: 'tags', detail: true, resolver: LoadedRelationIdsResolver::class)]
+#[ResourceField('item_type_ids', source: 'applicableItemTypes', detail: true, resolver: LoadedRelationIdsResolver::class)]
 #[SearchableColumns(['name', 'code', 'description'])]
 #[SearchableTranslations(['name', 'description'])]
 #[FormField('name', new Components\Input, labelKey: 'custom_attribute.fields.name', order: 10, group: 'general', required: true, translatable: true, props: ['maxlength' => 255])]

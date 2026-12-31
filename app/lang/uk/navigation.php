@@ -5,6 +5,7 @@ return [
         'management' => 'Управління',
         'users_and_roles' => 'Користувачі та ролі',
         'storage' => 'Склад',
+        'people_and_transport' => 'Люди та транспорт',
         'items_database' => 'База предметів',
         'customisation' => 'Довідники',
     ],

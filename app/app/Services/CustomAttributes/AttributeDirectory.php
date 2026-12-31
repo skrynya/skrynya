@@ -4,6 +4,7 @@ namespace App\Services\CustomAttributes;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Enums\Items\CustomAttributeType;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
@@ -21,7 +22,7 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class AttributeDirectory
 {
-    public const SORTS = ['order', 'name-asc', 'name-desc', 'newest', 'oldest'];
+    public const array SORTS = [DirectorySort::CustomOrder, ...DirectorySort::NAME_DATE];
 
     private const FLAGS = ['is_required', 'is_filterable', 'is_searchable'];
 
@@ -66,7 +67,7 @@ final readonly class AttributeDirectory
             'type' => ['nullable', Rule::enum(CustomAttributeType::class)],
             'status' => ['nullable', 'in:active,inactive'],
             'scope' => ['nullable', 'in:global,scoped'],
-            'sort' => ['nullable', Rule::in(self::SORTS)],
+            'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)],
         ];
         foreach (self::FLAGS as $flag) {
             if ($api && in_array($request->query($flag), ['true', 'false'], true)) {
@@ -78,7 +79,7 @@ final readonly class AttributeDirectory
             $rules[str_replace('_ids', '_id', $field)] = ['nullable', new ShortflakeId];
         }
         $values = $request->validate($rules);
-        $filters = ['search' => trim($values['search'] ?? ''), 'type' => $values['type'] ?? null, 'status' => $values['status'] ?? null, 'scope' => $values['scope'] ?? null, 'sort' => $values['sort'] ?? 'order'];
+        $filters = ['search' => trim($values['search'] ?? ''), 'type' => $values['type'] ?? null, 'status' => $values['status'] ?? null, 'scope' => $values['scope'] ?? null, 'sort' => $values['sort'] ?? DirectorySort::CustomOrder->value];
         foreach (self::FLAGS as $flag) {
             $filters[$flag] = $request->boolean($flag);
         }
@@ -109,9 +110,9 @@ final readonly class AttributeDirectory
             }
         }
         match ($filters['sort']) {
-            'name-asc', 'name-desc' => $query->orderByTranslation('name', $filters['sort'] === 'name-desc' ? 'desc' : 'asc'),
-            'newest' => $query->latest(),
-            'oldest' => $query->oldest(),
+            DirectorySort::NameAsc->value, DirectorySort::NameDesc->value => $query->orderByTranslation('name', DirectorySort::from($filters['sort'])->direction()),
+            DirectorySort::Newest->value => $query->latest(),
+            DirectorySort::Oldest->value => $query->oldest(),
             default => $query->orderBy('sort_order')->orderBy('name'),
         };
         $query->orderBy('id');

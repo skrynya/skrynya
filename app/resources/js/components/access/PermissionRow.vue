@@ -19,9 +19,7 @@ const presentation = computed(() =>
             :tone="presentation.tone"
         />
         <div class="flex min-w-0 flex-1 flex-col gap-1">
-            <p
-                class="text-sm leading-snug font-semibold text-foreground"
-            >
+            <p class="text-sm leading-snug font-semibold text-foreground">
                 {{ presentation.label }}
             </p>
             <p

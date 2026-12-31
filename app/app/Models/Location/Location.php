@@ -4,7 +4,8 @@ namespace App\Models\Location;
 
 use App\Enums\Location\LocationType;
 use App\Forms\Attributes\DeleteConfirmation;
-use App\Http\Resources\Api\V1\LocationResource;
+use App\Http\Resources\Api\V1\Fields\InventoryMediaResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Concerns\HasInventoryMedia;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Floor\Floor;
@@ -25,6 +26,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -77,7 +81,23 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[Table('locations')]
 #[Fillable(['name', 'code', 'type', 'icon', 'image', 'image_header', 'location', 'description', 'is_active', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_description'])]
-#[UseResource(LocationResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('name')]
+#[ResourceField('translated_name')]
+#[ResourceField('code')]
+#[ResourceField('type', cast: ResourceCast::EnumValue)]
+#[ResourceField('icon')]
+#[ResourceField('location')]
+#[ResourceField('is_active')]
+#[ResourceField('image', resolver: InventoryMediaResolver::class)]
+#[ResourceField('image_header', resolver: InventoryMediaResolver::class)]
+#[ResourceField('description', detail: true)]
+#[ResourceField('translated_description', detail: true)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('created_at', detail: true, cast: ResourceCast::IsoDateTime)]
+#[ResourceField('updated_at', detail: true, cast: ResourceCast::IsoDateTime)]
 #[SearchableColumns(['name', 'code', 'location', 'description'])]
 #[SearchableTranslations(['name', 'description'])]
 class Location extends Model implements InventoryMediaOwner

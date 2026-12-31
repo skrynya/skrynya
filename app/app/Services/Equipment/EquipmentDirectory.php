@@ -4,6 +4,7 @@ namespace App\Services\Equipment;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Models\Floor\Floor;
 use App\Models\Relations\InventoryMorphs;
@@ -29,7 +30,7 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final readonly class EquipmentDirectory
 {
-    private const SORTS = ['newest', 'oldest', 'name-asc', 'name-desc'];
+    private const array SORTS = DirectorySort::DATE_NAME;
 
     public function __construct(private EquipmentFields $fields, private InventoryMedia $media, private LocationContext $locations, private EquipmentScene $scene) {}
 
@@ -94,7 +95,7 @@ final readonly class EquipmentDirectory
 
     public function index(Request $request, Organization $org, PermissionSet $permissions): array
     {
-        $data = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::in(self::SORTS)], 'equipment_type_id' => ['nullable', new ShortflakeId], 'parent_filter' => ['nullable', 'regex:/^(location|floor|room):[0-9]+$/D']]);
+        $data = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)], 'equipment_type_id' => ['nullable', new ShortflakeId], 'parent_filter' => ['nullable', 'regex:/^(location|floor|room):[0-9]+$/D']]);
         $typeId = isset($data['equipment_type_id']) ? (int) $data['equipment_type_id'] : null;
         abort_if($typeId && ! $permissions->allows(PermissionNames::EQUIPMENT_TYPES_VIEW), 403);
         $parentFilter = $data['parent_filter'] ?? null;
@@ -104,7 +105,7 @@ final readonly class EquipmentDirectory
             Validator::make(['parent_filter' => $parentId], ['parent_filter' => [new ShortflakeId]])->validate();
             abort_unless(ContainerParents::canViewType($parentType, $permissions), 403);
         }
-        $filters = ['parent_filter' => $parentFilter, 'search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? 'newest', 'equipment_type_id' => $typeId];
+        $filters = ['parent_filter' => $parentFilter, 'search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? DirectorySort::Newest->value, 'equipment_type_id' => $typeId];
         $query = $this->base($org, $permissions);
         if ($request->session()->get('workspace.organization_id') === $org->id && ($location = $this->locations->selected($request, $request->user(), $org))) {
             $floors = Floor::query()->forOrganization($org)->where('location_id', $location->id)->select('id');
@@ -135,13 +136,13 @@ final readonly class EquipmentDirectory
         }
         $query->when($parentFilter, fn ($q) => $q->where('parent_type', $parentType)->where('parent_id', $parentId));
         match ($filters['sort']) {
-            'name-asc' => $query->orderByTranslation('friendly_name'),
-            'name-desc' => $query->orderByTranslation('friendly_name', 'desc'),
-            'oldest' => $query->orderBy('created_at'),
+            DirectorySort::NameAsc->value => $query->orderByTranslation('friendly_name'),
+            DirectorySort::NameDesc->value => $query->orderByTranslation('friendly_name', 'desc'),
+            DirectorySort::Oldest->value => $query->orderBy('created_at'),
             default => $query->orderByDesc('created_at'),
         };
 
-        return [...$this->context($org, $permissions), 'filters' => $filters, 'sorts' => self::SORTS, 'filterGroups' => $groups,
+        return [...$this->context($org, $permissions), 'filters' => $filters, 'sorts' => DirectorySort::values(self::SORTS), 'filterGroups' => $groups,
             'equipments' => $query->orderBy('id')->paginate(12)->withQueryString()->through(fn (Equipment $row) => $this->row($row, $permissions))];
     }
 

@@ -4,6 +4,7 @@ namespace App\Services\Containers;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Models\Storage\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final class ContainerFilters
 {
-    public const SORTS = ['newest', 'oldest', 'name-asc', 'name-desc', 'order'];
+    public const array SORTS = [...DirectorySort::DATE_NAME, DirectorySort::CustomOrder];
 
     private const STATUS = ['active', 'inactive'];
 
@@ -25,7 +26,7 @@ final class ContainerFilters
     {
         $data = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::in(self::SORTS)],
+            'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)],
             'status' => ['nullable', Rule::in(self::STATUS)],
             'container_type_id' => ['nullable', new ShortflakeId],
             'parent_filter' => ['nullable', 'string', 'regex:/\\A(?:unassigned|(?:location|floor|room|equipment|shelf|vehicle|container):[1-9][0-9]{0,15})\\z/D'],
@@ -40,7 +41,7 @@ final class ContainerFilters
             Validator::make(['parent_filter' => $id], ['parent_filter' => [new ShortflakeId]])->validate();
         }
 
-        return ['search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? 'newest', 'status' => $data['status'] ?? null,
+        return ['search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? DirectorySort::Newest->value, 'status' => $data['status'] ?? null,
             'container_type_id' => isset($data['container_type_id']) ? (int) $data['container_type_id'] : null,
             'parent_filter' => $data['parent_filter'] ?? null, 'contents_filter' => $data['contents_filter'] ?? null, 'nesting_filter' => $data['nesting_filter'] ?? null];
     }

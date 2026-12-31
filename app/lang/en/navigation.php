@@ -5,6 +5,7 @@ return [
         'management' => 'Management',
         'users_and_roles' => 'Users & roles',
         'storage' => 'Warehouse',
+        'people_and_transport' => 'People & transport',
         'items_database' => 'Items database',
         'customisation' => 'Customisation',
     ],

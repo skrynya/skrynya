@@ -2,9 +2,7 @@
     {
         "name": "Комплект для контейнера (1 велика + 4 QR)",
         "description": "Велика детальна наліпка з вмістом для фронтальної частини та 4 компактні QR-коди для бокових сторін ящика.",
-        "entity_types": [
-            "container"
-        ],
+        "entity_types": ["container"],
         "is_default": true,
         "is_system": true,
         "extra": {
@@ -50,10 +48,7 @@
     {
         "name": "Маркування стелажа / шафи (1 середня + 2 QR)",
         "description": "Середня наліпка для полиці/шафи та 2 додаткові QR-мітки.",
-        "entity_types": [
-            "equipment",
-            "shelf"
-        ],
+        "entity_types": ["equipment", "shelf"],
         "is_default": false,
         "is_system": true,
         "extra": {
@@ -97,10 +92,7 @@
     {
         "name": "Товар з серійним номером (1 стандартна + 1 QR)",
         "description": "Стандартна наліпка предмета зі штрихкодом та один компактний QR-код.",
-        "entity_types": [
-            "item",
-            "serial_number"
-        ],
+        "entity_types": ["item", "serial_number"],
         "is_default": false,
         "is_system": true,
         "extra": {

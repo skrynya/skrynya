@@ -2,7 +2,6 @@
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { computed, onMounted, ref, watch } from 'vue';
 
-
 const props = defineProps<{ code: string }>();
 const missing = ref(false);
 watch(
@@ -29,12 +28,19 @@ onMounted(() => {
     }
 });
 const url = computed(() => {
-    const asset = flags[`../../../node_modules/flagpack-core/svg/m/${code.value}.svg`];
-    if (!asset || !import.meta.env.DEV || asset.startsWith('data:')) return asset;
+    const asset =
+        flags[`../../../node_modules/flagpack-core/svg/m/${code.value}.svg`];
+    if (!asset || !import.meta.env.DEV || asset.startsWith('data:'))
+        return asset;
     // A forwarded Docker Vite port may differ from the internal asset origin.
     if (!devAssetOrigin.value) return undefined;
     const resolved = new URL(asset, devAssetOrigin.value);
-    return devAssetOrigin.value + resolved.pathname + resolved.search + resolved.hash;
+    return (
+        devAssetOrigin.value +
+        resolved.pathname +
+        resolved.search +
+        resolved.hash
+    );
 });
 </script>
 
@@ -50,5 +56,10 @@ const url = computed(() => {
         loading="lazy"
         @error="missing = true"
     />
-    <DynamicIcon name="flag" v-else aria-hidden="true" class="size-4 shrink-0 text-gray-400" />
+    <DynamicIcon
+        name="flag"
+        v-else
+        aria-hidden="true"
+        class="size-4 shrink-0 text-gray-400"
+    />
 </template>

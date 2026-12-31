@@ -1,0 +1,791 @@
+{
+  "collections": {
+    "get": {
+      "operationId": "list_item_collections",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "List item collections",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "name-asc",
+              "name-desc",
+              "newest",
+              "oldest"
+            ]
+          }
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive"
+            ]
+          }
+        },
+        {
+          "name": "has_items",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/item-collections.json#/List"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "post": {
+      "operationId": "create_item_collection",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Create item collection",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/item-collections.json#/Response"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/item-collections.json#/Write"
+            }
+          }
+        }
+      }
+    }
+  },
+  "collection": {
+    "get": {
+      "operationId": "show_item_collection",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Show item collection",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/item-collections.json#/Response"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_item_collection",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Update collection metadata",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/item-collections.json#/Response"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/item-collections.json#/Patch"
+            }
+          }
+        }
+      }
+    },
+    "delete": {
+      "operationId": "delete_item_collection",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Delete collection without deleting items",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "items": {
+    "get": {
+      "operationId": "list_collection_items",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "List collection contents in saved order",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/item-collections.json#/Items"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "post": {
+      "operationId": "add_collection_items",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Add items to collection (existing associations remain unchanged)",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/item-collections.json#/Add"
+            }
+          }
+        }
+      }
+    }
+  },
+  "choices": {
+    "get": {
+      "operationId": "list_collection_item_choices",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Find available items not already in collection",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/item-collections.json#/Choices"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "member": {
+    "patch": {
+      "operationId": "move_collection_item",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Move a collection member up or down",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "item",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/item-collections.json#/Move"
+            }
+          }
+        }
+      }
+    },
+    "delete": {
+      "operationId": "remove_collection_item",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Remove an association, without deleting the item",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "item",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "No content"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "media": {
+    "get": {
+      "operationId": "read_collection_media",
+      "tags": [
+        "Item collections"
+      ],
+      "summary": "Read authorized collection photo",
+      "description": "Organization-scoped; collections.view is required. Creation, editing and deletion require the corresponding permissions. Item listings and membership management additionally require items.view. Deleting a collection removes only associations, not inventory.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "collection",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "field",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "image",
+              "image_header"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}

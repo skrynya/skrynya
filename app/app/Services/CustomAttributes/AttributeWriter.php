@@ -52,7 +52,7 @@ final readonly class AttributeWriter
     private function changedAxisScope(CustomAttribute $attribute, array $data): bool
     {
         foreach (AttributeScopes::RELATIONS as $field => [, $relation]) {
-            if (array_key_exists($field, $data) && $attribute->{$relation}()->pluck($attribute->{$relation}()->getRelated()->getQualifiedKeyName())->sort()->values()->all() !== collect($data[$field])->map(fn ($id) => (int) $id)->sort()->values()->all()) {
+            if (array_key_exists($field, $data) && collect($data[$field])->map(fn ($id) => (int) $id)->sort()->values()->all() !== $attribute->{$relation}()->pluck($attribute->{$relation}()->getRelated()->getQualifiedKeyName())->sort()->values()->all()) {
                 return true;
             }
         }

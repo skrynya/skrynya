@@ -5,6 +5,23 @@ use App\Services\Catalog\CatalogKind;
 use App\Services\CustomAttributes\AttributeScopes;
 
 return [
+    'item-collections' => [
+        'status' => ['label' => 'location.status', 'icon' => 'activity', 'kind' => 'choice', 'options' => [
+            ['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total'],
+            ['value' => 'active', 'label' => 'location.active', 'icon' => 'check', 'count' => 'active'],
+            ['value' => 'inactive', 'label' => 'location.inactive', 'icon' => 'ban', 'count' => 'inactive'],
+        ]],
+        'contents' => ['label' => 'catalog.usage', 'icon' => 'package', 'kind' => 'flags', 'capability' => 'canViewItems', 'options' => [
+            ['key' => 'has_items', 'value' => true, 'label' => 'collection.has_items', 'icon' => 'package', 'count' => 'has_items'],
+        ]],
+    ],
+    'vehicles' => require __DIR__.'/vehicle_filters.php',
+    'persons' => [
+        'usage' => ['label' => 'catalog.usage', 'icon' => 'list-filter', 'kind' => 'flags', 'options' => [
+            ['key' => 'has_vehicles', 'value' => true, 'label' => 'person.owned_vehicles', 'icon' => 'car', 'capability' => 'canViewVehicles', 'count' => 'has_vehicles'],
+            ['key' => 'has_items', 'value' => true, 'label' => 'person.carried_items', 'icon' => 'package', 'capability' => 'canViewItems', 'count' => 'has_items'],
+        ]],
+    ],
     'rooms' => [
         'location_id' => ['label' => 'floor.location', 'icon' => 'map-pin', 'kind' => 'choice', 'capability' => 'canFilterLocations', 'optionSource' => 'locations', 'options' => [
             ['value' => null, 'label' => 'floor.all_locations', 'icon' => 'map-pinned', 'count' => 'all_locations'],

@@ -40,15 +40,16 @@ final class DirectoryRelationFacets
     /**
      * Only display nonempty options, but keep the current selection visible when it has zero results.
      *
-     * @param  array<int, array{value: int|string, label: string, icon: string, color?: string}>  $choices
+     * @param  array<int, array{value: int|string, label: string, icon: string, color?: string, image?: string|null}>  $choices
      * @param  array<int|string, int>  $counts
-     * @return list<array{value: int|string, labelText: string, icon: string, count: string, color?: string}>
+     * @return list<array{value: int|string, labelText: string, icon: string, count: string, color?: string, image?: string|null}>
      */
     public static function options(array $choices, array $counts, string|int|null $selected, string $prefix): array
     {
         return array_values(array_map(fn ($option) => [
             'value' => $option['value'], 'labelText' => $option['label'], 'icon' => $option['icon'],
             'count' => $prefix.':'.$option['value'],
+            ...(isset($option['image']) ? ['image' => $option['image']] : []),
             ...(isset($option['color']) ? ['color' => $option['color']] : []),
         ], array_filter($choices, fn ($option) => isset($counts[$option['value']]) || ($selected !== null && (string) $option['value'] === (string) $selected))));
     }

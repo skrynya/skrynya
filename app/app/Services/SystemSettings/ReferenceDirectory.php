@@ -2,7 +2,7 @@
 
 namespace App\Services\SystemSettings;
 
-use App\Enums\SystemSettings\ReferenceSort;
+use App\Enums\Directories\DirectorySort;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Models\General\Icon;
 use App\Models\General\UnitOfMeasurement;
@@ -19,7 +19,7 @@ final readonly class ReferenceDirectory
     public function __construct(private ReferenceFields $fields) {}
 
     /** @return LengthAwarePaginator<int, array<string, mixed>> */
-    public function read(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $canEdit, bool $canSelectUnitType, ?int $perPage = null, ?\Closure $present = null): LengthAwarePaginator
+    public function read(SystemSettingsSection $section, string $search, DirectorySort $sort, bool $canEdit, bool $canSelectUnitType, ?int $perPage = null, ?\Closure $present = null): LengthAwarePaginator
     {
         return $this->query($section, $search, $sort)->paginate($perPage ?? 24)
             ->appends(['search' => $search, 'sort' => $sort->value])
@@ -29,7 +29,7 @@ final readonly class ReferenceDirectory
             ]);
     }
 
-    public function query(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $withUnitType = true): Builder
+    public function query(SystemSettingsSection $section, string $search, DirectorySort $sort, bool $withUnitType = true): Builder
     {
         if (! $section->isReference()) {
             throw new \InvalidArgumentException('Not a reference directory.');
@@ -41,16 +41,16 @@ final readonly class ReferenceDirectory
         return DirectorySearch::apply($configure($model::query()), $search);
     }
 
-    private function configure(Builder $query, SystemSettingsSection $section, ReferenceSort $sort, bool $withUnitType): Builder
+    private function configure(Builder $query, SystemSettingsSection $section, DirectorySort $sort, bool $withUnitType): Builder
     {
         if ($withUnitType && $section === SystemSettingsSection::Units) {
             $query->with('unitType:id,name,translations');
         }
 
-        if ($sort === ReferenceSort::Newest || $sort === ReferenceSort::Oldest) {
-            $query->orderBy('created_at', $sort === ReferenceSort::Newest ? 'desc' : 'asc');
+        if ($sort->isDate()) {
+            $query->orderBy('created_at', $sort->direction());
         } else {
-            $direction = $sort === ReferenceSort::NameDesc ? 'desc' : 'asc';
+            $direction = $sort->direction();
             if ($section === SystemSettingsSection::Icons) {
                 $query->orderBy('name', $direction);
             } else {
@@ -58,7 +58,7 @@ final readonly class ReferenceDirectory
             }
         }
 
-        return $query->orderBy('id', $sort === ReferenceSort::Newest ? 'desc' : 'asc');
+        return $query->orderBy('id', $sort === DirectorySort::Newest ? 'desc' : 'asc');
     }
 
     /** @return array<string, mixed> */

@@ -2,7 +2,7 @@
 
 namespace App\Models\Stickers;
 
-use App\Http\Resources\Api\V1\PrintTemplateResource;
+use App\Http\Resources\Api\V1\Fields\PrintTemplateFieldResolver;
 use App\Onboarding\StorageCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
@@ -48,7 +50,20 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property array<string, mixed>|null $translations
  * @property array<string, mixed>|null $extra
  */
-#[UseResource(PrintTemplateResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('name', source: 'translated_name')]
+#[ResourceField('description', source: 'translated_description')]
+#[ResourceField('entity_types', resolver: PrintTemplateFieldResolver::class)]
+#[ResourceField('printer_type')]
+#[ResourceField('sheet_template')]
+#[ResourceField('thermal_roll_size')]
+#[ResourceField('color_schema')]
+#[ResourceField('barcode_type')]
+#[ResourceField('options', resolver: PrintTemplateFieldResolver::class)]
+#[ResourceField('items_config', resolver: PrintTemplateFieldResolver::class)]
+#[ResourceField('is_default')]
+#[ResourceField('is_system')]
 #[SearchableColumns(['name', 'description'])]
 #[SearchableTranslations(['name', 'description'])]
 #[Table('print_templates')]

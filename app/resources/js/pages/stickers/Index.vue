@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import DirectoryLayout from '@/components/directory/DirectoryLayout.vue';
 import StickerSelectionPanel from '@/components/stickers/StickerSelectionPanel.vue';
-import StickerSettingsFields from '@/components/stickers/StickerSettingsFields.vue';
+import StickerJobSettingsPanel from '@/components/stickers/StickerJobSettingsPanel.vue';
 import StickerPrintPreview from '@/components/stickers/StickerPrintPreview.vue';
 import { useStickerJob } from '@/components/stickers/useStickerJob';
 import { organization as templateIndex } from '@/routes/print-templates';
@@ -75,44 +75,13 @@ const {
                 @copies="setCopies"
             />
             <div class="space-y-4">
-                <section class="space-y-4 rounded-xl border bg-card p-4">
-                    <h2 class="font-semibold">{{ __('stickers.settings') }}</h2>
-                    <label
-                        v-if="templates.length"
-                        class="block space-y-1 text-sm"
-                        ><span class="font-medium">{{
-                            __('stickers.template')
-                        }}</span
-                        ><select
-                            :value="templateId ?? ''"
-                            class="w-full rounded-lg border bg-card px-3 py-2"
-                            @change="
-                                chooseTemplate(
-                                    Number(
-                                        ($event.target as HTMLSelectElement)
-                                            .value,
-                                    ) || null,
-                                )
-                            "
-                        >
-                            <option value="">
-                                {{ __('stickers.manual') }}
-                            </option>
-                            <option
-                                v-for="template in compatibleTemplates"
-                                :key="template.id"
-                                :value="template.id"
-                            >
-                                {{ template.name }}
-                            </option>
-                        </select></label
-                    >
-                    <StickerSettingsFields
-                        v-model="settings"
-                        job
-                        :manual="templateId === null"
-                    />
-                </section>
+                <StickerJobSettingsPanel
+                    v-model="settings"
+                    :has-templates="templates.length > 0"
+                    :template-id="templateId"
+                    :compatible-templates="compatibleTemplates"
+                    @choose-template="chooseTemplate"
+                />
                 <StickerPrintPreview
                     :payload="payload"
                     :plan="plan"

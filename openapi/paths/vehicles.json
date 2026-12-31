@@ -1,0 +1,563 @@
+{
+  "vehicles": {
+    "get": {
+      "operationId": "list_organization_vehicles",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "List vehicles",
+      "description": "Requires membership and vehicles.view. Creating or updating also requires vehicles.create or vehicles.edit. Brand, parking room and owner associations are separately permission-checked and scoped to the same organization. Omitted fields are preserved on PATCH.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        },
+        {
+          "name": "brand_id",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "room_id",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "owner_person_id",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "oldest",
+              "name-asc",
+              "name-desc"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/vehicles.json#/VehicleList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "post": {
+      "operationId": "create_organization_vehicle",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "Create vehicle",
+      "description": "Requires membership and vehicles.view. Creating or updating also requires vehicles.create or vehicles.edit. Brand, parking room and owner associations are separately permission-checked and scoped to the same organization. Omitted fields are preserved on PATCH.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Created",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/vehicles.json#/VehicleResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/vehicles.json#/VehicleWrite"
+            }
+          }
+        }
+      }
+    }
+  },
+  "vehicle": {
+    "get": {
+      "operationId": "get_organization_vehicle",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "Get vehicle and permitted related records",
+      "description": "Requires membership and vehicles.view. Creating or updating also requires vehicles.create or vehicles.edit. Brand, parking room and owner associations are separately permission-checked and scoped to the same organization. Omitted fields are preserved on PATCH.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "vehicle",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/vehicles.json#/VehicleResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_organization_vehicle",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "Update vehicle (move only if empty)",
+      "description": "Requires membership and vehicles.view. Creating or updating also requires vehicles.create or vehicles.edit. Brand, parking room and owner associations are separately permission-checked and scoped to the same organization. Omitted fields are preserved on PATCH.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "vehicle",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/vehicles.json#/VehicleResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/vehicles.json#/VehiclePatch"
+            }
+          }
+        }
+      }
+    }
+  },
+  "image": {
+    "get": {
+      "operationId": "get_vehicle_image",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "Read authorized private vehicle image",
+      "description": "Requires membership and vehicles.view. Returns a private image; encrypted legacy directory photos are served as JPEG.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "vehicle",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "field",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "enum": [
+              "image",
+              "image_header"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "items": {
+    "get": {
+      "operationId": "list_vehicle_items",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "List items in a vehicle",
+      "description": "Paginated items directly placed in the vehicle. Requires membership plus vehicles.view and items.view.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "vehicle",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/vehicles.json#/VehicleItems"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "containers": {
+    "get": {
+      "operationId": "list_vehicle_containers",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "List containers in a vehicle",
+      "description": "Paginated containers directly placed in the vehicle. Requires membership plus vehicles.view and containers.view.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "vehicle",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/vehicles.json#/VehicleContainers"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "galleryImage": {
+    "get": {
+      "operationId": "get_vehicle_gallery_image",
+      "tags": [
+        "Vehicles"
+      ],
+      "summary": "Read a vehicle gallery photo",
+      "description": "Requires vehicles.view. The file must belong to this vehicle and its organization.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "vehicle",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "image",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-f0-9-]{36}\\.webp$"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}

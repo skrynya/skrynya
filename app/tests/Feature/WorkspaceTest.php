@@ -213,3 +213,20 @@ it('reloads the sidebar source page in the newly selected workspace', function (
     $this->from(url('/floors'))->post(route('organization.select'), ['organization_id' => $first->id])
         ->assertRedirect('/dashboard');
 });
+
+it('groups people and transport separately from warehouse navigation', function (): void {
+    $user = User::factory()->create();
+    $org = Organization::factory()->create();
+    $user->organizations()->attach($org->id);
+    foreach (['persons.view', 'vehicles.view', 'containers.view'] as $name) {
+        $permission = OrganizationPermission::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        DB::table('organization_permission_user')->insert(['organization_id' => $org->id, 'user_id' => $user->id, 'permission_id' => $permission->id]);
+    }
+    $this->actingAs($user)->withSession(['workspace.organization_id' => $org->id])->get('/dashboard')->assertInertia(fn (Assert $page) => $page
+        ->where('workspace.groups', function ($groups) {
+            $groups = collect($groups)->keyBy('key');
+
+            return collect($groups['people_and_transport']['items'])->pluck('key')->all() === ['persons', 'vehicles']
+                && collect($groups['storage']['items'])->pluck('key')->all() === ['containers'];
+        }));
+});

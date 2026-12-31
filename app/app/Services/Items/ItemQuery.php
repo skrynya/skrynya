@@ -4,6 +4,7 @@ namespace App\Services\Items;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Services\Items\Search\ItemSearchCandidates;
@@ -19,7 +20,7 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final class ItemQuery
 {
-    public const SORTS = ['name-asc', 'name-desc', 'newest', 'oldest', 'quantity-asc', 'quantity-desc'];
+    public const array SORTS = [...DirectorySort::NAME_DATE, DirectorySort::QuantityAsc, DirectorySort::QuantityDesc];
 
     /**
      * @param  Collection<int, CustomAttribute>  $definitions
@@ -27,7 +28,7 @@ final class ItemQuery
      */
     public static function filters(Request $request, Organization $org, PermissionSet $permissions, ?Collection $definitions = null): array
     {
-        $rules = ['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::in(self::SORTS)], 'stock' => ['nullable', 'in:available,empty'], 'barcode' => ['nullable', 'in:yes,no']];
+        $rules = ['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)], 'stock' => ['nullable', 'in:available,empty'], 'barcode' => ['nullable', 'in:yes,no']];
         foreach (ItemReferences::FIELDS as $field => [, , , $many]) {
             $key = $many ? str_replace('_ids', '_id', $field) : $field;
             $rules[$key] = ['nullable', new ShortflakeId];
@@ -54,7 +55,7 @@ final class ItemQuery
         $data = $request->validate($rules);
         $filters = array_replace(array_fill_keys(array_keys($rules), null), $data);
         $filters['search'] = trim($data['search'] ?? '');
-        $filters['sort'] = $data['sort'] ?? 'newest';
+        $filters['sort'] = $data['sort'] ?? DirectorySort::Newest->value;
         foreach (ItemReferences::FIELDS as $field => [, , $permission, $many]) {
             $key = $many ? str_replace('_ids', '_id', $field) : $field;
             if (isset($filters[$key])) {
@@ -132,10 +133,10 @@ final class ItemQuery
     public static function order(Builder $query, string $sort): Builder
     {
         match ($sort) {
-            'name-asc', 'name-desc' => $query->orderByTranslation('name', $sort === 'name-asc' ? 'asc' : 'desc'),
-            'quantity-asc' => $query->orderBy('effective_quantity'),
-            'quantity-desc' => $query->orderByDesc('effective_quantity'),
-            'oldest' => $query->orderBy('created_at'),
+            DirectorySort::NameAsc->value, DirectorySort::NameDesc->value => $query->orderByTranslation('name', DirectorySort::from($sort)->direction()),
+            DirectorySort::QuantityAsc->value => $query->orderBy('effective_quantity'),
+            DirectorySort::QuantityDesc->value => $query->orderByDesc('effective_quantity'),
+            DirectorySort::Oldest->value => $query->orderBy('created_at'),
             default => $query->orderByDesc('created_at'),
         };
 

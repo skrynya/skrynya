@@ -34,6 +34,9 @@ Route::domain($domain)->name('api.v1.')->middleware([EnsureOnboardingCompleted::
             require __DIR__.'/api/v1/backups.php';
             require __DIR__.'/api/v1/stickers.php';
             require __DIR__.'/api/v1/search.php';
+            require __DIR__.'/api/v1/persons.php';
+            require __DIR__.'/api/v1/vehicles.php';
+            require __DIR__.'/api/v1/item-collections.php';
         });
     });
 });

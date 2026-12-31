@@ -3,7 +3,8 @@
 namespace App\Models\General;
 
 use App\Forms\Attributes\DeleteConfirmation;
-use App\Http\Resources\Api\V1\UnitOfMeasurementResource;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
+use App\Http\Resources\Api\V1\Fields\UnitFractionalQuantityResolver;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Onboarding\CatalogStep;
@@ -15,6 +16,9 @@ use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -63,7 +67,16 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 30, props: ['fallback' => 'ruler'])]
 #[FormField('unit_of_measurement_type_id', new Components\Select, labelKey: 'system_settings.fields.unit_type', order: 40, placeholderKey: 'system_settings.select_type', optionsProvider: UnitTypeOptions::class)]
 #[FormField('allows_fractional_quantity', new Components\SwitchInput, labelKey: 'system_settings.fields.allows_fractional_quantity', order: 50)]
-#[UseResource(UnitOfMeasurementResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id', cast: ResourceCast::Integer)]
+#[ResourceField('name')]
+#[ResourceField('translated_name')]
+#[ResourceField('short_name')]
+#[ResourceField('translated_short_name')]
+#[ResourceField('icon')]
+#[ResourceField('unit_of_measurement_type_id')]
+#[ResourceField('allows_fractional_quantity', resolver: UnitFractionalQuantityResolver::class)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
 #[SearchableColumns(['name', 'short_name', 'unit_type'])]
 #[SearchableTranslations(['name', 'friendly_name', 'short_name'])]
 class UnitOfMeasurement extends Model

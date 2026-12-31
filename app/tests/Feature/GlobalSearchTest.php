@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Floor\Floor;
 use App\Models\General\Icon;
+use App\Models\General\Person;
 use App\Models\Items\Brand;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
@@ -8,9 +10,11 @@ use App\Models\Location\Location;
 use App\Models\Permission;
 use App\Models\Storage\Equipment;
 use App\Models\Storage\EquipmentType;
+use App\Models\Storage\Vehicle;
 use App\Models\User;
 use App\Services\Organizations\OrganizationWriter;
 use App\Services\Search\SearchEntities;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Meilisearch\Client;
 use Skrynya\Laravel\Organizations\Models\Organization;
@@ -99,6 +103,37 @@ it('finds generated shelf labels and invalidates the indexed revision after a se
     expect($revision())->not->toBe($old);
     $this->getJson('/search?q='.urlencode('Books #3'))->assertOk()->assertJsonMissing(['id' => $shelf->id]);
     $this->getJson('/search?q='.urlencode('Games №3'))->assertOk()->assertJsonFragment(['id' => $shelf->id]);
+
+    $labels = fn () => array_slice(json_decode($entity->project($entity->query($org->id)->select('id'))->findOrFail($shelf->id)->search_text, true, flags: JSON_THROW_ON_ERROR), -3);
+    expect($labels())->toBe(['3', 'Games №3', 'Games #3']);
+
+    // Legacy field-first and canonical locale-first JSON use the same priority.
+    DB::table('equipment_sections')->where('id', $section->id)->update(['translations' => json_encode([
+        'friendly_name' => ['uk' => 'Ігри'],
+        'en' => ['friendly_name' => '', 'name' => "Collector's games"],
+    ], JSON_THROW_ON_ERROR)]);
+    expect($labels())->toBe(['3', 'Ігри №3', "Collector's games #3"]);
+    $this->getJson('/search?q='.urlencode('Ігри №3').'&type=shelves')->assertOk()->assertJsonFragment(['id' => $shelf->id]);
+    $this->getJson('/search?q='.urlencode("Collector's games #3").'&type=shelves')->assertOk()->assertJsonFragment(['id' => $shelf->id]);
+
+    $section->update(['friendly_name' => null, 'translations' => []]);
+    expect($labels())->toBe(['3', 'Ліва секція №3', 'Left section #3']);
+});
+
+it('projects and finds the same generated floor labels regardless of the active language', function () {
+    [$user, $org] = searchWorkspace();
+    $location = Location::forceCreate(['organization_id' => $org->id, 'name' => 'Home', 'code' => 'home', 'icon' => 'house', 'type' => 'internal']);
+    $floor = Floor::forceCreate(['organization_id' => $org->id, 'location_id' => $location->id, 'floor_number' => -2]);
+    $entity = SearchEntities::all()['floors'];
+    $project = fn () => $entity->project($entity->query($org->id)->select('id'))->findOrFail($floor->id);
+    $original = $project();
+    expect(array_slice(json_decode($original->search_text, true, flags: JSON_THROW_ON_ERROR), -3))->toBe(['-2', 'Поверх №-2', 'Floor #-2']);
+    app()->setLocale('en');
+    expect($project()->search_revision)->toBe($original->search_revision);
+    $this->actingAs($user)->withSession(['workspace.organization_id' => $org->id]);
+    foreach (['Поверх №-2', 'Floor #-2'] as $label) {
+        $this->getJson('/search?q='.urlencode($label).'&type=floors')->assertOk()->assertJsonFragment(['id' => $floor->id]);
+    }
 });
 
 it('exposes compact permission-scoped mobile search results with authorized API media', function () {
@@ -225,4 +260,26 @@ it('counts distinct fresh fuzzy and literal matches without counting stale or fo
     $third = $this->getJson('/search?q=counting&type=brands&per_page=4&page=3')->assertOk()->assertJsonCount(2, 'groups.0.results');
     $actual = collect([$first, $second, $third])->flatMap(fn ($response) => array_column($response->json('groups.0.results'), 'id'))->all();
     expect($actual)->toBe($fresh->pluck('id')->all());
+});
+
+it('searches people by full name and vehicles by VIN without leaking other organizations', function () {
+    [$user, $org] = searchWorkspace();
+    $other = Organization::create(['name' => 'Other']);
+    $person = Person::forceCreate(['organization_id' => $org->id, 'first_name' => 'Ada', 'last_name' => 'Lovelace', 'middle_name' => 'Augusta']);
+    $foreignPerson = Person::forceCreate(['organization_id' => $other->id, 'first_name' => 'Ada', 'last_name' => 'Lovelace']);
+    $vehicle = Vehicle::forceCreate(['organization_id' => $org->id, 'name' => 'Toyota', 'vin_number' => 'VIN-123456', 'icon' => 'car']);
+    $vehicle->directory_service = ['registration_plate' => 'AA 1234 BB'];
+    $vehicle->save();
+    $foreignVehicle = Vehicle::forceCreate(['organization_id' => $other->id, 'name' => 'Toyota', 'vin_number' => 'VIN-123456', 'icon' => 'car']);
+    $this->actingAs($user)->withSession(['workspace.organization_id' => $org->id]);
+    $this->getJson('/search?q=Ada%20Lovelace&type=persons')->assertOk()->assertJsonFragment([
+        'id' => $person->id, 'name' => 'Ada Augusta Lovelace', 'href' => route('persons.show', [$org->id, $person->id], absolute: false),
+    ])->assertJsonMissing(['id' => $foreignPerson->id]);
+    $this->getJson('/search?q=VIN-123456&type=vehicles')->assertOk()->assertJsonFragment([
+        'id' => $vehicle->id, 'href' => route('vehicles.show', [$org->id, $vehicle->id], absolute: false),
+    ])->assertJsonMissing(['id' => $foreignVehicle->id]);
+    $this->getJson('/search?q=AA%201234%20BB&type=vehicles')->assertOk()->assertJsonFragment(['id' => $vehicle->id]);
+    $org->roles()->firstOrFail()->permissions()->detach(OrganizationPermission::query()->whereIn('name', ['persons.view', 'vehicles.view'])->pluck('id'));
+    $this->getJson('/search?q=Ada&type=persons')->assertOk()->assertJsonPath('groups', []);
+    $this->getJson('/search?q=Toyota&type=vehicles')->assertOk()->assertJsonPath('groups', []);
 });

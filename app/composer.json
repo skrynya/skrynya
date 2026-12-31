@@ -15,12 +15,13 @@
         "intervention/image": "^4.4.1",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.45.0",
-        "laravel/framework": "^13.17",
+        "laravel/framework": "^13.50",
         "laravel/sanctum": "^4.5",
         "laravel/scout": "^11.11",
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "meilisearch/meilisearch-php": "^1.0",
+        "skrynya/laravel-api-resources": "^2026.12.1",
         "skrynya/laravel-background-tasks": "^2026.12.1",
         "skrynya/laravel-backup-restore": "^2026.12",
         "skrynya/laravel-changelog": "^2026.12.1",
@@ -105,9 +106,11 @@
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"
         ],
-        "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+        "boost:refresh": [
             "@php artisan boost:update --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""

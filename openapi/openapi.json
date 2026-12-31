@@ -114,6 +114,15 @@
     {
       "name": "Search",
       "description": "Permission-aware cross-entity search."
+    },
+    {
+      "name": "Persons"
+    },
+    {
+      "name": "Vehicles"
+    },
+    {
+      "name": "Item collections"
     }
   ],
   "paths": {
@@ -467,6 +476,54 @@
     },
     "/organizations/{organization}/search": {
       "$ref": "paths/search.json#/search"
+    },
+    "/organizations/{organization}/persons": {
+      "$ref": "paths/persons.json#/persons"
+    },
+    "/organizations/{organization}/persons/{person}": {
+      "$ref": "paths/persons.json#/person"
+    },
+    "/organizations/{organization}/persons/{person}/media/{field}": {
+      "$ref": "paths/persons.json#/media"
+    },
+    "/organizations/{organization}/vehicles": {
+      "$ref": "paths/vehicles.json#/vehicles"
+    },
+    "/organizations/{organization}/vehicles/{vehicle}": {
+      "$ref": "paths/vehicles.json#/vehicle"
+    },
+    "/organizations/{organization}/vehicles/{vehicle}/media/{field}": {
+      "$ref": "paths/vehicles.json#/image"
+    },
+    "/organizations/{organization}/vehicles/{vehicle}/items": {
+      "$ref": "paths/vehicles.json#/items"
+    },
+    "/organizations/{organization}/vehicles/{vehicle}/containers": {
+      "$ref": "paths/vehicles.json#/containers"
+    },
+    "/organizations/{organization}/persons/{person}/related/{section}": {
+      "$ref": "paths/persons.json#/related"
+    },
+    "/organizations/{organization}/vehicles/{vehicle}/gallery/{image}": {
+      "$ref": "paths/vehicles.json#/galleryImage"
+    },
+    "/organizations/{organization}/item-collections": {
+      "$ref": "paths/item-collections.json#/collections"
+    },
+    "/organizations/{organization}/item-collections/{collection}": {
+      "$ref": "paths/item-collections.json#/collection"
+    },
+    "/organizations/{organization}/item-collections/{collection}/items": {
+      "$ref": "paths/item-collections.json#/items"
+    },
+    "/organizations/{organization}/item-collections/{collection}/choices": {
+      "$ref": "paths/item-collections.json#/choices"
+    },
+    "/organizations/{organization}/item-collections/{collection}/items/{item}": {
+      "$ref": "paths/item-collections.json#/member"
+    },
+    "/organizations/{organization}/item-collections/{collection}/media/{field}": {
+      "$ref": "paths/item-collections.json#/media"
     }
   },
   "components": {

@@ -3,6 +3,7 @@
 namespace App\Services\Locations;
 
 use App\Authorization\PermissionNames;
+use App\Enums\Directories\DirectorySort;
 use App\Enums\Location\LocationType;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
@@ -26,7 +27,7 @@ use Skrynya\Laravel\Organizations\Models\Organization;
 
 final readonly class LocationDirectory
 {
-    public const SORTS = ['newest', 'oldest', 'name-asc', 'name-desc', 'code-asc', 'code-desc', 'floors-count', 'rooms-count'];
+    public const array SORTS = [...DirectorySort::DATE_NAME, DirectorySort::CodeAsc, DirectorySort::CodeDesc, DirectorySort::FloorsCount, DirectorySort::RoomsCount];
 
     public function __construct(private LocationFields $fields, private InventoryMedia $media, private FormSchemaBuilder $builder, private DirectoryFilterSchema $filterSchema, private FloorTranslations $floorTranslations, private EntitySectionDirectory $sectionDirectory, private InventoryRelatedSections $relatedSections, private DirectoryFilterCounts $filterCounts) {}
 
@@ -62,11 +63,11 @@ final readonly class LocationDirectory
             'status' => ['nullable', Rule::in(['active', 'inactive'])],
             'has_floors' => ['nullable', 'boolean'],
             'has_rooms' => ['nullable', 'boolean'],
-            'sort' => ['nullable', Rule::in(self::SORTS)],
+            'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)],
         ]);
-        $sort = $data['sort'] ?? 'newest';
-        abort_if((($request->boolean('has_floors') || $sort === 'floors-count') && ! $caps['canViewFloors'])
-            || (($request->boolean('has_rooms') || $sort === 'rooms-count') && ! $caps['canViewRooms']), 403);
+        $sort = $data['sort'] ?? DirectorySort::Newest->value;
+        abort_if((($request->boolean('has_floors') || $sort === DirectorySort::FloorsCount->value) && ! $caps['canViewFloors'])
+            || (($request->boolean('has_rooms') || $sort === DirectorySort::RoomsCount->value) && ! $caps['canViewRooms']), 403);
 
         return [
             'search' => trim($data['search'] ?? ''),
@@ -144,19 +145,19 @@ final readonly class LocationDirectory
     private function configureBase(Builder $query, Organization $organization, array $caps, bool $api, ?string $sort = null): Builder
     {
         return $query->forOrganization($organization)
-            ->when($caps['canViewFloors'] && (! $api || $sort === 'floors-count'), fn ($q) => $q->withCount('floors'))
-            ->when($caps['canViewRooms'] && (! $api || $sort === 'rooms-count'), fn ($q) => $q->withCount('rooms'));
+            ->when($caps['canViewFloors'] && (! $api || $sort === DirectorySort::FloorsCount->value), fn ($q) => $q->withCount('floors'))
+            ->when($caps['canViewRooms'] && (! $api || $sort === DirectorySort::RoomsCount->value), fn ($q) => $q->withCount('rooms'));
     }
 
     private function sort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'oldest' => $query->orderBy('created_at'),
-            'name-asc', 'name-desc' => $query->orderByTranslation('name', $sort === 'name-desc' ? 'desc' : 'asc'),
-            'code-asc' => $query->orderBy('code'),
-            'code-desc' => $query->orderByDesc('code'),
-            'floors-count' => $query->orderByDesc('floors_count'),
-            'rooms-count' => $query->orderByDesc('rooms_count'),
+            DirectorySort::Oldest->value => $query->orderBy('created_at'),
+            DirectorySort::NameAsc->value, DirectorySort::NameDesc->value => $query->orderByTranslation('name', DirectorySort::from($sort)->direction()),
+            DirectorySort::CodeAsc->value => $query->orderBy('code'),
+            DirectorySort::CodeDesc->value => $query->orderByDesc('code'),
+            DirectorySort::FloorsCount->value => $query->orderByDesc('floors_count'),
+            DirectorySort::RoomsCount->value => $query->orderByDesc('rooms_count'),
             default => $query->orderByDesc('created_at'),
         };
         $query->orderBy('id');

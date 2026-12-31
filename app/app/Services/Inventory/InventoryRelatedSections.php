@@ -8,6 +8,7 @@ use App\Models\Location\Location;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
+use App\Models\Storage\Vehicle;
 use App\Services\Containers\ContainerLink;
 use App\Services\Directories\EntitySectionSource;
 use Illuminate\Database\Eloquent\Model;
@@ -28,12 +29,13 @@ final class InventoryRelatedSections
         foreach (self::CAPABILITIES as $relation => $permission) {
             if (($caps[$permission] ?? false) && method_exists($entity, $relation)) {
                 $sources[$relation] = new EntitySectionSource(
-                    fn () => $this->query($entity, $relation)->when(! $api && $relation === 'rooms', fn ($query) => $query->withCount($this->visibleStats($caps, ['equipments', 'containers']))),
+                    fn () => $this->query($entity, $relation)->when(! $api && $relation === 'vehicles', fn ($query) => $query->with('directoryPhoto'))->when(! $api && $relation === 'rooms', fn ($query) => $query->withCount($this->visibleStats($caps, ['equipments', 'containers']))),
                     fn (Model $row) => [
                         'id' => $row->getKey(), 'name' => $row->getAttribute(in_array($relation, ['items', 'vehicles'], true) ? 'translated_name' : 'translated_friendly_name'), 'icon' => $relation === 'containers' ? null : $row->getAttribute('icon'),
                         ...(! $api && ($row instanceof Room || $row instanceof Container) ? ['isActive' => $row->is_active] : []),
                         ...(! $api && $row instanceof Container ? ['image' => $this->media->url($row, 'image'), 'href' => ContainerLink::href($row)] : []),
                         ...(! $api && $row instanceof Equipment ? ['image' => $this->media->url($row, 'image'), 'href' => route('equipments.show', ['organization' => $row->organization_id, 'equipment' => $row->id], absolute: false)] : []),
+                        ...(! $api && $row instanceof Vehicle ? ['image' => $this->media->url($row, 'image'), 'href' => route('vehicles.show', ['organization' => $row->organization_id, 'vehicle' => $row->id], absolute: false)] : []),
                         ...(! $api && $row instanceof Item ? ['image' => $this->media->url($row, 'image'), 'href' => route('items.show', ['organization' => $row->organization_id, 'item' => $row->id], absolute: false)] : []),
                         ...(! $api && $row instanceof Room ? [
                             'image' => ($entity instanceof Floor || ($caps['canViewFloors'] ?? false)) ? $this->media->url($row, 'image') : null,

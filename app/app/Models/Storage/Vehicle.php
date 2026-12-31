@@ -2,6 +2,9 @@
 
 namespace App\Models\Storage;
 
+use App\Models\Concerns\HasDirectoryPhoto;
+use App\Models\Concerns\HasInventoryMedia;
+use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\General\Person;
 use App\Models\Items\Brand;
 use App\Models\Items\Item;
@@ -18,6 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
+use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
+use Skrynya\Laravel\FormSchema\Attributes\FormField;
+use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Organizations\Concerns\BelongsToOrganization;
@@ -55,13 +63,25 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property array<string, mixed>|null $translations
  * @property array<string, mixed>|null $extra
  */
+#[SearchableColumns(['name', 'vin_number'])]
+#[SearchableTranslations(['name'])]
+#[FormField('name', new Components\Input, labelKey: 'vehicle.name', order: 10, required: true, translatable: true, props: ['maxlength' => 255])]
+#[FormField('brand_id', new Components\Select, labelKey: 'vehicle.brand', order: 20, props: ['searchable' => true, 'allowClear' => true, 'optionAvatarFallback' => 'award'])]
+#[FormField('vin_number', new Components\Input, labelKey: 'vehicle.vin', order: 30, props: ['maxlength' => 255])]
+#[FormField('registration_plate', new Components\Input, labelKey: 'vehicle.plate', order: 40, props: ['maxlength' => 64])]
+#[FormField('odometer_km', new Components\Number, labelKey: 'vehicle.odometer', order: 50, props: ['min' => 0, 'max' => 999999999, 'step' => 1])]
+#[FormField('owner_person_id', new Components\Select, labelKey: 'vehicle.owner', order: 60, props: ['searchable' => true, 'allowClear' => true, 'optionAvatarFallback' => 'user-round'])]
+#[FormField('room_id', new Components\Select, labelKey: 'vehicle.parking', order: 70, props: ['searchable' => true, 'allowClear' => true, 'optionAvatarFallback' => 'door-open'])]
+#[FormField('icon', new Components\IconPicker, labelKey: 'location.fields.icon', order: 80, required: true, group: 'appearance', props: ['fallback' => 'car'])]
+#[FormField('image', new Components\LogoPicker, labelKey: 'location.fields.image', order: 90, group: 'appearance', descriptionKey: 'location.image_hint', props: ['cropAspectRatio' => 1])]
+#[FormField('image_header', new Components\LogoPicker, labelKey: 'location.fields.image_header', order: 100, group: 'appearance', descriptionKey: 'location.header_hint', props: ['maxDimension' => 1600, 'maxBytes' => 393216, 'wide' => true, 'cropAspectRatio' => 2560 / 440])]
 #[Table('vehicles')]
 #[Fillable(['name', 'brand_id', 'room_id', 'owner_person_id', 'vin_number', 'icon', 'image', 'image_header', 'images', 'translations', 'extra'])]
 #[Appends(['translated_name'])]
 #[ExtraField('directory_service', cast: 'array')]
-class Vehicle extends Model
+class Vehicle extends Model implements InventoryMediaOwner
 {
-    use BelongsToOrganization, HasExtraData, HasShortflakeId, HasTranslations, HasUserStamps;
+    use BelongsToOrganization, DatabaseSearchable, HasDirectoryPhoto, HasExtraData, HasInventoryMedia, HasShortflakeId, HasTranslations, HasUserStamps;
 
     protected $attributes = ['extra' => '{}'];
 
@@ -100,7 +120,7 @@ class Vehicle extends Model
         return InventoryMorphs::many($this, SerialNumber::class, 'location');
     }
 
-    /** @return BelongsToMany<Item, $this> */
+    /** @return BelongsToMany<Item, $this, InventoryPivot> */
     public function items(): BelongsToMany
     {
         return $this->belongsToMany(Item::class, 'item_vehicle')->using(InventoryPivot::class)->withPivot(['id', 'organization_id', 'quantity', 'serial_number_id', 'extra', 'translations'])->withTimestamps();

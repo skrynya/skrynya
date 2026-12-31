@@ -28,9 +28,7 @@ defineProps<{
                 <div class="text-[10px] font-medium text-gray-400 uppercase">
                     {{ label }}
                 </div>
-                <div
-                    class="truncate text-sm font-semibold text-foreground"
-                >
+                <div class="truncate text-sm font-semibold text-foreground">
                     {{ title }}
                 </div>
             </div>

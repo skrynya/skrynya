@@ -4,6 +4,7 @@ namespace App\Services\Containers;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
 use App\Http\Responses\ApiPagination;
@@ -107,10 +108,10 @@ final readonly class ContainerDirectory
             $query->withCount('children');
         }
         match ($filters['sort']) {
-            'oldest' => $query->orderBy('created_at'),
-            'name-asc' => $query->orderByTranslation('friendly_name'),
-            'name-desc' => $query->orderByTranslation('friendly_name', 'desc'),
-            'order' => $query->orderBy('order_number'),
+            DirectorySort::Oldest->value => $query->orderBy('created_at'),
+            DirectorySort::NameAsc->value => $query->orderByTranslation('friendly_name'),
+            DirectorySort::NameDesc->value => $query->orderByTranslation('friendly_name', 'desc'),
+            DirectorySort::CustomOrder->value => $query->orderBy('order_number'),
             default => $query->orderByDesc('created_at'),
         };
         if ($api) {
@@ -122,7 +123,7 @@ final readonly class ContainerDirectory
             $context['initialValues']['parent'] = 'location:'.$selected->id;
         }
 
-        return [...$context, 'canPrepareContainer' => ContainerAccess::canDraft($permissions), 'containerDraftCount' => ContainerAccess::canDraft($permissions) ? count(ContainerDraft::ids($request, $org)) : 0, 'records' => $query->orderBy('id')->paginate(12)->withQueryString()->through(fn (Container $container) => $this->row($container, $permissions)), 'filters' => $filters, 'sorts' => self::SORTS, 'filterGroups' => $groups];
+        return [...$context, 'canPrepareContainer' => ContainerAccess::canDraft($permissions), 'containerDraftCount' => ContainerAccess::canDraft($permissions) ? count(ContainerDraft::ids($request, $org)) : 0, 'records' => $query->orderBy('id')->paginate(12)->withQueryString()->through(fn (Container $container) => $this->row($container, $permissions)), 'filters' => $filters, 'sorts' => DirectorySort::values(self::SORTS), 'filterGroups' => $groups];
     }
 
     /** @return array<string, mixed> */

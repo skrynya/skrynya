@@ -46,3 +46,8 @@ require __DIR__.'/openapi.php';
 require __DIR__.'/equipments.php';
 
 require __DIR__.'/stickers.php';
+
+require __DIR__.'/persons.php';
+require __DIR__.'/vehicles.php';
+
+require __DIR__.'/item-collections.php';

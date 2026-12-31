@@ -3,7 +3,7 @@
 namespace App\Models\General;
 
 use App\Forms\Attributes\DeleteConfirmation;
-use App\Http\Resources\Api\V1\UnitOfMeasurementTypeResource;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Onboarding\CatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -62,7 +65,17 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('icon', new Components\IconPicker, labelKey: 'system_settings.fields.icon', order: 40, required: true, props: ['fallback' => 'scale'])]
 #[FormField('color', new Components\Color, labelKey: 'system_settings.fields.color', order: 50, required: true)]
 #[FormField('is_active', new Components\SwitchInput, labelKey: 'system_settings.fields.is_active', order: 60, required: true)]
-#[UseResource(UnitOfMeasurementTypeResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id', cast: ResourceCast::Integer)]
+#[ResourceField('name')]
+#[ResourceField('translated_name')]
+#[ResourceField('code')]
+#[ResourceField('description')]
+#[ResourceField('translated_description')]
+#[ResourceField('icon')]
+#[ResourceField('color')]
+#[ResourceField('is_active')]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
 #[SearchableColumns(['name', 'code'])]
 #[SearchableTranslations(['name', 'friendly_name'])]
 class UnitOfMeasurementType extends Model

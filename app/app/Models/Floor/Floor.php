@@ -3,7 +3,8 @@
 namespace App\Models\Floor;
 
 use App\Forms\Attributes\DeleteConfirmation;
-use App\Http\Resources\Api\V1\FloorResource;
+use App\Http\Resources\Api\V1\Fields\InventoryMediaResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Concerns\HasInventoryMedia;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\SerialNumber;
@@ -23,6 +24,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -66,7 +70,18 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[Table('floors')]
 #[Fillable(['location_id', 'floor_number', 'display_label', 'image', 'image_header', 'translations'])]
 #[Appends(['name'])]
-#[UseResource(FloorResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('location_id')]
+#[ResourceField('floor_number')]
+#[ResourceField('display_label')]
+#[ResourceField('name')]
+#[ResourceField('image', resolver: InventoryMediaResolver::class)]
+#[ResourceField('image_header', resolver: InventoryMediaResolver::class)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('created_at', detail: true, cast: ResourceCast::IsoDateTime)]
+#[ResourceField('updated_at', detail: true, cast: ResourceCast::IsoDateTime)]
 class Floor extends Model implements InventoryMediaOwner
 {
     use BelongsToOrganization, DatabaseSearchable, HasInventoryMedia, HasShortflakeId, HasTranslations, HasUserStamps;

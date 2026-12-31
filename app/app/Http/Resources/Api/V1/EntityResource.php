@@ -3,26 +3,20 @@
 namespace App\Http\Resources\Api\V1;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Resources\Json\JsonResource;
 use LogicException;
+use Skrynya\Laravel\ApiResources\AttributeResource;
 
 /** Explicit API projection; the model's default resource is the compact representation. */
-abstract class EntityResource extends JsonResource
+abstract class EntityResource extends AttributeResource
 {
-    protected bool $detail = false;
-
-    public function withDetails(bool $detail = true): static
-    {
-        $this->detail = $detail;
-
-        return $this;
-    }
-
-    /** @param class-string<EntityResource>|null $resourceClass */
+    /**
+     * @param  class-string<AttributeResource>|null  $resourceClass
+     * @return array<string,mixed>
+     */
     public static function present(Model $model, bool $detail = false, ?string $resourceClass = null): array
     {
         $resource = $model->toResource($resourceClass);
-        if (! $resource instanceof self) {
+        if (! $resource instanceof AttributeResource) {
             throw new LogicException('The model must resolve an entity API resource.');
         }
 

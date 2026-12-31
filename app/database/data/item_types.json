@@ -25,11 +25,7 @@
                 "description": "Regular physical inventory item with standard tracking."
             }
         },
-        "custom_attributes": [
-            "voltage",
-            "power_watts",
-            "battery_type"
-        ]
+        "custom_attributes": ["voltage", "power_watts", "battery_type"]
     },
     {
         "name": "Bundle",
@@ -197,10 +193,7 @@
                 "description": "Goods with expiration dates that require shelf-life monitoring."
             }
         },
-        "custom_attributes": [
-            "expires_at",
-            "batch_number"
-        ]
+        "custom_attributes": ["expires_at", "batch_number"]
     },
     {
         "name": "Serialized",

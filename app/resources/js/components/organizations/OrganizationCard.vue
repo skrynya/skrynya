@@ -74,10 +74,9 @@ const { avatar, counts } = useOrganizationCard(props);
                 >
                     <DynamicIcon :name="count.icon" class="size-4" />
                     {{ count.label }}:
-                    <strong
-                        class="font-semibold text-foreground"
-                        >{{ count.value }}</strong
-                    >
+                    <strong class="font-semibold text-foreground">{{
+                        count.value
+                    }}</strong>
                 </span>
             </div>
         </div>

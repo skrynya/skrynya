@@ -2,7 +2,7 @@
 
 return [
     // Explicitly expose only language groups intended for the frontend.
-    'frontend_groups' => ['global_search', 'profile', 'mobile_tokens', 'security', 'appearance', 'common_ui', 'auth_ui', 'access', 'system_settings', 'system_info', 'background_tasks', 'backup', 'location', 'floor', 'room', 'custom_attribute', 'catalog', 'container', 'equipment', 'item', 'measurements', 'image_crop', 'stickers'],
+    'frontend_groups' => ['global_search', 'profile', 'mobile_tokens', 'security', 'appearance', 'common_ui', 'auth_ui', 'access', 'system_settings', 'system_info', 'background_tasks', 'backup', 'location', 'floor', 'room', 'custom_attribute', 'catalog', 'container', 'equipment', 'person', 'vehicle', 'collection', 'item', 'measurements', 'image_crop', 'stickers'],
     // Native language labels and optional flag codes used throughout the UI.
     // The default and fallback locales remain in config/app.php.
     'available' => [

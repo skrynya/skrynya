@@ -18,6 +18,8 @@ return [
     'groups' => [
         'items' => 'Предмети', 'containers' => 'Контейнери', 'equipments' => 'Шафи та обладнання',
         'shelves' => 'Полиці', 'locations' => 'Локації', 'floors' => 'Поверхи', 'rooms' => 'Кімнати',
+        'persons' => 'Люди', 'vehicles' => 'Транспорт',
+        'collections' => 'Колекції предметів',
         'serial_numbers' => 'Серійні номери', 'brands' => 'Бренди', 'categories' => 'Категорії',
         'tags' => 'Теги', 'custom_attributes' => 'Кастомні атрибути', 'print_templates' => 'Шаблони друку',
         'countries' => 'Країни', 'currencies' => 'Валюти', 'units' => 'Одиниці вимірювання',

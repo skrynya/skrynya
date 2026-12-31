@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
 use App\Http\Responses\ApiPagination;
@@ -111,7 +112,7 @@ final readonly class CatalogDirectory
         return [
             ...$this->context($kind, $org, $permissions, $caps, $choices),
             'records' => $query->paginate(12)->withQueryString()->through(fn ($row) => $this->row($kind, $row, $permissions)),
-            'filters' => $filters, 'sorts' => CatalogQuery::SORTS,
+            'filters' => $filters, 'sorts' => DirectorySort::values(CatalogQuery::SORTS),
             'filterGroups' => $this->facets->groups($kind, $org, $permissions, $filters, $choices),
         ];
     }

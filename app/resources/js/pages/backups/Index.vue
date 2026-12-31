@@ -1,44 +1,29 @@
 <script setup lang="ts">
-import { Head, usePoll } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { Head } from '@inertiajs/vue3';
 import DirectoryLayout from '@/components/directory/DirectoryLayout.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
 import { __ } from '@/composables/useTranslation';
-import type { BackupArchive, BackupPageProps } from '@/types/backups';
+import type { BackupPageProps } from '@/types/backups';
 import BackupArchiveSection from '@/components/backups/BackupArchiveSection.vue';
 import BackupHistorySection from '@/components/backups/BackupHistorySection.vue';
 import BackupCreateDialog from '@/components/backups/BackupCreateDialog.vue';
 import BackupRestoreDialog from '@/components/backups/BackupRestoreDialog.vue';
 import BackupDeleteDialog from '@/components/backups/BackupDeleteDialog.vue';
-import {
-    backupKeyHint,
-    hasActiveBackup,
-} from '@/components/backups/backupPresentation';
+import { backupKeyHint } from '@/components/backups/backupPresentation';
+import { useBackupDirectory } from '@/components/backups/useBackupDirectory';
 
 const props = defineProps<BackupPageProps>();
-const active = computed(() => hasActiveBackup(props.runs));
-const { start, stop } = usePoll(
-    3000,
-    { only: ['archives', 'runs'] },
-    { autoStart: active.value, background: 'continue', mode: 'rest' },
-);
-watch(active, (value) => (value ? start() : stop()));
-const createOpen = ref(false);
-const restoreOpen = ref(false);
-const deleteOpen = ref(false);
-const restoreArchive = ref<BackupArchive | null>(null);
-const deleteArchive = ref<BackupArchive | null>(null);
-function openRestore(archive: BackupArchive | null) {
-    if (!props.canRestore || active.value) return;
-    restoreArchive.value = archive;
-    restoreOpen.value = true;
-}
-function remove(archive: BackupArchive) {
-    if (!props.canDelete || active.value) return;
-    deleteArchive.value = archive;
-    deleteOpen.value = true;
-}
+const {
+    active,
+    createOpen,
+    restoreOpen,
+    deleteOpen,
+    restoreArchive,
+    deleteArchive,
+    openRestore,
+    remove,
+} = useBackupDirectory(props);
 </script>
 
 <template>

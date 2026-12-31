@@ -5,9 +5,11 @@ namespace App\Services\Search;
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Http\Resources\Api\V1\SearchResultResource;
+use App\Models\General\Person;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
 use App\Models\Storage\Shelf;
+use App\Models\Storage\Vehicle;
 use App\Models\User;
 use App\Services\Items\ItemQuery;
 use App\Services\Items\Search\SearchKeyboardLayout;
@@ -80,6 +82,9 @@ final readonly class GlobalSearch
     {
         // Never trust an external search result for authorization or presentation.
         $base = $entity->query($org);
+        if (in_array($entity->model, [Person::class, Vehicle::class], true)) {
+            $base->with('directoryPhoto');
+        }
         if ($entity->model === Shelf::class) {
             $base->with('equipmentSection')->whereHas('equipmentSection', fn ($section) => $section->where('organization_id', $org)->whereHas('equipment', fn ($equipment) => $equipment->where('organization_id', $org)));
         }

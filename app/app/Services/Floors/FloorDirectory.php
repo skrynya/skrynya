@@ -3,6 +3,7 @@
 namespace App\Services\Floors;
 
 use App\Authorization\PermissionNames;
+use App\Enums\Directories\DirectorySort;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
 use App\Http\Responses\ApiPagination;
@@ -66,7 +67,7 @@ final readonly class FloorDirectory
     public function index(Request $request, Organization $organization, bool $api = false): array
     {
         $caps = $this->capabilities($request->user(), $organization);
-        $rules = ['search' => ['nullable', 'string', 'max:100'], 'location_id' => ['nullable', new ShortflakeId], 'sort' => ['nullable', Rule::in(['number-asc', 'number-desc', 'newest', 'oldest'])]];
+        $rules = ['search' => ['nullable', 'string', 'max:100'], 'location_id' => ['nullable', new ShortflakeId], 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(DirectorySort::NUMBER_DATE)]];
         foreach (self::SECTIONS as $relation => $capability) {
             $rules['has_'.$relation] = ['nullable', 'boolean'];
         }
@@ -86,7 +87,7 @@ final readonly class FloorDirectory
         $defaultLocation = $selectedLocation?->id;
         $locationId = $defaultLocation ?? (isset($data['location_id']) ? (int) $data['location_id'] : null);
         $parent = $selectedLocation ?? ($locationId !== null ? Location::query()->forOrganization($organization)->findOrFail($locationId) : null);
-        $filters = ['search' => trim($data['search'] ?? ''), 'location_id' => $locationId, 'sort' => $data['sort'] ?? 'number-asc'];
+        $filters = ['search' => trim($data['search'] ?? ''), 'location_id' => $locationId, 'sort' => $data['sort'] ?? DirectorySort::NumberAsc->value];
         $query = $this->base($organization, $caps, $api)->when($parent, fn ($q) => $q->whereBelongsTo($parent, 'location'));
         $counts = $api ? [] : $this->filterCounts->read(
             Floor::query()->forOrganization($organization)->when($parent, fn ($q) => $q->whereBelongsTo($parent, 'location'))->select('id'),
@@ -108,9 +109,9 @@ final readonly class FloorDirectory
                 ->orWhereHas('location', fn ($location) => $location->where('name', 'ilike', $pattern)));
         }
         match ($filters['sort']) {
-            'number-desc' => $query->orderByDesc('floor_number'),
-            'newest' => $query->orderByDesc('created_at'),
-            'oldest' => $query->orderBy('created_at'),
+            DirectorySort::NumberDesc->value => $query->orderByDesc('floor_number'),
+            DirectorySort::Newest->value => $query->orderByDesc('created_at'),
+            DirectorySort::Oldest->value => $query->orderBy('created_at'),
             default => $query->orderBy('floor_number'),
         };
         $query->orderBy('id');

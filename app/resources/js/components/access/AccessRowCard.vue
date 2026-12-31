@@ -33,9 +33,7 @@ const icon = computed(() => {
             </div>
 
             <div class="min-w-0 flex-1">
-                <h2
-                    class="font-semibold break-words text-foreground"
-                >
+                <h2 class="font-semibold break-words text-foreground">
                     {{ row.name }}
                 </h2>
                 <p

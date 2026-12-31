@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Enums\SystemSettings\ReferenceSort;
+use App\Enums\Directories\DirectorySort;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Http\Resources\Api\V1\EntityResource;
 use App\Http\Responses\ApiPagination;
@@ -20,8 +20,8 @@ final readonly class ReferenceController
     {
         $section = $this->section($request);
         $user = $this->authorize($request, $section);
-        $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::enum(ReferenceSort::class)]]);
-        $sort = ReferenceSort::from($filters['sort'] ?? ReferenceSort::NameAsc->value);
+        $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(DirectorySort::NAME_DATE)]]);
+        $sort = DirectorySort::from($filters['sort'] ?? DirectorySort::NameAsc->value);
         $query = $directory->query($section, (string) ($filters['search'] ?? ''), $sort, withUnitType: false);
         $present = fn ($row) => EntityResource::present($row);
         $capabilities = $this->capabilities($user, $section);

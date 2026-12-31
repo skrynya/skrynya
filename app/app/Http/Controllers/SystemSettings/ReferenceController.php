@@ -4,7 +4,7 @@ namespace App\Http\Controllers\SystemSettings;
 
 use App\Authorization\Attributes\PermissionGroup;
 use App\Authorization\PermissionNames;
-use App\Enums\SystemSettings\ReferenceSort;
+use App\Enums\Directories\DirectorySort;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Controllers\Controller;
@@ -39,7 +39,7 @@ final class ReferenceController extends Controller
     {
         $user = $this->authorizeSection($request, $section);
         $filters = $this->filters($request);
-        $sort = ReferenceSort::from($filters['sort']);
+        $sort = DirectorySort::from($filters['sort']);
         $permissions = $user->globalPermissionSet();
         $canEdit = $permissions->allows($section->permission('edit'));
         $canCreate = $section === SystemSettingsSection::Icons && $permissions->allows($section->permission('create'));
@@ -117,12 +117,12 @@ final class ReferenceController extends Controller
     {
         $data = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
-            'sort' => ['nullable', Rule::enum(ReferenceSort::class)],
+            'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(DirectorySort::NAME_DATE)],
         ]);
 
         return [
             'search' => (string) ($data['search'] ?? ''),
-            'sort' => (string) ($data['sort'] ?? ReferenceSort::NameAsc->value),
+            'sort' => (string) ($data['sort'] ?? DirectorySort::NameAsc->value),
         ];
     }
 }

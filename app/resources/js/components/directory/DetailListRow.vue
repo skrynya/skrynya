@@ -13,9 +13,7 @@ defineProps<{ title: string; icon: string; subtitle?: string }>();
                 ><DynamicIcon :name="icon" fallback="folder" class="size-4"
             /></span>
             <div class="min-w-0">
-                <div
-                    class="font-semibold break-words text-foreground"
-                >
+                <div class="font-semibold break-words text-foreground">
                     {{ title }}
                 </div>
                 <div

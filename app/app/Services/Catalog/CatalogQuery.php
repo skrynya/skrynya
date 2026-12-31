@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\Tag;
@@ -16,7 +17,7 @@ use Skrynya\Laravel\Shortflake\Rules\ShortflakeId;
 
 final class CatalogQuery
 {
-    public const array SORTS = ['name-asc', 'name-desc', 'newest', 'oldest'];
+    public const array SORTS = DirectorySort::NAME_DATE;
 
     public const string ROOT_PARENT = 'root';
 
@@ -34,7 +35,7 @@ final class CatalogQuery
     /** @return array<string, mixed> */
     public static function filters(Request $request, CatalogKind $kind, Organization $org, PermissionSet $permissions): array
     {
-        $rules = [...self::BASE_RULES, 'sort' => ['nullable', Rule::in(self::SORTS)]];
+        $rules = [...self::BASE_RULES, 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)]];
         if ($kind->hasColor()) {
             $rules['color'] = self::COLOR_RULES;
             $rules['color_family'] = ['nullable', Rule::enum(CatalogColorFamily::class)];
@@ -49,7 +50,7 @@ final class CatalogQuery
         }
         $filters = [...array_fill_keys(array_keys($rules), null), ...$request->validate($rules)];
         $filters['search'] = trim($filters['search'] ?? '');
-        $filters['sort'] ??= 'name-asc';
+        $filters['sort'] ??= DirectorySort::NameAsc->value;
 
         abort_if($filters['usage'] !== null && ! $permissions->allows(PermissionNames::ITEMS_VIEW), 403);
 
@@ -123,9 +124,10 @@ final class CatalogQuery
     public static function order(Builder $query, string $sort): Builder
     {
         match ($sort) {
-            'newest' => $query->latest(),
-            'oldest' => $query->oldest(),
-            default => $query->orderByTranslation('name', $sort === 'name-desc' ? 'desc' : 'asc'),
+            DirectorySort::Newest->value => $query->latest(),
+            DirectorySort::Oldest->value => $query->oldest(),
+            DirectorySort::NameDesc->value => $query->orderByTranslation('name', DirectorySort::NameDesc->direction()),
+            default => $query->orderByTranslation('name', DirectorySort::NameAsc->direction()),
         };
 
         return $query->orderBy('id');

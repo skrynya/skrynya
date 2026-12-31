@@ -4,6 +4,7 @@ namespace App\Services\Search;
 
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Floor\Floor;
+use App\Models\General\Person;
 use App\Models\Items\SerialNumber;
 use App\Models\Storage\Container;
 use App\Models\Storage\Shelf;
@@ -66,12 +67,17 @@ final readonly class SearchEntity
     public function project(Builder $query): Builder
     {
         $grammar = $query->getQuery()->getGrammar();
-        $columns = [...array_map($grammar->wrap(...), $this->selectors()), ...SpatialSearchExpressions::forModel($this->model)];
+        $columns = array_map($grammar->wrap(...), $this->selectors());
+        $bindings = [];
+        foreach (SpatialSearchExpressions::forModel($this->model, $grammar) as $fragment) {
+            $columns[] = $fragment->sql;
+            array_push($bindings, ...$fragment->bindings);
+        }
         $expression = 'jsonb_build_array('.implode(', ', $columns).')::text';
 
         // Selectors are validated by SearchSelectors and quoted by the SQL grammar.
         // @phpstan-ignore argument.type
-        return $query->selectRaw($expression.' as search_text, md5('.$expression.') as search_revision');
+        return $query->selectRaw($expression.' as search_text, md5('.$expression.') as search_revision', [...$bindings, ...$bindings]);
     }
 
     /**
@@ -86,8 +92,9 @@ final readonly class SearchEntity
 
         return $query->where(function (Builder $nested) use ($pattern): void {
             $nested->whereAny($this->selectors(), 'ilike', $pattern);
-            foreach (SpatialSearchExpressions::forModel($this->model) as $expression) {
-                $nested->orWhereRaw($expression.' ILIKE ?', [$pattern]);
+            foreach (SpatialSearchExpressions::forModel($this->model, $nested->getQuery()->getGrammar()) as $expression) {
+                // @phpstan-ignore argument.type
+                $nested->orWhereRaw($expression->sql.' ILIKE ?', [...$expression->bindings, $pattern]);
             }
         });
     }
@@ -96,6 +103,7 @@ final readonly class SearchEntity
     {
         return (string) match (true) {
             $row instanceof Floor => $row->name,
+            $row instanceof Person => $row->display_name,
             $row instanceof SerialNumber => $row->serial_number,
             default => $row->getAttribute('translated_name') ?: $row->getAttribute('name') ?: $row->getKey(),
         };

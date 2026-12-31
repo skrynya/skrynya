@@ -5,7 +5,11 @@ namespace App\Models\Items;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Forms\Components\DimensionInput;
 use App\Forms\Options\DimensionUnitOptions;
-use App\Http\Resources\Api\V1\ItemResource;
+use App\Http\Resources\Api\V1\Fields\DimensionResolver;
+use App\Http\Resources\Api\V1\Fields\InventoryMediaResolver;
+use App\Http\Resources\Api\V1\Fields\ItemQuantityResolver;
+use App\Http\Resources\Api\V1\Fields\LoadedRelationIdsResolver;
+use App\Http\Resources\Api\V1\Fields\TranslationsResolver;
 use App\Models\Concerns\HasInventoryMedia;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\General\Person;
@@ -28,6 +32,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\ApiResources\AttributeResource;
+use Skrynya\Laravel\ApiResources\Attributes\ResourceField;
+use Skrynya\Laravel\ApiResources\Enums\ResourceCast;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\DatabaseSearch\Concerns\DatabaseSearchable;
@@ -94,7 +101,30 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Collection<int, Shelf> $storageShelfs
  */
 #[DeleteConfirmation(titleKey: 'item.delete_title', descriptionKey: 'item.delete_confirm', noticeKeys: ['item.delete_notice'])]
-#[UseResource(ItemResource::class)]
+#[UseResource(AttributeResource::class)]
+#[ResourceField('id')]
+#[ResourceField('organization_id')]
+#[ResourceField('name', source: 'translated_name')]
+#[ResourceField('icon')]
+#[ResourceField('ean', cast: ResourceCast::String)]
+#[ResourceField('total_quantity', resolver: ItemQuantityResolver::class)]
+#[ResourceField('bundle_mode')]
+#[ResourceField('variant_group_id')]
+#[ResourceField('image', resolver: InventoryMediaResolver::class)]
+#[ResourceField('image_header', resolver: InventoryMediaResolver::class)]
+#[ResourceField('brand_id')]
+#[ResourceField('item_type_id')]
+#[ResourceField('country_id')]
+#[ResourceField('unit_of_measurement_id')]
+#[ResourceField('base_name', source: 'name', detail: true)]
+#[ResourceField('description', detail: true)]
+#[ResourceField('translated_description', detail: true)]
+#[ResourceField('dimension', detail: true, resolver: DimensionResolver::class)]
+#[ResourceField('expires_at', detail: true)]
+#[ResourceField('batch_number', detail: true)]
+#[ResourceField('translations', detail: true, resolver: TranslationsResolver::class)]
+#[ResourceField('category_ids', source: 'categories', detail: true, resolver: LoadedRelationIdsResolver::class)]
+#[ResourceField('tag_ids', source: 'tags', detail: true, resolver: LoadedRelationIdsResolver::class)]
 #[SearchableColumns(['name', 'description', 'ean'])]
 #[SearchableTranslations(['name', 'description'])]
 #[FormField('name', new Components\Input, labelKey: 'item.name', order: 10, required: true, translatable: true, props: ['maxlength' => 255])]

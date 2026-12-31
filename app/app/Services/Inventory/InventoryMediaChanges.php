@@ -42,6 +42,7 @@ final class InventoryMediaChanges
         return $result;
     }
 
+    /** @param array<string,mixed> $values */
     public function apply(Model&InventoryMediaOwner $entity, array $values): void
     {
         $this->entity = $entity;
@@ -58,6 +59,9 @@ final class InventoryMediaChanges
                 $this->replaced[] = $previous;
             }
             $entity->setAttribute($field, $path);
+            if ($field === 'image') {
+                LegacyDirectoryPhoto::clear($entity);
+            }
         }
     }
 

@@ -11,6 +11,7 @@ type QueryContext<Filters> = {
 export function useDirectoryQuery<Filters extends Record<string, FilterValue>>(
     props: QueryContext<Filters>,
     href: (organizationId: number) => string,
+    include: (key: string, value: FilterValue) => boolean = () => true,
 ) {
     const filters = reactive({ ...props.filters }) as Filters;
     watch(
@@ -27,7 +28,8 @@ export function useDirectoryQuery<Filters extends Record<string, FilterValue>>(
             href(props.organization.id),
             Object.fromEntries(
                 Object.entries(filters).filter(
-                    ([, value]) => value != null && value !== '',
+                    ([key, value]) =>
+                        value != null && value !== '' && include(key, value),
                 ),
             ),
             { preserveState: true, preserveScroll: true, replace: true },

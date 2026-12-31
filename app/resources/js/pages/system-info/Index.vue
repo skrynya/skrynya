@@ -1,41 +1,18 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head } from '@inertiajs/vue3';
 import DynamicIcon from '@/components/DynamicIcon.vue';
-import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import DirectoryLayout from '@/components/directory/DirectoryLayout.vue';
+import SystemInfoRefreshAction from '@/components/system-info/SystemInfoRefreshAction.vue';
 import SystemInfoMetricCard from '@/components/system-info/SystemInfoMetricCard.vue';
 import SystemInfoSectionCard from '@/components/system-info/SystemInfoSectionCard.vue';
 import type { SystemInfoSnapshot } from '@/types/system-info';
-import { __, getCurrentLocale } from '@/composables/useTranslation';
+import { __ } from '@/composables/useTranslation';
 import { index } from '@/routes/system-info';
 
 defineProps<{ system: SystemInfoSnapshot }>();
 defineOptions({
     layout: { breadcrumbs: [{ title: 'system_info', href: index() }] },
 });
-
-const refreshing = ref(false);
-
-function refresh() {
-    router.reload({
-        only: ['system'],
-        onStart: () => {
-            refreshing.value = true;
-        },
-        onFinish: () => {
-            refreshing.value = false;
-        },
-    });
-}
-
-function formattedDate(date: string) {
-    return new Intl.DateTimeFormat(getCurrentLocale(), {
-        dateStyle: 'medium',
-        timeStyle: 'medium',
-    }).format(new Date(date));
-}
 </script>
 
 <template>
@@ -45,24 +22,7 @@ function formattedDate(date: string) {
         :description="__('system_info.description')"
     >
         <template #actions>
-            <div class="flex flex-wrap items-center gap-3">
-                <p class="text-xs text-muted-foreground">
-                    {{ __('system_info.checked_at') }}:
-                    <time :datetime="system.checkedAt">{{
-                        formattedDate(system.checkedAt)
-                    }}</time>
-                </p>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    :disabled="refreshing"
-                    @click="refresh"
-                >
-                    <Spinner v-if="refreshing" class="size-4" />
-                    <DynamicIcon v-else name="refresh-cw" class="size-4" />
-                    {{ __('system_info.refresh') }}
-                </Button>
-            </div>
+            <SystemInfoRefreshAction :checked-at="system.checkedAt" />
         </template>
         <div class="@container min-w-0 space-y-5">
             <div

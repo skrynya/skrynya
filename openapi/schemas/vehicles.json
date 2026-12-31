@@ -1,0 +1,546 @@
+{
+  "VehicleWrite": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "vin_number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "registration_plate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 64
+      },
+      "odometer_km": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 999999999
+      },
+      "brand_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "room_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "owner_person_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "VehiclePatch": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "vin_number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 255
+      },
+      "icon": {
+        "type": "string",
+        "maxLength": 128
+      },
+      "registration_plate": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 64
+      },
+      "odometer_km": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 999999999
+      },
+      "brand_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "room_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "owner_person_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "Vehicle": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "vin_number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "registration_plate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "brand_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "room_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "owner_person_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "icon",
+      "vin_number",
+      "registration_plate",
+      "image",
+      "image_header"
+    ],
+    "additionalProperties": false
+  },
+  "VehicleDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "vin_number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "registration_plate": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image_header": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "brand_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "room_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "owner_person_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "odometer_km": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 999999999
+      },
+      "base_name": {
+        "type": "string"
+      },
+      "translations": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 255
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "gallery": {
+        "type": "array",
+        "description": "Read-only, organization-scoped gallery photos. Each URL requires authorization.",
+        "items": {
+          "type": "object",
+          "required": [
+            "key",
+            "url"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "icon",
+      "vin_number",
+      "registration_plate",
+      "image",
+      "image_header",
+      "odometer_km",
+      "base_name",
+      "translations",
+      "gallery"
+    ],
+    "additionalProperties": false
+  },
+  "Capabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canViewBrands": {
+        "type": "boolean"
+      },
+      "canViewOwners": {
+        "type": "boolean"
+      },
+      "canViewRooms": {
+        "type": "boolean"
+      },
+      "canViewItems": {
+        "type": "boolean"
+      },
+      "canViewContainers": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canViewBrands",
+      "canViewOwners",
+      "canViewRooms",
+      "canViewItems",
+      "canViewContainers"
+    ],
+    "additionalProperties": false
+  },
+  "VehicleList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "vehicles.json#/Vehicle"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "vehicles.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "VehicleResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "vehicles.json#/VehicleDetail"
+      },
+      "capabilities": {
+        "$ref": "vehicles.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "VehicleItems": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": {
+              "type": "string"
+            },
+            "quantity": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "quantity"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      }
+    },
+    "required": [
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
+  },
+  "VehicleContainers": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "code"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      }
+    },
+    "required": [
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
+  }
+}

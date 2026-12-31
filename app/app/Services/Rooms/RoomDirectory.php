@@ -4,6 +4,7 @@ namespace App\Services\Rooms;
 
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
+use App\Enums\Directories\DirectorySort;
 use App\Forms\Attributes\DeleteConfirmation;
 use App\Http\Resources\Api\V1\EntityResource;
 use App\Http\Responses\ApiPagination;
@@ -34,7 +35,7 @@ final readonly class RoomDirectory
 {
     private const RELATIONS = ['equipments' => 'canViewEquipments', 'containers' => 'canViewContainers', 'items' => 'canViewItems', 'vehicles' => 'canViewVehicles'];
 
-    public const SORTS = ['number-asc', 'number-desc', 'name-asc', 'name-desc', 'newest', 'oldest', 'equipments-count', 'containers-count', 'items-count'];
+    public const array SORTS = [DirectorySort::NumberAsc, DirectorySort::NumberDesc, ...DirectorySort::NAME_DATE, DirectorySort::EquipmentsCount, DirectorySort::ContainersCount, DirectorySort::ItemsCount];
 
     public function __construct(private RoomFields $fields, private InventoryMedia $media, private LocationContext $context, private DirectoryFilterSchema $filters, private DirectoryFilterCounts $counts, private EntitySectionDirectory $sections, private InventoryRelatedSections $related) {}
 
@@ -64,7 +65,7 @@ final readonly class RoomDirectory
             $query->with('floor:id,location_id,floor_number,display_label,translations', 'floor.location:id,name,translations');
         }
         foreach (self::RELATIONS as $relation => $capability) {
-            if ($caps[$capability] && (! $api || $sort === $relation.'-count')) {
+            if ($caps[$capability] && (! $api || DirectorySort::tryFrom($sort ?? '')?->countRelation() === $relation)) {
                 $query->withCount($relation);
             }
         }
@@ -78,7 +79,7 @@ final readonly class RoomDirectory
         $idRules = ['nullable', new ShortflakeId];
         $rules = [
             'location_id' => $idRules, 'floor_id' => $idRules,
-            'search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::in(self::SORTS)],
+            'search' => ['nullable', 'string', 'max:100'], 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)],
             'status' => ['nullable', Rule::in(['active', 'inactive'])], 'is_default' => ['nullable', 'boolean'],
         ];
         foreach (self::RELATIONS as $relation => $capability) {
@@ -105,7 +106,7 @@ final readonly class RoomDirectory
         }
         $filters = [
             'location_id' => $locationId, 'floor_id' => $floor?->id,
-            'search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? 'number-asc',
+            'search' => trim($data['search'] ?? ''), 'sort' => $data['sort'] ?? DirectorySort::NumberAsc->value,
             'status' => $data['status'] ?? null, 'is_default' => $request->boolean('is_default'),
         ];
         $scope = fn (Builder $query) => $query
@@ -115,7 +116,7 @@ final readonly class RoomDirectory
         foreach (self::RELATIONS as $relation => $capability) {
             $key = 'has_'.$relation;
             $filters[$key] = $request->boolean($key);
-            abort_if(($filters[$key] || $filters['sort'] === $relation.'-count') && ! $caps[$capability], 403);
+            abort_if(($filters[$key] || DirectorySort::from($filters['sort'])->countRelation() === $relation) && ! $caps[$capability], 403);
             $query->when($filters[$key], fn ($q) => $q->has($relation));
         }
         $query->when($filters['status'], fn ($q) => $q->where('is_active', $filters['status'] === 'active'))
@@ -129,13 +130,13 @@ final readonly class RoomDirectory
                 ->orWhereHas('floor.location', fn ($parent) => $parent->where('name', 'ilike', $pattern)));
         }
         match ($filters['sort']) {
-            'number-desc' => $query->orderByRaw('room_number DESC NULLS LAST'),
-            'name-asc', 'name-desc' => $query->orderByTranslation(['friendly_name', 'name'], $filters['sort'] === 'name-desc' ? 'desc' : 'asc'),
-            'newest' => $query->orderByDesc('created_at'),
-            'oldest' => $query->orderBy('created_at'),
-            'equipments-count' => $query->orderByDesc('equipments_count'),
-            'containers-count' => $query->orderByDesc('containers_count'),
-            'items-count' => $query->orderByDesc('items_count'),
+            DirectorySort::NumberDesc->value => $query->orderByRaw('room_number DESC NULLS LAST'),
+            DirectorySort::NameAsc->value, DirectorySort::NameDesc->value => $query->orderByTranslation(['friendly_name', 'name'], DirectorySort::from($filters['sort'])->direction()),
+            DirectorySort::Newest->value => $query->orderByDesc('created_at'),
+            DirectorySort::Oldest->value => $query->orderBy('created_at'),
+            DirectorySort::EquipmentsCount->value => $query->orderByDesc('equipments_count'),
+            DirectorySort::ContainersCount->value => $query->orderByDesc('containers_count'),
+            DirectorySort::ItemsCount->value => $query->orderByDesc('items_count'),
             default => $query->orderByRaw('room_number ASC NULLS LAST'),
         };
         $query->orderBy('id');

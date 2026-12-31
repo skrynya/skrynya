@@ -4,7 +4,7 @@ type EditorContext = {
     organization: { id: number };
     canCreate: boolean;
     canEdit: boolean;
-    canDelete: boolean;
+    canDelete?: boolean;
 };
 
 export function useDirectoryEditor<Row extends object>(props: EditorContext) {

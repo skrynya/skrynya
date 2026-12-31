@@ -6,9 +6,11 @@ use App\Authorization\OrganizationAccessRequirements as Access;
 use App\Authorization\PermissionNames as P;
 use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Models\Floor\Floor;
+use App\Models\General\Person;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
+use App\Models\Items\ItemCollection;
 use App\Models\Items\SerialNumber;
 use App\Models\Items\Tag;
 use App\Models\Location\Location;
@@ -17,6 +19,7 @@ use App\Models\Stickers\PrintTemplate;
 use App\Models\Storage\Container;
 use App\Models\Storage\Equipment;
 use App\Models\Storage\Shelf;
+use App\Models\Storage\Vehicle;
 
 final class SearchEntities
 {
@@ -35,6 +38,9 @@ final class SearchEntities
             new SearchEntity('locations', Location::class, [P::LOCATIONS_VIEW], 'map-pin', 'locations.show', 'location'),
             new SearchEntity('floors', Floor::class, Access::FLOORS_VIEW, 'layers', 'floors.show', 'floor'),
             new SearchEntity('rooms', Room::class, Access::ROOMS_VIEW, Room::DEFAULT_ICON, 'rooms.show', 'room'),
+            new SearchEntity('persons', Person::class, [P::PERSONS_VIEW], 'user-round', 'persons.show', 'person'),
+            new SearchEntity('vehicles', Vehicle::class, [P::VEHICLES_VIEW], 'car', 'vehicles.show', 'vehicle'),
+            new SearchEntity('collections', ItemCollection::class, [P::COLLECTIONS_VIEW], 'disc', 'item-collections.show', 'collection'),
             new SearchEntity('serial_numbers', SerialNumber::class, [P::ITEMS_VIEW, P::SERIAL_NUMBERS_VIEW], 'hash', 'items.show', 'item'),
             new SearchEntity('brands', Brand::class, [P::BRANDS_VIEW], 'award', 'brands.show', 'record'),
             new SearchEntity('categories', Category::class, [P::CATEGORIES_VIEW], 'folder', 'categories.show', 'record'),

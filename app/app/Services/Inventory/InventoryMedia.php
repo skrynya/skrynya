@@ -107,15 +107,18 @@ final class InventoryMedia
             return null;
         }
         $path = $entity->getAttribute($field);
-        if (! is_string($path) || ! $this->validPath($entity, $path)) {
+        $version = is_string($path) && $this->validPath($entity, $path)
+            ? substr(hash('sha256', $path), 0, 12)
+            : ($field === 'image' ? LegacyDirectoryPhoto::revision($entity) : null);
+        if ($version === null) {
             return null;
         }
 
-        return route(($api ? 'api.v1.' : '').($entity->getTable().'.image'), [
-            'organization' => $entity->organization_id,
-            $entity->inventoryMediaRouteParameter() => $entity->id,
+        return route(($api ? 'api.v1.' : '').(str_replace('_', '-', $entity->getTable()).'.image'), [
+            'organization' => $entity->getAttribute('organization_id'),
+            $entity->inventoryMediaRouteParameter() => $entity->getKey(),
             'field' => $field,
-            'v' => substr(hash('sha256', $path), 0, 12),
+            'v' => $version,
         ], absolute: false);
     }
 
@@ -137,6 +140,9 @@ final class InventoryMedia
     {
         abort_unless(in_array($field, $entity->inventoryMediaFields(), true), 404);
         $path = $entity->getAttribute($field);
+        if ($field === 'image' && (! is_string($path) || ! $this->validPath($entity, $path))) {
+            return LegacyDirectoryPhoto::response($entity);
+        }
         abort_unless(is_string($path) && $this->validPath($entity, $path) && Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path, 'image.webp', [
@@ -148,6 +154,6 @@ final class InventoryMedia
 
     private function prefix(Model&InventoryMediaOwner $entity): string
     {
-        return 'inventory/'.$entity->getTable().'/'.$entity->organization_id.'/'.$entity->id.'/';
+        return 'inventory/'.$entity->getTable().'/'.$entity->getAttribute('organization_id').'/'.$entity->getKey().'/';
     }
 }
