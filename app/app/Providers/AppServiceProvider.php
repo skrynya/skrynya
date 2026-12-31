@@ -10,6 +10,8 @@ use App\Policies\OrganizationPolicy;
 use App\Services\Backups\BackupRestoreEpoch;
 use App\Services\Items\Search\ItemSearchCandidates;
 use App\Services\Items\Search\ItemSearchEvents;
+use App\Services\Search\DirectorySearch;
+use App\Services\Search\EntitySearchEvents;
 use App\Services\Stickers\ChromiumStickerPdfRenderer;
 use App\Services\Stickers\StickerPdfRenderer;
 use Carbon\CarbonImmutable;
@@ -42,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         $config->set('database.connections', ['pgsql' => $config->get('database.connections.pgsql')]);
 
         $this->app->scoped(ItemSearchCandidates::class);
+        $this->app->scoped(DirectorySearch::class);
         $this->app->singleton(Client::class, fn () => new Client(
             config('scout.meilisearch.host'), config('scout.meilisearch.key'),
             new \GuzzleHttp\Client(['connect_timeout' => 1.0, 'timeout' => 5.0]),
@@ -57,6 +60,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         ItemSearchEvents::register();
+        EntitySearchEvents::register();
         Event::listen(Login::class, [BackupRestoreEpoch::class, 'recordLogin']);
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         RateLimiter::for('api-login', fn (Request $request) => [

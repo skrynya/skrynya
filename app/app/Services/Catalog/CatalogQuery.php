@@ -7,6 +7,7 @@ use App\Authorization\PermissionSet;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\Tag;
+use App\Services\Search\DirectorySearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -94,8 +95,7 @@ final class CatalogQuery
             $filters['color'] = null;
         }
 
-        $query = self::scoped($kind, $org)
-            ->whereSearchLiteral($filters['search'])
+        $query = DirectorySearch::apply(self::scoped($kind, $org), $filters['search'], $org->id)
             ->when($filters['usage'], fn (Builder $q, string $usage) => $usage === 'used' ? $q->has('items') : $q->doesntHave('items'));
 
         if ($kind->hasColor()) {

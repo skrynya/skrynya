@@ -7,10 +7,10 @@ use App\Enums\SystemSettings\SystemSettingsSection;
 use App\Models\General\Icon;
 use App\Models\General\UnitOfMeasurement;
 use App\Models\General\UnitOfMeasurementType;
+use App\Services\Search\DirectorySearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Laravel\Scout\Builder as ScoutBuilder;
 use Skrynya\Laravel\LocalizationData\Models\Country;
 use Skrynya\Laravel\LocalizationData\Models\Currency;
 
@@ -29,7 +29,7 @@ final readonly class ReferenceDirectory
             ]);
     }
 
-    public function query(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $withUnitType = true): Builder|ScoutBuilder
+    public function query(SystemSettingsSection $section, string $search, ReferenceSort $sort, bool $withUnitType = true): Builder
     {
         if (! $section->isReference()) {
             throw new \InvalidArgumentException('Not a reference directory.');
@@ -38,7 +38,7 @@ final readonly class ReferenceDirectory
         $configure = fn (Builder $query) => $this->configure($query, $section, $sort, $withUnitType);
         $model = $section->model();
 
-        return $search === '' ? $configure($model::query()) : $model::searchLiteral($search)->query($configure);
+        return DirectorySearch::apply($configure($model::query()), $search);
     }
 
     private function configure(Builder $query, SystemSettingsSection $section, ReferenceSort $sort, bool $withUnitType): Builder

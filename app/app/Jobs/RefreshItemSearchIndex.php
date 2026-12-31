@@ -66,7 +66,7 @@ final class RefreshItemSearchIndex implements ShouldBeUniqueUntilProcessing, Sho
             return;
         }
 
-        $lock = Cache::lock(ItemSearchIndex::LOCK, 90);
+        $lock = Cache::lock(config('item_search.locks.item'), 90);
         if (! $lock->get()) {
             $this->release(30);
 

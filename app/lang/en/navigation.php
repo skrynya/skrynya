@@ -57,6 +57,7 @@ return [
         'settings_title' => 'Account settings',
         'settings_description' => 'Manage your profile, security and appearance.',
         'settings' => 'Settings',
+        'more_settings' => 'More settings',
         'navigation' => 'Main navigation',
         'open_sidebar' => 'Open sidebar',
         'close_sidebar' => 'Close sidebar',

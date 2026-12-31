@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Onboarding\Attributes\OnboardingPreset;
@@ -47,6 +49,8 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property array<string, mixed>|null $extra
  */
 #[UseResource(PrintTemplateResource::class)]
+#[SearchableColumns(['name', 'description'])]
+#[SearchableTranslations(['name', 'description'])]
 #[Table('print_templates')]
 #[Fillable(['name', 'description', 'entity_types', 'is_default', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_description'])]

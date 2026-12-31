@@ -110,6 +110,10 @@
     },
     {
       "name": "Sticker printing"
+    },
+    {
+      "name": "Search",
+      "description": "Permission-aware cross-entity search."
     }
   ],
   "paths": {
@@ -460,6 +464,9 @@
     },
     "/organizations/{organization}/stickers/pdf": {
       "$ref": "paths/stickers.json#/pdf"
+    },
+    "/organizations/{organization}/search": {
+      "$ref": "paths/search.json#/search"
     }
   },
   "components": {

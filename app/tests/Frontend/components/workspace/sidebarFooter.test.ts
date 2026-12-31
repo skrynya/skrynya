@@ -34,19 +34,29 @@ const item: WorkspaceNavItem = {
     href: '/system-info',
     children: [],
 };
-const render = (footerItems: WorkspaceNavItem[], expanded: boolean) =>
+const render = (
+    footerItems: WorkspaceNavItem[],
+    expanded: boolean,
+    mobile = false,
+    canViewLocations = false,
+) =>
     renderToString(
         createSSRApp({
             render: () =>
                 h(SidebarFooter, {
                     workspace: {
                         footerItems,
-                        canViewLocations: false,
+                        canViewLocations,
                         version: '2026.12.1',
-                        copy: { language: 'Мова', coming_soon: 'Недоступно' },
+                        copy: {
+                            language: 'Мова',
+                            coming_soon: 'Недоступно',
+                            more_settings: 'Інші налаштування',
+                        },
                     } as WorkspaceData,
                     name: 'Skrynya',
                     expanded,
+                    mobile,
                 }),
         }),
     );
@@ -65,4 +75,20 @@ it('places the permission-filtered system information link below the organizatio
     expect(collapsed).toContain('href="/system-info"');
     expect(collapsed).toContain('aria-label="Інформація про систему"');
     expect(await render([], true)).not.toContain('href="/system-info"');
+});
+
+it('keeps only the organization switcher visible initially in the mobile footer', async () => {
+    const mobile = await render([item], true, true, true);
+    expect(mobile).toContain('data-switcher="organization"');
+    expect(mobile).toContain('Інші налаштування');
+    expect(mobile).toContain('aria-expanded="false"');
+    expect(mobile).not.toContain('data-switcher="language"');
+    expect(mobile).not.toContain('data-switcher="location"');
+    expect(mobile).not.toContain('href="/system-info"');
+
+    const desktop = await render([item], true, false, true);
+    expect(desktop).toContain('data-switcher="language"');
+    expect(desktop).toContain('data-switcher="location"');
+    expect(desktop).toContain('data-switcher="organization"');
+    expect(desktop).not.toContain('Інші налаштування');
 });

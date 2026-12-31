@@ -11,6 +11,7 @@ defineProps<{
     expanded: boolean;
     name: string;
     collapsible?: boolean;
+    mobile?: boolean;
 }>();
 defineEmits<{ toggle: []; expand: []; navigate: [] }>();
 </script>
@@ -19,10 +20,12 @@ defineEmits<{ toggle: []; expand: []; navigate: [] }>();
     <div class="flex h-full min-h-0 flex-col gap-3">
         <header
             class="flex h-12 shrink-0 items-center"
-            :class="expanded ? 'px-2' : 'justify-center'"
+            :class="
+                mobile ? 'px-2 pr-12' : expanded ? 'px-2' : 'justify-center'
+            "
         >
             <Link :href="dashboard()" @click="$emit('navigate')">
-                <AppLogo :icon-only="!expanded" />
+                <AppLogo :icon-only="!expanded" :compact="mobile" />
             </Link>
         </header>
         <SidebarNavigation
@@ -38,6 +41,7 @@ defineEmits<{ toggle: []; expand: []; navigate: [] }>();
             :expanded="expanded"
             :name="name"
             :collapsible="collapsible"
+            :mobile="mobile"
             @toggle="$emit('toggle')"
             @navigate="$emit('navigate')"
         />

@@ -47,3 +47,5 @@ configure `STICKER_NODE_BINARY` and `STICKER_CHROMIUM_BINARY` as absolute execut
 paths. The renderer embeds permitted images directly from private storage, uses a
 separate temporary browser profile, and does not send inventory data to an external
 printing service.
+
+The `search` module exposes `GET /organizations/{organization}/search?q=...` with optional `type`. Results are grouped by entity type (up to six per group), authorized independently, and use compact API references rather than web navigation links.

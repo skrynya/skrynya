@@ -5,10 +5,10 @@ namespace App\Services\Stickers;
 use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Models\Stickers\PrintTemplate;
+use App\Services\Search\DirectorySearch;
 use App\Settings\StickerPaletteSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Skrynya\Laravel\DatabaseSearch\SearchPattern;
 use Skrynya\Laravel\Organizations\Models\Organization;
 
 final class PrintTemplateDirectory
@@ -47,7 +47,7 @@ final class PrintTemplateDirectory
         $entity = $data['entity_type'] ?? null;
         $printer = $data['printer_type'] ?? null;
         $query = PrintTemplate::query()->forOrganization($org)->forEntityType($entity)
-            ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q->whereLike('name', SearchPattern::containsLiteral($search), caseSensitive: false)->orWhereLike('description', SearchPattern::containsLiteral($search), caseSensitive: false)))
+            ->when($search !== '', fn ($q) => DirectorySearch::apply($q, $search, $org->id))
             ->when($printer !== null, fn ($q) => $q->where('extra->printer_type', $printer));
 
         return [$query->orderByDesc('is_default')->orderBy('name')->orderBy('id'), ['search' => $search, 'entity_type' => $entity, 'printer_type' => $printer]];

@@ -16,6 +16,7 @@ use App\Services\Containers\ContainerParentOptions;
 use App\Services\Containers\ContainerParents;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Measurements\DimensionFields;
+use App\Services\Search\DirectorySearch;
 use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -113,7 +114,7 @@ final readonly class EquipmentDirectory
                 ->orWhere(fn ($p) => $p->where('parent_type', 'room')->whereIn('parent_id', $rooms)));
         }
         if ($filters['search'] !== '') {
-            $query->whereSearchLiteral($filters['search']);
+            DirectorySearch::apply($query, $filters['search'], $org->id);
         }
         $groups = [];
         if ($permissions->allows(PermissionNames::EQUIPMENT_TYPES_VIEW)) {

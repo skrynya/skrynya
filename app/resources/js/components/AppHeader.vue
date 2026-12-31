@@ -10,6 +10,7 @@ import { SheetTrigger } from '@/components/ui/sheet';
 import { useAppearance } from '@/composables/useAppearance';
 import type { BreadcrumbItem } from '@/types';
 import type { WorkspaceCopy } from '@/types/workspace';
+import GlobalSearchDialog from '@/components/search/GlobalSearchDialog.vue';
 import HeaderAction from './workspace/HeaderAction.vue';
 import ProfileMenu from './workspace/ProfileMenu.vue';
 
@@ -27,7 +28,6 @@ const canPrint = computed(
 );
 const { resolvedAppearance, updateAppearance } = useAppearance();
 const planned = computed(() => [
-    { icon: 'search', label: props.copy.search },
     { icon: 'bell', label: props.copy.notifications },
 ]);
 </script>
@@ -86,6 +86,7 @@ const planned = computed(() => [
                     disabled
                     class="hidden sm:flex"
                 />
+                <GlobalSearchDialog :label="copy.search" />
                 <HeaderAction
                     v-for="action in planned"
                     :key="action.icon"

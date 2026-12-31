@@ -17,6 +17,7 @@ const lucideAliases: Readonly<Record<string, string>> = {
     bike: 'person-cycling',
     'building-2': 'building-complex',
     'circle-help': 'circle-question-mark',
+    history: 'rotate-ccw-clock',
     'loader-2': 'loader-circle',
     'more-horizontal': 'ellipsis',
     'trash-2': 'trash',

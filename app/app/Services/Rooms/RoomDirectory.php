@@ -18,6 +18,7 @@ use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
 use App\Services\Measurements\DimensionFields;
+use App\Services\Search\DirectorySearch;
 use App\Services\Spatial\SpatialDimensions;
 use App\Services\Spatial\SpatialEnclosureReader;
 use App\Services\Workspace\LocationContext;
@@ -123,7 +124,7 @@ final readonly class RoomDirectory
             // Keep the specialized numeric and parent-location search within the organization scope.
             $search = $filters['search'];
             $pattern = SearchPattern::containsLiteral($search);
-            $query->where(fn (Builder $q) => $q->whereSearchLiteral($search)
+            $query->where(fn (Builder $q) => DirectorySearch::apply($q, $search, $org->id)
                 ->orWhereRaw('CAST(room_number AS text) ILIKE ?', [$pattern])
                 ->orWhereHas('floor.location', fn ($parent) => $parent->where('name', 'ilike', $pattern)));
         }

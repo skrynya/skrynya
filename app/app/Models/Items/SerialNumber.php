@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableColumns;
 use Skrynya\Laravel\JsonExtra\Attributes\ExtraField;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
 use Skrynya\Laravel\Organizations\Concerns\BelongsToOrganization;
@@ -45,6 +46,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property-read Organization $organization
  * @property-read Item $item
  */
+#[SearchableColumns(['serial_number'])]
 #[Table('serial_numbers')]
 #[Fillable(['serial_number', 'item_id', 'location_type', 'location_id', 'status', 'translations', 'extra'])]
 #[Appends(['is_attached'])]

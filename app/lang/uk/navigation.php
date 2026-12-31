@@ -57,6 +57,7 @@ return [
         'settings_title' => 'Налаштування акаунту',
         'settings_description' => 'Керуйте профілем, безпекою та зовнішнім виглядом.',
         'settings' => 'Налаштування',
+        'more_settings' => 'Інші налаштування',
         'navigation' => 'Основна навігація',
         'open_sidebar' => 'Відкрити сайдбар',
         'close_sidebar' => 'Закрити сайдбар',

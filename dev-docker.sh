@@ -12,6 +12,7 @@ No command (or an up option such as -d) starts the dev stack.
 Compose commands such as up, down, build, ps and logs are forwarded as-is.
 
 Shortcuts:
+  tailscale [off]            Enable private tailnet access (or restore localhost-only)
   artisan|art [...]          Run Artisan with the dev app key
   composer [...]             Run Composer in the PHP container
   npm [...]                  Run npm in the PHP container
@@ -24,6 +25,23 @@ HELP
         ;;
     -*)
         exec "$runner" dev up "$@"
+        ;;
+    tailscale)
+        if [ "${2:-}" = off ]; then
+            unset SKRYNYA_TAILSCALE_IP
+        elif [ -z "${2:-}" ]; then
+            SKRYNYA_TAILSCALE_IP="${SKRYNYA_TAILSCALE_IP:-$(tailscale ip -4)}"
+            if ! printf '%s\n' "$SKRYNYA_TAILSCALE_IP" | awk -F. 'NF == 4 && $1 == 100 && $2 >= 64 && $2 <= 127 && $3 >= 0 && $3 <= 255 && $4 >= 0 && $4 <= 255 && /^[0-9.]+$/ {valid=1} END {exit !valid}'; then
+                printf 'No valid Tailscale IPv4 address found.\n' >&2
+                exit 1
+            fi
+            export SKRYNYA_TAILSCALE_IP
+            printf 'Tailscale dev URL: http://%s:%s\n' "$SKRYNYA_TAILSCALE_IP" "${SKRYNYA_HTTP_PORT:-8087}"
+        else
+            printf 'Usage: ./dev-docker.sh tailscale [off]\n' >&2
+            exit 2
+        fi
+        exec "$runner" dev up -d --no-deps php
         ;;
     artisan|art)
         shift

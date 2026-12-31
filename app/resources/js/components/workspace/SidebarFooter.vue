@@ -1,7 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import type { WorkspaceData } from '@/types/workspace';
 import LanguageSwitcher from './LanguageSwitcher.vue';
 import LocationSwitcher from './LocationSwitcher.vue';
@@ -13,8 +18,10 @@ const props = defineProps<{
     expanded: boolean;
     name: string;
     collapsible?: boolean;
+    mobile?: boolean;
 }>();
 defineEmits<{ toggle: []; navigate: [] }>();
+const optionsOpen = ref(false);
 const toggleLabel = computed(() =>
     props.expanded
         ? props.workspace.copy.collapse_sidebar
@@ -31,32 +38,71 @@ const version = computed(() =>
     <footer
         class="shrink-0 space-y-2 border-t border-gray-100 pt-3 dark:border-gray-700/60"
     >
-        <LanguageSwitcher
-            :label="workspace.copy.language"
-            :expanded="expanded"
-            @selected="$emit('navigate')"
-        />
-        <LocationSwitcher
-            v-if="workspace.canViewLocations"
-            :workspace="workspace"
-            :expanded="expanded"
-            @selected="$emit('navigate')"
-        />
-        <OrganizationSwitcher
-            :workspace="workspace"
-            :expanded="expanded"
-            @selected="$emit('navigate')"
-        />
-        <ul v-if="workspace.footerItems?.length" class="space-y-0.5">
-            <SidebarNavItem
-                v-for="item in workspace.footerItems"
-                :key="item.key"
-                :item="item"
+        <Collapsible
+            :open="!mobile || optionsOpen"
+            class="space-y-2"
+            @update:open="optionsOpen = $event"
+        >
+            <OrganizationSwitcher
+                v-if="mobile"
+                :workspace="workspace"
                 :expanded="expanded"
-                :unavailable="workspace.copy.coming_soon"
-                @navigate="$emit('navigate')"
+                @selected="$emit('navigate')"
             />
-        </ul>
+            <CollapsibleTrigger v-if="mobile" as-child>
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="auto"
+                    class="w-full justify-start gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground"
+                >
+                    <DynamicIcon
+                        name="sliders-horizontal"
+                        class="size-4 shrink-0"
+                    />
+                    <span class="min-w-0 flex-1 truncate text-left">{{
+                        workspace.copy.more_settings
+                    }}</span>
+                    <DynamicIcon
+                        name="chevron-down"
+                        class="size-4 shrink-0 transition-transform"
+                        :class="{ 'rotate-180': optionsOpen }"
+                    />
+                </Button>
+            </CollapsibleTrigger>
+            <CollapsibleContent
+                class="space-y-2"
+                :class="mobile ? 'max-h-[35dvh] overflow-y-auto' : ''"
+            >
+                <LanguageSwitcher
+                    :label="workspace.copy.language"
+                    :expanded="expanded"
+                    @selected="$emit('navigate')"
+                />
+                <LocationSwitcher
+                    v-if="workspace.canViewLocations"
+                    :workspace="workspace"
+                    :expanded="expanded"
+                    @selected="$emit('navigate')"
+                />
+                <OrganizationSwitcher
+                    v-if="!mobile"
+                    :workspace="workspace"
+                    :expanded="expanded"
+                    @selected="$emit('navigate')"
+                />
+                <ul v-if="workspace.footerItems?.length" class="space-y-0.5">
+                    <SidebarNavItem
+                        v-for="item in workspace.footerItems"
+                        :key="item.key"
+                        :item="item"
+                        :expanded="expanded"
+                        :unavailable="workspace.copy.coming_soon"
+                        @navigate="$emit('navigate')"
+                    />
+                </ul>
+            </CollapsibleContent>
+        </Collapsible>
         <div
             class="flex items-center gap-1.5"
             :class="expanded ? 'justify-between' : 'flex-col'"

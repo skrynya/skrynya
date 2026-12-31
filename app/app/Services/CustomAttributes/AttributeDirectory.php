@@ -12,6 +12,7 @@ use App\Models\Items\CustomAttribute;
 use App\Services\Directories\DirectoryFilterCounts;
 use App\Services\Directories\DirectoryFilterSchema;
 use App\Services\Directories\DirectoryRelationFacets;
+use App\Services\Search\DirectorySearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -91,7 +92,7 @@ final readonly class AttributeDirectory
             $filters[$key] = $id;
         }
         $query = $this->base($org, $permissions, ! $api && $caps['canEdit']);
-        $query->whereSearchLiteral($filters['search']);
+        DirectorySearch::apply($query, $filters['search'], $org->id);
         $query->when($filters['type'], fn ($q, $value) => $q->where('type', $value))
             ->when($filters['status'], fn ($q, $value) => $q->where('is_active', $value === 'active'));
         if ($filters['scope'] !== null) {

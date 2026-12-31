@@ -54,6 +54,10 @@ defineProps<{
                 autofocus
                 :tabindex="1"
                 autocomplete="email"
+                inputmode="email"
+                autocapitalize="none"
+                autocorrect="off"
+                :spellcheck="false"
                 placeholder="email@example.com"
             />
 

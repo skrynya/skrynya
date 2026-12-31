@@ -92,6 +92,7 @@ watch(desktop, (value) => {
                 side="left"
                 close-icon="arrow-left"
                 :close-label="workspace.copy.close_sidebar"
+                close-class="top-5 right-4 flex size-10 items-center justify-center rounded-md"
                 class="theme-workspace w-64 max-w-[85vw] gap-0 bg-card px-4 pt-4 pb-4 lg:hidden"
             >
                 <SheetTitle class="sr-only">{{
@@ -104,6 +105,7 @@ watch(desktop, (value) => {
                     :workspace="workspace"
                     :name="page.props.name"
                     expanded
+                    mobile
                     @navigate="mobileOpen = false"
                 />
             </SheetContent>

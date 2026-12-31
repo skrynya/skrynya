@@ -47,6 +47,7 @@ final readonly class RestoreBackup implements Task
             if (ItemSearchCandidates::enabled()) {
                 try {
                     app(TaskDispatcher::class)->dispatch('items.search-reindex', TaskScope::global(), actorId: (string) $actor->id);
+                    app(TaskDispatcher::class)->dispatch('entities.search-reindex', TaskScope::global(), actorId: (string) $actor->id);
                     $result['reindex_queued'] = true;
                 } catch (\Throwable) {
                     $result['reindex_queued'] = false;

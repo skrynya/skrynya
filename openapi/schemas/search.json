@@ -1,0 +1,136 @@
+{
+  "EntityType": {
+    "type": "string",
+    "enum": [
+      "items",
+      "containers",
+      "equipments",
+      "shelves",
+      "locations",
+      "floors",
+      "rooms",
+      "serial_numbers",
+      "brands",
+      "categories",
+      "tags",
+      "custom_attributes",
+      "print_templates",
+      "countries",
+      "currencies",
+      "units",
+      "unit_types",
+      "icons"
+    ]
+  },
+  "Result": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "icon": {
+        "type": "string"
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "parent_type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "equipment",
+          "item",
+          null
+        ]
+      },
+      "parent_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "code",
+      "icon",
+      "image",
+      "parent_type",
+      "parent_id"
+    ],
+    "additionalProperties": false
+  },
+  "Group": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "$ref": "search.json#/EntityType"
+      },
+      "results": {
+        "type": "array",
+        "maxItems": 100,
+        "items": {
+          "$ref": "search.json#/Result"
+        }
+      },
+      "total": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Number of authorized matching references, including matches beyond the six-result preview."
+      }
+    },
+    "required": [
+      "type",
+      "results",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "SearchResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "maxItems": 18,
+        "items": {
+          "$ref": "search.json#/Group"
+        }
+      },
+      "total": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Total authorized references across returned groups."
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination",
+        "description": "Present only when type is specified; pages refer to results within that group."
+      }
+    },
+    "required": [
+      "data",
+      "total"
+    ],
+    "additionalProperties": false
+  }
+}

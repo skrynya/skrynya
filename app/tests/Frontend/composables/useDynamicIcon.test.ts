@@ -15,6 +15,7 @@ describe('automatic icon resolution', () => {
         expect(isSelectableIcon('alarm-clock')).toBe(true);
         expect(isSelectableIcon('Trash2')).toBe(true);
         expect(isSelectableIcon('ruler-horizontal')).toBe(true);
+        expect(isSelectableIcon('history')).toBe(true);
         expect(normalizeIconName('refridgerator')).toBe('refrigerator');
         expect(isSelectableIcon('index')).toBe(false);
         expect(isSelectableIcon('not-a-real-lucide-icon')).toBe(false);
@@ -41,6 +42,16 @@ it('actually loads the new Lucide component and a compatible legacy icon', async
         expect(typeof component.__asyncLoader).toBe('function');
         expect(await component.__asyncLoader!()).toBeTruthy();
     }
+});
+
+it('renders the history clock rather than the missing-icon fallback', async () => {
+    const html = await renderToString(
+        createSSRApp({
+            render: () => h(DynamicIcon, { name: 'history', size: 24 }),
+        }),
+    );
+    expect(html).toContain('lucide-rotate-ccw-clock');
+    expect(html).not.toContain('lucide-circle-question-mark');
 });
 
 it('renders arbitrary namespaced icons through the shared DynamicIcon and caches their resolver', async () => {

@@ -2,7 +2,8 @@
 set -eu
 directory="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
-case "${1:-}" in
+mode="${1:-}"
+case "$mode" in
     dev)
         file=compose.yaml
         export SKRYNYA_UID="${SKRYNYA_UID:-$(id -u)}" SKRYNYA_GID="${SKRYNYA_GID:-$(id -g)}"
@@ -16,6 +17,10 @@ shift
 if [ "${1:-}" = artisan ]; then
     shift
     set -- exec php skrynya-entrypoint php artisan "$@"
+fi
+
+if [ "$mode" = dev ] && [ -n "${SKRYNYA_TAILSCALE_IP:-}" ]; then
+    set -- -f "$directory/compose.tailscale.yaml" "$@"
 fi
 
 exec docker compose --env-file "${SKRYNYA_DOCKER_ENV_FILE:-/dev/null}" \

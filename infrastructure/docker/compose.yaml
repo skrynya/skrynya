@@ -32,6 +32,8 @@ services:
       ITEM_SEARCH_DRIVER: ${ITEM_SEARCH_DRIVER:-meilisearch}
       BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE: "${BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE:-30 3 * * *}"
       MEILISEARCH_ITEM_INDEX: ${MEILISEARCH_ITEM_INDEX:-skrynya_items_v1}
+      MEILISEARCH_ITEM_LOCK: ${MEILISEARCH_ITEM_LOCK:-skrynya-item-search-index}
+      MEILISEARCH_ENTITY_LOCK: ${MEILISEARCH_ENTITY_LOCK:-skrynya-entity-search-index}
       MEILISEARCH_HOST: http://meilisearch:7700
       MEILISEARCH_KEY: ${SKRYNYA_DEV_MEILI_KEY:-skrynya-local-search-only-2026}
       CACHE_STORE: redis

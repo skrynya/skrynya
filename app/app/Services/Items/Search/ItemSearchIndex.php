@@ -16,8 +16,6 @@ use Throwable;
 
 final readonly class ItemSearchIndex
 {
-    public const LOCK = 'skrynya-item-search-index';
-
     public const BATCH = 100;
 
     public function __construct(private Client $client, private ItemSearchDocuments $documents) {}
@@ -61,7 +59,7 @@ final readonly class ItemSearchIndex
      */
     public function rebuild(?callable $progress = null): int
     {
-        $lock = Cache::lock(self::LOCK, 3600);
+        $lock = Cache::lock(config('item_search.locks.item'), 3600);
         if (! $lock->get()) {
             throw new RuntimeException('Item search indexing is already in progress.');
         }

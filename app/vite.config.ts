@@ -6,6 +6,10 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+const publicHost = process.env.VITE_PUBLIC_HOST;
+const publicVitePort = Number(process.env.VITE_PORT ?? 5174);
+const publicAppPort = Number(process.env.VITE_PUBLIC_APP_PORT ?? 8087);
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
@@ -37,6 +41,22 @@ export default defineConfig({
         css: { include: [/stickers\/engine\/styles\/.*\.css(?:\?raw)?$/] },
     },
     server: {
+        ...(publicHost
+            ? {
+                  origin: `http://${publicHost}:${publicVitePort}`,
+                  cors: {
+                      origin: [
+                          `http://${publicHost}:${publicAppPort}`,
+                          `http://localhost:${publicAppPort}`,
+                          `http://127.0.0.1:${publicAppPort}`,
+                      ],
+                  },
+                  hmr: {
+                      host: publicHost,
+                      clientPort: publicVitePort,
+                  },
+              }
+            : {}),
         watch: {
             // Docker bind mounts can miss file-add events, leaving Inertia page globs stale.
             usePolling: process.env.LARAVEL_SAIL === '1',

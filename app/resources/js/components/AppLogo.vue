@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ iconOnly?: boolean }>();
+defineProps<{ iconOnly?: boolean; compact?: boolean }>();
 </script>
 
 <template>
@@ -24,7 +24,11 @@ defineProps<{ iconOnly?: boolean }>();
             />
         </svg>
     </span>
-    <span v-else class="app-logo block w-40 max-w-full select-none">
+    <span
+        v-else
+        class="app-logo block max-w-full select-none"
+        :class="compact ? 'w-36' : 'w-40'"
+    >
         <!-- Lettering outlined from Fixel Display SemiBold; SIL Open Font License 1.1. -->
         <svg
             xmlns="http://www.w3.org/2000/svg"

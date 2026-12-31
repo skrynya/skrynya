@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Measurements\DimensionFields;
+use App\Services\Search\DirectorySearch;
 use App\Services\Spatial\SpatialDimensions;
 use App\Services\Spatial\SpatialEnclosureReader;
 use App\Services\Workspace\LocationContext;
@@ -90,7 +91,7 @@ final readonly class ContainerDirectory
     public function index(Request $request, Organization $org, PermissionSet $permissions, bool $api = false): array
     {
         $filters = $this->filters->read($request, $permissions);
-        $base = Container::query()->forOrganization($org)->when($filters['search'] !== '', fn ($q) => $q->whereSearchLiteral($filters['search']));
+        $base = Container::query()->forOrganization($org)->when($filters['search'] !== '', fn ($q) => DirectorySearch::apply($q, $filters['search'], $org->id));
         $selected = ! $api && $request->user() instanceof User && $request->session()->get('workspace.organization_id') === $org->id ? $this->locations->selected($request, $request->user(), $org) : null;
         if ($selected !== null) {
             ContainerLocationScope::apply($base, $org, $selected->id);

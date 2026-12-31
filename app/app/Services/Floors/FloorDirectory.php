@@ -16,6 +16,7 @@ use App\Services\Inventory\InventoryIcons;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
 use App\Services\Rooms\RoomDirectory;
+use App\Services\Search\DirectorySearch;
 use App\Services\Workspace\LocationContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -102,7 +103,7 @@ final readonly class FloorDirectory
         if ($filters['search'] !== '') {
             $search = $filters['search'];
             $pattern = SearchPattern::containsLiteral($search);
-            $query->where(fn (Builder $q) => $q->whereSearchLiteral($search)
+            $query->where(fn (Builder $q) => DirectorySearch::apply($q, $search, $organization->id)
                 ->orWhereRaw('CAST(floor_number AS text) ILIKE ?', [$pattern])
                 ->orWhereHas('location', fn ($location) => $location->where('name', 'ilike', $pattern)));
         }

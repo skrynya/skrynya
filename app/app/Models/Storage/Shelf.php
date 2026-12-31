@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Skrynya\Laravel\DatabaseSearch\Attributes\SearchableTranslations;
 use Skrynya\Laravel\FormSchema\Attributes\FormField;
 use Skrynya\Laravel\FormSchema\Components;
 use Skrynya\Laravel\JsonExtra\Concerns\HasExtraData;
@@ -58,6 +59,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
 #[FormField('wall_right_color', new Components\Color, labelKey: 'equipment.wall_right_color', order: 80, group: 'appearance')]
 #[FormField('wall_top', new Components\SwitchInput, labelKey: 'equipment.wall_top', order: 90, group: 'appearance')]
 #[FormField('wall_top_color', new Components\Color, labelKey: 'equipment.wall_top_color', order: 100, group: 'appearance')]
+#[SearchableTranslations(['name'])]
 #[Table('shelfs')]
 #[Fillable(['equipment_section_id', 'order_position', 'dimension', 'thickness', 'translations', 'extra'])]
 class Shelf extends Model

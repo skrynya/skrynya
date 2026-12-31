@@ -33,6 +33,7 @@ Route::domain($domain)->name('api.v1.')->middleware([EnsureOnboardingCompleted::
             require __DIR__.'/api/v1/background-tasks.php';
             require __DIR__.'/api/v1/backups.php';
             require __DIR__.'/api/v1/stickers.php';
+            require __DIR__.'/api/v1/search.php';
         });
     });
 });

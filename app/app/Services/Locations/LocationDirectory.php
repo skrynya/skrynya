@@ -16,6 +16,7 @@ use App\Services\Directories\EntitySectionDirectory;
 use App\Services\Floors\FloorTranslations;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryRelatedSections;
+use App\Services\Search\DirectorySearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -92,7 +93,7 @@ final readonly class LocationDirectory
 
             return $query;
         };
-        $query = $search === '' ? $configure(Location::query()) : Location::searchLiteral($search)->query($configure);
+        $query = DirectorySearch::apply($configure(Location::query()), $search, $organization->id);
 
         if ($api) {
             return [...ApiPagination::format($query->paginate(ApiPagination::perPage())->withQueryString()->through(fn (Location $row) => EntityResource::present($row))), 'capabilities' => $caps];

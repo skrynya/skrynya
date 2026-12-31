@@ -33,6 +33,7 @@ export type WorkspaceCopy = {
     settings_title: string;
     settings_description: string;
     settings: string;
+    more_settings: string;
     navigation: string;
     open_sidebar: string;
     close_sidebar: string;

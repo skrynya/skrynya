@@ -2,6 +2,7 @@
 
 use App\Authorization\BackgroundTaskAuthorizer;
 use App\Tasks\CreateBackup;
+use App\Tasks\RebuildEntitySearchIndexes;
 use App\Tasks\RebuildItemSearchIndex;
 use App\Tasks\RestoreBackup;
 use App\Tasks\SyncPermissions;
@@ -13,7 +14,7 @@ $itemSearchEnabled = env('ITEM_SEARCH_DRIVER', 'database') === 'meilisearch' && 
 return [
     'table' => 'background_task_runs',
     'id_generator' => ShortflakeIdGenerator::class,
-    'tasks' => [SyncPermissions::class, CreateBackup::class, RestoreBackup::class, ...($itemSearchEnabled ? [RebuildItemSearchIndex::class] : [])],
+    'tasks' => [SyncPermissions::class, CreateBackup::class, RestoreBackup::class, ...($itemSearchEnabled ? [RebuildItemSearchIndex::class, RebuildEntitySearchIndexes::class] : [])],
     'queue' => [
         'connection' => env('QUEUE_CONNECTION', 'database') === 'database' ? 'background-tasks' : null,
         'name' => env('QUEUE_CONNECTION', 'database') === 'database' ? 'background-tasks' : null,
@@ -26,7 +27,7 @@ return [
         // Minute-level intervals require cron.
         'overrides' => [
             'permissions.sync' => env('BACKGROUND_TASKS_PERMISSIONS_SCHEDULE', '*/15 * * * *'),
-            ...($itemSearchEnabled ? ['items.search-reindex' => env('BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE', '30 3 * * *')] : []),
+            ...($itemSearchEnabled ? ['items.search-reindex' => env('BACKGROUND_TASKS_ITEM_SEARCH_SCHEDULE', '30 3 * * *'), 'entities.search-reindex' => env('BACKGROUND_TASKS_ENTITY_SEARCH_SCHEDULE', '45 3 * * *')] : []),
         ],
         'scopes' => null,
         'parameters' => [],

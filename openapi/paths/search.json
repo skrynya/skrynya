@@ -1,0 +1,78 @@
+{
+  "search": {
+    "get": {
+      "operationId": "search_organization",
+      "tags": [
+        "Search"
+      ],
+      "summary": "Search accessible entities",
+      "description": "Searches the specified organization and globally accessible reference catalogs. Requires organization membership and checks each entity view permission independently. Without type, returns an unpaginated preview of up to six references per nonempty group. Specify type to page through all matches for that group (default 24; maximum 100 per page). Serial results require both item and serial view permissions; shelf results require equipment and shelf view permissions. Names are localized, image paths use authenticated API media routes, parent_type and parent_id identify a serial’s item or a shelf’s equipment. Empty or fewer than two trimmed characters return no groups. Literal PostgreSQL fallback remains available when Meilisearch cannot provide results. Each group includes its complete authorized match count in total, and the response includes the sum across returned groups. If fuzzy candidates exceed the safe retrieval limit, literal SQL matching and its count are used for that group.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "$ref": "../schemas/search.json#/EntityType"
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Grouped top search matches",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/search.json#/SearchResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}
