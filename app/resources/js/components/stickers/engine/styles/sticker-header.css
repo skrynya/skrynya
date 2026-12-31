@@ -1,0 +1,71 @@
+.sticker.is-blank-slot {
+    visibility: hidden !important;
+    border: none !important;
+    background: transparent !important;
+}
+.sticker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding-bottom: 1.5mm;
+    margin-bottom: 0.5mm;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+/* @print:thermal-last-sticker */
+.top-row {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 3.5mm;
+    width: 100%;
+    flex-shrink: 0;
+    min-height: var(--print-top-qr-width);
+}
+.sticker-image-left,
+.sticker-image-right {
+    width: var(--print-image-side-size);
+    height: var(--print-image-side-size);
+    border-radius: 2mm;
+    overflow: hidden;
+    border: 1px solid var(--sticker-border-color, #e5e7eb) !important;
+    background: #f9fafb;
+    align-self: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+.sticker-image-left img,
+.sticker-image-right img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.sticker-image-top {
+    width: 100%;
+    max-height: var(--print-image-top-max-height);
+    margin-bottom: 1mm;
+    border-radius: 2mm;
+    overflow: hidden;
+    border: 1px solid var(--sticker-border-color, #e5e7eb) !important;
+    background: #f9fafb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+.sticker-image-top img {
+    width: 100%;
+    height: 100%;
+    max-height: var(--print-image-top-max-height);
+    object-fit: cover;
+}

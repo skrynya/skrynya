@@ -64,7 +64,15 @@ const config = computed<EntityDetailsConfig>(() => ({
 }));
 </script>
 <template>
-    <EntityDetailsPage :config="config" @edit="show()" @remove="show(true)">
+    <EntityDetailsPage
+        :config="config"
+        :print-target="{
+            organizationId: props.organization.id,
+            record: { type: 'item', id: props.record.id },
+        }"
+        @edit="show()"
+        @remove="show(true)"
+    >
         <template #actions>
             <EntityDetailActions
                 :can-edit="canEdit"

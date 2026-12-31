@@ -1,0 +1,77 @@
+.sticker.is-qr-only {
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+.sticker.is-qr-only.sticker-qr-12 {
+    width: 58mm !important;
+    max-width: 58mm !important;
+    height: 58mm !important;
+    max-height: 58mm !important;
+    min-height: 58mm !important;
+    padding: 2.5mm !important;
+    border-radius: 2.5mm;
+    --code-size: 11px;
+    --title-size: 8px;
+    --brand-size: 7.5px;
+    --type-size: 7px;
+    --subcode-size: 7.5px;
+}
+.sticker.is-qr-only.sticker-qr-24 {
+    width: 43mm !important;
+    max-width: 43mm !important;
+    height: 40mm !important;
+    max-height: 40mm !important;
+    min-height: 40mm !important;
+    padding: 2mm !important;
+    border-radius: 2mm;
+    --code-size: 9px;
+    --title-size: 7px;
+    --brand-size: 6.5px;
+    --type-size: 6px;
+    --subcode-size: 6.5px;
+}
+.sticker.is-qr-only.sticker-qr-40 {
+    width: 34mm !important;
+    max-width: 34mm !important;
+    height: 30mm !important;
+    max-height: 30mm !important;
+    min-height: 30mm !important;
+    padding: 1.5mm !important;
+    border-radius: 2mm;
+    --code-size: 7.5px;
+    --title-size: 6px;
+    --brand-size: 5.5px;
+    --type-size: 5.5px;
+    --subcode-size: 5.5px;
+}
+.sticker.is-qr-only.sticker-qr-70 {
+    width: 24mm !important;
+    max-width: 24mm !important;
+    height: 24mm !important;
+    max-height: 24mm !important;
+    min-height: 24mm !important;
+    padding: 1mm !important;
+    border-radius: 1.5mm;
+    --code-size: 6.5px;
+    --title-size: 5px;
+    --brand-size: 4.5px;
+    --type-size: 4.5px;
+    --subcode-size: 5px;
+}
+.sticker.is-qr-only.sticker-qr-thermal {
+    width: 50mm !important;
+    max-width: 50mm !important;
+    height: 50mm !important;
+    max-height: 50mm !important;
+    min-height: 50mm !important;
+    padding: 2mm !important;
+    border-radius: 2mm;
+    --code-size: 9px;
+    --title-size: 7px;
+    --brand-size: 6.5px;
+    --type-size: 6px;
+    --subcode-size: 6.5px;
+}

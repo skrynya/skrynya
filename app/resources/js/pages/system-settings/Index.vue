@@ -3,11 +3,18 @@ import { Head, usePage } from '@inertiajs/vue3';
 import { __ } from '@/composables/useTranslation';
 import SystemSettingsLayout from '@/components/system-settings/SystemSettingsLayout.vue';
 import type { DirectoryTab } from '@/components/directory/DirectoryNavigationLayout.vue';
+import StickerPaletteForm from '@/components/stickers/StickerPaletteForm.vue';
+import type { StickerPaletteEditorData } from '@/components/stickers/stickerPalette';
+import { update as updatePrintPalette } from '@/routes/system-settings/print-palette';
 import GlobalThemeSettings from '@/components/system-settings/GlobalThemeSettings.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { index } from '@/routes/system-settings';
 
-defineProps<{ tabs: DirectoryTab[] }>();
+defineProps<{
+    tabs: DirectoryTab[];
+    printPalette: StickerPaletteEditorData;
+    canEditPrintPalette: boolean;
+}>();
 const page = usePage();
 
 defineOptions({
@@ -41,6 +48,15 @@ defineOptions({
                 {{ __('system_settings.read_only') }}
             </p>
             <GlobalThemeSettings />
+            <div class="border-t pt-6">
+                <StickerPaletteForm
+                    id="global-sticker-palette"
+                    :palette="printPalette"
+                    :url="updatePrintPalette.url()"
+                    :can-edit="canEditPrintPalette"
+                    scope="global"
+                />
+            </div>
         </section>
     </SystemSettingsLayout>
 </template>

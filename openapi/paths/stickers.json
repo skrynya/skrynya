@@ -1,0 +1,457 @@
+{
+  "context": {
+    "get": {
+      "operationId": "get_sticker_print_context",
+      "tags": [
+        "Sticker printing"
+      ],
+      "summary": "Get print context",
+      "description": "Returns only permitted entity types and effective global/organization colors. Requires at least one printable entity view permission.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/stickers.json#/PrintContextResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "templates": {
+    "get": {
+      "operationId": "list_print_templates",
+      "tags": [
+        "Sticker printing"
+      ],
+      "summary": "List print templates",
+      "description": "Requires print_templates.view; includes system and custom templates scoped to the organization.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "name": "entity_type",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "all",
+              "item",
+              "serial_number",
+              "container",
+              "equipment",
+              "shelf",
+              "location",
+              "floor",
+              "room"
+            ]
+          }
+        },
+        {
+          "name": "printer_type",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "thermal"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/stickers.json#/TemplatePage"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "template": {
+    "get": {
+      "operationId": "get_print_template",
+      "tags": [
+        "Sticker printing"
+      ],
+      "summary": "Get print template",
+      "description": "Requires print_templates.view. Returns the recipe and print options, including palette overrides.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "template",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/stickers.json#/TemplateResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "entities": {
+    "get": {
+      "operationId": "search_printable_entities",
+      "tags": [
+        "Sticker printing"
+      ],
+      "summary": "Search printable entities",
+      "description": "Bounded selector search: at most 50 matches for one type or 12 per permitted type for all. Use inventory resource APIs for exhaustive listings. Results contain summaries only.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "type",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "all",
+              "item",
+              "serial_number",
+              "container",
+              "equipment",
+              "shelf",
+              "location",
+              "floor",
+              "room"
+            ]
+          }
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/stickers.json#/StickerSearchResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "prepare": {
+    "post": {
+      "operationId": "prepare_stickers",
+      "tags": [
+        "Sticker printing"
+      ],
+      "summary": "Prepare sticker data and QR",
+      "description": "Resolves up to 40 selected records in input order. No arbitrary URLs or client-provided SVG. Includes only authorized related contents, bounded to 30 child containers/rooms/floors per relation and 40 placed items per surface, with counts where authorized. Image references are protected API URLs.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/stickers.json#/PreparedResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/stickers.json#/PrepareRequest"
+            }
+          }
+        }
+      }
+    }
+  },
+  "pdf": {
+    "post": {
+      "operationId": "download_stickers_pdf",
+      "tags": [
+        "Sticker printing"
+      ],
+      "summary": "Download printable PDF",
+      "description": "Generates a PDF using the same label layout as web printing. Each record accepts 1\u201399 copies, with a maximum 600 requested labels including recipe expansion. Optional template must belong to the organization, be visible and support every entity type; settings override template defaults. Skipped slots are 1-based; start_offset is 0-based. Images are embedded from authorized private storage within a bounded budget. Returns 422 for invalid input or unsupported barcode/limits, 503 if PDF rendering is unavailable. No external URLs, uploaded HTML, or remote printer calls.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "PDF document",
+          "content": {
+            "application/pdf": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        },
+        "503": {
+          "$ref": "../responses/errors.json#/503"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/stickers.json#/PdfRequest"
+            }
+          }
+        }
+      }
+    }
+  }
+}

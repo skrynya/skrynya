@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import PrintQueueButton from '@/components/stickers/PrintQueueButton.vue';
+import { computed, ref, shallowRef } from 'vue';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import FormDialog from '@/components/forms/FormDialog.vue';
@@ -22,6 +23,12 @@ const props =
             | 'canRemoveSerial'
         >
     >();
+const page = usePage();
+const selectedSerial = computed(() =>
+    Number(
+        new URL(page.url, 'https://local.invalid').searchParams.get('serial'),
+    ),
+);
 const open = ref(false);
 const removeOpen = ref(false);
 const removing = shallowRef<
@@ -77,6 +84,11 @@ const definition = {
                 v-for="serial in serials.data"
                 :key="serial.id"
                 class="flex items-center justify-between gap-3 py-3 text-sm"
+                :class="
+                    selectedSerial === serial.id
+                        ? 'rounded-lg bg-brand-tint/10 px-2 ring-1 ring-brand/30'
+                        : ''
+                "
             >
                 <span class="font-mono break-all">{{
                     serial.serial_number
@@ -97,6 +109,11 @@ const definition = {
                         }}</Link
                     >
                 </div>
+                <PrintQueueButton
+                    compact
+                    :organization-id="organization.id"
+                    :record="{ type: 'serial_number', id: serial.id }"
+                />
                 <Button
                     v-if="canRemoveSerial && serial.status === 'available'"
                     variant="ghost"

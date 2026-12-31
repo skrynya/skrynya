@@ -11,6 +11,7 @@ use App\Models\Values\Theme;
 use App\Services\BackgroundTasks\BackgroundTaskPage;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Organizations\OrganizationPresentation;
+use App\Services\Stickers\StickerTypes;
 use App\Settings\AppearanceSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -80,6 +81,7 @@ final readonly class WorkspaceData
             'footerItems' => $this->entries(config('navigation.footer', []), $permissions),
             'organizations' => $memberships->map(fn (Organization $organization) => OrganizationPresentation::summary($organization))->values()->all(),
             'activeOrganizationId' => $current?->id,
+            'canPrint' => $current !== null && $user->hasVerifiedEmail() && StickerTypes::visible(new PermissionSet($permissions['organization'])) !== [],
             'locations' => $locations->map(fn (Location $location) => [
                 'id' => $location->id,
                 'name' => $location->translated_name,

@@ -31,3 +31,19 @@ token. Legacy imports require an explicit organization ID at inspection and
 restoration. Native full restores invalidate existing mobile login tokens.
 Creation and restoration return a link to the existing background task
 status endpoint. The raw package backup API is not enabled as a shortcut.
+
+### Sticker printing
+
+The `stickers` module provides the authorized print context, paginated print templates,
+bounded entity search, prepared entity snapshots and QR SVGs, and a binary PDF download.
+Use `POST /organizations/{organization}/stickers/pdf` with record identities, optional
+copies, a compatible template ID, and optional print settings. No client-generated HTML
+or external URLs are accepted. The API uses the same layout engine and CSS as web printing.
+
+`npm run build:stickers` builds the standalone Node renderer (also included in
+`npm run build`). The Docker development and production images install Node/Chromium
+and fonts; rebuild older images to include these dependencies. Outside Docker,
+configure `STICKER_NODE_BINARY` and `STICKER_CHROMIUM_BINARY` as absolute executable
+paths. The renderer embeds permitted images directly from private storage, uses a
+separate temporary browser profile, and does not send inventory data to an external
+printing service.

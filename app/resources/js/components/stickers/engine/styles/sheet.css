@@ -1,0 +1,65 @@
+:root {
+    /* @print:font-size-variables */
+}
+@page {
+    size: var(--print-page-size);
+    margin: var(--print-page-margin);
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+html,
+body {
+    background: #fff;
+    color: #111827;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+.sticker,
+.sticker * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+@media print {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    html,
+    body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    .sticker,
+    .sticker * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+/* @print:thermal-page */
+.sheet-page {
+    width: 100%;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    box-sizing: border-box;
+
+    display: grid;
+    grid-template-columns: repeat(
+        var(--print-sheet-columns),
+        var(--print-sheet-width)
+    );
+    grid-auto-rows: var(--print-sheet-row-height);
+    gap: var(--print-sheet-gap);
+    justify-content: center;
+}
+.sheet-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+}

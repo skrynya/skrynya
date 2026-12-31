@@ -1,0 +1,121 @@
+.thermal-page .sticker-thermal-compact {
+    display: flow-root;
+    padding: 0.85mm 1.35mm;
+}
+.sticker-thermal-compact .compact-thermal-side {
+    float: right;
+    width: 22mm;
+    margin: 0 0 0.5mm 1mm;
+}
+.sticker-thermal-compact .top-qr {
+    min-height: 0;
+    padding: 1.5mm;
+    border-radius: 2mm;
+}
+.sticker-thermal-compact .scan-badge {
+    margin-top: 1.5mm;
+}
+.sticker-thermal-compact .sticker-header {
+    width: auto;
+    padding-bottom: 0;
+    margin-bottom: 0.3mm;
+}
+.sticker-thermal-compact .sticker-header > svg {
+    flex-shrink: 1 !important;
+    min-width: 0;
+}
+.sticker-thermal-compact .row-entity-code {
+    line-height: 1.08;
+}
+.sticker-thermal-compact .row-entity-title {
+    font-size: 9.5px;
+    line-height: 1.05;
+}
+.sticker-thermal-compact .location-row {
+    align-items: flex-start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+    font-size: 8px;
+}
+.sticker-thermal-compact .location-row span {
+    min-width: 0;
+}
+.sticker-thermal-compact .compact-thermal-meta {
+    clear: both;
+    display: flex;
+    align-items: center;
+    gap: 1mm;
+}
+.sticker-thermal-compact .stats-grid {
+    flex: 0 0 auto;
+    max-width: 55%;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    gap: 0.25mm;
+    padding: 0 0.55mm;
+    border: 0;
+}
+.sticker-thermal-compact .stats-grid.is-single-stat {
+    grid-template-columns: minmax(0, max-content);
+}
+.sticker-thermal-compact .detailed-box,
+.sticker-thermal-compact .detailed-section,
+.sticker-thermal-compact .detailed-rows {
+    width: auto;
+    display: block;
+    overflow: visible;
+}
+.sticker-thermal-compact .detailed-box {
+    border: none;
+    padding: 0;
+    background: transparent;
+}
+.sticker-thermal-compact .detailed-section-title,
+.sticker-thermal-compact .detailed-row,
+.sticker-thermal-compact .detailed-total-row {
+    width: auto;
+    padding: 0;
+    margin: 0;
+}
+.sticker-thermal-compact .detailed-section-title {
+    font-size: 7.5px;
+    letter-spacing: 0;
+}
+.sticker-thermal-compact .detailed-row {
+    gap: 2px;
+}
+.sticker-thermal-compact .row-name,
+.sticker-thermal-compact .row-sn {
+    padding: 0;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+}
+.sticker-thermal-compact .row-qty {
+    padding-left: 1px;
+}
+.sticker-thermal-compact .detailed-section-title,
+.sticker-thermal-compact .stat-item,
+.sticker-thermal-compact .row-name,
+.sticker-thermal-compact .detailed-total-row,
+.sticker-thermal-compact .location-row,
+.sticker-thermal-compact .footer-row {
+    line-height: 1.1;
+}
+.sticker-thermal-compact .footer-row {
+    width: auto;
+    flex-wrap: wrap;
+    gap: 0 1mm;
+    margin-top: 0.28mm;
+    padding-top: 0.25mm;
+}
+.sticker-thermal-compact .compact-thermal-note {
+    clear: both;
+    padding-top: 0.2mm !important;
+    margin-top: 0.15mm !important;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}

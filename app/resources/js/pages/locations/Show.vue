@@ -74,6 +74,10 @@ function sectionAction(key: string) {
 <template>
     <EntityDetailsPage
         :config="config"
+        :print-target="{
+            organizationId: props.organization.id,
+            record: { type: 'location', id: props.location.id },
+        }"
         @edit="showModal()"
         @remove="showModal(true)"
         @section-action="sectionAction"

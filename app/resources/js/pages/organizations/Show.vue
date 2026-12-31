@@ -8,6 +8,8 @@ import { dashboard } from '@/routes';
 import type { AccessPanelProps } from '@/types/access';
 import EntityDetailsPage from '@/components/directory/EntityDetailsPage.vue';
 import type { EntityDetailsConfig } from '@/types/entity-pages';
+import OrganizationPrintPalette from '@/components/organizations/OrganizationPrintPalette.vue';
+import type { StickerPaletteEditorData } from '@/components/stickers/stickerPalette';
 import OrganizationOverview from '@/components/organizations/OrganizationOverview.vue';
 import OrganizationProfileActions from '@/components/organizations/OrganizationProfileActions.vue';
 import OrganizationModal from '@/components/organizations/OrganizationModal.vue';
@@ -24,6 +26,7 @@ import type {
 
 const props = defineProps<{
     organization: OrganizationDetail;
+    printPalette: StickerPaletteEditorData;
     tab: 'overview' | 'members' | 'roles' | 'permissions';
     access: AccessPanelProps | null;
     accessCounts: AccessPanelProps['counts'];
@@ -167,13 +170,20 @@ const config = computed<EntityDetailsConfig>(() => ({
                 :tab="tab"
                 embedded
             />
-            <OrganizationOverview
-                v-else
-                :organization="organization"
-                :locations="locations"
-                :can-view-locations="canViewLocations"
-                :copy="copy"
-            />
+            <div v-else class="space-y-6">
+                <OrganizationOverview
+                    :organization="organization"
+                    :locations="locations"
+                    :can-view-locations="canViewLocations"
+                    :copy="copy"
+                />
+                <OrganizationPrintPalette
+                    v-if="canEdit"
+                    :key="organization.id"
+                    :organization-id="organization.id"
+                    :palette="printPalette"
+                />
+            </div>
         </template>
         <template #dialogs>
             <OrganizationModal

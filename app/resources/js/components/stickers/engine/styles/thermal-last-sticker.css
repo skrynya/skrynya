@@ -1,0 +1,4 @@
+.sticker:last-child {
+    page-break-after: auto;
+    break-after: auto;
+}

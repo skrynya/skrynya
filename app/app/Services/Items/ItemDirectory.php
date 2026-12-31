@@ -210,7 +210,7 @@ final readonly class ItemDirectory
             'name' => $container->translated_friendly_name, 'quantity' => (string) $container->getRelation('pivot')->getAttribute('quantity'),
             'href' => ContainerLink::href($container),
         ])->all() : [];
-        $serials = $caps['canViewSerialNumbers'] ? $item->serialNumbers()->orderBy('serial_number')->with('bundleInstance:id,bundle_item_id')->paginate(24, ['id', 'serial_number', 'status', 'bundle_instance_id'], 'serial_page')->withQueryString()->through(fn ($serial) => ['id' => $serial->id, 'serial_number' => $serial->serial_number, 'status' => $serial->status->value, 'bundle_instance_id' => $serial->bundle_instance_id, 'bundle_item_id' => $serial->bundleInstance?->bundle_item_id]) : null;
+        $serials = $caps['canViewSerialNumbers'] ? $item->serialNumbers()->orderBy('serial_number')->orderBy('id')->with('bundleInstance:id,bundle_item_id')->paginate(24, ['id', 'serial_number', 'status', 'bundle_instance_id'], 'serial_page')->withQueryString()->through(fn ($serial) => ['id' => $serial->id, 'serial_number' => $serial->serial_number, 'status' => $serial->status->value, 'bundle_instance_id' => $serial->bundle_instance_id, 'bundle_item_id' => $serial->bundleInstance?->bundle_item_id]) : null;
 
         $type = $item->item_type_id === null ? null : ($item->relationLoaded('itemType') ? $item->itemType : $item->itemType()->first());
         $canPlace = $item->bundle_mode !== 'virtual' && $caps['canViewRooms'] && $caps['canEdit'] && $permissions->allows(PermissionNames::ROOMS_EDIT) && ($type->can_attach_to_storage_locations ?? true) && ($type->is_physical ?? true);

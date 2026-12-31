@@ -80,6 +80,7 @@ export type WorkspaceData = {
     canViewOrganizations: boolean;
     canViewActiveOrganization: boolean;
     activeOrganizationId: number | null;
+    canPrint?: boolean;
     locations: WorkspaceLocation[];
     activeLocationId: number | null;
     canViewLocations: boolean;

@@ -1,0 +1,106 @@
+.sheet-page-standard {
+    width: 100%;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    box-sizing: border-box;
+}
+.sheet-page-standard:last-child {
+    page-break-after: auto;
+    break-after: auto;
+}
+.thermal-container {
+    display: flex;
+    flex-direction: column;
+}
+/* @print:container-layout */
+.sticker {
+    background: #ffffff;
+    width: var(--print-sticker-width);
+    min-height: var(--print-sticker-height);
+    height: auto;
+    padding: var(--print-sticker-padding);
+    border: var(--print-sticker-border) !important;
+    border-radius: var(--print-sticker-radius);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--print-sticker-gap);
+    box-sizing: border-box;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    /* @print:thermal-page-break */
+}
+.sticker.sticker-large {
+    width: 185mm !important;
+    min-height: 54mm;
+    padding: 4mm 5mm;
+    border-radius: 4.5mm;
+    --code-size: 18px;
+    --title-size: 12.5px;
+    --brand-size: 12px;
+    --type-size: 9.5px;
+    --stats-size: 10.5px;
+    --loc-size: 10.5px;
+    --section-title-size: 9.5px;
+    --row-size: 9.5px;
+    --nested-size: 9px;
+    --badge-size: 8.5px;
+    --more-size: 8.5px;
+    --footer-size: 9px;
+}
+.sticker.sticker-large.sticker-middle {
+    min-height: 82mm;
+}
+.sticker.sticker-large.sticker-full {
+    min-height: 112mm;
+}
+.sticker.sticker-medium {
+    width: 91mm !important;
+    min-height: 48mm;
+    padding: 3.5mm 4mm;
+    border-radius: 3.5mm;
+    --code-size: 14.5px;
+    --title-size: 10.5px;
+    --brand-size: 10px;
+    --type-size: 8px;
+    --stats-size: 9px;
+    --loc-size: 9px;
+    --section-title-size: 8px;
+    --row-size: 8px;
+    --nested-size: 7.5px;
+    --badge-size: 7px;
+    --more-size: 7px;
+    --footer-size: 7.5px;
+}
+.sticker.sticker-medium.sticker-middle {
+    min-height: 68mm;
+}
+.sticker.sticker-medium.sticker-full {
+    min-height: 94mm;
+}
+.sticker.sticker-small {
+    width: 59mm !important;
+    min-height: 38mm;
+    padding: 2.5mm 3mm;
+    border-radius: 2.5mm;
+    --code-size: 11px;
+    --title-size: 8px;
+    --brand-size: 7.5px;
+    --type-size: 6.5px;
+    --stats-size: 7px;
+    --loc-size: 7px;
+    --section-title-size: 6.5px;
+    --row-size: 6.5px;
+    --nested-size: 6px;
+    --badge-size: 5.5px;
+    --more-size: 5.5px;
+    --footer-size: 6px;
+}
+.sticker.sticker-small.sticker-middle {
+    min-height: 56mm;
+}
+.sticker.sticker-small.sticker-full {
+    min-height: 76mm;
+}

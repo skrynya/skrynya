@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { usePrintQueue } from '@/components/stickers/usePrintQueue';
+import { __ } from '@/composables/useTranslation';
+import { Button } from '@/components/ui/button';
+import DynamicIcon from '@/components/DynamicIcon.vue';
 import EntityDirectoryPage from '@/components/directory/EntityDirectoryPage.vue';
 import ItemCard from '@/components/items/ItemCard.vue';
 import ItemModal from '@/components/items/ItemModal.vue';
@@ -10,6 +14,7 @@ import { useItemDirectoryDialogs } from '@/components/items/useItemDirectoryDial
 import type { ItemDirectoryProps } from '@/types/items';
 
 const props = defineProps<ItemDirectoryProps>();
+const printQueue = usePrintQueue(() => props.organization.id);
 const { config, filters, search, sort, filter, reset } =
     useItemDirectory(props);
 const {
@@ -49,6 +54,19 @@ const { editor, placement, showEditor, placementActionsFor, showPlacement } =
                 @toggle-page="selectMany"
                 @clear="clear"
             />
+            <Button
+                v-if="selectedIds.length"
+                size="sm"
+                variant="outline"
+                @click="
+                    selectedIds.forEach((id) =>
+                        printQueue.add({ type: 'item', id }),
+                    )
+                "
+                ><DynamicIcon name="printer" />{{
+                    __('stickers.add_queue')
+                }}</Button
+            >
         </template>
         <template #card="{ row: item }">
             <ItemCard
@@ -58,8 +76,23 @@ const { editor, placement, showEditor, placementActionsFor, showPlacement } =
                 :selectable="canPrepareContainer"
                 :selected="isSelected(item.id)"
                 :select-busy="busy"
-                :additional-actions="placementActionsFor(item)"
-                @action="showPlacement(item, $event)"
+                :additional-actions="[
+                    ...placementActionsFor(item),
+                    {
+                        key: 'print',
+                        label: __(
+                            printQueue.has({ type: 'item', id: item.id })
+                                ? 'stickers.remove_queue'
+                                : 'stickers.add_queue',
+                        ),
+                        icon: 'printer',
+                    },
+                ]"
+                @action="
+                    $event === 'print'
+                        ? printQueue.toggle({ type: 'item', id: item.id })
+                        : showPlacement(item, $event)
+                "
                 @select="toggle(item.id)"
                 @edit="showEditor(item)"
                 @remove="showEditor(item, true)"

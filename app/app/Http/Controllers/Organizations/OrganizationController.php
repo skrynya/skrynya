@@ -14,6 +14,7 @@ use App\Services\Organizations\OrganizationDirectory;
 use App\Services\Organizations\OrganizationForm;
 use App\Services\Organizations\OrganizationPage;
 use App\Services\Organizations\OrganizationWriter;
+use App\Settings\StickerPaletteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -57,6 +58,7 @@ final class OrganizationController extends Controller
 
         return Inertia::render('organizations/Show', [
             ...$data,
+            'printPalette' => StickerPaletteSettings::organizationEditor($organization),
             'formSchemas' => [
                 'create' => null,
                 'edit' => $data['canEdit'] ? $form->schema(FormMode::Edit) : null,
@@ -75,6 +77,16 @@ final class OrganizationController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('organizations.created')]);
 
         return to_route('organizations.index');
+    }
+
+    public function updatePrintPalette(Request $request, Organization $organization): RedirectResponse
+    {
+        Gate::authorize('update', $organization);
+        $data = $request->validate(StickerPaletteSettings::rules());
+        StickerPaletteSettings::setOrganization($organization, $data['accent_colors']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('organizations.updated')]);
+
+        return to_route('organizations.show', $organization);
     }
 
     #[Permission(PermissionNames::ORGANIZATIONS_EDIT, scope: PermissionScope::Global)]

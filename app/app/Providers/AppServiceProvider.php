@@ -10,6 +10,8 @@ use App\Policies\OrganizationPolicy;
 use App\Services\Backups\BackupRestoreEpoch;
 use App\Services\Items\Search\ItemSearchCandidates;
 use App\Services\Items\Search\ItemSearchEvents;
+use App\Services\Stickers\ChromiumStickerPdfRenderer;
+use App\Services\Stickers\StickerPdfRenderer;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -34,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(StickerPdfRenderer::class, ChromiumStickerPdfRenderer::class);
         // Laravel merges built-in database connections into application configuration.
         $config = $this->app->make(Repository::class);
         $config->set('database.connections', ['pgsql' => $config->get('database.connections.pgsql')]);
@@ -60,8 +63,8 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by('api-ip:'.$request->ip()),
             Limit::perMinute(5)->by('api-email:'.hash('sha256', is_string($request->input('email')) ? strtolower($request->input('email')) : 'invalid')),
         ]);
-        // Keep sensitive backup submissions independently throttled from normal API reads.
-        foreach (['api-backup-create' => 10, 'api-backup-inspect' => 10, 'api-backup-restore' => 5] as $name => $limit) {
+        // Keep expensive backup and print submissions independently throttled from normal API reads.
+        foreach (['api-backup-create' => 10, 'api-backup-inspect' => 10, 'api-backup-restore' => 5, 'api-stickers-prepare' => 30, 'api-stickers-pdf' => 5] as $name => $limit) {
             RateLimiter::for($name, fn (Request $request) => Limit::perMinute($limit)->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         }
         Gate::policy(Organization::class, OrganizationPolicy::class);

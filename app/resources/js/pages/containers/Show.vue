@@ -95,7 +95,15 @@ watch(
 );
 </script>
 <template>
-    <EntityDetailsPage :config="config" @edit="modal()" @remove="modal(true)">
+    <EntityDetailsPage
+        :config="config"
+        :print-target="{
+            organizationId: props.organization.id,
+            record: { type: 'container', id: props.record.id },
+        }"
+        @edit="modal()"
+        @remove="modal(true)"
+    >
         <template #actions>
             <EntityDetailActions
                 :can-edit="canEdit"

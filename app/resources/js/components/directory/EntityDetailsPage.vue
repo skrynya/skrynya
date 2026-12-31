@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import PrintQueueButton from '@/components/stickers/PrintQueueButton.vue';
+import type { StickerIdentity } from '@/types/stickers';
 import { Head } from '@inertiajs/vue3';
 import EntityDetailLayout from './EntityDetailLayout.vue';
 import EntityDetailActions from './EntityDetailActions.vue';
@@ -10,7 +12,10 @@ import type {
     EntitySectionEntry,
     EntitySectionPage,
 } from '@/types/entity-sections';
-defineProps<{ config: EntityDetailsConfig }>();
+defineProps<{
+    config: EntityDetailsConfig;
+    printTarget?: { organizationId: number; record: StickerIdentity };
+}>();
 defineEmits<{ edit: []; remove: []; 'section-action': [key: string] }>();
 defineSlots<{
     header?(): unknown;
@@ -39,19 +44,27 @@ defineSlots<{
         <template
             v-if="
                 $slots.actions ||
+                printTarget ||
                 config.actions?.canEdit ||
                 config.actions?.canDelete
             "
             #actions
         >
-            <slot name="actions">
-                <EntityDetailActions
-                    :can-edit="!!config.actions?.canEdit"
-                    :can-delete="!!config.actions?.canDelete"
-                    @edit="$emit('edit')"
-                    @remove="$emit('remove')"
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <PrintQueueButton
+                    v-if="printTarget"
+                    :organization-id="printTarget.organizationId"
+                    :record="printTarget.record"
                 />
-            </slot>
+                <slot name="actions">
+                    <EntityDetailActions
+                        :can-edit="!!config.actions?.canEdit"
+                        :can-delete="!!config.actions?.canDelete"
+                        @edit="$emit('edit')"
+                        @remove="$emit('remove')"
+                    />
+                </slot>
+            </div>
         </template>
         <slot name="before" />
         <EntitySectionBrowser

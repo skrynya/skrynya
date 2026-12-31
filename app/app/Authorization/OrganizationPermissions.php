@@ -51,9 +51,4 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[Permission(PermissionNames::COLLECTIONS_CREATE, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::COLLECTIONS_EDIT, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::COLLECTIONS_DELETE, scope: PermissionScope::Organization)]
-#[PermissionGroup('print_templates', 'printer', scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PRINT_TEMPLATES_VIEW, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PRINT_TEMPLATES_CREATE, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PRINT_TEMPLATES_EDIT, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::PRINT_TEMPLATES_DELETE, scope: PermissionScope::Organization)]
 final class OrganizationPermissions {}

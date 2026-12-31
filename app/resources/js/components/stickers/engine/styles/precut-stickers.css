@@ -1,0 +1,50 @@
+.sheet-page-standard {
+    width: 210mm;
+    height: 297mm;
+    max-height: 297mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    box-sizing: border-box;
+}
+.sheet-page-standard:last-child {
+    page-break-after: auto;
+    break-after: auto;
+}
+.thermal-container {
+    display: flex;
+    flex-direction: column;
+}
+/* @print:container-layout */
+.sticker {
+    background: #ffffff;
+    width: var(--print-sticker-width) !important;
+    max-width: var(--print-sticker-width) !important;
+    height: var(--print-sticker-height) !important;
+    max-height: var(--print-sticker-height) !important;
+    min-height: var(--print-sticker-height) !important;
+    padding: var(--print-sticker-padding) !important;
+    border: var(--print-sticker-border) !important;
+    border-radius: var(--print-sticker-radius);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--print-sticker-gap);
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+.sticker.sticker-large,
+.sticker.sticker-medium,
+.sticker.sticker-small {
+    width: var(--print-sticker-width) !important;
+    max-width: var(--print-sticker-width) !important;
+    height: var(--print-sticker-height) !important;
+    max-height: var(--print-sticker-height) !important;
+    min-height: var(--print-sticker-height) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}

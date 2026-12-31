@@ -12,6 +12,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('system-info', SystemInfoController::class)->name('system-info.index');
     // Preserve bookmarks to the original settings page.
     Route::get('system-settings/system-info', fn () => to_route('system-info.index'));
+    Route::patch('organizations/{organization}/print-palette', [OrganizationController::class, 'updatePrintPalette'])->name('organizations.print-palette.update');
     Route::resource('organizations', OrganizationController::class)->only(['index', 'show', 'store', 'update']);
 });
 
@@ -41,3 +42,5 @@ require __DIR__.'/backups.php';
 require __DIR__.'/openapi.php';
 
 require __DIR__.'/equipments.php';
+
+require __DIR__.'/stickers.php';

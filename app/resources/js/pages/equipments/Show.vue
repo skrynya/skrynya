@@ -29,6 +29,10 @@ watch(
 <template>
     <EntityDetailsPage
         :config="config"
+        :print-target="{
+            organizationId: props.organization.id,
+            record: { type: 'equipment', id: props.equipment.id },
+        }"
         @edit="showEditor(equipment)"
         @remove="showEditor(equipment, true)"
     >

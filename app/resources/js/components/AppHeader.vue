@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { Button } from '@/components/ui/button';
+import { organization as stickers } from '@/routes/stickers';
+import { usePrintQueue } from '@/components/stickers/usePrintQueue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { SheetTrigger } from '@/components/ui/sheet';
@@ -13,9 +17,16 @@ const props = defineProps<{
     breadcrumbs: BreadcrumbItem[];
     copy: WorkspaceCopy;
 }>();
+const page = usePage();
+const activeOrganizationId = computed(
+    () => page.props.workspace?.activeOrganizationId,
+);
+const printQueue = usePrintQueue(activeOrganizationId);
+const canPrint = computed(
+    () => !!page.props.workspace?.canPrint && !!activeOrganizationId.value,
+);
 const { resolvedAppearance, updateAppearance } = useAppearance();
 const planned = computed(() => [
-    { icon: 'printer', label: props.copy.print },
     { icon: 'search', label: props.copy.search },
     { icon: 'bell', label: props.copy.notifications },
 ]);
@@ -23,7 +34,7 @@ const planned = computed(() => [
 
 <template>
     <header
-        class="sticky top-0 z-30 shrink-0 border-b border-gray-200 bg-card/95 backdrop-blur-md dark:border-gray-700/60 "
+        class="sticky top-0 z-30 shrink-0 border-b border-gray-200 bg-card/95 backdrop-blur-md dark:border-gray-700/60"
     >
         <div
             class="flex h-16 min-w-0 items-center justify-between gap-2 px-4 sm:px-6 lg:px-8"
@@ -45,6 +56,36 @@ const planned = computed(() => [
                 />
             </div>
             <div class="flex shrink-0 items-center gap-4 sm:gap-3">
+                <Button
+                    v-if="canPrint && activeOrganizationId"
+                    as-child
+                    variant="header"
+                    size="icon-sm"
+                    :aria-label="
+                        printQueue.count.value
+                            ? `${copy.print} (${printQueue.count.value})`
+                            : copy.print
+                    "
+                    :title="copy.print"
+                    class="relative"
+                >
+                    <Link :href="stickers.url(activeOrganizationId)">
+                        <DynamicIcon name="printer" class="size-4" />
+                        <span
+                            v-if="printQueue.count.value"
+                            aria-hidden="true"
+                            class="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-card"
+                            >{{ printQueue.count.value }}</span
+                        >
+                    </Link>
+                </Button>
+                <HeaderAction
+                    v-else
+                    icon="printer"
+                    :label="copy.print"
+                    disabled
+                    class="hidden sm:flex"
+                />
                 <HeaderAction
                     v-for="action in planned"
                     :key="action.icon"

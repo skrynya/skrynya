@@ -1,0 +1,48 @@
+.top-qr {
+    width: var(--print-top-qr-width);
+    min-width: var(--print-top-qr-width);
+    min-height: var(--print-top-qr-width);
+    border: 1.5px solid var(--sticker-border-color, #111827) !important;
+    border-radius: 3mm;
+    padding: 1.5mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    background: #ffffff;
+}
+.qr-box {
+    flex: 1;
+    width: 100%;
+    min-height: var(--print-qr-box-size);
+    min-width: var(--print-qr-box-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.qr-box svg,
+.qr-box img {
+    width: 100%;
+    height: 100%;
+    max-width: var(--print-qr-box-size);
+    max-height: var(--print-qr-box-size);
+    object-fit: contain;
+}
+.scan-badge {
+    margin-top: 2px;
+    font-family: ui-monospace, monospace;
+    font-size: 7.5px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--sticker-border-color, #111827);
+    text-align: center;
+}
+.sticker-type-badge-svg {
+    vertical-align: middle;
+    display: inline-block;
+    flex-shrink: 0;
+}

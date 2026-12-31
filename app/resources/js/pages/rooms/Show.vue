@@ -94,6 +94,10 @@ const config = computed<EntityDetailsConfig>(() => ({
 <template>
     <EntityDetailsPage
         :config="config"
+        :print-target="{
+            organizationId: props.organization.id,
+            record: { type: 'room', id: props.room.id },
+        }"
         @edit="showModal()"
         @remove="showModal(true)"
     >

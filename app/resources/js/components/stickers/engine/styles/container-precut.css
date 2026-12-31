@@ -1,0 +1,17 @@
+.container {
+    display: grid;
+    grid-template-columns: repeat(var(--print-columns), var(--print-width));
+    grid-template-rows: repeat(var(--print-rows), var(--print-height));
+    grid-auto-rows: var(--print-height);
+    gap: var(--print-row-gap) var(--print-column-gap);
+    padding-top: var(--print-margin-top);
+    padding-left: var(--print-margin-left);
+    width: 210mm;
+    height: 297mm;
+    max-width: 210mm;
+    max-height: 297mm;
+    overflow: hidden;
+    justify-content: flex-start;
+    align-content: flex-start;
+    box-sizing: border-box;
+}

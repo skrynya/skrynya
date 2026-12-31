@@ -107,6 +107,9 @@
     {
       "name": "Spatial visualization",
       "description": "Geometry, exact object positions and optimistic coordinate updates."
+    },
+    {
+      "name": "Sticker printing"
     }
   ],
   "paths": {
@@ -439,6 +442,24 @@
     },
     "/organizations/{organization}/equipments/{equipment}/media/{field}": {
       "$ref": "paths/spatial.json#/equipment_image"
+    },
+    "/organizations/{organization}/stickers": {
+      "$ref": "paths/stickers.json#/context"
+    },
+    "/organizations/{organization}/print-templates": {
+      "$ref": "paths/stickers.json#/templates"
+    },
+    "/organizations/{organization}/print-templates/{template}": {
+      "$ref": "paths/stickers.json#/template"
+    },
+    "/organizations/{organization}/stickers/entities": {
+      "$ref": "paths/stickers.json#/entities"
+    },
+    "/organizations/{organization}/stickers/prepare": {
+      "$ref": "paths/stickers.json#/prepare"
+    },
+    "/organizations/{organization}/stickers/pdf": {
+      "$ref": "paths/stickers.json#/pdf"
     }
   },
   "components": {

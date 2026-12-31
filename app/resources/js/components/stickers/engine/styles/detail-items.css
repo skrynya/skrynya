@@ -1,0 +1,119 @@
+.detailed-item-thumb {
+    width: var(--print-thumbnail-size);
+    height: var(--print-thumbnail-size);
+    border-radius: var(--print-thumbnail-radius);
+    border: 0.5px solid #cbd5e1;
+    object-fit: cover;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+    background: #ffffff;
+    margin-right: var(--print-item-margin-right);
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+.bullet-dot {
+    width: var(--print-marker-size);
+    height: var(--print-marker-size);
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+    margin-right: var(--print-item-margin-right);
+}
+.detailed-row {
+    display: flex;
+    align-items: center;
+    gap: var(--print-item-gap);
+    padding: var(--print-item-padding);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--row-size);
+    line-height: 1.25;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.row-code {
+    font-family: monospace;
+    font-weight: 800;
+    color: #0f172a;
+    background: #e2e8f0;
+    padding: 0.5px 2.5px;
+    border-radius: 1.5px;
+    font-size: var(--nested-size);
+    line-height: 1.1;
+    flex-shrink: 0;
+    margin-right: 2px;
+}
+.row-name {
+    font-size: var(--row-size);
+    line-height: 1.25;
+    color: #1e293b;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 3px;
+}
+.nested-name {
+    font-size: var(--nested-size);
+    line-height: 1.25;
+    color: #334155;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-right: 3px;
+}
+.row-sn {
+    font-family: monospace;
+    color: #334155;
+    font-size: var(--badge-size);
+    font-weight: 600;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 3px;
+    margin-left: 2px;
+}
+.row-sn .sn-label {
+    font-weight: 700;
+    color: #64748b;
+    margin-right: 1.5px;
+}
+.row-ean {
+    font-family: monospace;
+    font-size: var(--badge-size);
+    color: #475569;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0 3px;
+    margin-left: 2px;
+}
+.row-qty {
+    font-family: monospace;
+    font-weight: 800;
+    color: #0f172a;
+    margin-left: auto;
+    padding-left: var(--print-item-indent);
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: var(--nested-size);
+}
+.row-meta {
+    font-size: var(--badge-size);
+    color: #64748b;
+    margin-left: auto;
+    padding-left: 5px;
+    flex-shrink: 0;
+}

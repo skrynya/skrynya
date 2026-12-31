@@ -1,5 +1,5 @@
-import { computed, reactive, watch } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useDirectoryQuery } from './useDirectoryQuery';
 import { __ } from '@/composables/useTranslation';
 import type { EntityDirectoryConfig } from '@/types/entity-pages';
 import type {
@@ -26,15 +26,7 @@ export function useFilteredCardDirectory(
     props: DirectoryContext,
     options: DirectoryOptions,
 ) {
-    const filters = reactive({ ...props.filters });
-    watch(
-        () => props.filters,
-        (next) => {
-            for (const key of Object.keys(filters))
-                if (!Object.hasOwn(next, key)) delete filters[key];
-            Object.assign(filters, next);
-        },
-    );
+    const { filters, search } = useDirectoryQuery(props, options.href);
     const config = computed<EntityDirectoryConfig>(() => ({
         title: __(options.entity + '.title'),
         description:
@@ -68,17 +60,6 @@ export function useFilteredCardDirectory(
             })),
         },
     }));
-    function search() {
-        router.get(
-            options.href(props.organization.id),
-            Object.fromEntries(
-                Object.entries(filters).filter(
-                    ([, value]) => value != null && value !== '',
-                ),
-            ),
-            { preserveState: true, preserveScroll: true, replace: true },
-        );
-    }
     function filter(key: string, value: FilterValue) {
         if (key !== 'search' && key !== 'sort' && Object.hasOwn(filters, key)) {
             filters[key] = value;

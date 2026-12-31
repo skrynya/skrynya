@@ -2,11 +2,13 @@
 
 namespace App\Models\Stickers;
 
+use App\Http\Resources\Api\V1\PrintTemplateResource;
 use App\Onboarding\StorageCatalogStep;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -44,6 +46,7 @@ use Skrynya\Laravel\Userstamps\Concerns\HasUserStamps;
  * @property array<string, mixed>|null $translations
  * @property array<string, mixed>|null $extra
  */
+#[UseResource(PrintTemplateResource::class)]
 #[Table('print_templates')]
 #[Fillable(['name', 'description', 'entity_types', 'is_default', 'translations', 'extra'])]
 #[Appends(['translated_name', 'translated_description'])]

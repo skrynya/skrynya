@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Values\Theme;
 use App\Services\SystemSettings\SystemSettingsNavigation;
 use App\Settings\AppearanceSettings;
+use App\Settings\StickerPaletteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,7 +33,18 @@ final class SystemSettingsController extends Controller
             return redirect($tabs[0]['href']);
         }
 
-        return Inertia::render('system-settings/Index', ['tabs' => $tabs]);
+        return Inertia::render('system-settings/Index', ['tabs' => $tabs, 'printPalette' => StickerPaletteSettings::globalEditor(), 'canEditPrintPalette' => $user->hasGlobalPermission(PermissionNames::SETTINGS_VIEW) && $user->hasGlobalPermission(PermissionNames::SETTINGS_EDIT)]);
+    }
+
+    public function updatePrintPalette(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->hasGlobalPermission(PermissionNames::SETTINGS_VIEW) && $user->hasGlobalPermission(PermissionNames::SETTINGS_EDIT), 403);
+        $data = $request->validate(StickerPaletteSettings::rules());
+        StickerPaletteSettings::setGlobal($data['accent_colors']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('system_settings.saved')]);
+
+        return to_route('system-settings.index');
     }
 
     public function updateTheme(Request $request): RedirectResponse

@@ -1,0 +1,1245 @@
+{
+  "Palette": {
+    "type": "object",
+    "properties": {
+      "item": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "serial_number": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "container": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "equipment": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "shelf": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "location": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "floor": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "room": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [
+      "item",
+      "serial_number",
+      "container",
+      "equipment",
+      "shelf",
+      "location",
+      "floor",
+      "room"
+    ],
+    "additionalProperties": false
+  },
+  "PaletteOverrides": {
+    "type": "object",
+    "properties": {
+      "item": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "serial_number": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "container": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "equipment": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "shelf": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "location": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "floor": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      },
+      "room": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^#[0-9a-fA-F]{6}$"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "VisibleFields": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "boolean"
+      },
+      "code": {
+        "type": "boolean"
+      },
+      "quantity": {
+        "type": "boolean"
+      },
+      "location": {
+        "type": "boolean"
+      },
+      "date": {
+        "type": "boolean"
+      },
+      "parent": {
+        "type": "boolean"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "TemplateOptions": {
+    "type": "object",
+    "properties": {
+      "show_ean": {
+        "type": "boolean"
+      },
+      "show_image": {
+        "type": "boolean"
+      },
+      "image_position": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right",
+          "top"
+        ]
+      },
+      "image_print_target": {
+        "type": "string",
+        "enum": [
+          "both",
+          "model",
+          "items"
+        ]
+      },
+      "custom_footer_note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 160
+      },
+      "visible_fields": {
+        "$ref": "stickers.json#/VisibleFields"
+      },
+      "auto_fill_sheet": {
+        "type": "boolean"
+      },
+      "accent_colors": {
+        "$ref": "stickers.json#/PaletteOverrides"
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "TemplatePart": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "label": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "middle",
+          "full",
+          "qr_only",
+          "adaptive"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "small",
+          "medium",
+          "large",
+          "adaptive",
+          "thermal"
+        ]
+      },
+      "qr_count": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "12",
+          "24",
+          "40",
+          "70",
+          "thermal",
+          null
+        ]
+      },
+      "copies": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 50
+      },
+      "barcode_type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "qr",
+          "code128",
+          "both",
+          null
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "variant",
+      "size",
+      "copies"
+    ],
+    "additionalProperties": false
+  },
+  "PrintTemplate": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "entity_types": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "all",
+            "item",
+            "serial_number",
+            "container",
+            "equipment",
+            "shelf",
+            "location",
+            "floor",
+            "room"
+          ]
+        }
+      },
+      "printer_type": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "thermal"
+        ]
+      },
+      "sheet_template": {
+        "type": "string",
+        "enum": [
+          "standard_cut",
+          "avery_3474",
+          "avery_l7163",
+          "avery_l7166",
+          "avery_l7169",
+          "herma_4200",
+          "herma_4676"
+        ]
+      },
+      "thermal_roll_size": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "105",
+          "58x40",
+          "58x30",
+          "100x50",
+          "100x150",
+          null
+        ]
+      },
+      "color_schema": {
+        "type": "string",
+        "enum": [
+          "monochrome",
+          "type_colored"
+        ]
+      },
+      "barcode_type": {
+        "type": "string",
+        "enum": [
+          "qr",
+          "code128",
+          "both"
+        ]
+      },
+      "options": {
+        "$ref": "stickers.json#/TemplateOptions"
+      },
+      "items_config": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/TemplatePart"
+        }
+      },
+      "is_default": {
+        "type": "boolean"
+      },
+      "is_system": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "description",
+      "entity_types",
+      "printer_type",
+      "sheet_template",
+      "thermal_roll_size",
+      "color_schema",
+      "barcode_type",
+      "options",
+      "items_config",
+      "is_default",
+      "is_system"
+    ],
+    "additionalProperties": false
+  },
+  "TemplatePage": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/PrintTemplate"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      }
+    },
+    "required": [
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
+  },
+  "TemplateResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "stickers.json#/PrintTemplate"
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "PrintContextResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "object",
+        "properties": {
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "item",
+                "serial_number",
+                "container",
+                "equipment",
+                "shelf",
+                "location",
+                "floor",
+                "room"
+              ]
+            }
+          },
+          "palette": {
+            "$ref": "stickers.json#/Palette"
+          }
+        },
+        "required": [
+          "types",
+          "palette"
+        ],
+        "additionalProperties": false
+      },
+      "capabilities": {
+        "type": "object",
+        "properties": {
+          "canViewTemplates": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canViewTemplates"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "StickerSummary": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "item",
+          "serial_number",
+          "container",
+          "equipment",
+          "shelf",
+          "location",
+          "floor",
+          "room"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "description": "Canonical web address encoded in the QR code."
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "parent_info": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "title",
+      "code",
+      "url",
+      "image",
+      "parent_info"
+    ],
+    "additionalProperties": false
+  },
+  "StickerSearchResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/StickerSummary"
+        }
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "ContainedItem": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "item_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "ean": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "serial_number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "quantity": {
+        "type": "string"
+      },
+      "unit_of_measurement": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "item_id",
+      "name",
+      "code",
+      "ean",
+      "serial_number",
+      "quantity",
+      "unit_of_measurement",
+      "image"
+    ],
+    "additionalProperties": false
+  },
+  "ContainedContainer": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "code": {
+        "type": "string"
+      },
+      "friendly_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "items_count": {
+        "type": "integer"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedItem"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "code",
+      "friendly_name",
+      "image"
+    ],
+    "additionalProperties": false
+  },
+  "ContainedShelf": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "order_position": {
+        "type": "integer"
+      },
+      "items_count": {
+        "type": "integer"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedItem"
+        }
+      },
+      "containers_count": {
+        "type": "integer"
+      },
+      "containers": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedContainer"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "order_position"
+    ],
+    "additionalProperties": false
+  },
+  "EntitySnapshot": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "translated_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "ean": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "total_quantity": {
+        "type": [
+          "number",
+          "string",
+          "null"
+        ]
+      },
+      "unit_of_measurement": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "batch_number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "serial_number": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "type": "string"
+      },
+      "item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "translated_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "translated_name",
+          "image"
+        ],
+        "additionalProperties": false
+      },
+      "code": {
+        "type": "string"
+      },
+      "container_type_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "room_number": {
+        "type": [
+          "integer",
+          "string",
+          "null"
+        ]
+      },
+      "translated_friendly_name": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "url": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "length": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "items_count": {
+        "type": "integer"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedItem"
+        }
+      },
+      "containers_count": {
+        "type": "integer"
+      },
+      "containers": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedContainer"
+        }
+      },
+      "children_count": {
+        "type": "integer"
+      },
+      "children": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedContainer"
+        }
+      },
+      "shelfs_count": {
+        "type": "integer"
+      },
+      "shelfs": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/ContainedShelf"
+        }
+      },
+      "floors_count": {
+        "type": "integer"
+      },
+      "floors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "floor_number": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ]
+            },
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "floor_number",
+            "friendly_name"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "rooms_count": {
+        "type": "integer"
+      },
+      "rooms": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "room_number": {
+              "type": [
+                "integer",
+                "string",
+                "null"
+              ]
+            },
+            "friendly_name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "room_number",
+            "friendly_name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "additionalProperties": false
+  },
+  "PreparedSticker": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "type": {
+        "type": "string",
+        "enum": [
+          "item",
+          "serial_number",
+          "container",
+          "equipment",
+          "shelf",
+          "location",
+          "floor",
+          "room"
+        ]
+      },
+      "title": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "description": "Canonical web address encoded in the QR code."
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "parent_info": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "entity": {
+        "$ref": "stickers.json#/EntitySnapshot"
+      },
+      "qr_svg": {
+        "type": "string",
+        "description": "SVG generated from the canonical URL; may contain an embedded organization logo."
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "title",
+      "code",
+      "url",
+      "image",
+      "parent_info",
+      "entity",
+      "qr_svg"
+    ],
+    "additionalProperties": false
+  },
+  "PreparedResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "stickers.json#/PreparedSticker"
+        }
+      }
+    },
+    "required": [
+      "data"
+    ],
+    "additionalProperties": false
+  },
+  "PrepareRequest": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "item",
+                "serial_number",
+                "container",
+                "equipment",
+                "shelf",
+                "location",
+                "floor",
+                "room"
+              ]
+            },
+            "id": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "Shortflake identifier (1\u20139007199254740991)."
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 40
+      },
+      "include_logo": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  },
+  "PrintSettings": {
+    "type": "object",
+    "properties": {
+      "show_ean": {
+        "type": "boolean"
+      },
+      "show_image": {
+        "type": "boolean"
+      },
+      "image_position": {
+        "type": "string",
+        "enum": [
+          "left",
+          "right",
+          "top"
+        ]
+      },
+      "image_print_target": {
+        "type": "string",
+        "enum": [
+          "both",
+          "model",
+          "items"
+        ]
+      },
+      "custom_footer_note": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "maxLength": 160
+      },
+      "visible_fields": {
+        "$ref": "stickers.json#/VisibleFields"
+      },
+      "auto_fill_sheet": {
+        "type": "boolean"
+      },
+      "accent_colors": {
+        "$ref": "stickers.json#/PaletteOverrides"
+      },
+      "printer_type": {
+        "type": "string",
+        "enum": [
+          "standard",
+          "thermal"
+        ]
+      },
+      "sheet_template": {
+        "type": "string",
+        "enum": [
+          "standard_cut",
+          "avery_3474",
+          "avery_l7163",
+          "avery_l7166",
+          "avery_l7169",
+          "herma_4200",
+          "herma_4676"
+        ]
+      },
+      "thermal_roll_size": {
+        "type": "string",
+        "enum": [
+          "105",
+          "58x40",
+          "58x30",
+          "100x50",
+          "100x150"
+        ]
+      },
+      "color_schema": {
+        "type": "string",
+        "enum": [
+          "monochrome",
+          "type_colored"
+        ]
+      },
+      "barcode_type": {
+        "type": "string",
+        "enum": [
+          "qr",
+          "code128",
+          "both"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "enum": [
+          "basic",
+          "middle",
+          "full",
+          "qr_only",
+          "adaptive"
+        ]
+      },
+      "size": {
+        "type": "string",
+        "enum": [
+          "small",
+          "medium",
+          "large",
+          "adaptive"
+        ]
+      },
+      "qr_count": {
+        "type": "string",
+        "enum": [
+          "12",
+          "24",
+          "40",
+          "70"
+        ]
+      },
+      "start_offset": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 69
+      },
+      "skipped_slots": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 70
+        },
+        "maxItems": 70,
+        "uniqueItems": true
+      }
+    },
+    "required": [],
+    "additionalProperties": false
+  },
+  "PdfRequest": {
+    "type": "object",
+    "properties": {
+      "records": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "item",
+                "serial_number",
+                "container",
+                "equipment",
+                "shelf",
+                "location",
+                "floor",
+                "room"
+              ]
+            },
+            "id": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "Shortflake identifier (1\u20139007199254740991)."
+            },
+            "copies": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 40
+      },
+      "include_logo": {
+        "type": "boolean"
+      },
+      "template_id": {
+        "type": [
+          "integer",
+          "string",
+          "null"
+        ],
+        "description": "Authorized print template ID. Null or omitted uses manual settings."
+      },
+      "settings": {
+        "$ref": "stickers.json#/PrintSettings"
+      }
+    },
+    "required": [
+      "records"
+    ],
+    "additionalProperties": false
+  }
+}

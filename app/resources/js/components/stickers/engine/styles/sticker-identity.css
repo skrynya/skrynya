@@ -1,0 +1,51 @@
+.top-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5mm;
+}
+.row-entity-code {
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: var(--code-size);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.row-entity-code.is-room {
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    letter-spacing: -0.2px;
+}
+.row-entity-title {
+    font-size: var(--title-size);
+    font-weight: 600;
+    color: #4b5563;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    word-break: break-word;
+}
+.row-entity-title.is-room {
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    color: #4b5563;
+}
+.location-row {
+    font-size: var(--loc-size);
+    color: #4b5563;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 3.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

@@ -33,6 +33,8 @@ export default defineConfig({
     ]),
     test: {
         include: ['tests/Frontend/**/*.{test,spec}.{ts,tsx,js,jsx}'],
+        // Print CSS is imported as raw text and embedded into standalone documents.
+        css: { include: [/stickers\/engine\/styles\/.*\.css(?:\?raw)?$/] },
     },
     server: {
         watch: {

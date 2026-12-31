@@ -16,6 +16,7 @@ app/public/build
 app/public/hot
 app/public/storage
 app/bootstrap/cache/*
+app/bootstrap/sticker-renderer
 app/storage/**
 app/database/*.sqlite*
 app/resources/js/actions

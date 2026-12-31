@@ -1,0 +1,101 @@
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 6px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 2.5px 6px;
+}
+.stats-grid.is-single-stat {
+    grid-template-columns: 1fr;
+}
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--stats-size);
+    line-height: 1.25;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.stat-item .stat-label {
+    color: #4b5563;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.stat-item .stat-value {
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    color: #111827;
+    margin-left: 4px;
+    flex-shrink: 0;
+}
+.detailed-box {
+    width: 100%;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 5px;
+    padding: 1.5mm 2.5mm;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5mm;
+    box-sizing: border-box;
+    flex: 1 0 auto;
+}
+.detailed-box-split-sections {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--print-summary-gap);
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+}
+.detailed-rows-grid,
+.detailed-rows.detailed-rows-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: var(--print-summary-grid-gap) !important;
+    align-items: start !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+.detailed-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+.detailed-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--section-title-size);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: #334155;
+    border-bottom: 0.5px solid #cbd5e1;
+    padding-bottom: 0.5px;
+    margin-bottom: 1px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.count-badge {
+    font-family: monospace;
+    font-weight: 800;
+    padding: 0 2.5px;
+    border-radius: 1.5px;
+    font-size: var(--badge-size);
+}
+.count-badge-sky {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+.count-badge-emerald {
+    background: #d1fae5;
+    color: #047857;
+}

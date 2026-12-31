@@ -32,6 +32,7 @@ RUN apk add --no-cache git unzip nodejs npm \
 COPY --from=composer-cli /usr/bin/composer /usr/bin/composer
 
 FROM tooling AS development
+RUN apk add --no-cache chromium font-noto
 ARG PUID=1000
 ARG PGID=1000
 RUN apk add --no-cache --virtual .users shadow \
@@ -59,6 +60,7 @@ RUN mkdir -p bootstrap/cache storage/framework/views storage/framework/cache/dat
     && test -f public/build/manifest.json
 
 FROM runtime AS production
+RUN apk add --no-cache nodejs chromium font-noto
 ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
 COPY --from=builder --chown=www-data:www-data /app /app
 RUN php-fpm -t -y /etc/skrynya/fpm.conf && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
