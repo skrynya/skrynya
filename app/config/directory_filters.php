@@ -2,6 +2,7 @@
 
 use App\Models\Room\Room;
 use App\Services\Catalog\CatalogKind;
+use App\Services\Catalog\CatalogTypeFields;
 use App\Services\CustomAttributes\AttributeScopes;
 
 return [
@@ -90,7 +91,7 @@ return [
             ],
         ],
     ],
-    ...array_combine(['brands', 'categories', 'tags'], array_map(function ($directory): array {
+    ...array_combine(array_column(CatalogKind::cases(), 'value'), array_map(function ($directory): array {
         $kind = CatalogKind::from($directory);
         $groups = [
             'usage' => ['label' => 'catalog.usage', 'icon' => 'box', 'kind' => 'choice', 'capability' => 'usage', 'options' => [
@@ -99,6 +100,13 @@ return [
                 ['value' => 'unused', 'label' => 'catalog.unused', 'icon' => 'circle-dashed'],
             ]],
         ];
+        foreach (CatalogTypeFields::filterRules($kind) as $key => $_) {
+            $groups[$key] = ['label' => $key === 'status' ? 'location.status' : 'catalog.fields.'.($key === 'physical' ? 'is_physical' : 'supports_bundle_components'), 'icon' => 'activity', 'kind' => 'choice', 'options' => [
+                ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
+                ['value' => $key === 'status' ? 'active' : 'yes', 'label' => $key === 'status' ? 'location.active' : 'catalog.yes', 'icon' => 'check'],
+                ['value' => $key === 'status' ? 'inactive' : 'no', 'label' => $key === 'status' ? 'location.inactive' : 'catalog.no', 'icon' => 'ban'],
+            ]];
+        }
         if ($kind->hasColor()) {
             $groups['color_family'] = ['label' => 'catalog.fields.color', 'icon' => 'palette', 'kind' => 'choice', 'capability' => 'color_family', 'optionSource' => 'color_family', 'options' => [
                 ['value' => null, 'label' => 'location.all', 'icon' => 'layers'],
@@ -127,7 +135,7 @@ return [
         }
 
         return $groups;
-    }, ['brands', 'categories', 'tags'])),
+    }, array_column(CatalogKind::cases(), 'value'))),
     'custom_attributes' => [
         'type' => ['label' => 'custom_attribute.fields.type', 'icon' => 'sliders-horizontal', 'kind' => 'choice', 'optionSource' => 'types', 'options' => [['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total']]],
         'status' => ['label' => 'location.status', 'icon' => 'activity', 'kind' => 'choice', 'options' => [

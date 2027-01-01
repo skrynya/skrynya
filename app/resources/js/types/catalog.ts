@@ -11,8 +11,20 @@ import type {
 import type { TranslationField, TranslationValues } from './translations';
 import type { DeleteConfirmation } from './delete-confirmation';
 
-export type CatalogKind = 'brands' | 'categories' | 'tags';
-export type CatalogEntity = 'brand' | 'category' | 'tag';
+export type CatalogKind =
+    | 'brands'
+    | 'categories'
+    | 'tags'
+    | 'item-types'
+    | 'container-types'
+    | 'equipment-types';
+export type CatalogEntity =
+    | 'brand'
+    | 'category'
+    | 'tag'
+    | 'item_type'
+    | 'container_type'
+    | 'equipment_type';
 export type CatalogRow = {
     id: number;
     name: string;
@@ -20,6 +32,9 @@ export type CatalogRow = {
     image: string | null;
     color: string | null;
     colorMode?: AvatarColorMode;
+    code?: string;
+    description?: string | null;
+    isActive?: boolean;
     parent: { id: number; name: string } | null;
     href: string;
     stats: { key: string; label: string; icon: string; count: number }[];

@@ -6,7 +6,10 @@ use App\Authorization\PermissionSet;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
+use App\Models\Items\ItemType;
 use App\Models\Items\Tag;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\EquipmentType;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\LocaleService;
 use Illuminate\Support\Arr;
@@ -24,29 +27,32 @@ final readonly class CatalogFields
     public function __construct(private LocaleService $locales, private FormSchemaBuilder $builder) {}
 
     /** @return list<array{locale: string, key: string, label: string, max: int}> */
-    public function translationFields(): array
+    public function translationFields(CatalogKind $kind): array
     {
-        return array_map(fn ($locale) => ['locale' => $locale, 'key' => 'name', 'label' => __('catalog.fields.name'), 'max' => 255], $this->locales->codes());
+        return array_merge(...array_map(fn ($locale) => [
+            ['locale' => $locale, 'key' => 'name', 'label' => __('catalog.fields.name'), 'max' => 255],
+            ...($kind->isType() ? [['locale' => $locale, 'key' => 'description', 'label' => __('location.fields.description'), 'max' => 2000]] : []),
+        ], $this->locales->codes()));
     }
 
-    /** @return array<string, array{name: mixed}> */
-    public function translationValues(Brand|Category|Tag $row): array
+    /** @return array<string, array<string, mixed>> */
+    public function translationValues(Brand|Category|Tag|ItemType|ContainerType|EquipmentType $row): array
     {
         $translations = $row->getTranslations('name');
 
         return collect($this->locales->codes())->mapWithKeys(fn (string $locale) => [
-            $locale => ['name' => $translations[$locale] ?? null],
+            $locale => ['name' => $translations[$locale] ?? null, ...($row instanceof ItemType || $row instanceof ContainerType || $row instanceof EquipmentType ? ['description' => $row->getTranslations('description')[$locale] ?? null] : [])],
         ])->all();
     }
 
     /** @return list<string> */
-    private function editableAttributes(Brand|Category|Tag $row): array
+    private function editableAttributes(Brand|Category|Tag|ItemType|ContainerType|EquipmentType $row): array
     {
-        return array_values(array_diff($row->getFillable(), ['translations', 'extra']));
+        return [...array_values(array_diff($row->getFillable(), ['translations', 'extra'])), ...CatalogTypeFields::flags($row)];
     }
 
     /** @return array<string, mixed> */
-    public function values(CatalogKind $kind, Brand|Category|Tag $row): array
+    public function values(CatalogKind $kind, Brand|Category|Tag|ItemType|ContainerType|EquipmentType $row): array
     {
         $values = $row->only($this->editableAttributes($row));
         if ($row instanceof InventoryMediaOwner) {
@@ -84,7 +90,7 @@ final readonly class CatalogFields
         $allowed = array_values(array_unique([...$this->editableAttributes(new $model), ...array_keys($choices)]));
         $schemas = [];
         foreach (FormMode::cases() as $mode) {
-            if (! $permissions->allows(Permissions::name($kind->value, $mode === FormMode::Create ? 'create' : 'edit', PermissionScope::Organization))) {
+            if (! $permissions->allows(Permissions::name($kind->domain(), $mode === FormMode::Create ? 'create' : 'edit', PermissionScope::Organization))) {
                 $schemas[$mode->value] = null;
 
                 continue;
@@ -109,7 +115,7 @@ final readonly class CatalogFields
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    public function validate(CatalogKind $kind, Organization $org, Brand|Category|Tag $row, array $input): array
+    public function validate(CatalogKind $kind, Organization $org, Brand|Category|Tag|ItemType|ContainerType|EquipmentType $row, array $input): array
     {
         $rules = [
             'name' => ['required', 'string', 'max:255', Rule::unique($row::class, 'name')->where('organization_id', $org->getKey())->ignore($row)],
@@ -118,7 +124,7 @@ final readonly class CatalogFields
             'translations.*' => ['sometimes', Rule::array(['name'])],
             'translations.*.name' => ['nullable', 'string', 'max:255'],
         ];
-        if ($row instanceof Brand || $row instanceof Tag) {
+        if ($kind->hasColor()) {
             $rules['color'] = ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/D'];
         }
         if ($row instanceof InventoryMediaOwner) {
@@ -129,11 +135,14 @@ final readonly class CatalogFields
         if ($row instanceof Category) {
             $rules['parent_id'] = ['sometimes', 'nullable', new ShortflakeId];
         }
+        if ($kind->isType()) {
+            $rules = CatalogTypeFields::rules($row, $org, $rules);
+        }
         foreach (array_keys($kind->associations()) as $field) {
             $rules[$field] = ['sometimes', 'array', 'list', 'max:1000'];
             $rules[$field.'.*'] = [new ShortflakeId, 'distinct'];
         }
-        $scalar = $row->only(array_intersect(['name', 'icon', 'color'], array_keys($row->getAttributes())));
+        $scalar = $row->only(array_intersect(['name', 'icon', 'color', 'code', 'description'], array_keys($row->getAttributes())));
 
         return Validator::make([...$scalar, ...Arr::only($input, array_keys($rules))], $rules)->validate();
     }

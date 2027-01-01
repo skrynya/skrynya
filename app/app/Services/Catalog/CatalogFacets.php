@@ -2,7 +2,6 @@
 
 namespace App\Services\Catalog;
 
-use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Services\Directories\DirectoryFilterSchema;
 use App\Services\Directories\DirectoryRelationFacets;
@@ -21,11 +20,11 @@ final readonly class CatalogFacets
     public function groups(CatalogKind $kind, Organization $org, PermissionSet $permissions, array $filters, array $choices): array
     {
         $facets = [];
-        $filterCaps = ['usage' => $permissions->allows(PermissionNames::ITEMS_VIEW)];
+        $filterCaps = ['usage' => $permissions->allows($kind->usagePermission())];
 
         if ($kind->hasColor()) {
             $families = CatalogQuery::matching($kind, $org, $filters, 'color_family')
-                ->selectRaw(CatalogColorFamily::expression($kind).' as family, count(*) as aggregate')
+                ->selectRaw(CatalogColorExpression::forKind($kind).' as family, count(*) as aggregate')
                 ->groupBy('family')->toBase()->pluck('aggregate', 'family')
                 ->map(fn ($count) => (int) $count)->all();
             // NULL is an empty string key after pluck. Ignore unclassifiable legacy colors.

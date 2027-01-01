@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'yes' => 'Yes',
+    'no' => 'No',
+    'containers' => 'Containers',
+    'equipments' => 'Equipment',
+    'type_in_use' => 'This change is not allowed while the type is in use.',
+
     'created' => 'Record created.',
     'updated' => 'Record updated.',
     'deleted' => 'Record deleted.',
@@ -33,6 +39,16 @@ return [
         'black' => 'Black',
     ],
     'fields' => [
+        'code' => 'Code',
+        'is_physical' => 'Physical item',
+        'allows_fractional_quantity' => 'Allows fractional quantity',
+        'requires_serial_number' => 'Requires serial number',
+        'requires_expiration_date' => 'Requires expiration date',
+        'requires_parent' => 'Requires parent',
+        'can_contain_items' => 'Can contain items',
+        'supports_bundle_components' => 'Supports bundle components',
+        'can_attach_to_storage_locations' => 'Can be placed in storage',
+
         'name' => 'Name',
         'icon' => 'Icon',
         'color' => 'Color',
@@ -76,6 +92,36 @@ return [
         'delete_title' => 'Delete tag',
         'empty' => 'No tags',
         'delete_notice' => 'A tag assigned to items cannot be deleted.',
+        'delete_confirm' => 'Delete :name?',
+    ],
+    'item_type' => [
+        'title' => 'Item types',
+        'subtitle' => 'Manage item types for your organization.',
+        'create_title' => 'Add item type',
+        'edit_title' => 'Edit item type',
+        'delete_title' => 'Delete item type',
+        'empty' => 'No item types',
+        'delete_notice' => 'A type in use cannot be deleted.',
+        'delete_confirm' => 'Delete :name?',
+    ],
+    'container_type' => [
+        'title' => 'Container types',
+        'subtitle' => 'Manage container types for your organization.',
+        'create_title' => 'Add container type',
+        'edit_title' => 'Edit container type',
+        'delete_title' => 'Delete container type',
+        'empty' => 'No container types',
+        'delete_notice' => 'A type in use cannot be deleted.',
+        'delete_confirm' => 'Delete :name?',
+    ],
+    'equipment_type' => [
+        'title' => 'Equipment types',
+        'subtitle' => 'Manage equipment types for your organization.',
+        'create_title' => 'Add equipment type',
+        'edit_title' => 'Edit equipment type',
+        'delete_title' => 'Delete equipment type',
+        'empty' => 'No equipment types',
+        'delete_notice' => 'A type in use cannot be deleted.',
         'delete_confirm' => 'Delete :name?',
     ],
 ];

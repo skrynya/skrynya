@@ -14,10 +14,13 @@ use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Models\Items\ItemCollection;
+use App\Models\Items\ItemType;
 use App\Models\Items\Tag;
 use App\Models\Location\Location;
 use App\Models\Room\Room;
 use App\Models\Storage\Container;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\EquipmentType;
 use App\Services\Catalog\CatalogFields;
 use App\Services\Collections\CollectionFields;
 use App\Services\Containers\ContainerFields;
@@ -41,7 +44,7 @@ final class TranslationsResolver implements FieldResolver
         return (object) match (true) {
             $model instanceof Floor => app(FloorTranslations::class)->values($model),
             $model instanceof Person => app(PersonFields::class)->translationValues($model),
-            $model instanceof Brand, $model instanceof Category, $model instanceof Tag => app(CatalogFields::class)->translationValues($model),
+            $model instanceof Brand, $model instanceof Category, $model instanceof Tag, $model instanceof ItemType, $model instanceof ContainerType, $model instanceof EquipmentType => app(CatalogFields::class)->translationValues($model),
             $model instanceof CustomAttribute => app(AttributeFields::class)->translationValues($model),
             $model instanceof Item => app(ItemFields::class)->translationValues($model),
             $model instanceof ItemCollection => app(CollectionFields::class)->translations($model),

@@ -5,6 +5,9 @@ namespace App\Services\Catalog;
 use App\Authorization\PermissionSet;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\Category;
+use App\Models\Items\ItemType;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\EquipmentType;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Inventory\InventoryMediaChanges;
 use Illuminate\Database\Eloquent\Model;
@@ -30,9 +33,16 @@ final readonly class CatalogWriter
                 $row = $id === null ? (new $model)->organization()->associate($org) : $model::query()->forOrganization($org)->lockForUpdate()->findOrFail($id);
                 $data = $this->fields->validate($kind, $org, $row, $input);
                 $associations = CatalogAssociations::prepare($kind, $org, $permissions, $data);
+                $oldCode = $row instanceof ItemType ? $row->code ?? '' : '';
                 $row->fill(Arr::only($data, array_diff($row->getFillable(), ['image', 'translations', 'extra', 'parent_id'])));
                 if ($row instanceof Category && array_key_exists('parent_id', $data)) {
                     $row->parent()->associate($this->hierarchy->parent($row, $org, isset($data['parent_id']) ? (int) $data['parent_id'] : null));
+                }
+                if ($row instanceof ItemType || $row instanceof ContainerType || $row instanceof EquipmentType) {
+                    CatalogTypeFields::apply($row, $data);
+                    if ($row->exists && $row->isDirty('code') && ! ($row instanceof ItemType) && $row->isInUse()) {
+                        throw ValidationException::withMessages(['code' => __('catalog.type_in_use')]);
+                    }
                 }
                 $row->mergeTranslations($data['translations'] ?? []);
                 $row->save();
@@ -42,7 +52,11 @@ final readonly class CatalogWriter
                         $row->save();
                     }
                 }
-                CatalogAssociations::sync($row, $associations);
+                if ($row instanceof ItemType) {
+                    ItemTypeScopes::sync($row, $associations['customAttributes'] ?? null, $oldCode);
+                } else {
+                    CatalogAssociations::sync($row, $associations);
+                }
 
                 return $row;
             });
@@ -56,7 +70,7 @@ final readonly class CatalogWriter
         $row = DB::transaction(function () use ($kind, $org, $id): Model {
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
             $row = $kind->model()::query()->forOrganization($org)->lockForUpdate()->findOrFail($id);
-            if ($row->isInUse()) {
+            if ($row->isInUse() || ($row instanceof ItemType && ItemTypeScopes::inUse($row))) {
                 throw ValidationException::withMessages(['name' => __('catalog.'.$kind->singular().'.delete_notice')]);
             }
             $row->delete();

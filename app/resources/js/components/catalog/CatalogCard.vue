@@ -5,6 +5,7 @@ import DirectoryRowActions from '@/components/directory/DirectoryRowActions.vue'
 import WorkspaceAvatar from '@/components/workspace/WorkspaceAvatar.vue';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Badge } from '@/components/ui/badge';
+import { __ } from '@/composables/useTranslation';
 import type { CatalogRow } from '@/types/catalog';
 
 defineProps<{
@@ -35,6 +36,11 @@ defineEmits<{ edit: []; remove: [] }>();
                 >{{ row.name }}</Link
             >
             <span
+                v-if="row.code"
+                class="block font-mono text-xs break-all text-muted-foreground"
+                >{{ row.code }}</span
+            >
+            <span
                 v-if="row.parent"
                 class="block truncate text-sm text-muted-foreground"
                 >{{ row.parent.name }}</span
@@ -50,7 +56,21 @@ defineEmits<{ edit: []; remove: [] }>();
                 @remove="$emit('remove')"
             />
         </template>
-        <div v-if="row.stats.length" class="flex flex-wrap gap-2">
+        <div
+            v-if="row.stats.length || row.isActive !== undefined"
+            class="flex flex-wrap gap-2"
+        >
+            <Badge
+                v-if="row.isActive !== undefined"
+                variant="outline"
+                class="gap-1.5"
+                ><DynamicIcon
+                    :name="row.isActive ? 'check' : 'ban'"
+                    class="size-3.5"
+                />{{
+                    __(row.isActive ? 'location.active' : 'location.inactive')
+                }}</Badge
+            >
             <Badge
                 v-for="stat in row.stats"
                 :key="stat.key"
@@ -62,5 +82,11 @@ defineEmits<{ edit: []; remove: [] }>();
                 }}: {{ stat.count }}
             </Badge>
         </div>
+        <p
+            v-if="row.description"
+            class="text-sm break-words text-muted-foreground"
+        >
+            {{ row.description }}
+        </p>
     </DirectoryImageCard>
 </template>

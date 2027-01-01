@@ -6,7 +6,10 @@ use App\Authorization\PermissionSet;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
 use App\Models\Items\CustomAttribute;
+use App\Models\Items\ItemType;
 use App\Models\Items\Tag;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\EquipmentType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 use Skrynya\Laravel\Organizations\Models\Organization;
@@ -49,7 +52,7 @@ final class CatalogAssociations
     }
 
     /** @param array<string, list<int>> $associations */
-    public static function sync(Brand|Category|Tag $row, array $associations): void
+    public static function sync(Brand|Category|Tag|ItemType|ContainerType|EquipmentType $row, array $associations): void
     {
         foreach ($associations as $relation => $ids) {
             $row->{$relation}()->syncWithPivotValues($ids, ['organization_id' => $row->organization_id]);

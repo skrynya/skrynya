@@ -2,12 +2,14 @@
 
 namespace App\Services\Catalog;
 
-use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Enums\Directories\DirectorySort;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
+use App\Models\Items\ItemType;
 use App\Models\Items\Tag;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\EquipmentType;
 use App\Services\Search\DirectorySearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -35,7 +37,7 @@ final class CatalogQuery
     /** @return array<string, mixed> */
     public static function filters(Request $request, CatalogKind $kind, Organization $org, PermissionSet $permissions): array
     {
-        $rules = [...self::BASE_RULES, 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)]];
+        $rules = [...CatalogTypeFields::filterRules($kind), ...self::BASE_RULES, 'sort' => ['nullable', Rule::enum(DirectorySort::class)->only(self::SORTS)]];
         if ($kind->hasColor()) {
             $rules['color'] = self::COLOR_RULES;
             $rules['color_family'] = ['nullable', Rule::enum(CatalogColorFamily::class)];
@@ -52,7 +54,7 @@ final class CatalogQuery
         $filters['search'] = trim($filters['search'] ?? '');
         $filters['sort'] ??= DirectorySort::NameAsc->value;
 
-        abort_if($filters['usage'] !== null && ! $permissions->allows(PermissionNames::ITEMS_VIEW), 403);
+        abort_if($filters['usage'] !== null && ! $permissions->allows($kind->usagePermission()), 403);
 
         if ($kind->hasColor() && $filters['color'] !== null) {
             $filters['color'] = strtolower($filters['color']);
@@ -75,10 +77,10 @@ final class CatalogQuery
         return $filters;
     }
 
-    /** @return Builder<Brand|Category|Tag> */
+    /** @return Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType> */
     public static function scoped(CatalogKind $kind, Organization $org): Builder
     {
-        /** @var Builder<Brand|Category|Tag> $query */
+        /** @var Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType> $query */
         $query = $kind->model()::query()->forOrganization($org);
 
         return $query;
@@ -88,7 +90,7 @@ final class CatalogQuery
      * Build a fresh scoped query, excluding only the facet being counted.
      *
      * @param  array<string, mixed>  $filters
-     * @return Builder<Brand|Category|Tag>
+     * @return Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType>
      */
     public static function matching(CatalogKind $kind, Organization $org, array $filters, ?string $except = null): Builder
     {
@@ -100,11 +102,12 @@ final class CatalogQuery
         }
 
         $query = DirectorySearch::apply(self::scoped($kind, $org), $filters['search'], $org->id)
-            ->when($filters['usage'], fn (Builder $q, string $usage) => $usage === 'used' ? $q->has('items') : $q->doesntHave('items'));
+            ->when($filters['usage'], fn (Builder $q, string $usage) => $usage === 'used' ? $q->has($kind->usageRelation()) : $q->doesntHave($kind->usageRelation()));
 
+        CatalogTypeFields::filter($query, $kind, $filters);
         if ($kind->hasColor()) {
             $query->when($filters['color'], fn (Builder $q, string $color) => $q->whereLike('color', $color))
-                ->when($filters['color_family'], fn (Builder $q, string $family) => $q->whereRaw(CatalogColorFamily::expression($kind).' = ?', [$family]));
+                ->when($filters['color_family'], fn (Builder $q, string $family) => $q->whereRaw(CatalogColorExpression::forKind($kind).' = ?', [$family]));
         }
         if ($kind === CatalogKind::Categories) {
             $query->when($filters['children'], fn (Builder $q, string $children) => $children === 'yes' ? $q->has('children') : $q->doesntHave('children'))
@@ -121,8 +124,8 @@ final class CatalogQuery
     }
 
     /**
-     * @param  Builder<Brand|Category|Tag>  $query
-     * @return Builder<Brand|Category|Tag>
+     * @param  Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType>  $query
+     * @return Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType>
      */
     public static function order(Builder $query, string $sort): Builder
     {

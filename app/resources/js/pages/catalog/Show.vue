@@ -40,10 +40,26 @@ const config = computed<EntityDetailsConfig>(() => ({
         @edit="show(record)"
         @remove="show(record, true)"
     >
-        <template v-if="record.parent || record.color" #before>
+        <template v-if="record.parent || record.color || record.code" #before>
             <div
                 class="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm"
             >
+                <span v-if="record.code"
+                    >{{ __('catalog.fields.code') }}: {{ record.code }}</span
+                >
+                <span v-if="record.isActive !== undefined">{{
+                    __(
+                        record.isActive
+                            ? 'location.active'
+                            : 'location.inactive',
+                    )
+                }}</span>
+                <p
+                    v-if="record.description"
+                    class="basis-full text-muted-foreground"
+                >
+                    {{ record.description }}
+                </p>
                 <Link
                     v-if="record.parent"
                     :href="

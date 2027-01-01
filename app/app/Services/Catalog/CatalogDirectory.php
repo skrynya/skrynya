@@ -10,7 +10,10 @@ use App\Http\Responses\ApiPagination;
 use App\Models\Contracts\InventoryMediaOwner;
 use App\Models\Items\Brand;
 use App\Models\Items\Category;
+use App\Models\Items\ItemType;
 use App\Models\Items\Tag;
+use App\Models\Storage\ContainerType;
+use App\Models\Storage\EquipmentType;
 use App\Services\Inventory\InventoryMedia;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -26,10 +29,10 @@ final readonly class CatalogDirectory
     /** @return array{canCreate: bool, canEdit: bool, canDelete: bool} */
     public function capabilities(CatalogKind $kind, PermissionSet $permissions): array
     {
-        return ['canCreate' => $permissions->allows(Permissions::name($kind->value, 'create', PermissionScope::Organization)), 'canEdit' => $permissions->allows(Permissions::name($kind->value, 'edit', PermissionScope::Organization)), 'canDelete' => $permissions->allows(Permissions::name($kind->value, 'delete', PermissionScope::Organization))];
+        return ['canCreate' => $permissions->allows(Permissions::name($kind->domain(), 'create', PermissionScope::Organization)), 'canEdit' => $permissions->allows(Permissions::name($kind->domain(), 'edit', PermissionScope::Organization)), 'canDelete' => $permissions->allows(Permissions::name($kind->domain(), 'delete', PermissionScope::Organization))];
     }
 
-    public function record(CatalogKind $kind, Organization $org, int $id): Brand|Category|Tag
+    public function record(CatalogKind $kind, Organization $org, int $id): Brand|Category|Tag|ItemType|ContainerType|EquipmentType
     {
         return CatalogQuery::scoped($kind, $org)->findOrFail($id);
     }
@@ -37,14 +40,14 @@ final readonly class CatalogDirectory
     /**
      * Configure a read-only model projection, keeping web-specific relations out of API lists.
      *
-     * @param  Builder<Brand|Category|Tag>  $query
+     * @param  Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType>  $query
      * @param  array{canCreate: bool, canEdit: bool, canDelete: bool}  $caps
-     * @return Builder<Brand|Category|Tag>
+     * @return Builder<Brand|Category|Tag|ItemType|ContainerType|EquipmentType>
      */
     private function readQuery(Builder $query, CatalogKind $kind, PermissionSet $permissions, array $caps, bool $api, bool $detail = false): Builder
     {
         $model = $query->getModel();
-        $query->select([$model->getKeyName(), 'organization_id', ...array_diff($model->getFillable(), ['extra'])]);
+        $query->select([$model->getKeyName(), 'organization_id', ...array_diff($model->getFillable(), $kind->isType() ? [] : ['extra'])]);
 
         if ($api) {
             return $query->when($detail, fn (Builder $q) => $q->with(CatalogAssociations::eagerLoads($kind, $permissions)));
@@ -72,27 +75,28 @@ final readonly class CatalogDirectory
             'organization' => ['id' => $org->id, 'name' => $org->translated_name], ...$caps,
             'formSchemas' => $canWrite ? $this->fields->schemas($kind, $permissions, $choices ?? $this->fields->choices($kind, $org, $permissions)) : ['create' => null, 'edit' => null],
             'initialValues' => $this->fields->values($kind, $defaults),
-            'translationFields' => $canWrite ? $this->fields->translationFields() : [],
+            'translationFields' => $canWrite ? $this->fields->translationFields($kind) : [],
             'deleteDialog' => $caps['canDelete'] ? DeleteConfirmation::forModel($model)?->toArray() : null,
             'iconCopy' => __('onboarding_preview.icon_picker'), 'logoCopy' => ['choose' => __('location.choose_image'), 'remove' => __('location.remove_image'), 'invalid' => __('location.invalid_image')],
         ];
     }
 
     /** @return array<string, mixed> */
-    private function row(CatalogKind $kind, Brand|Category|Tag $row, PermissionSet $permissions): array
+    private function row(CatalogKind $kind, Brand|Category|Tag|ItemType|ContainerType|EquipmentType $row, PermissionSet $permissions): array
     {
         return [
             'id' => $row->id, 'name' => $row->translated_name, 'icon' => $row->icon,
             'image' => $row instanceof InventoryMediaOwner ? $this->media->url($row, 'image') : null,
-            'color' => $row instanceof Brand || $row instanceof Tag ? $row->color : null,
+            'color' => $kind->hasColor() ? $row->getAttribute('color') : null,
             'colorMode' => $kind->avatarColorMode(),
+            ...($kind->isType() ? ['code' => $row->getAttribute('code'), 'description' => $row->getAttribute('translated_description'), 'isActive' => $row->getAttribute('is_active')] : []),
             'parent' => $row instanceof Category && $row->parent ? ['id' => $row->parent->id, 'name' => $row->parent->translated_name] : null,
             'href' => route($kind->value.'.show', ['organization' => $row->organization_id, 'record' => $row->id], absolute: false),
             'stats' => collect($this->related->definitions($kind, $permissions))->map(fn ($definition, $relation) => [
                 'key' => $relation, 'label' => __($definition['label']), 'icon' => $definition['icon'],
                 'count' => (int) $row->getAttribute(Str::snake($relation).'_count'),
             ])->values()->all(),
-            ...($permissions->allows(Permissions::name($kind->value, 'edit', PermissionScope::Organization)) ? ['edit' => $this->fields->values($kind, $row), 'editTranslations' => $this->fields->translationValues($row)] : []),
+            ...($permissions->allows(Permissions::name($kind->domain(), 'edit', PermissionScope::Organization)) ? ['edit' => $this->fields->values($kind, $row), 'editTranslations' => $this->fields->translationValues($row)] : []),
         ];
     }
 
