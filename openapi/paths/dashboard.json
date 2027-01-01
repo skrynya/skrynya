@@ -1,0 +1,98 @@
+{
+  "dashboard": {
+    "get": {
+      "operationId": "get_dashboard",
+      "tags": [
+        "Dashboard"
+      ],
+      "summary": "Get organization inventory dashboard",
+      "description": "Permission-filtered current stock, daily creation counts for existing records (not historical stock), distributions and recent changes. Optional location includes only visible placement branches and nested containers.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "location_id",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "days",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "enum": [
+              7,
+              30,
+              90
+            ],
+            "default": 30
+          },
+          "description": "Preset reporting period ending today; cannot be combined with start_date or end_date."
+        },
+        {
+          "name": "start_date",
+          "in": "query",
+          "required": false,
+          "description": "Inclusive custom start date; requires end_date. Range up to 366 days.",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        {
+          "name": "end_date",
+          "in": "query",
+          "required": false,
+          "description": "Inclusive custom end date; requires start_date. Must not be later than today.",
+          "schema": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Dashboard report",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/dashboard.json#/Response"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    }
+  }
+}

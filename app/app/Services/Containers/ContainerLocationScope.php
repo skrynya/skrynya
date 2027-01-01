@@ -18,10 +18,12 @@ use Tpetry\PostgresqlEnhanced\Query\Builder as PostgresBuilder;
 
 final class ContainerLocationScope
 {
-    /** @param Builder<Container> $query */
-    public static function apply(Builder $query, Organization $org, int $location): void
+    /** @param Builder<Container> $query
+     * @param  list<string>|null  $allowedParents
+     */
+    public static function apply(Builder $query, Organization $org, int $location, ?array $allowedParents = null): void
     {
-        $roots = self::roots($org, $location);
+        $roots = self::roots($org, $location, $allowedParents);
         $children = Container::query()->forOrganization($org)->join('location_containers', 'location_containers.id', '=', 'containers.parent_container_id')->select('containers.id');
         // UNION over stable IDs keeps traversal cycle-safe.
         $roots->union($children->toBase());
@@ -33,21 +35,29 @@ final class ContainerLocationScope
         $query->whereIn('containers.id', fn ($ids) => $ids->from('location_containers')->select('id'));
     }
 
-    /** @return Builder<Container> */
-    private static function roots(Organization $org, int $location): Builder
+    /** @param list<string>|null $allowedParents
+     * @return Builder<Container>
+     */
+    private static function roots(Organization $org, int $location, ?array $allowedParents): Builder
     {
         $floors = Floor::query()->forOrganization($org)->where('location_id', $location)->select('id')->toBase();
         $rooms = Room::query()->forOrganization($org)->whereIn('floor_id', $floors)->select('id')->toBase();
         $parents = ['location' => [$location], 'floor' => $floors, 'room' => $rooms];
 
+        if ($allowedParents !== null) {
+            $parents = array_intersect_key($parents, array_flip($allowedParents));
+        }
         $equipment = self::whereParents(Equipment::query()->forOrganization($org), $parents)->select('id')->toBase();
         $sections = EquipmentSection::query()->forOrganization($org)->whereIn('equipment_id', $equipment)->select('id')->toBase();
         $shelves = Shelf::query()->forOrganization($org)->whereIn('equipment_section_id', $sections)->select('id')->toBase();
         $vehicles = Vehicle::query()->forOrganization($org)->whereIn('room_id', $rooms)->select('id')->toBase();
 
-        return self::whereParents(Container::query()->forOrganization($org)->whereNull('parent_container_id'), [
-            ...$parents, 'equipment' => $equipment, 'shelf' => $shelves, 'vehicle' => $vehicles,
-        ])->select('containers.id');
+        $roots = [...$parents, 'equipment' => $equipment, 'shelf' => $shelves, 'vehicle' => $vehicles];
+        if ($allowedParents !== null) {
+            $roots = array_intersect_key($roots, array_flip($allowedParents));
+        }
+
+        return self::whereParents(Container::query()->forOrganization($org)->whereNull('parent_container_id'), $roots)->select('containers.id');
     }
 
     /**

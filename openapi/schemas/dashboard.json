@@ -1,0 +1,357 @@
+{
+  "Count": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "key",
+      "count"
+    ]
+  },
+  "DailyPoint": {
+    "type": "object",
+    "properties": {
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "date",
+      "count"
+    ]
+  },
+  "Kpi": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "created": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "previous_created": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "series": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/DailyPoint"
+        },
+        "maxItems": 366
+      },
+      "details": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Count"
+        }
+      },
+      "previous_series": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/DailyPoint"
+        },
+        "maxItems": 366
+      }
+    },
+    "required": [
+      "key",
+      "count",
+      "created",
+      "previous_created",
+      "series",
+      "details",
+      "previous_series"
+    ]
+  },
+  "Distribution": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "name": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "color": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "count",
+            "color"
+          ]
+        },
+        "maxItems": 10
+      }
+    },
+    "required": [
+      "key",
+      "rows"
+    ]
+  },
+  "Location": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "name": {
+        "type": "string"
+      },
+      "code": {
+        "type": "string"
+      },
+      "icon": {
+        "type": "string"
+      },
+      "active": {
+        "type": "boolean"
+      },
+      "counts": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Count"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "code",
+      "icon",
+      "active",
+      "counts"
+    ]
+  },
+  "Activity": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "entity": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ]
+      },
+      "timestamp": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "id",
+      "entity",
+      "name",
+      "action",
+      "timestamp"
+    ]
+  },
+  "Alert": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": "string"
+      },
+      "entity": {
+        "type": "string"
+      },
+      "severity": {
+        "type": "string",
+        "enum": [
+          "info",
+          "warning"
+        ]
+      },
+      "count": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "required": [
+      "key",
+      "entity",
+      "severity",
+      "count"
+    ]
+  },
+  "Report": {
+    "type": "object",
+    "properties": {
+      "location_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "days": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366,
+        "description": "Inclusive length of the requested reporting period."
+      },
+      "start_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "end_date": {
+        "type": "string",
+        "format": "date"
+      },
+      "counts": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Count"
+        }
+      },
+      "kpis": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Kpi"
+        }
+      },
+      "stock": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "unit_id": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "quantity": {
+              "type": "string",
+              "pattern": "^[0-9]+(\\.[0-9]+)?$"
+            }
+          },
+          "required": [
+            "unit_id",
+            "unit",
+            "quantity"
+          ]
+        }
+      },
+      "distributions": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Distribution"
+        }
+      },
+      "locations": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Location"
+        },
+        "maxItems": 12
+      },
+      "recent_activity": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Activity"
+        },
+        "maxItems": 10
+      },
+      "alerts": {
+        "type": "array",
+        "items": {
+          "$ref": "dashboard.json#/Alert"
+        }
+      },
+      "custom_period": {
+        "type": "boolean",
+        "description": "True when explicit start_date and end_date were supplied."
+      }
+    },
+    "required": [
+      "location_id",
+      "days",
+      "start_date",
+      "end_date",
+      "counts",
+      "kpis",
+      "stock",
+      "distributions",
+      "locations",
+      "recent_activity",
+      "alerts",
+      "custom_period"
+    ]
+  },
+  "Response": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "dashboard.json#/Report"
+      }
+    },
+    "required": [
+      "data"
+    ]
+  }
+}
