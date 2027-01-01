@@ -61,6 +61,7 @@ export type WorkspaceCopy = {
     search: string;
     notifications: string;
     development: string;
+    changelog?: string;
     dashboard_title: string;
     dashboard_description: string;
     welcome: string;

@@ -20,12 +20,14 @@ Route::domain($domain)->name('api.v1.')->middleware([EnsureOnboardingCompleted::
         require __DIR__.'/api/v1/profile.php';
         Route::middleware('verified')->group(function (): void {
             require __DIR__.'/api/v1/organizations.php';
+            require __DIR__.'/api/v1/changelog.php';
             require __DIR__.'/api/v1/locations.php';
             require __DIR__.'/api/v1/floors.php';
             require __DIR__.'/api/v1/rooms.php';
             require __DIR__.'/api/v1/custom-attributes.php';
             require __DIR__.'/api/v1/catalog.php';
             require __DIR__.'/api/v1/items.php';
+            require __DIR__.'/api/v1/bulk-operations.php';
             require __DIR__.'/api/v1/serial-numbers.php';
             require __DIR__.'/api/v1/containers.php';
             require __DIR__.'/api/v1/spatial.php';

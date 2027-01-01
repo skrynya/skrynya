@@ -67,6 +67,6 @@ final class ItemSerialNumbers
 
             return $serial;
         });
-        app(InventoryMedia::class)->removeAll($serial);
+        DB::afterCommit(fn () => app(InventoryMedia::class)->removeAll($serial));
     }
 }

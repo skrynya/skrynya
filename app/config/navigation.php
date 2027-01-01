@@ -7,6 +7,7 @@ use App\Models\Room\Room;
 
 return [
     'footer' => [
+        'changelog' => ['icon' => 'history', 'route' => 'changelog.index'],
         'system_info' => ['icon' => 'info', 'scope' => 'global', 'permission' => PermissionNames::SYSTEM_INFO_VIEW, 'route' => 'system-info.index'],
     ],
     // Entries without implemented routes stay configured but hidden until their route exists.

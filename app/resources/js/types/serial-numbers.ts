@@ -32,6 +32,8 @@ export type SerialContext = {
     logoCopy: LogoPickerLabels;
 };
 export type SerialIndex = SerialContext & {
+    bulkFields?: string[];
+    bulkSchema: FormSchema | null;
     records: EntityDirectoryData<SerialRow>;
     filters: Record<string, FilterValue> & { search: string; sort: string };
     sorts: string[];

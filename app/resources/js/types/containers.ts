@@ -44,6 +44,7 @@ export type ContainerContext = {
     logoCopy: LogoPickerLabels;
 };
 export type ContainerDirectoryProps = ContainerContext & {
+    bulkFields?: string[];
     records: EntityDirectoryData<ContainerRow>;
     canPrepareContainer?: boolean;
     containerDraftCount?: number;

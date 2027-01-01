@@ -90,6 +90,6 @@ final readonly class ContainerWriter
 
             return $container;
         });
-        $this->media->removeAll($container);
+        DB::afterCommit(fn () => $this->media->removeAll($container));
     }
 }

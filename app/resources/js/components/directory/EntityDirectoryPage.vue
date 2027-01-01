@@ -1,5 +1,12 @@
 <script setup lang="ts" generic="T extends { id: number | string }">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+import DirectorySelectionToolbar from './DirectorySelectionToolbar.vue';
+import SelectedBulkActions from './SelectedBulkActions.vue';
+import {
+    bulkFields,
+    bulkSelection,
+    type BulkOperations,
+} from './bulkOperations';
 import { Head } from '@inertiajs/vue3';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
@@ -19,6 +26,7 @@ import type { FilterValue } from '@/types/directory-filters';
 const props = defineProps<{
     config: EntityDirectoryConfig;
     page: EntityDirectoryData<T>;
+    bulk?: BulkOperations;
 }>();
 const query = defineModel<string>('query', { required: true });
 defineEmits<{
@@ -29,12 +37,45 @@ defineEmits<{
     'reset-filters': [];
 }>();
 defineSlots<{
-    card(props: { row: T }): unknown;
+    card(props: {
+        row: T;
+        selection: {
+            selectable: boolean;
+            selected: boolean;
+            selectBusy: boolean;
+        };
+        toggleSelection: () => void;
+    }): unknown;
     actions?(): unknown;
     empty?(): unknown;
     dialogs?(): unknown;
     toolbar?(): unknown;
 }>();
+const bulkIds = ref<number[]>([]);
+const bulkPage = computed(() => props.page.data.map((row) => Number(row.id)));
+const bulkEnabled = computed(
+    () =>
+        !!props.bulk &&
+        (props.bulk.canDelete || bulkFields(props.bulk).length > 0),
+);
+function clearBulk() {
+    bulkIds.value = [];
+}
+function toggleBulk(id: number) {
+    if (bulkEnabled.value) bulkIds.value = bulkSelection(bulkIds.value, [id]);
+}
+function selectionFor(row: T) {
+    const selected = bulkIds.value.includes(Number(row.id));
+    return {
+        selectable: bulkEnabled.value,
+        selected,
+        selectBusy: !selected && bulkIds.value.length >= 100,
+    };
+}
+watch(() => props.bulk?.organizationId, clearBulk);
+watch(bulkEnabled, (enabled) => {
+    if (!enabled) clearBulk();
+});
 const filter = computed(() => {
     const config = props.config.filter;
     if (!config) return undefined;
@@ -108,14 +149,40 @@ const gridClass = computed(() =>
                             @update:model-value="$emit('sort', $event)"
                         />
                     </template>
-                    <template v-if="$slots.toolbar" #actions
-                        ><slot name="toolbar"
-                    /></template>
+                    <template v-if="$slots.toolbar || bulk" #actions>
+                        <slot name="toolbar" />
+                        <DirectorySelectionToolbar
+                            v-if="bulkEnabled"
+                            :selected-ids="bulkIds"
+                            :page-ids="bulkPage"
+                            :busy="false"
+                            :limit="100"
+                            @toggle-page="
+                                bulkIds = bulkSelection(bulkIds, bulkPage)
+                            "
+                            @clear="clearBulk"
+                        />
+                        <SelectedBulkActions
+                            v-if="bulk && bulkEnabled"
+                            :config="bulk"
+                            :ids="bulkIds"
+                            @success="
+                                (removing) => {
+                                    if (removing) clearBulk();
+                                }
+                            "
+                        />
+                    </template>
                 </DirectorySearchBar>
                 <div v-if="page.data.length" :class="gridClass">
-                    <template v-for="row in page.data" :key="row.id"
-                        ><slot name="card" :row="row"
-                    /></template>
+                    <template v-for="row in page.data" :key="row.id">
+                        <slot
+                            name="card"
+                            :row="row"
+                            :selection="selectionFor(row)"
+                            :toggle-selection="() => toggleBulk(Number(row.id))"
+                        />
+                    </template>
                 </div>
                 <slot v-else name="empty">
                     <div
@@ -147,7 +214,11 @@ const gridClass = computed(() =>
                         >
                     </div>
                 </slot>
-                <DirectoryPagination :page="page" v-bind="config.pagination" />
+                <DirectoryPagination
+                    :page="page"
+                    v-bind="config.pagination"
+                    :preserve-state="bulkEnabled || undefined"
+                />
             </section>
         </div>
     </DirectoryLayout>

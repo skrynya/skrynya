@@ -4,6 +4,7 @@ namespace App\Http\Controllers\SerialNumbers;
 
 use App\Authorization\Attributes\PermissionGroup;
 use App\Authorization\PermissionNames;
+use App\Services\BulkOperations\BulkEntity;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Items\ItemAttributeValues;
 use App\Services\SerialNumbers\SerialAccess;
@@ -31,7 +32,7 @@ final readonly class SerialNumberController
     {
         [$org, $permissions] = $this->access->resolve($request);
 
-        return Inertia::render('serial-numbers/Index', $this->directory->index($request, $org, $permissions));
+        return Inertia::render('serial-numbers/Index', [...$this->directory->index($request, $org, $permissions), 'bulkFields' => BulkEntity::Serials->fields()]);
     }
 
     public function show(Request $request, int $organization, int $serial): Response

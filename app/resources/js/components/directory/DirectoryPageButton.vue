@@ -7,6 +7,7 @@ defineProps<{
     label: string;
     compact?: boolean;
     preserveScroll?: boolean;
+    preserveState?: boolean;
 }>();
 </script>
 
@@ -17,7 +18,12 @@ defineProps<{
         variant="outline"
         :size="compact ? 'sm' : 'default'"
     >
-        <Link :href="href" :preserve-scroll="preserveScroll">{{ label }}</Link>
+        <Link
+            :href="href"
+            :preserve-scroll="preserveScroll"
+            :preserve-state="preserveState"
+            >{{ label }}</Link
+        >
     </Button>
     <Button
         v-else

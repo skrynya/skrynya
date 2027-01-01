@@ -10,6 +10,7 @@ return [
         'customisation' => 'Довідники',
     ],
     'items' => [
+        'changelog' => 'Що нового',
         'system_info' => 'Інформація про систему',
         'backups' => 'Резервні копії',
         'background_tasks' => 'Фонові задачі',
@@ -51,6 +52,7 @@ return [
         'icons' => 'Іконки',
     ],
     'ui' => [
+        'changelog' => 'Що нового',
         'location' => 'Локація',
         'locations' => 'Локації',
         'switch_location' => 'Змінити локацію',

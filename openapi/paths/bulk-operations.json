@@ -1,0 +1,731 @@
+{
+  "items": {
+    "patch": {
+      "operationId": "bulk_update_items",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Update selected items",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "changes": {
+                  "type": "object",
+                  "properties": {
+                    "category_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxItems": 1000,
+                      "uniqueItems": true
+                    },
+                    "tag_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "format": "int64",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "maxItems": 1000,
+                      "uniqueItems": true
+                    },
+                    "brand_id": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "item_type_id": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "unit_of_measurement_id": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "country_id": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "tags_mode": {
+                      "type": "string",
+                      "enum": [
+                        "append",
+                        "replace"
+                      ],
+                      "default": "replace"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "dependentRequired": {
+                    "tags_mode": [
+                      "tag_ids"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "ids",
+                "changes"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    },
+    "delete": {
+      "operationId": "bulk_delete_items",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Delete selected items",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "ids"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    }
+  },
+  "containers": {
+    "patch": {
+      "operationId": "bulk_update_containers",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Update selected containers",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "changes": {
+                  "type": "object",
+                  "properties": {
+                    "container_type_id": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "is_active": {
+                      "type": "boolean"
+                    },
+                    "parent": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^(location|floor|room|equipment|shelf|vehicle|container):[1-9][0-9]{0,15}$"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "minProperties": 1
+                }
+              },
+              "required": [
+                "ids",
+                "changes"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    },
+    "delete": {
+      "operationId": "bulk_delete_containers",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Delete selected containers",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "ids"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    }
+  },
+  "equipments": {
+    "patch": {
+      "operationId": "bulk_update_equipments",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Update selected equipments",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "changes": {
+                  "type": "object",
+                  "properties": {
+                    "equipment_type_id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "parent": {
+                      "type": "string",
+                      "pattern": "^(location|floor|room):[1-9][0-9]{0,15}$"
+                    },
+                    "order_type": {
+                      "type": "string",
+                      "enum": [
+                        "top_to_bottom",
+                        "bottom_to_top"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "minProperties": 1
+                }
+              },
+              "required": [
+                "ids",
+                "changes"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    },
+    "delete": {
+      "operationId": "bulk_delete_equipments",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Delete selected equipments",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "ids"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    }
+  },
+  "serial-numbers": {
+    "patch": {
+      "operationId": "bulk_update_serial_numbers",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Update selected serial numbers",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                },
+                "changes": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "available",
+                        "maintenance",
+                        "retired"
+                      ]
+                    },
+                    "item_id": {
+                      "type": "integer",
+                      "format": "int64",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "additionalProperties": false,
+                  "minProperties": 1
+                }
+              },
+              "required": [
+                "ids",
+                "changes"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    },
+    "delete": {
+      "operationId": "bulk_delete_serial_numbers",
+      "tags": [
+        "Bulk operations"
+      ],
+      "summary": "Delete selected serial numbers",
+      "description": "Atomic operation. Every selected record must belong to the organization and satisfy the usual permissions and inventory constraints.",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "ids"
+              ]
+            }
+          }
+        }
+      },
+      "responses": {
+        "204": {
+          "description": "All selected records processed"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "409": {
+          "$ref": "../responses/errors.json#/409"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "429": {
+          "$ref": "../responses/errors.json#/429"
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Equipment;
 
 use App\Http\Responses\EditReturn;
+use App\Services\BulkOperations\BulkEntity;
 use App\Services\Equipment\EquipmentAccess;
 use App\Services\Equipment\EquipmentDirectory;
 use App\Services\Equipment\EquipmentWriter;
@@ -21,7 +22,7 @@ final readonly class EquipmentController
     {
         [$org, $permissions] = $this->access->resolve($request, $organization);
 
-        return Inertia::render('equipments/Index', $this->directory->index($request, $org, $permissions));
+        return Inertia::render('equipments/Index', [...$this->directory->index($request, $org, $permissions), 'bulkFields' => BulkEntity::Equipment->fields()]);
     }
 
     public function show(Request $request, int $organization, int $equipment): Response

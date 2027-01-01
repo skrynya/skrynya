@@ -49,6 +49,7 @@ final readonly class SerialDirectory
         return [...$this->context($org, $caps),
             'canCreate' => $caps['canCreate'] && $items->isNotEmpty(),
             'formSchema' => $caps['canCreate'] ? $this->fields->schema(FormMode::Create, $items, $definitions) : null,
+            'bulkSchema' => $caps['canEdit'] ? $this->fields->schema(FormMode::Edit, $caps['canCreate'] ? $items : $this->fields->items($org), new Collection) : null,
             'initialValues' => ['item_id' => null, 'serial_number' => '', 'status' => SerialNumberStatus::AVAILABLE->value, 'image' => null, 'dimension' => null],
             'records' => $page->through(fn (SerialNumber $row) => $this->row($row, $locations)),
             'filters' => array_diff_key($filters, ['item_ids' => true]), 'sorts' => DirectorySort::values(SerialQuery::SORTS), 'filterGroups' => $this->facets->groups($org, $permissions, $filters)];

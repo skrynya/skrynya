@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import DynamicIcon from '@/components/DynamicIcon.vue';
-import { Button } from '@/components/ui/button';
-import { __ } from '@/composables/useTranslation';
+import DirectoryCardCheckbox from '@/components/directory/DirectoryCardCheckbox.vue';
 import type { ItemCardRow } from '@/types/items';
 
 defineProps<{
@@ -14,29 +13,14 @@ defineProps<{
 defineEmits<{ select: [] }>();
 </script>
 <template>
-    <Button
+    <DirectoryCardCheckbox
         v-if="selectable"
-        type="button"
-        role="checkbox"
-        size="icon-lg"
-        :variant="selected ? 'default' : 'outline'"
+        :name="row.name"
+        :selected="selected"
         :disabled="selectBusy"
-        :aria-checked="!!selected"
-        :aria-label="__('item.select_named', { name: row.name })"
-        :title="
-            __(selected ? 'item.deselect_named' : 'item.select_named', {
-                name: row.name,
-            })
-        "
-        class="absolute top-2 left-2 z-10 rounded-lg shadow-sm"
-        :class="selected ? '' : 'bg-card text-muted-foreground'"
-        @click="$emit('select')"
-    >
-        <DynamicIcon
-            :name="selected ? 'square-check' : 'square'"
-            class="size-5"
-        />
-    </Button>
+        class="absolute top-2 left-2"
+        @select="$emit('select')"
+    />
     <Link
         :href="row.href"
         class="relative grid aspect-video place-items-center overflow-hidden border-b border-border bg-muted/40"

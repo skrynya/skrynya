@@ -7,6 +7,7 @@ use App\Authorization\PermissionNames;
 use App\Authorization\PermissionSet;
 use App\Http\Responses\EditReturn;
 use App\Models\Storage\Shelf;
+use App\Services\BulkOperations\BulkEntity;
 use App\Services\Inventory\InventoryMedia;
 use App\Services\Items\ItemAccess;
 use App\Services\Items\ItemAttributeValues;
@@ -43,7 +44,7 @@ final readonly class ItemController
     {
         [$org, $permissions] = $this->access->resolve($request);
 
-        return Inertia::render('items/Index', $this->directory->index($request, $org, $permissions));
+        return Inertia::render('items/Index', [...$this->directory->index($request, $org, $permissions), 'bulkFields' => BulkEntity::Items->fields()]);
     }
 
     public function show(Request $request): Response

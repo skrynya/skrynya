@@ -1,13 +1,34 @@
 <script setup lang="ts">
+import DirectoryCardCheckbox from './DirectoryCardCheckbox.vue';
+
 // An omitted Boolean prop would otherwise be cast to false by Vue.
-withDefaults(defineProps<{ active?: boolean }>(), { active: undefined });
+withDefaults(
+    defineProps<{
+        active?: boolean;
+        selectable?: boolean;
+        selected?: boolean;
+        selectBusy?: boolean;
+        selectionName?: string;
+    }>(),
+    { active: undefined },
+);
+defineEmits<{ select: [] }>();
 </script>
 
 <template>
     <article
-        class="entity-state-surface @container min-w-0 overflow-hidden rounded-xl border shadow-xs"
+        class="entity-state-surface @container relative min-w-0 overflow-hidden rounded-xl border shadow-xs"
+        :class="selected ? 'border-brand! ring-1 ring-brand/30' : ''"
         :data-entity-active="active"
     >
+        <DirectoryCardCheckbox
+            v-if="selectable && $slots.cover"
+            :name="selectionName ?? ''"
+            :selected="selected"
+            :disabled="selectBusy"
+            class="absolute top-2 left-2"
+            @select="$emit('select')"
+        />
         <div v-if="$slots.cover" class="entity-state-media">
             <slot name="cover" />
         </div>
@@ -16,14 +37,29 @@ withDefaults(defineProps<{ active?: boolean }>(), { active: undefined });
             :class="$slots.cover ? 'gap-y-2 pt-2' : ''"
         >
             <div
-                class="entity-state-media col-start-1 row-start-1 @min-[36rem]:row-span-2"
+                class="col-start-1 row-start-1 @min-[36rem]:row-span-2"
                 :class="
                     $slots.cover
                         ? 'relative z-10 -mt-10 rounded-xl bg-card shadow-sm ring-4 ring-card'
                         : ''
                 "
             >
-                <slot name="avatar" />
+                <div
+                    :class="
+                        selectable && !$slots.cover
+                            ? 'flex flex-col items-start gap-2 @min-[36rem]:flex-row'
+                            : ''
+                    "
+                >
+                    <DirectoryCardCheckbox
+                        v-if="selectable && !$slots.cover"
+                        :name="selectionName ?? ''"
+                        :selected="selected"
+                        :disabled="selectBusy"
+                        @select="$emit('select')"
+                    />
+                    <div class="entity-state-media"><slot name="avatar" /></div>
+                </div>
             </div>
             <div
                 class="col-start-2 row-start-1 min-w-0 @min-[36rem]:self-start"

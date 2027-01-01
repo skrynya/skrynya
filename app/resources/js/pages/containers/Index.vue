@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bulk } from '@/routes/containers';
 import { Link } from '@inertiajs/vue3';
 import EntityDirectoryPage from '@/components/directory/EntityDirectoryPage.vue';
 import ContainerCard from '@/components/containers/ContainerCard.vue';
@@ -21,6 +22,14 @@ const { editor, showEditor } = useDirectoryEditor<ContainerRow>(props);
     <EntityDirectoryPage
         v-model:query="filters.search"
         :config="config"
+        :bulk="{
+            organizationId: organization.id,
+            url: bulk.url(organization.id),
+            canEdit,
+            canDelete,
+            schema: props.formSchemas.edit,
+            fields: props.bulkFields ?? [],
+        }"
         :page="records"
         @create="showEditor(null)"
         @search="search"
@@ -38,9 +47,11 @@ const { editor, showEditor } = useDirectoryEditor<ContainerRow>(props);
                 >
             </Button>
         </template>
-        <template #card="{ row: container }"
+        <template #card="{ row: container, selection, toggleSelection }"
             ><ContainerCard
                 :row="container"
+                v-bind="selection"
+                @select="toggleSelection"
                 :can-edit="canEdit"
                 :can-delete="canDelete"
                 @edit="showEditor(container)"

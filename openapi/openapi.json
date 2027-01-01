@@ -135,6 +135,13 @@
     },
     {
       "name": "Serial numbers"
+    },
+    {
+      "name": "Changelog"
+    },
+    {
+      "name": "Bulk operations",
+      "description": "Atomic inventory updates and deletions"
     }
   ],
   "paths": {
@@ -563,6 +570,21 @@
     },
     "/organizations/{organization}/serial-numbers/{serial}/images/{field}": {
       "$ref": "paths/serial-numbers.json#/serial_image"
+    },
+    "/changelog": {
+      "$ref": "paths/changelog.json#/changelog"
+    },
+    "/organizations/{organization}/items/bulk": {
+      "$ref": "paths/bulk-operations.json#/items"
+    },
+    "/organizations/{organization}/containers/bulk": {
+      "$ref": "paths/bulk-operations.json#/containers"
+    },
+    "/organizations/{organization}/equipments/bulk": {
+      "$ref": "paths/bulk-operations.json#/equipments"
+    },
+    "/organizations/{organization}/serial-numbers/bulk": {
+      "$ref": "paths/bulk-operations.json#/serial-numbers"
     }
   },
   "components": {

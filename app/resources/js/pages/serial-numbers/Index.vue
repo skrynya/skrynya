@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bulk } from '@/routes/serial-numbers';
 import { router } from '@inertiajs/vue3';
 import EntityDirectoryPage from '@/components/directory/EntityDirectoryPage.vue';
 import { useDirectoryEditor } from '@/components/directory/useDirectoryEditor';
@@ -16,6 +17,14 @@ const { editor, showEditor } = useDirectoryEditor<SerialRow>(props);
     <EntityDirectoryPage
         v-model:query="filters.search"
         :config="config"
+        :bulk="{
+            organizationId: organization.id,
+            url: bulk.url(organization.id),
+            canEdit,
+            canDelete,
+            schema: props.bulkSchema,
+            fields: props.bulkFields ?? [],
+        }"
         :page="records"
         @create="showEditor(null)"
         @search="search"
@@ -23,9 +32,11 @@ const { editor, showEditor } = useDirectoryEditor<SerialRow>(props);
         @sort="sort"
         @reset-filters="reset"
     >
-        <template #card="{ row }">
+        <template #card="{ row, selection, toggleSelection }">
             <SerialCard
                 :row="row"
+                v-bind="selection"
+                @select="toggleSelection"
                 :organization-id="organization.id"
                 :editable="canEdit"
                 :deletable="canDelete"

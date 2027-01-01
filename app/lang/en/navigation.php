@@ -10,6 +10,7 @@ return [
         'customisation' => 'Customisation',
     ],
     'items' => [
+        'changelog' => "What's new",
         'system_info' => 'System information',
         'backups' => 'Backups',
         'background_tasks' => 'Background tasks',
@@ -51,6 +52,7 @@ return [
         'icons' => 'Icons',
     ],
     'ui' => [
+        'changelog' => "What's new",
         'location' => 'Location',
         'locations' => 'Locations',
         'switch_location' => 'Switch location',

@@ -1,5 +1,5 @@
 /** Derive page-local checkbox state without discarding selections outside the current filters/page. */
-export function itemPageSelection(
+export function directoryPageSelection(
     pageIds: readonly number[],
     selectedIds: readonly number[],
 ) {

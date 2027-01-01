@@ -43,4 +43,7 @@ if [ "${SKRYNYA_CONTAINER_MODE:-}" = development ]; then
     su-exec www-data npm run build
 fi
 
+# After migrations, synchronize AppVersion if this build is a release.
+su-exec www-data php artisan changelog:sync-configured
+
 exec "$@"

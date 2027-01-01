@@ -15,11 +15,20 @@ defineProps<{
     organizationId: number;
     editable: boolean;
     deletable: boolean;
+    selectable?: boolean;
+    selected?: boolean;
+    selectBusy?: boolean;
 }>();
-defineEmits<{ edit: []; remove: [] }>();
+defineEmits<{ edit: []; remove: []; select: [] }>();
 </script>
 <template>
-    <DirectoryImageCard>
+    <DirectoryImageCard
+        :selectable="selectable"
+        :selected="selected"
+        :select-busy="selectBusy"
+        :selection-name="row.serial_number"
+        @select="$emit('select')"
+    >
         <template #avatar>
             <WorkspaceAvatar
                 :image="row.image ?? row.item.image"

@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { Link } from '@inertiajs/vue3';
+import { index as changelog } from '@/routes/changelog';
 import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -107,13 +109,18 @@ const version = computed(() =>
             class="flex items-center gap-1.5"
             :class="expanded ? 'justify-between' : 'flex-col'"
         >
-            <div
-                class="flex min-w-0 items-center gap-1.5 px-1 font-mono text-[11px] text-gray-500 dark:text-gray-400"
+            <Link
+                :href="changelog.url()"
+                class="flex min-w-0 items-center gap-1.5 rounded px-1 font-mono text-[11px] text-gray-500 hover:text-brand focus-visible:ring-2 focus-visible:ring-brand-tint dark:text-gray-400"
+                :aria-label="workspace.copy.changelog ?? 'Changelog'"
                 :title="
+                    (workspace.copy.changelog ?? 'Changelog') +
+                    ': ' +
                     name +
                     ' ' +
                     (workspace.version ?? workspace.copy.development)
                 "
+                @click="$emit('navigate')"
             >
                 <span
                     v-if="expanded"
@@ -124,7 +131,7 @@ const version = computed(() =>
                     >SKRYNY4</span
                 >
                 <span class="shrink-0">{{ version }}</span>
-            </div>
+            </Link>
             <Button
                 v-if="collapsible"
                 type="button"

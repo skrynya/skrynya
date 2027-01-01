@@ -139,6 +139,7 @@ export type ItemContext = {
 };
 export type PlacementDestination = 'room' | 'container' | 'equipment' | 'shelf';
 export type ItemDirectoryProps = ItemContext & {
+    bulkFields?: string[];
     quickPlacement?: Partial<Record<PlacementDestination, boolean>>;
     records: EntityDirectoryData<ItemRow>;
     filters: Record<string, FilterValue> & { search: string; sort: string };

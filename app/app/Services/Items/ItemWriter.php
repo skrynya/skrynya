@@ -155,12 +155,14 @@ final readonly class ItemWriter
 
             return [$item, $serials];
         });
-        $this->media->removeAll($item);
-        foreach ($serials as $serial) {
-            $this->media->removeAll($serial);
-        }
-        foreach (app(ItemGallery::class)->paths($item) as $path) {
-            $this->media->remove($item, $path);
-        }
+        DB::afterCommit(function () use ($item, $serials): void {
+            $this->media->removeAll($item);
+            foreach ($serials as $serial) {
+                $this->media->removeAll($serial);
+            }
+            foreach (app(ItemGallery::class)->paths($item) as $path) {
+                $this->media->remove($item, $path);
+            }
+        });
     }
 }

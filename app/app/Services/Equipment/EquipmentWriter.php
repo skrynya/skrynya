@@ -31,6 +31,9 @@ final readonly class EquipmentWriter
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
             $row = $id === null ? new Equipment : EquipmentAccess::find($org, $id, true);
             $row->organization_id = $org->id;
+            if ($row->exists) {
+                $input = ['friendly_name' => $row->friendly_name, 'code' => $row->code, 'order_type' => $row->order_type->value, ...$input];
+            }
             $data = Validator::make($input, $this->fields->rules($row, $org))->validate();
             if (isset($data['equipment_type_id'])) {
                 abort_unless($permissions->allows(PermissionNames::EQUIPMENT_TYPES_VIEW), 403);
@@ -85,6 +88,6 @@ final readonly class EquipmentWriter
 
             return $row;
         });
-        $this->media->removeAll($row);
+        DB::afterCommit(fn () => $this->media->removeAll($row));
     }
 }

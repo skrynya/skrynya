@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bulk } from '@/routes/equipments';
 import EntityDirectoryPage from '@/components/directory/EntityDirectoryPage.vue';
 import EquipmentCard from '@/components/equipment/EquipmentCard.vue';
 import EquipmentModal from '@/components/equipment/EquipmentModal.vue';
@@ -24,6 +25,14 @@ const { editor, showEditor } = useDirectoryEditor<EquipmentRow>(props);
     <EntityDirectoryPage
         v-model:query="filters.search"
         :config="config"
+        :bulk="{
+            organizationId: props.organization.id,
+            url: bulk.url(props.organization.id),
+            canEdit,
+            canDelete,
+            schema: props.formSchemas.edit,
+            fields: props.bulkFields ?? [],
+        }"
         :page="equipments"
         @create="showEditor(null)"
         @search="search"
@@ -31,9 +40,11 @@ const { editor, showEditor } = useDirectoryEditor<EquipmentRow>(props);
         @filter="filter"
         @reset-filters="reset"
     >
-        <template #card="{ row }"
+        <template #card="{ row, selection, toggleSelection }"
             ><EquipmentCard
                 :row="row"
+                v-bind="selection"
+                @select="toggleSelection"
                 :can-edit="canEdit"
                 :can-delete="canDelete"
                 @edit="showEditor(row)"

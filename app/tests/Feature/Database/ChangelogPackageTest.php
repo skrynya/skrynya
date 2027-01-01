@@ -20,7 +20,7 @@ it('synchronizes a calendar release using the host Shortflake generator', functi
         ->and($record->getIncrementing())->toBeFalse()
         ->and($record->getKey())->toBeInt()->toBeGreaterThan(0)->toBeLessThanOrEqual(Shortflake::MAX)
         ->and(app(ChangelogReader::class)->paginate(locale: 'uk')->items()[0]['categories']['added'])->toBe(['Тестова примітка релізу.'])
-        ->and(Route::has('changelog.index'))->toBeFalse();
+        ->and(Route::has('changelog.index'))->toBeTrue();
 
     $this->assertDatabaseHas('changelogs', ['id' => $record->getKey(), 'version' => '2026.12.1']);
 });

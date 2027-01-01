@@ -9,11 +9,24 @@ import DynamicIcon from '@/components/DynamicIcon.vue';
 import { Badge } from '@/components/ui/badge';
 import { __ } from '@/composables/useTranslation';
 import type { EquipmentRow } from '@/types/equipment';
-defineProps<{ row: EquipmentRow; canEdit: boolean; canDelete: boolean }>();
-defineEmits<{ edit: []; remove: [] }>();
+defineProps<{
+    row: EquipmentRow;
+    canEdit: boolean;
+    canDelete: boolean;
+    selectable?: boolean;
+    selected?: boolean;
+    selectBusy?: boolean;
+}>();
+defineEmits<{ edit: []; remove: []; select: [] }>();
 </script>
 <template>
-    <DirectoryImageCard>
+    <DirectoryImageCard
+        :selectable="selectable"
+        :selected="selected"
+        :select-busy="selectBusy"
+        :selection-name="row.name"
+        @select="$emit('select')"
+    >
         <template v-if="row.imageHeader" #cover
             ><Link :href="row.href" class="block h-24 overflow-hidden bg-muted"
                 ><img

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { bulk } from '@/routes/items';
+import { computed } from 'vue';
+import SelectedBulkActions from '@/components/directory/SelectedBulkActions.vue';
 import { __ } from '@/composables/useTranslation';
 import { Button } from '@/components/ui/button';
 import DynamicIcon from '@/components/DynamicIcon.vue';
@@ -6,13 +9,21 @@ import EntityDirectoryPage from '@/components/directory/EntityDirectoryPage.vue'
 import ItemCard from '@/components/items/ItemCard.vue';
 import ItemModal from '@/components/items/ItemModal.vue';
 import ItemQuickPlacementDialog from '@/components/items/ItemQuickPlacementDialog.vue';
-import ItemSelectionToolbar from '@/components/items/ItemSelectionToolbar.vue';
+import DirectorySelectionToolbar from '@/components/directory/DirectorySelectionToolbar.vue';
 import { useItemDirectory } from '@/components/items/useItemDirectory';
 import { useItemDraftSelection } from '@/components/items/useItemDraftSelection';
 import { useItemDirectoryActions } from '@/components/items/useItemDirectoryActions';
 import type { ItemDirectoryProps } from '@/types/items';
 
 const props = defineProps<ItemDirectoryProps>();
+const bulkConfig = computed(() => ({
+    organizationId: props.organization.id,
+    url: bulk.url(props.organization.id),
+    canEdit: props.canEdit,
+    canDelete: props.canDelete,
+    schema: props.formSchemas.edit,
+    fields: props.bulkFields ?? [],
+}));
 const { config, filters, search, sort, filter, reset } =
     useItemDirectory(props);
 const {
@@ -40,6 +51,7 @@ const {
     <EntityDirectoryPage
         v-model:query="filters.search"
         :config="config"
+        :bulk="canPrepareContainer ? undefined : bulkConfig"
         :page="records"
         @create="showEditor(null)"
         @search="search"
@@ -48,7 +60,7 @@ const {
         @reset-filters="reset"
     >
         <template #toolbar>
-            <ItemSelectionToolbar
+            <DirectorySelectionToolbar
                 v-if="canPrepareContainer"
                 :page-ids="pageIds"
                 :selected-ids="selectedIds"
@@ -57,6 +69,12 @@ const {
                 :error="error"
                 @toggle-page="selectMany"
                 @clear="clear"
+            />
+            <SelectedBulkActions
+                v-if="canPrepareContainer"
+                :config="bulkConfig"
+                :ids="selectedIds"
+                :busy="busy"
             />
             <Button
                 v-if="selectedIds.length"
@@ -68,17 +86,23 @@ const {
                 }}</Button
             >
         </template>
-        <template #card="{ row: item }">
+        <template #card="{ row: item, selection, toggleSelection }">
             <ItemCard
                 :row="item"
                 :editable="canEdit"
                 :deletable="canDelete"
-                :selectable="canPrepareContainer"
-                :selected="isSelected(item.id)"
-                :select-busy="busy"
+                :selectable="canPrepareContainer || selection.selectable"
+                :selected="
+                    canPrepareContainer
+                        ? isSelected(item.id)
+                        : selection.selected
+                "
+                :select-busy="canPrepareContainer ? busy : selection.selectBusy"
                 :additional-actions="actionsFor(item)"
                 @action="performAction(item, $event)"
-                @select="toggle(item.id)"
+                @select="
+                    canPrepareContainer ? toggle(item.id) : toggleSelection()
+                "
                 @edit="showEditor(item)"
                 @remove="showEditor(item, true)"
             />

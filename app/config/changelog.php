@@ -1,5 +1,6 @@
 <?php
 
+use App\Common\AppVersion;
 use Skrynya\Laravel\Changelog\Enums\ChangelogCategory;
 use Skrynya\Laravel\Shortflake\Identifiers\ShortflakeIdGenerator;
 use Skrynya\Laravel\Versioning\Schemes\CalendarVersion;
@@ -10,8 +11,8 @@ return [
     // Select a VersionScheme implementation (calendar releases for Skrynya).
     'version_scheme' => CalendarVersion::class,
 
-    // Set the application's current release before validating or syncing.
-    'current_version' => env('CHANGELOG_VERSION'),
+    // The application version is declared once in AppVersion.
+    'current_version' => AppVersion::VERSION,
 
     'locales' => ['en', 'uk'],
     'fallback_locale' => 'en',

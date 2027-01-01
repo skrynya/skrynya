@@ -77,6 +77,7 @@ export type EquipmentScene = {
     objects: SpatialObject[];
 };
 export type EquipmentDirectoryProps = EquipmentContext & {
+    bulkFields?: string[];
     equipments: EntityDirectoryData<EquipmentRow>;
     filters: Record<string, FilterValue> & { search: string; sort: string };
     sorts: string[];

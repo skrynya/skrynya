@@ -6,6 +6,7 @@ use App\Authorization\Attributes\PermissionGroup;
 use App\Authorization\PermissionNames;
 use App\Http\Responses\EditReturn;
 use App\Models\Storage\Container;
+use App\Services\BulkOperations\BulkEntity;
 use App\Services\Containers\ContainerAccess;
 use App\Services\Containers\ContainerContents;
 use App\Services\Containers\ContainerDirectory;
@@ -35,7 +36,7 @@ final readonly class ContainerController
     {
         [$org, $permissions] = $this->access->resolve($request);
 
-        return Inertia::render('containers/Index', $this->directory->index($request, $org, $permissions));
+        return Inertia::render('containers/Index', [...$this->directory->index($request, $org, $permissions), 'bulkFields' => BulkEntity::Containers->fields()]);
     }
 
     public function show(Request $request, int $organization, int $container): Response|RedirectResponse

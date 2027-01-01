@@ -29,7 +29,7 @@ it('only exposes system diagnostics with its global permission and standalone fo
     $permission = OrganizationPermission::create(['name' => 'system_info.view', 'guard_name' => 'web']);
     DB::table('organization_permission_user')->insert(['organization_id' => $org->id, 'user_id' => $user->id, 'permission_id' => $permission->id]);
     $this->actingAs($user)->get($path)->assertForbidden();
-    $this->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page->has('workspace.footerItems', 0));
+    $this->get('/dashboard')->assertOk()->assertInertia(fn (Assert $page) => $page->where('workspace.footerItems', fn ($items) => ! collect($items)->contains('key', 'system_info')));
 
     $user->globalPermissions()->attach(Permission::create(['name' => 'system_info.view', 'guard_name' => 'web']));
     config(['changelog.current_version' => '2026.12.1']);
@@ -37,7 +37,7 @@ it('only exposes system diagnostics with its global permission and standalone fo
     $this->get('/system-settings/system-info')->assertRedirect($path);
     $this->get($path)->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('system-info/Index')
-        ->missing('tabs')->has('workspace.footerItems', 1)->where('workspace.footerItems.0.key', 'system_info')->where('workspace.footerItems.0.href', $path)
+        ->missing('tabs')->where('workspace.footerItems', fn ($items) => collect($items)->contains(fn ($item) => $item['key'] === 'system_info' && $item['href'] === $path))
         ->where('workspace.groups', fn ($groups) => ! collect($groups)->flatMap(fn ($group) => $group['items'])->contains('key', 'system_settings'))
         ->has('system.metrics', 4)->where('system.metrics.0.value', '2026.12.1')
         ->where('system.metrics.0.icon', 'logos:laravel')->where('system.metrics.1.icon', 'bxl:php')->where('system.metrics.2.icon', 'logos:postgresql')

@@ -11,6 +11,7 @@ const props = defineProps<{
     pageLabel?: string;
     compact?: boolean;
     preserveScroll?: boolean;
+    preserveState?: boolean;
 }>();
 
 const previousLabel = computed(() => props.previous ?? __('access.previous'));
@@ -32,6 +33,7 @@ const indicator = computed(() => {
             :label="previousLabel"
             :compact="compact"
             :preserve-scroll="preserveScroll"
+            :preserve-state="preserveState"
         />
         <span
             :class="
@@ -47,6 +49,7 @@ const indicator = computed(() => {
             :label="nextLabel"
             :compact="compact"
             :preserve-scroll="preserveScroll"
+            :preserve-state="preserveState"
         />
     </nav>
 </template>

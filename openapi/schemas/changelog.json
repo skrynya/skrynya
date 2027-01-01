@@ -1,0 +1,79 @@
+{
+  "Release": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "version": {
+        "type": "string"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "categories": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "required": [
+      "id",
+      "version",
+      "date",
+      "categories"
+    ],
+    "additionalProperties": false
+  },
+  "ChangelogList": {
+    "type": "object",
+    "properties": {
+      "current_version": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Null for an unreleased development build."
+      },
+      "locale": {
+        "type": "string",
+        "enum": [
+          "en",
+          "uk"
+        ]
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "all",
+          "added",
+          "changed",
+          "fixed"
+        ]
+      },
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "changelog.json#/Release"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      }
+    },
+    "required": [
+      "current_version",
+      "locale",
+      "category",
+      "data",
+      "pagination"
+    ],
+    "additionalProperties": false
+  }
+}
