@@ -59,8 +59,9 @@ final readonly class StickerPresenter
         if ($row instanceof Item) {
             $entity += ['translated_name' => $title, 'ean' => $row->ean?->__toString(), 'total_quantity' => $row->displayedQuantity(), 'unit_of_measurement' => $row->unitOfMeasurement?->translated_short_name, 'batch_number' => $row->batch_number];
         } elseif ($row instanceof SerialNumber) {
-            $image = $images->image($row->item);
-            $entity += ['serial_number' => $row->serial_number, 'status' => $row->status->value, 'item' => ['id' => $row->item_id, 'translated_name' => $title, 'image' => $image]];
+            $itemImage = $images->image($row->item);
+            $image = $image ?? $itemImage;
+            $entity += ['serial_number' => $row->serial_number, 'status' => $row->status->value, 'item' => ['id' => $row->item_id, 'translated_name' => $title, 'image' => $itemImage]];
         } elseif ($row instanceof Container) {
             $entity += ['code' => $row->code, 'translated_name' => $title, 'container_type_name' => $permissions->allows(PermissionNames::CONTAINER_TYPES_VIEW) ? $row->containerType?->translated_name : null];
         } elseif ($row instanceof Room) {

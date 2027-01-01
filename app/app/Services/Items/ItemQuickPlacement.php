@@ -44,6 +44,10 @@ final readonly class ItemQuickPlacement
             return false;
         }
 
+        if ($type?->requires_serial_number && (int) $item->getAttribute('available_serial_numbers_count') === 0) {
+            return false;
+        }
+
         $available = bcsub($item->total_quantity, ItemStock::allocatedFromProjection($item), 4);
         $minimum = ItemStock::allowsFractionalQuantity($type, $item->unitOfMeasurement) ? '0.0001' : '1';
 

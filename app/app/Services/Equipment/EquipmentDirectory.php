@@ -87,7 +87,7 @@ final readonly class EquipmentDirectory
         $type = $row->relationLoaded('equipmentType') ? $row->equipmentType : null;
 
         return [
-            'id' => $row->id, 'name' => $row->translated_friendly_name, 'code' => $row->code, 'type' => $type?->translated_name,
+            'id' => $row->id, 'organizationId' => $row->organization_id, 'name' => $row->translated_friendly_name, 'code' => $row->code, 'type' => $type?->translated_name,
             'icon' => $row->icon ?: 'archive', 'color' => $type?->color,
             'image' => $this->media->url($row, 'image'), 'imageHeader' => $this->media->url($row, 'image_header'),
             'dimension' => DimensionFields::values($row->dimension), 'sectionsCount' => $permissions->allows(PermissionNames::SHELFS_VIEW) ? (int) $row->equipment_sections_count : null,

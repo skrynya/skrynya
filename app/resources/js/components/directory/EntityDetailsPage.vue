@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import PrintQueueButton from '@/components/stickers/PrintQueueButton.vue';
 import type { StickerIdentity } from '@/types/stickers';
 import { Head } from '@inertiajs/vue3';
@@ -51,6 +52,11 @@ defineSlots<{
             #actions
         >
             <div class="flex flex-wrap items-center justify-end gap-2">
+                <EntityQrButton
+                    v-if="printTarget"
+                    :organization-id="printTarget.organizationId"
+                    :record="printTarget.record"
+                />
                 <PrintQueueButton
                     v-if="printTarget"
                     :organization-id="printTarget.organizationId"

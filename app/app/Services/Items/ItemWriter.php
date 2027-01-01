@@ -141,7 +141,7 @@ final readonly class ItemWriter
 
     public function delete(Organization $org, int $id): void
     {
-        $item = DB::transaction(function () use ($org, $id): Item {
+        [$item, $serials] = DB::transaction(function () use ($org, $id): array {
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
             $item = Item::query()->forOrganization($org)->lockForUpdate()->findOrFail($id);
             if ($item->usedInBundles()->exists() || ($item->bundle_mode === 'physical' && bccomp($item->total_quantity, '0', 4) > 0)) {
@@ -150,11 +150,15 @@ final readonly class ItemWriter
             if (ItemStock::hasPlacements($item) || $item->serialNumbers()->attached()->exists()) {
                 throw ValidationException::withMessages(['item' => __('item.delete_notice')]);
             }
+            $serials = $item->serialNumbers()->whereRaw("extra->>'image' IS NOT NULL")->get(['id', 'organization_id', 'extra']);
             $item->delete();
 
-            return $item;
+            return [$item, $serials];
         });
         $this->media->removeAll($item);
+        foreach ($serials as $serial) {
+            $this->media->removeAll($serial);
+        }
         foreach (app(ItemGallery::class)->paths($item) as $path) {
             $this->media->remove($item, $path);
         }

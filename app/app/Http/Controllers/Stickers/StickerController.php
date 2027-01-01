@@ -49,10 +49,6 @@ final readonly class StickerController
         abort_unless(StickerTypes::allowed('serial_number', $permissions), 403);
         $row = SerialNumber::query()->forOrganization($org)->findOrFail($serial);
 
-        $before = SerialNumber::query()->forOrganization($org)->where('item_id', $row->item_id)
-            ->where(fn ($q) => $q->where('serial_number', '<', $row->serial_number)->orWhere(fn ($q) => $q->where('serial_number', $row->serial_number)->where('id', '<', $row->id)))->count();
-        $page = intdiv($before, 24) + 1;
-
-        return to_route('items.show', ['organization' => $organization, 'item' => $row->item_id, 'section' => 'serials', 'serial' => $row->id, ...($page > 1 ? ['serial_page' => $page] : [])]);
+        return to_route('serial-numbers.show', ['organization' => $organization, 'serial' => $row->id]);
     }
 }

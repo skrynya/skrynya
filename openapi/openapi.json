@@ -132,6 +132,9 @@
     },
     {
       "name": "Equipment types"
+    },
+    {
+      "name": "Serial numbers"
     }
   ],
   "paths": {
@@ -551,6 +554,15 @@
     },
     "/organizations/{organization}/equipment-types/{record}": {
       "$ref": "paths/types.json#/equipment-type"
+    },
+    "/organizations/{organization}/serial-numbers": {
+      "$ref": "paths/serial-numbers.json#/serial_numbers"
+    },
+    "/organizations/{organization}/serial-numbers/{serial}": {
+      "$ref": "paths/serial-numbers.json#/serial_number"
+    },
+    "/organizations/{organization}/serial-numbers/{serial}/images/{field}": {
+      "$ref": "paths/serial-numbers.json#/serial_image"
     }
   },
   "components": {

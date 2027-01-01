@@ -1,0 +1,458 @@
+{
+  "serial_numbers": {
+    "get": {
+      "operationId": "list_serial_numbers",
+      "tags": [
+        "Serial numbers"
+      ],
+      "summary": "List serial numbers",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "$ref": "../parameters/pagination.json#/Page"
+        },
+        {
+          "$ref": "../parameters/pagination.json#/PerPage"
+        },
+        {
+          "name": "search",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "newest",
+              "oldest",
+              "code-asc",
+              "code-desc"
+            ]
+          }
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "available",
+              "attached",
+              "maintenance",
+              "retired",
+              "bundled"
+            ]
+          }
+        },
+        {
+          "name": "item_id",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "item_ids",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        },
+        {
+          "name": "location_type",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "unassigned",
+              "location",
+              "floor",
+              "room",
+              "equipment",
+              "shelf",
+              "container",
+              "vehicle",
+              "person"
+            ]
+          }
+        },
+        {
+          "name": "has_image",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/serial-numbers.json#/SerialList"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "post": {
+      "operationId": "create_serial_number",
+      "tags": [
+        "Serial numbers"
+      ],
+      "summary": "Create serial number",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "201": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/serial-numbers.json#/SerialResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/serial-numbers.json#/SerialCreate"
+            }
+          }
+        }
+      }
+    }
+  },
+  "serial_number": {
+    "get": {
+      "operationId": "get_serial_number",
+      "tags": [
+        "Serial numbers"
+      ],
+      "summary": "Get serial number",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "serial",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/serial-numbers.json#/SerialResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    },
+    "patch": {
+      "operationId": "update_serial_number",
+      "tags": [
+        "Serial numbers"
+      ],
+      "summary": "Update serial number",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "serial",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/serial-numbers.json#/SerialResponse"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      },
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "../schemas/serial-numbers.json#/SerialWrite"
+            }
+          }
+        }
+      }
+    },
+    "delete": {
+      "operationId": "delete_serial_number",
+      "tags": [
+        "Serial numbers"
+      ],
+      "summary": "Delete serial number",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "serial",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "responses": {
+        "204": {
+          "description": "Success"
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "422": {
+          "$ref": "../responses/errors.json#/422"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  },
+  "serial_image": {
+    "get": {
+      "operationId": "get_serial_number_image",
+      "tags": [
+        "Serial numbers"
+      ],
+      "summary": "Get private serial number photo",
+      "parameters": [
+        {
+          "name": "organization",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "serial",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        {
+          "name": "field",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "image"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Success",
+          "content": {
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "../responses/errors.json#/401"
+        },
+        "403": {
+          "$ref": "../responses/errors.json#/403"
+        },
+        "404": {
+          "$ref": "../responses/errors.json#/404"
+        },
+        "default": {
+          "$ref": "../responses/errors.json#/Default"
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import { Link } from '@inertiajs/vue3';
 import DirectoryImageCard from '@/components/directory/DirectoryImageCard.vue';
 import DirectoryRowActions from '@/components/directory/DirectoryRowActions.vue';
@@ -41,16 +42,24 @@ defineEmits<{ edit: []; remove: [] }>();
                 {{ row.code }}
             </p></template
         >
-        <template v-if="canEdit || canDelete" #actions
-            ><DirectoryRowActions
-                :name="row.name"
-                :editable="canEdit && !!row.edit"
-                :deletable="canDelete"
-                compact
-                responsive
-                @edit="$emit('edit')"
-                @remove="$emit('remove')"
-        /></template>
+        <template #actions
+            ><div class="flex items-center gap-1">
+                <EntityQrButton
+                    v-if="row.organizationId"
+                    compact
+                    :organization-id="row.organizationId"
+                    :record="{ type: 'equipment', id: row.id }"
+                /><DirectoryRowActions
+                    v-if="canEdit || canDelete"
+                    :name="row.name"
+                    :editable="canEdit && !!row.edit"
+                    :deletable="canDelete"
+                    compact
+                    responsive
+                    @edit="$emit('edit')"
+                    @remove="$emit('remove')"
+                /></div
+        ></template>
         <div class="flex flex-wrap gap-2">
             <Badge v-if="row.type" variant="outline"
                 ><DynamicIcon :name="row.icon" class="size-3.5" />{{

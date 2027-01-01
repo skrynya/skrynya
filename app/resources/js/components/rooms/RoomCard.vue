@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import { ROOM_ICON } from './roomIcon';
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
@@ -59,16 +60,24 @@ const href = computed(() =>
                 >{{ room.locationName }} · {{ room.floorName }}</Link
             >
         </template>
-        <template v-if="(canEdit && room.edit) || canDelete" #actions>
-            <DirectoryRowActions
-                :name="room.name"
-                :editable="canEdit && !!room.edit"
-                :deletable="canDelete"
-                compact
-                responsive
-                @edit="$emit('edit')"
-                @remove="$emit('remove')"
-            />
+        <template #actions
+            ><div class="flex items-center gap-1">
+                <EntityQrButton
+                    v-if="room.organizationId"
+                    compact
+                    :organization-id="room.organizationId"
+                    :record="{ type: 'room', id: room.id }"
+                />
+                <DirectoryRowActions
+                    :name="room.name"
+                    :editable="canEdit && !!room.edit"
+                    :deletable="canDelete"
+                    compact
+                    responsive
+                    @edit="$emit('edit')"
+                    @remove="$emit('remove')"
+                />
+            </div>
         </template>
         <RoomBadges :room="room" />
         <p

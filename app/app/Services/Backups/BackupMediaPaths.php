@@ -17,7 +17,10 @@ final class BackupMediaPaths
         }
         $images = $row['images'] ?? null;
         $images = is_string($images) ? json_decode($images, true) : null;
+        $extra = $table === 'serial_numbers' ? ($row['extra'] ?? null) : null;
+        $extra = is_string($extra) ? json_decode($extra, true) : $extra;
         $candidates = [
+            is_array($extra) ? ($extra['image'] ?? null) : null,
             $row['image'] ?? null,
             $row['image_header'] ?? null,
             ...(is_array($images) ? array_values($images) : []),

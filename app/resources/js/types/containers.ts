@@ -13,6 +13,7 @@ import type { DirectoryFilterGroup, FilterValue } from './directory-filters';
 
 export type ContainerRow = {
     id: number;
+    organizationId?: number;
     name: string;
     code: string;
     type: string | null;

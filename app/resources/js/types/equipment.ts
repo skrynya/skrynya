@@ -13,6 +13,7 @@ import type { SpatialDimensions, SpatialObject, SpatialWalls } from './spatial';
 
 export type EquipmentRow = {
     id: number;
+    organizationId?: number;
     name: string;
     code: string;
     type: string | null;

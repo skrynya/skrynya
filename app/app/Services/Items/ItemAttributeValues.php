@@ -8,6 +8,7 @@ use App\Enums\Items\CustomAttributeType as Type;
 use App\Models\Items\CustomAttribute;
 use App\Models\Items\Item;
 use App\Models\Items\ItemType;
+use App\Models\Items\SerialNumber;
 use App\Services\CustomAttributes\AttributeOptionDecorations;
 use App\Services\Measurements\DimensionFields;
 use Illuminate\Database\Eloquent\Collection;
@@ -133,7 +134,7 @@ final class ItemAttributeValues
      * @param  Collection<int, CustomAttribute>  $definitions
      * @return array<string, mixed>
      */
-    public function values(Item $item, Collection $definitions, bool $defaults = false): array
+    public function values(Item|SerialNumber $item, Collection $definitions, bool $defaults = false): array
     {
         $extra = $item->getExtraArray();
         $values = [];
@@ -157,22 +158,23 @@ final class ItemAttributeValues
      * @param  list<int>  $categories
      * @param  list<int>  $tags
      */
-    public function write(Item $item, Collection $definitions, PermissionSet $permissions, array $input, array $categories, array $tags, ?ItemType $type): void
+    public function write(Item|SerialNumber $item, Collection $definitions, PermissionSet $permissions, array $input, array $categories, array $tags, ?ItemType $type): void
     {
         $submitted = $input['attributes'] ?? [];
-        $requested = array_values(array_map('intval', $input['manual_attribute_ids'] ?? []));
+        $serial = $item instanceof SerialNumber;
+        $requested = $serial ? [] : array_values(array_map('intval', $input['manual_attribute_ids'] ?? []));
         if ($submitted !== [] || $requested !== []) {
             abort_unless($permissions->allows(PermissionNames::CUSTOM_ATTRIBUTES_VIEW), 403);
         }
         $eligible = $definitions->filter(fn ($attribute) => $attribute->organization_id === $item->organization_id
-            && $attribute->isUsableItemAttribute());
+            && $attribute->isUsableItemAttribute() && (! $serial || $attribute->code !== 'image'));
         foreach ($requested as $id) {
             $definition = $eligible->find($id);
             if ($definition === null || ! array_key_exists($definition->code, $submitted)) {
                 throw ValidationException::withMessages(['manual_attribute_ids' => __('item.invalid_attribute')]);
             }
         }
-        $manual = array_values(array_unique([...self::manualIds($item), ...$requested]));
+        $manual = $item instanceof Item ? array_values(array_unique([...self::manualIds($item), ...$requested])) : [];
         $allowed = $eligible->filter(fn ($attribute) => in_array($attribute->id, $manual, true)
             || $this->applies($attribute, $categories, $tags, $type))->keyBy('code');
         $existing = $item->getExtraArray();
@@ -185,9 +187,9 @@ final class ItemAttributeValues
             }
         }
         foreach ($allowed as $code => $attribute) {
-            $required = $attribute->is_required && $this->applies($attribute, $categories, $tags, $type);
+            $required = ! $serial && $attribute->is_required && $this->applies($attribute, $categories, $tags, $type);
             $required = $required || in_array($attribute->id, $requested, true);
-            if (! array_key_exists($code, $submitted) && ($item->exists && ! $required)) {
+            if (! array_key_exists($code, $submitted) && ($serial || ($item->exists && ! $required))) {
                 continue;
             }
             // PATCH omissions retain the stored value; defaults apply only at creation.
@@ -254,10 +256,12 @@ final class ItemAttributeValues
                 Arr::set($extra, (string) $code, $normalized);
             }
         }
-        if ($manual === []) {
-            unset($extra[self::MANUAL_KEY]);
-        } else {
-            $extra[self::MANUAL_KEY] = $manual;
+        if (! $serial) {
+            if ($manual === []) {
+                unset($extra[self::MANUAL_KEY]);
+            } else {
+                $extra[self::MANUAL_KEY] = $manual;
+            }
         }
         $item->replaceExtra($extra);
     }

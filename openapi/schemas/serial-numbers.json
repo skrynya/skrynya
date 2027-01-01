@@ -1,0 +1,443 @@
+{
+  "Capabilities": {
+    "type": "object",
+    "properties": {
+      "canCreate": {
+        "type": "boolean"
+      },
+      "canEdit": {
+        "type": "boolean"
+      },
+      "canDelete": {
+        "type": "boolean"
+      },
+      "canViewAttributes": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "canCreate",
+      "canEdit",
+      "canDelete",
+      "canViewAttributes"
+    ],
+    "additionalProperties": false
+  },
+  "Serial": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991,
+        "format": "int64"
+      },
+      "serial_number": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "available",
+          "attached",
+          "maintenance",
+          "retired",
+          "bundled"
+        ]
+      },
+      "bundle_instance_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "item_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_attached": {
+        "type": "boolean"
+      },
+      "location_type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          null,
+          "location",
+          "floor",
+          "room",
+          "equipment",
+          "shelf",
+          "container",
+          "vehicle",
+          "person"
+        ]
+      },
+      "location_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "id",
+      "serial_number",
+      "status",
+      "item_id",
+      "image",
+      "is_attached",
+      "bundle_instance_id"
+    ],
+    "additionalProperties": false
+  },
+  "SerialDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991,
+        "format": "int64"
+      },
+      "serial_number": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "available",
+          "attached",
+          "maintenance",
+          "retired",
+          "bundled"
+        ]
+      },
+      "bundle_instance_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "item_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "is_attached": {
+        "type": "boolean"
+      },
+      "location_type": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          null,
+          "location",
+          "floor",
+          "room",
+          "equipment",
+          "shelf",
+          "container",
+          "vehicle",
+          "person"
+        ]
+      },
+      "location_id": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "length": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "dm",
+              "m"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "attributes": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "required": [
+      "id",
+      "serial_number",
+      "status",
+      "item_id",
+      "image",
+      "is_attached",
+      "bundle_instance_id",
+      "dimension"
+    ],
+    "additionalProperties": false
+  },
+  "SerialWrite": {
+    "type": "object",
+    "properties": {
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "item_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "serial_number": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "available",
+          "maintenance",
+          "retired"
+        ],
+        "description": "Attached and bundled are managed by placement and assembly workflows."
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "A validated image data URI or keep for an existing image; null clears."
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "length": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "dm",
+              "m"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "attributes": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": false
+  },
+  "SerialCreate": {
+    "type": "object",
+    "properties": {
+      "organization_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "item_id": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "serial_number": {
+        "type": "string",
+        "maxLength": 255
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "available",
+          "maintenance",
+          "retired"
+        ],
+        "description": "Attached and bundled are managed by placement and assembly workflows."
+      },
+      "image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "A validated image data URI or keep for an existing image; null clears."
+      },
+      "dimension": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "width": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "length": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "mm",
+              "cm",
+              "dm",
+              "m"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "attributes": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    "additionalProperties": false,
+    "required": [
+      "item_id",
+      "serial_number"
+    ]
+  },
+  "SerialList": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "type": "array",
+        "items": {
+          "$ref": "serial-numbers.json#/Serial"
+        }
+      },
+      "pagination": {
+        "$ref": "common.json#/Pagination"
+      },
+      "capabilities": {
+        "$ref": "serial-numbers.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "pagination",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  },
+  "SerialResponse": {
+    "type": "object",
+    "properties": {
+      "data": {
+        "$ref": "serial-numbers.json#/SerialDetail"
+      },
+      "capabilities": {
+        "$ref": "serial-numbers.json#/Capabilities"
+      }
+    },
+    "required": [
+      "data",
+      "capabilities"
+    ],
+    "additionalProperties": false
+  }
+}

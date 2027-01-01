@@ -160,7 +160,7 @@ final readonly class ItemDirectory
         $quickPlacement = ItemQuickPlacement::capabilities($permissions);
         $canQuickPlace = in_array(true, $quickPlacement, true);
         if ($canQuickPlace) {
-            ItemStock::withAllocated($query)->with(['itemType:id,name,translations,extra', 'unitOfMeasurement:id,name,translations,unit_type,extra']);
+            ItemStock::withAllocated($query)->withCount('availableSerialNumbers')->with(['itemType:id,name,translations,extra', 'unitOfMeasurement:id,name,translations,unit_type,extra']);
         }
         $choices = ItemReferences::options($org, $permissions);
         $definitions ??= new Collection;

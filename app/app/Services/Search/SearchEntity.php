@@ -117,7 +117,6 @@ final readonly class SearchEntity
         $href = match (true) {
             $row instanceof Container => ContainerLink::href($row),
             $row instanceof Shelf => route($this->route, $params + ['equipment' => $row->equipmentSection->equipment_id, 'shelf' => $row->getKey()], absolute: false),
-            $row instanceof SerialNumber => route($this->route, $params + ['item' => $row->item_id], absolute: false),
             $this->section !== null => route($this->route, ['section' => $this->section, 'search' => $name], absolute: false),
             $this->parameter !== null => route($this->route, $params + [$this->parameter => $row->getKey()], absolute: false),
             default => route($this->route, $params + ['search' => $row->getAttribute('name') ?: $name], absolute: false),

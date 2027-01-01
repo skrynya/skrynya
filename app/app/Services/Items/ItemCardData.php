@@ -15,7 +15,7 @@ final class ItemCardData
         $brand = $permissions->allows(PermissionNames::BRANDS_VIEW) && $item->relationLoaded('brand') ? $item->brand : null;
 
         return [
-            'id' => $item->id, 'name' => $item->translated_name, 'description' => $item->translated_description,
+            'id' => $item->id, 'organizationId' => $item->organization_id, 'name' => $item->translated_name, 'description' => $item->translated_description,
             'icon' => $item->icon, 'image' => $media->url($item, 'image'), 'imageHeader' => $media->url($item, 'image_header'),
             'ean' => $item->ean?->__toString(), 'quantity' => $item->displayedQuantity(),
             'bundleMode' => $item->bundle_mode, 'variantGroupId' => $item->variant_group_id,

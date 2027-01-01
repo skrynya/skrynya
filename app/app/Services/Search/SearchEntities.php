@@ -41,7 +41,7 @@ final class SearchEntities
             new SearchEntity('persons', Person::class, [P::PERSONS_VIEW], 'user-round', 'persons.show', 'person'),
             new SearchEntity('vehicles', Vehicle::class, [P::VEHICLES_VIEW], 'car', 'vehicles.show', 'vehicle'),
             new SearchEntity('collections', ItemCollection::class, [P::COLLECTIONS_VIEW], 'disc', 'item-collections.show', 'collection'),
-            new SearchEntity('serial_numbers', SerialNumber::class, [P::ITEMS_VIEW, P::SERIAL_NUMBERS_VIEW], 'hash', 'items.show', 'item'),
+            new SearchEntity('serial_numbers', SerialNumber::class, [P::ITEMS_VIEW, P::SERIAL_NUMBERS_VIEW], 'hash', 'serial-numbers.show', 'serial'),
             new SearchEntity('brands', Brand::class, [P::BRANDS_VIEW], 'award', 'brands.show', 'record'),
             new SearchEntity('categories', Category::class, [P::CATEGORIES_VIEW], 'folder', 'categories.show', 'record'),
             new SearchEntity('tags', Tag::class, [P::TAGS_VIEW], 'tag', 'tags.show', 'record'),

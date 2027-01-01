@@ -51,3 +51,5 @@ require __DIR__.'/persons.php';
 require __DIR__.'/vehicles.php';
 
 require __DIR__.'/item-collections.php';
+
+require __DIR__.'/serial-numbers.php';

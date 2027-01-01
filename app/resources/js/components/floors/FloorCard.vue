@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import { Link } from '@inertiajs/vue3';
 import { show } from '@/routes/floors';
 import { show as showLocation } from '@/routes/locations';
@@ -70,16 +71,24 @@ defineEmits<{ edit: []; remove: [] }>();
                 >{{ floor.locationName }}</Link
             >
         </template>
-        <template #actions v-if="(canEdit && floor.edit) || canDelete">
-            <DirectoryRowActions
-                :name="floor.name"
-                :editable="canEdit && !!floor.edit"
-                :deletable="canDelete"
-                compact
-                responsive
-                @edit="$emit('edit')"
-                @remove="$emit('remove')"
-            />
+        <template #actions
+            ><div class="flex items-center gap-1">
+                <EntityQrButton
+                    v-if="floor.organizationId"
+                    compact
+                    :organization-id="floor.organizationId"
+                    :record="{ type: 'floor', id: floor.id }"
+                />
+                <DirectoryRowActions
+                    :name="floor.name"
+                    :editable="canEdit && !!floor.edit"
+                    :deletable="canDelete"
+                    compact
+                    responsive
+                    @edit="$emit('edit')"
+                    @remove="$emit('remove')"
+                />
+            </div>
         </template>
         <FloorBadges :floor="floor" />
     </DirectoryImageCard>

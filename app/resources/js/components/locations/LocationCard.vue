@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { useTranslation } from '@/composables/useTranslation';
@@ -81,16 +82,24 @@ const timestamps = computed(() =>
                 >{{ location.name }}</Link
             >
         </template>
-        <template #actions v-if="(canEdit && location.edit) || canDelete">
-            <DirectoryRowActions
-                :name="location.name"
-                :editable="canEdit && !!location.edit"
-                :deletable="canDelete"
-                compact
-                responsive
-                @edit="$emit('edit')"
-                @remove="$emit('remove')"
-            />
+        <template #actions
+            ><div class="flex items-center gap-1">
+                <EntityQrButton
+                    v-if="location.organizationId"
+                    compact
+                    :organization-id="location.organizationId"
+                    :record="{ type: 'location', id: location.id }"
+                />
+                <DirectoryRowActions
+                    :name="location.name"
+                    :editable="canEdit && !!location.edit"
+                    :deletable="canDelete"
+                    compact
+                    responsive
+                    @edit="$emit('edit')"
+                    @remove="$emit('remove')"
+                />
+            </div>
         </template>
         <LocationBadges :location="location" hide-code-on-narrow />
         <p

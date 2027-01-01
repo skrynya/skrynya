@@ -33,9 +33,15 @@ final class LegacyMedia
         $extra = LegacyRows::object($row['extra'] ?? null);
         $references = [];
         if ($table === 'serial_numbers' && is_string($extra['image'] ?? null) && $extra['image'] !== '') {
-            $references['image'][] = $extra['image'];
-            unset($extra['image']);
-            $this->unavailable++;
+            $source = $extra['image'];
+            $target = $restore ? $this->convert($zip, $manifest, $table, $row, 'image', $source) : null;
+            if ($target === null) {
+                $references['image'][] = $source;
+                unset($extra['image']);
+                $this->unavailable++;
+            } else {
+                $extra['image'] = $target;
+            }
         }
         foreach (['image', 'image_header', 'images'] as $field) {
             if (! array_key_exists($field, $row) || $row[$field] === null) {
@@ -69,8 +75,14 @@ final class LegacyMedia
      * @param  array<string,mixed>  $row
      * @return iterable<string>
      */
-    public static function references(array $row): iterable
+    public static function references(array $row, ?string $table = null): iterable
     {
+        if ($table === 'serial_numbers') {
+            $extra = LegacyRows::object($row['extra'] ?? null);
+            if (is_string($extra['image'] ?? null) && $extra['image'] !== '') {
+                yield $extra['image'];
+            }
+        }
         foreach (['image', 'image_header', 'images'] as $field) {
             $values = $field === 'images' ? LegacyRows::object($row[$field] ?? null) : [$row[$field] ?? null];
             foreach ($values as $value) {
@@ -87,7 +99,7 @@ final class LegacyMedia
         $origins = [];
         foreach (LegacyArchive::ENTITIES as $table) {
             foreach ($this->archive->rows($zip, $table) as $row) {
-                foreach (self::references($row) as $reference) {
+                foreach (self::references($row, $table) as $reference) {
                     if ($origin = LegacyRemoteMedia::origin($reference)) {
                         $origins[$origin] = true;
                     }
@@ -110,7 +122,7 @@ final class LegacyMedia
         $attempts = 0;
         foreach (LegacyArchive::ENTITIES as $table) {
             foreach ($this->archive->rows($zip, $table) as $row) {
-                foreach (self::references($row) as $reference) {
+                foreach (self::references($row, $table) as $reference) {
                     if ($attempts >= 1000 || $total >= 128 * 1024 * 1024 || microtime(true) > $deadline) {
                         return;
                     }

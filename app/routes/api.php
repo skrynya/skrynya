@@ -26,6 +26,7 @@ Route::domain($domain)->name('api.v1.')->middleware([EnsureOnboardingCompleted::
             require __DIR__.'/api/v1/custom-attributes.php';
             require __DIR__.'/api/v1/catalog.php';
             require __DIR__.'/api/v1/items.php';
+            require __DIR__.'/api/v1/serial-numbers.php';
             require __DIR__.'/api/v1/containers.php';
             require __DIR__.'/api/v1/spatial.php';
             require __DIR__.'/api/v1/access.php';

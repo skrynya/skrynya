@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import DirectoryRowActions from '@/components/directory/DirectoryRowActions.vue';
 import ItemCardMedia from './ItemCardMedia.vue';
 import ItemCardIdentity from './ItemCardIdentity.vue';
@@ -35,18 +36,25 @@ defineEmits<{ edit: []; remove: []; select: []; action: [key: string] }>();
         <div class="flex flex-1 flex-col gap-3 p-4">
             <div class="flex items-start justify-between gap-3">
                 <ItemCardIdentity :row="row" />
-                <slot name="actions">
-                    <DirectoryRowActions
-                        :name="row.name"
-                        :editable="editable"
-                        :deletable="deletable"
-                        :additional-actions="additionalActions"
-                        responsive
-                        @action="$emit('action', $event)"
-                        @edit="$emit('edit')"
-                        @remove="$emit('remove')"
-                    />
-                </slot>
+                <div class="flex shrink-0 items-center gap-1">
+                    <EntityQrButton
+                        v-if="row.organizationId"
+                        compact
+                        :organization-id="row.organizationId"
+                        :record="{ type: 'item', id: row.id }"
+                    /><slot name="actions">
+                        <DirectoryRowActions
+                            :name="row.name"
+                            :editable="editable"
+                            :deletable="deletable"
+                            :additional-actions="additionalActions"
+                            responsive
+                            @action="$emit('action', $event)"
+                            @edit="$emit('edit')"
+                            @remove="$emit('remove')"
+                        />
+                    </slot>
+                </div>
             </div>
             <ItemCardBadges :row="row" :quantity-label="quantityLabel" />
             <slot name="footer" />

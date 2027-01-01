@@ -7,6 +7,7 @@ use App\Authorization\PermissionSet;
 use App\Enums\Items\SerialNumberStatus;
 use App\Models\Items\Item;
 use App\Models\Items\SerialNumber;
+use App\Services\Inventory\InventoryMedia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -42,7 +43,7 @@ final class ItemSerialNumbers
     public function delete(Organization $org, PermissionSet $permissions, int $itemId, int $serialId): void
     {
         abort_unless($permissions->allows(PermissionNames::ITEMS_EDIT, PermissionNames::SERIAL_NUMBERS_VIEW, PermissionNames::SERIAL_NUMBERS_DELETE), 403);
-        DB::transaction(function () use ($org, $itemId, $serialId): void {
+        $serial = DB::transaction(function () use ($org, $itemId, $serialId): SerialNumber {
             $org->newQuery()->whereKey($org->id)->lockForUpdate()->firstOrFail();
             $item = Item::query()->forOrganization($org)->lockForUpdate()->findOrFail($itemId);
             $serial = $item->serialNumbers()->lockForUpdate()->findOrFail($serialId);
@@ -63,6 +64,9 @@ final class ItemSerialNumbers
                 $item->total_quantity = (string) $count;
                 $item->save();
             }
+
+            return $serial;
         });
+        app(InventoryMedia::class)->removeAll($serial);
     }
 }

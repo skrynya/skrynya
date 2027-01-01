@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'qr_retry' => 'Спробувати ще раз',
     'palette_collapse' => 'Згорнути',
     'palette_global' => 'Кольори друку наліпок',
     'palette_global_description' => 'Кольори за типами сутностей для всіх організацій.',

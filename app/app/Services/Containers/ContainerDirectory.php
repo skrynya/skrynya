@@ -77,7 +77,7 @@ final readonly class ContainerDirectory
         $type = $container->relationLoaded('containerType') ? $container->containerType : null;
 
         return [
-            'id' => $container->id, 'name' => $container->translated_friendly_name, 'code' => $container->code,
+            'id' => $container->id, 'organizationId' => $container->organization_id, 'name' => $container->translated_friendly_name, 'code' => $container->code,
             'type' => $type?->translated_name, 'icon' => $type->icon ?? InventoryIcons::for('container'), 'color' => $type?->color,
             'image' => $this->media->url($container, 'image'), 'imageHeader' => $this->media->url($container, 'image_header'),
             'dimension' => DimensionFields::values($container->dimension), 'isActive' => $container->is_active,

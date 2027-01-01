@@ -56,6 +56,7 @@ export type VariantGroup = VariantGroupOption & {
 
 export type ItemRow = {
     id: number;
+    organizationId?: number;
     name: string;
     description: string | null;
     icon: string;
@@ -103,6 +104,7 @@ export type ItemRow = {
 };
 export type ItemCardRow = Pick<
     ItemRow,
+    | 'organizationId'
     | 'id'
     | 'name'
     | 'description'

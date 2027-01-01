@@ -6,6 +6,17 @@ use App\Services\Catalog\CatalogTypeFields;
 use App\Services\CustomAttributes\AttributeScopes;
 
 return [
+    'serial-numbers' => array_combine(['status', 'item_id', 'location_type', 'has_image'], array_map(fn ($key) => [
+        'label' => match ($key) {
+            'status' => 'location.status', 'item_id' => 'serial_number.item', 'location_type' => 'serial_number.location', default => 'serial_number.image'
+        },
+        'icon' => match ($key) {
+            'status' => 'activity', 'item_id' => 'package', 'location_type' => 'map-pin', default => 'image'
+        },
+        'kind' => 'choice', 'capability' => $key, 'optionSource' => $key,
+        'options' => [['value' => null, 'label' => 'location.all', 'icon' => 'layers']],
+    ], ['status', 'item_id', 'location_type', 'has_image'])),
+
     'item-collections' => [
         'status' => ['label' => 'location.status', 'icon' => 'activity', 'kind' => 'choice', 'options' => [
             ['value' => null, 'label' => 'location.all', 'icon' => 'layers', 'count' => 'total'],

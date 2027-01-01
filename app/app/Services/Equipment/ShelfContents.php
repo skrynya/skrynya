@@ -91,7 +91,7 @@ final readonly class ShelfContents
         abort_unless(EquipmentPlacement::allowed($permissions, 'shelf'), 403);
         $stock = ItemStock::withAllocated(Item::query()->forOrganization($org)->where('total_quantity', '>', 0)
             ->where(fn ($q) => $q->whereNull('bundle_mode')->orWhere('bundle_mode', 'physical'))
-            ->when($search !== '', fn ($q) => $q->whereSearchLiteral($search)));
+            ->when($search !== '', fn ($q) => $q->whereSearchLiteral($search))->withCount('availableSerialNumbers'));
         // These aliases are from the fixed ItemStock::PLACEMENTS list, never user input.
         // Eloquent quotes mixed-case aliases in the aggregate projection.
         $allocated = implode(' + ', array_map(fn ($relation) => 'coalesce("allocated_'.$relation.'", 0)', ItemStock::PLACEMENTS));

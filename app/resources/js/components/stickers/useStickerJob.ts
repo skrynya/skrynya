@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue';
-import { entities, prepare } from '@/routes/stickers';
+import { entities } from '@/routes/stickers';
 import { stickerKey, type StickerType } from '@/types/stickers';
 import { usePrintQueue } from './usePrintQueue';
 import {
@@ -15,6 +15,7 @@ import { encodeCode128B } from './engine/barcode128';
 import type { StickerPalette } from './stickerPalette';
 import { buildStickerPrintOptions } from './stickerPrintOptions';
 import { embedStickerImages } from './stickerImages';
+import { prepareStickerRecords } from './stickerPreparationClient';
 
 type Props = {
     organization: { id: number; name: string };
@@ -22,12 +23,6 @@ type Props = {
     types: StickerType[];
     templates: PrintTemplate[];
 };
-function token() {
-    const cookie = document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith('XSRF-TOKEN='));
-    return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : '';
-}
 export function useStickerJob(props: Props) {
     const queue = usePrintQueue(() => props.organization.id);
     const search = ref(''),
@@ -148,21 +143,12 @@ export function useStickerJob(props: Props) {
             preparing.value = records.length > 0;
             if (!records.length) return;
             try {
-                const response = await fetch(prepare.url(org), {
-                    method: 'POST',
-                    headers: {
-                        Accept: 'application/json',
-                        'Content-Type': 'application/json',
-                        'X-XSRF-TOKEN': token(),
-                    },
-                    body: JSON.stringify({ records, include_logo }),
-                    signal: controller.signal,
-                });
-                if (!response.ok) throw new Error('Unavailable');
-                const body = (await response.json()) as {
-                    data: PrintableEntity[];
-                    qr: QrMap;
-                };
+                const body = await prepareStickerRecords(
+                    org,
+                    records,
+                    include_logo,
+                    controller.signal,
+                );
                 const rows = show_image
                     ? await embedStickerImages(
                           body.data,

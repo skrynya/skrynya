@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'qr_retry' => 'Try again',
     'palette_collapse' => 'Collapse',
     'palette_global' => 'Sticker print colors',
     'palette_global_description' => 'Entity colors for all organizations.',

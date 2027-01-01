@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EntityQrButton from '@/components/stickers/EntityQrButton.vue';
 import PrintQueueButton from '@/components/stickers/PrintQueueButton.vue';
 import { computed, ref, shallowRef } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
@@ -10,6 +11,7 @@ import DeleteConfirmationDialog from '@/components/forms/DeleteConfirmationDialo
 import DirectoryPagination from '@/components/directory/DirectoryPagination.vue';
 import { __ } from '@/composables/useTranslation';
 import { addSerial, removeSerial, show as showItem } from '@/routes/items';
+import { show as showSerial } from '@/routes/serial-numbers';
 import type { ItemDetailProps } from '@/types/items';
 
 const props =
@@ -90,9 +92,16 @@ const definition = {
                         : ''
                 "
             >
-                <span class="font-mono break-all">{{
-                    serial.serial_number
-                }}</span>
+                <Link
+                    :href="
+                        showSerial.url({
+                            organization: organization.id,
+                            serial: serial.id,
+                        })
+                    "
+                    class="font-mono break-all hover:text-brand"
+                    >{{ serial.serial_number }}</Link
+                >
                 <div class="ml-auto text-right text-muted-foreground">
                     {{ __('item.serial_status.' + serial.status) }}
                     <Link
@@ -109,6 +118,11 @@ const definition = {
                         }}</Link
                     >
                 </div>
+                <EntityQrButton
+                    compact
+                    :organization-id="organization.id"
+                    :record="{ type: 'serial_number', id: serial.id }"
+                />
                 <PrintQueueButton
                     compact
                     :organization-id="organization.id"

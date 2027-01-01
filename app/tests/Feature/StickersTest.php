@@ -92,7 +92,7 @@ it('renders authorized entity QR codes, exact content and shelf links, without t
     $data = $response->json('data');
     $qr = $response->json('qr');
     expect($data[0]['url'])->toContain('/container/box/print-box')->and($data[1]['url'])->toContain('/shelves/'.$shelf->id)->and($qr[$data[0]['url']]['dataUri'])->toStartWith('data:image/png;base64,')->and($qr[$data[0]['url']]['svg'])->toStartWith('<svg');
-    $this->get($data[2]['url'])->assertRedirect('/items/'.$org->id.'/'.$item->id.'?section=serials&serial='.$serial->id);
+    $this->get($data[2]['url'])->assertRedirect('/serial-numbers/'.$org->id.'/'.$serial->id);
     $this->postJson($base.'/prepare', ['records' => [['type' => 'item', 'id' => $foreignItem->id]]])->assertNotFound();
     $this->postJson($base.'/prepare', ['records' => [['type' => 'item', 'id' => $item->id, 'url' => 'https://example.com']]])->assertUnprocessable();
     $org->roles()->firstOrFail()->permissions()->sync(OrganizationPermission::whereIn('name', ['containers.view', 'items.view'])->pluck('id'));

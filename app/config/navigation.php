@@ -33,7 +33,7 @@ return [
         ],
         'items_database' => [
             'items' => ['icon' => 'package', 'scope' => 'organization', 'permission' => PermissionNames::ITEMS_VIEW, 'route' => 'items.index'],
-            'serial_numbers' => ['icon' => 'hash', 'scope' => 'organization', 'permission' => PermissionNames::SERIAL_NUMBERS_VIEW, 'route' => 'serial-numbers.index'],
+            'serial_numbers' => ['icon' => 'hash', 'scope' => 'organization', 'all_permissions' => [PermissionNames::ITEMS_VIEW, PermissionNames::SERIAL_NUMBERS_VIEW], 'route' => 'serial-numbers.index'],
             'collections' => ['icon' => 'disc', 'scope' => 'organization', 'permission' => PermissionNames::COLLECTIONS_VIEW, 'route' => 'item-collections.index'],
         ],
         'customisation' => [

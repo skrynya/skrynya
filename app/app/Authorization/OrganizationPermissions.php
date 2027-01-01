@@ -18,9 +18,4 @@ use Skrynya\Laravel\Permissions\Enums\PermissionScope;
 #[Permission(PermissionNames::SHELFS_CREATE, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::SHELFS_EDIT, scope: PermissionScope::Organization)]
 #[Permission(PermissionNames::SHELFS_DELETE, scope: PermissionScope::Organization)]
-#[PermissionGroup('serial_numbers', 'scan-line', scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::SERIAL_NUMBERS_VIEW, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::SERIAL_NUMBERS_CREATE, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::SERIAL_NUMBERS_EDIT, scope: PermissionScope::Organization)]
-#[Permission(PermissionNames::SERIAL_NUMBERS_DELETE, scope: PermissionScope::Organization)]
 final class OrganizationPermissions {}
